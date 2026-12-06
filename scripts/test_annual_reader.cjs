@@ -78,6 +78,20 @@ const current={report_key:'sinnian',report_title:generated.title,report_content:
     const ids=[...doc.querySelectorAll('[id]')].map(el=>el.id);
     assert.equal(ids.length,new Set(ids).size);
     assert.match(source,/annual-reading\.css\?v=/);
+    // 처음 열리는 달은 절기 기준: 12/3은 아직 11월(입동~12/6), 12/7부터 12월, 다음 해 1/4까지 12월.
+    const openedOn=iso=>{
+        evaluate(`Date=class extends __D{constructor(...a){super(...(a.length?a:[${JSON.stringify(iso)}]))}}`);
+        const box=doc.createElement('div'); box.innerHTML=generated.content;
+        w.setupAnnualReader(box, doc.createElement('div'));
+        return box.querySelector('.annual-reader-months [aria-pressed="true"]').textContent;
+    };
+    evaluate('var __D=Date;');
+    assert.equal(openedOn('2026-12-03T12:00:00+09:00'),'11월');
+    assert.equal(openedOn('2026-12-06T23:00:00+09:00'),'11월');
+    assert.equal(openedOn('2026-12-07T09:00:00+09:00'),'12월');
+    assert.equal(openedOn('2027-01-04T09:00:00+09:00'),'12월');
+    assert.equal(openedOn('2026-07-15T09:00:00+09:00'),'7월');
+    evaluate('Date=__D;');
     console.log('PASS: annual reader, 12 months with grade, 5 domains, print, no refresh UI');
     dom.window.close();
 })().catch(error=>{console.error(error);dom.window.close();process.exitCode=1;});

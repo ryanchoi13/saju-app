@@ -100,8 +100,9 @@ class AnnualEditionTests(AccountCase):
 
     def test_this_years_owner_can_buy_next_year_from_december(self):
         self.save(); first = self.on(2026, 11)
-        self.buy(); first.stop()
+        self.buy()
         self.assertEqual(self.annuals(), [(2026, 'sale')])
+        first.stop()   # 12/6: 시계를 먼저 멈추면 실제 날짜(12월)로 읽혀 12월부터 실패했다
         self.on(2026, 12)
         self.assertEqual(self.annuals(), [(2026, 'current')])        # 12월에도 올해 풀이는 그대로 읽는다
         before = users_db[USER]['coin']

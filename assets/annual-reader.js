@@ -111,10 +111,24 @@ window.setupAnnualReader = function(body, navigation) {
         choices.append(button);
         return button;
     });
-    const today = new Intl.DateTimeFormat('en-US', {timeZone:'Asia/Seoul', year:'numeric',month:'numeric'}).formatToParts(new Date());
+    const today = new Intl.DateTimeFormat('en-US', {timeZone:'Asia/Seoul', year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date());
     const year = Number(today.find(p => p.type === 'year').value);
     const month = Number(today.find(p => p.type === 'month').value);
-    const selected = Number(source.dataset.reportYear) === year ? cards.findIndex(c => Number(c.dataset.reportMonth) === month) : 0;
+    const day = Number(today.find(p => p.type === 'day').value);
+    const reportYear = Number(source.dataset.reportYear);
+    // 달은 절기로 나뉜다(예: 12월 카드 = 대설 12/7 ~ 1/4). 처음 열 카드는 오늘이 든 절기 기간으로 고른다.
+    // 기간 줄이 없는 옛 문서는 양력 월로 고른다.
+    const key = (y, m, d) => y * 10000 + m * 100 + d;
+    const todayKey = key(year, month, day);
+    let selected = cards.findIndex(card => {
+        const m = Number(card.dataset.reportMonth);
+        const hit = (card.querySelector('.annual-month-period')?.textContent || '').match(/(\d+)월\s*(\d+)일.*?부터\s*(\d+)월\s*(\d+)일/);
+        if (!hit || Number(hit[1]) !== m) return false;
+        const endMonth = Number(hit[3]);
+        const endYear = endMonth < m ? reportYear + 1 : reportYear;
+        return key(reportYear, m, Number(hit[2])) <= todayKey && todayKey <= key(endYear, endMonth, Number(hit[4]));
+    });
+    if (selected < 0) selected = reportYear === year ? cards.findIndex(c => Number(c.dataset.reportMonth) === month) : 0;
     monthButtons[Math.max(0, selected)].click();
     navigation.replaceChildren();
     const panels = [yearPanel, monthPanel];
