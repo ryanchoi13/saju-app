@@ -1,4 +1,4 @@
-"""사업운 테마 (2026-11-25): 무료 2칸 + 유료 8칸, 220복채, 다른 테마운과 같은 잠금 원칙."""
+"""사업운 테마 (2026-11-25, 12-08 적합도 칸 추가): 무료 3칸 + 유료 8칸, 220복채, 다른 테마운과 같은 잠금 원칙."""
 import datetime
 import html
 import re
@@ -43,7 +43,7 @@ class VentureTests(unittest.TestCase):
 
     def test_paid_has_all_sections(self):
         c = self.paid["content"]
-        for key in ("nature", "traps", *PAID):
+        for key in ("fit", "nature", "traps", *PAID):
             self.assertIn(f'data-venture-section="{key}"', c)
         self.assertEqual(len(re.findall(r'data-venture-trap="\d"', c)), 3)
         self.assertEqual(len(re.findall(r'data-venture-year="\d{4}"', c)), 5)
@@ -70,6 +70,27 @@ class VentureTests(unittest.TestCase):
         self.assertNotIn('data-venture-trap="3"', c)
         self.assertNotIn(html.escape(traps[2][1]), c)        # 3번은 싣지 않는다
 
+    def test_fit_rules(self):
+        # 정오님 원국: 재성 중심·신강 → 사업형
+        self.assertEqual(self.free["evidence_summary"]["fit"]["type"], "venture")
+        self.assertIn('data-venture-section="fit"', self.free["content"])
+        self.assertEqual(sec.fit_type({"indirect_wealth": 2}, "weak")[:2], ("later", "jaeda_sinyak"))
+        self.assertEqual(sec.fit_type({"eating_god": 1, "direct_wealth": 1}, "balanced")[0], "venture")
+        self.assertEqual(sec.fit_type({"direct_officer": 1, "direct_resource": 2}, None)[:2], ("salary", "gwanin_sangsaeng"))
+        self.assertEqual(sec.fit_type({"hurting_officer": 2, "peer": 1}, "strong")[0], "pro")
+        self.assertFalse(sec.fit_type({}, None)[2])
+        # 강약 보류면 강약 규칙은 건너뛴다
+        self.assertNotEqual(sec.fit_type({"indirect_wealth": 2}, None)[1], "jaeda_sinyak")
+
+    def test_fit_spread(self):
+        # 여러 사람이 한 유형으로만 몰리지 않는지(바넘 방지) 대략 확인
+        seen = set()
+        for y in range(1960, 2006, 3):
+            for mth, hr in ((2, 3), (6, 9), (9, 15), (12, 21)):
+                r = build_venture_report(_core(datetime.date(y, mth, 11), datetime.time(hr, 0)), "t")
+                seen.add(r["evidence_summary"]["fit"]["type"])
+        self.assertGreaterEqual(len(seen), 3, seen)
+
     def test_repeatable(self):
         self.assertEqual(self.paid["content"], build_venture_report(self.core, "최정오", is_unlocked=True)["content"])
 
@@ -84,7 +105,7 @@ class VentureTests(unittest.TestCase):
                         (datetime.date(2001, 1, 9), None, "male"),
                         (datetime.date(1965, 10, 30), datetime.time(13, 0), "male")):
             r = build_venture_report(_core(b, t, g), "t", is_unlocked=True)
-            self.assertEqual(len(re.findall(r'data-venture-section="', r["content"])), 10)
+            self.assertEqual(len(re.findall(r'data-venture-section="', r["content"])), 11)
             self.assertEqual(find_banned(_text(r["content"])), [])
 
 

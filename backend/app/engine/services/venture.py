@@ -1,4 +1,4 @@
-"""사업운 테마 (2026-11-25). 무료 2칸 + 유료 8칸, 다른 테마운과 같은 220복채·같은 잠금 원칙.
+"""사업운 테마 (2026-11-25, 12-08 '사업이 맞는 사람일까' 추가). 무료 3칸 + 유료 8칸, 다른 테마운과 같은 220복채·같은 잠금 원칙.
 
 보안 원칙(직업·애정·건강·재물·학업과 같음)
 - is_unlocked 는 키워드 전용이며 `is True` 일 때만 유료 칸을 만든다. 잠금 상태에서는 유료 본문을 어디에도 싣지 않고,
@@ -22,7 +22,7 @@ from app.engine.services.element_balance import element_tiers, natal_balance
 from app.engine.services.theme_core import hidden_tally, tally
 from app.engine.services.theme_voice import with_hashtags
 
-VENTURE_NARRATIVE_VERSION = "venture-v1"
+VENTURE_NARRATIVE_VERSION = "venture-v2"
 
 _BOX = "border:1px solid #E2E8F0;border-radius:12px;padding:12px 14px;background:#FFFFFF;"
 _PEERS = {"peer": "peers"}
@@ -209,6 +209,10 @@ def build_venture_report(core: MyeongriCoreResult, user_name: str, *, is_unlocke
     unlocked = is_unlocked is True
     name = user_name or "회원"
     a = _analyse(core)
+    fit, fit_rule, fit_clear = sec.fit_type(a["counts"], a["strength"])
+    f_head, f_body, f_job, f_biz = sec.FIT[fit]
+    fit_html = (f"<h3>{escape(f_head)}</h3>" + ("" if fit_clear else _p(sec.FIT_LEAN)) + _p(f_body.format(name=name, basis=sec.FIT_BASIS[fit_rule]))
+                + _p(f_job) + _p(f_biz) + _p(sec.FIT_TAIL))
     head, body = sec.NATURE[a["lead"]]
     nature_html = f"<h3>{escape(head)}</h3>" + _p(body.format(name=name)) + _p(sec.STRENGTH.get(a["strength"], ""))
     traps = [sec.TRAPS[k] for k in a["traps"]]
@@ -232,12 +236,14 @@ def build_venture_report(core: MyeongriCoreResult, user_name: str, *, is_unlocke
                          'mask-image:linear-gradient(to bottom,#000 15%,transparent 95%);">'
                          + _trap_box(2, t, x, None) + "</div>")
         traps_html = '<div style="display:grid;gap:8px;">' + "".join(shown) + "</div>"
-    free = (_sec("nature", sec.TITLES["nature"], nature_html, "free")
+    free = (_sec("fit", sec.TITLES["fit"], fit_html, "free")
+            + _sec("nature", sec.TITLES["nature"], nature_html, "free")
             + _sec("traps", sec.TITLES["traps"], traps_html, "free"))
     if unlocked:
         free += '<hr data-paywall-boundary="venture" style="border:0;border-top:1px dashed #94A3B8;margin:18px 0;">'
     evidence_summary = dict(natal=dict(lead_group=a["lead"], strength=a["strength"], peers=a["peers"],
-                                       ten_gods=a["counts"]), traps=a["traps"])
+                                       ten_gods=a["counts"]), traps=a["traps"],
+                            fit=dict(type=fit, rule=fit_rule, clear=fit_clear))
     if unlocked:
         gated, ev = _paid(core, name, a)
         evidence_summary["v1"] = ev
@@ -251,7 +257,7 @@ def build_venture_report(core: MyeongriCoreResult, user_name: str, *, is_unlocke
                 f'<p>원국 여덟 글자(천간 3 + 지지 본기 4) 기준 식상 {a["output"]}곳, 재성 {a["wealth"]}곳, '
                 f'관성 {c.get("direct_officer", 0) + c.get("seven_killings", 0)}곳, '
                 f'인성 {c.get("direct_resource", 0) + c.get("indirect_resource", 0)}곳, 비겁 {a["peers"]}곳(겁재 {a["rob"]}곳).</p>'
-                '<p>일의 성격은 필요한 오행(행운 색과 같은 3단계 기준)·원국에 있는 별·강약으로, '
+                '<p>사업이 맞는지는 재다신약·식상생재·신강에 재성·관인상생 순서의 이름 붙은 규칙으로 판정했어요. 일의 성격은 필요한 오행(행운 색과 같은 3단계 기준)·원국에 있는 별·강약으로, '
                 '해마다의 흐름은 세운 천간의 십성과 원국 지지와의 충·형으로 판정했어요. 업종과 오행의 짝은 명리에서 널리 쓰는 관례예요.</p>'
                 '</details>')
     content = (f'<div class="theme-reading" data-theme="venture" data-narrative-version="{VENTURE_NARRATIVE_VERSION}" '

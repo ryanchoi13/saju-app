@@ -1,17 +1,18 @@
 """사업운 문장 은행 (2026-11-25 정오님: 사업 궁합 대신 '사업운'으로 테마운에 넣기).
 
-칸 순서(무료 2 · 유료 8) — index.html 테마운 목차(concern-venture)와 같은 번호·제목이어야 한다.
- 1 나는 어떤 사업가일까            (무료)  원국에서 두드러진 줄기 + 강약
- 2 사업에서 빠지기 쉬운 함정 3가지  (무료)  원국 조건으로 걸리는 함정(동업·큰돈·여러 기회 등)
+칸 순서(무료 3 · 유료 8) — index.html 테마운 목차(concern-venture)와 같은 번호·제목이어야 한다.
+ 1 나는 사업이 맞는 사람일까        (무료)  사업형·직장형·전문가형·나중 독립형 (2026-12-08 추가, 무료/유료는 나중에 정오님이 정함)
+ 2 나는 어떤 사업가일까            (무료)  원국에서 두드러진 줄기 + 강약
+ 3 사업에서 빠지기 쉬운 함정 3가지  (무료)  원국 조건으로 걸리는 함정(동업·큰돈·여러 기회 등)
  ── 페이월 ──
- 3 나에게 맞는 사업의 성격     business_fit.nature_ranking (원국 기준)
- 4 업종별로 보면               business_fit.CATALOG 14종 비교
- 5 동업과 함께할 사람          원국 비겁 + 필요한 오행 십성
- 6 돈을 거는 규모              지금 대운 + 겁재 + 강약
- 7 이번 10년의 사업            지금 대운 십성 줄기
- 8 앞으로 5년 사업 흐름         business_timing.five_year_flow
- 9 문 열기 좋은 달과 날        월운 판정 + pick_days
-10 사업을 지키는 실천
+ 4 나에게 맞는 사업의 성격     business_fit.nature_ranking (원국 기준)
+ 5 업종별로 보면               business_fit.CATALOG 14종 비교
+ 6 동업과 함께할 사람          원국 비겁 + 필요한 오행 십성
+ 7 돈을 거는 규모              지금 대운 + 겁재 + 강약
+ 8 이번 10년의 사업            지금 대운 십성 줄기
+ 9 앞으로 5년 사업 흐름         business_timing.five_year_flow
+10 문 열기 좋은 달과 날        월운 판정 + pick_days
+11 사업을 지키는 실천
 
 '~수 있어요/~일지도' 같은 얼버무림과 HR 어휘(성과·몫 등)는 쓰지 않는다(tests/test_venture.py 가 은행 전체를 검사).
 시장·경쟁·수익은 사주가 보는 영역이 아니라는 안내는 맨 아래 고지와 근거에 고정한다.
@@ -19,6 +20,7 @@
 from __future__ import annotations
 
 TITLES = {
+    "fit": "나는 사업이 맞는 사람일까",
     "nature": "나는 어떤 사업가일까",
     "traps": "사업에서 빠지기 쉬운 함정 3가지",
     "kind": "나에게 맞는 사업의 성격",
@@ -38,7 +40,79 @@ DISCLAIMER = ("원국과 흐름을 바탕으로 한 해석이며 사업의 성�
               "시장 크기·경쟁·수익은 사주가 보는 영역이 아니니, 작은 비용으로 실제 반응을 먼저 확인해 주세요.")
 
 # ---------------------------------------------------------------------------
-# 1 나는 어떤 사업가일까 — 원국에서 두드러진 줄기(career_copy.lead_group)
+# 1 나는 사업이 맞는 사람일까 — fit_type() 의 이름 붙은 규칙. (제목, 본문, 직장에 있다면, 사업을 한다면)
+# ---------------------------------------------------------------------------
+FIT = {
+    "venture": ("내 판을 굴릴 때 힘이 나는 사업형",
+                "{name}님은 남의 일을 맡아 하기보다 내 판을 직접 굴릴 때 힘이 나는 사람이에요. {basis} "
+                "정해진 월급의 안정보다 내가 움직인 만큼 벌어 보는 쪽이 성향에 더 맞아요.",
+                "직장에 있다면 내가 맡은 일의 매출과 숫자가 눈에 보이는 자리로 가세요. 고정급만 바라보면 답답함이 금방 쌓여요.",
+                "사업을 한다면 판을 키울 때마다 손에 쥔 현금부터 확인하세요. 감각이 앞서 나가는 만큼 돈의 속도는 따로 챙겨야 해요."),
+    "salary": ("조직 안에서 크는 직장형",
+               "{name}님은 틀이 잡힌 조직 안에서 인정받을 때 실력이 가장 잘 드러나는 사람이에요. {basis} "
+               "혼자 모든 걸 정하는 사업보다 맡은 자리에서 깊어질 때 오래 갑니다. "
+               "회사라는 울타리가 {name}님에게는 손해가 아니라 힘이 된다는 뜻이에요.",
+               "직장에서는 오래 다닐수록 쌓이는 자리, 직급과 연차가 의미 있는 곳을 고르세요.",
+               "사업을 한다면 혼자 다 정하는 구조보다 프랜차이즈처럼 틀이 갖춰진 쪽이나, 회사와 계약해 납품하는 쪽에서 시작하세요."),
+    "pro": ("내 실력으로 서는 전문가형",
+            "{name}님은 가게나 회사를 키우는 사업가보다, 내 기술과 이름으로 일을 따내는 전문가·프리랜서 쪽이 잘 맞는 사람이에요. "
+            "{basis} "
+            "직원과 재고를 거느리는 판보다 1인 사업·외주·강의처럼 내 손이 곧 상품인 구조에서 편해요.",
+            "직장에 있다면 결과물에 내 이름이 남는 자리를 고르세요. 쌓인 이름이 나중에 독립할 때의 간판이 됩니다.",
+            "사업을 한다면 사람과 재고를 늘리기 전에, 내 일의 값을 먼저 정하고 그 값에 일을 받는 연습부터 하세요."),
+    "later": ("직장에서 기반을 쌓고 나중에 독립하는 형",
+              "{name}님은 돈이 될 일을 알아보는 눈은 있는데, 그 돈을 혼자 감당할 힘은 아직 가벼운 편이에요. "
+              "명리에서 재물은 많고 나는 약한 '재다신약'이라 부르는 구조로, 큰돈을 걸수록 사업이 {name}님을 끌고 다니게 됩니다. "
+              "사업 감각을 버리라는 뜻이 아니라, 기반과 사람을 먼저 쌓고 독립은 그다음에 하라는 뜻이에요.",
+              "직장에 있다면 지금 자리에서 업계 사람과 거래처를 넓혀 두세요. 나중에 독립할 때 그 사람들이 첫 손님이 됩니다.",
+              "사업을 한다면 빚을 내서 크게 열지 말고, 직장을 다니며 작게 시험해 보는 부업으로 시작하세요."),
+}
+FIT_BASIS = {
+    "siksang_saengjae": "원국에서 재주를 내보이는 별(식상)이 돈의 흐름을 읽는 별(재성)로 이어져, 만든 것이 곧 돈이 되는 구조예요.",
+    "singang_jaeseong": "원국에 돈의 흐름을 읽는 별(재성)이 있고, 그 돈을 혼자 감당할 힘도 넉넉합니다.",
+    "wealth_present": "원국에 돈의 흐름을 읽는 별(재성)이 자리하고 있어, 기회가 보이면 직접 움직이고 싶어지는 편이에요.",
+    "gwanin_sangsaeng": "원국에서 책임과 자리를 뜻하는 별(관성)과 배움·신뢰를 뜻하는 별(인성)이 서로 받쳐 주는 구조예요.",
+    "gwan_or_in_strong": "원국에서 책임과 자리를 뜻하는 별(관성)이나 배움·신뢰를 뜻하는 별(인성)이 돈의 별(재성)보다 크게 자리하고 있어요.",
+    "lean_org": "원국에서 돈을 굴리는 별(재성)보다 조직과 배움 쪽 별(관성·인성)이 조금 더 무게를 가져요.",
+    "siksang_bigeop_no_wealth": "원국에 재주를 내보이는 별(식상)이나 나 자신을 뜻하는 별(비겁)이 강한 대신, 돈을 굴리고 관리하는 별(재성)은 없어요.",
+    "lean_self": "원국에서 돈을 굴리는 별(재성)은 비어 있고, 내 재주와 나 자신 쪽 별(식상·비겁)이 조금 더 무게를 가져요.",
+    "jaeda_sinyak": "",
+}
+FIT_LEAN = "원국에서 한쪽이 아주 뚜렷하지는 않지만, 굳이 고르자면 이쪽에 가까워요."
+FIT_TAIL = "언제 시작하면 좋을지는 뒤의 '이번 10년의 사업'과 '앞으로 5년 사업 흐름'에서 이어서 봐요."
+
+
+def fit_type(counts: dict, strength: str | None) -> tuple[str, str, bool]:
+    """사업 적합도. 위에서부터 처음 맞는 규칙으로 정한다 → (유형, 규칙 이름, 뚜렷한가).
+    강약이 보류(None)면 신강·재다신약 규칙은 건너뛴다(식상생재는 구조가 근거라 '신약'만 아니면 본다)."""
+    c = counts
+    wealth = c.get("direct_wealth", 0) + c.get("indirect_wealth", 0)
+    output = c.get("eating_god", 0) + c.get("hurting_officer", 0)
+    officer = c.get("direct_officer", 0) + c.get("seven_killings", 0)
+    resource = c.get("direct_resource", 0) + c.get("indirect_resource", 0)
+    peers = c.get("peer", 0) + c.get("rob_wealth", 0)
+    if strength == "weak" and wealth >= 2:
+        return "later", "jaeda_sinyak", True              # 재다신약
+    if (strength != "weak" and output >= 1 and wealth >= 1 and output + wealth >= 3
+            and output + wealth > officer + resource):                  # 구조 자체가 근거라 강약 보류여도 본다
+        return "venture", "siksang_saengjae", True        # 식상생재
+    if strength == "strong" and wealth >= 1:
+        return "venture", "singang_jaeseong", True        # 신강에 재성
+    if officer >= 1 and resource >= 1 and officer + resource > wealth + output:
+        return "salary", "gwanin_sangsaeng", True         # 관인상생
+    if wealth == 0 and (output >= 2 or output + peers >= 3):
+        return "pro", "siksang_bigeop_no_wealth", True    # 식상·비겁 위주, 재성 없음
+    if (officer >= 2 or resource >= 2) and officer + resource > wealth + output:
+        return "salary", "gwan_or_in_strong", True
+    if wealth >= 1 and wealth >= max(officer, resource):
+        return "venture", "wealth_present", False
+    if wealth == 0 and output + peers >= officer + resource:
+        return "pro", "lean_self", False
+    return "salary", "lean_org", False
+
+
+# ---------------------------------------------------------------------------
+# 2 나는 어떤 사업가일까 — 원국에서 두드러진 줄기(career_copy.lead_group)
 # ---------------------------------------------------------------------------
 NATURE = {
     "output": ("만들어서 파는 사업가",
@@ -73,7 +147,7 @@ STRENGTH = {
 }
 
 # ---------------------------------------------------------------------------
-# 2 함정 — 조건이 맞는 것부터 셋. (제목, 설명, 대처)
+# 3 함정 — 조건이 맞는 것부터 셋. (제목, 설명, 대처)
 # ---------------------------------------------------------------------------
 TRAPS = {
     "partner": ("동업에서 돈 나누기",
@@ -202,6 +276,7 @@ NATURE_REASON_LABEL = {
 
 def all_sentences() -> list[str]:
     out = [t for pair in NATURE.values() for t in pair] + list(STRENGTH.values())
+    out += [t for quad in FIT.values() for t in quad] + [FIT_LEAN, FIT_TAIL] + [t for t in FIT_BASIS.values() if t]
     out += [t for trip in TRAPS.values() for t in trip]
     out += [KIND_LEAD, INDUSTRY_LEAD, INDUSTRY_TAIL, PARTNER_RISK, PARTNER_HELP, PARTNER_PLAIN] + list(PARTNER_ROLE.values())
     out += list(CAPITAL_BY_CYCLE.values()) + [CAPITAL_RUN, CAPITAL_WEAK] + list(CYCLE.values()) + list(CYCLE_TIER.values())
