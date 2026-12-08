@@ -947,7 +947,7 @@ def compose_month(ledger: CopyLedger, month: int, *, month_god: str | None, year
     if period:
         s, e = period["start"], period["end"]
         nxt = period.get("next_name")   # 12/08 정오님: '12월 7일(대설)'이 날짜 이름처럼 읽혀서 절기를 앞에
-        period_text = (f"{period['name']}({s.month}월 {s.day}일)부터 다음 절기인 {nxt} 전날({e.month}월 {e.day}일)까지의 흐름입니다."
+        period_text = (f"{period['name']}({s.month}월 {s.day}일)부터 다음 달이 시작되는 {nxt} 전날({e.month}월 {e.day}일)까지의 흐름입니다."
                        if nxt else f"{period['name']}({s.month}월 {s.day}일)부터 {e.month}월 {e.day}일까지의 흐름입니다.")
 
     sentences = [*split_sentences(flow_text), *(split_sentences(link) if link else []),

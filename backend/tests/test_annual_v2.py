@@ -329,7 +329,7 @@ class BuilderStructureTests(TestCase):
             r = run_builder(fake_core())
         card = r["content"][r["content"].index('data-report-month="10"'):]
         card = card[:card.index("</article>")]
-        for token in ("한로(10월 8일)부터 다음 절기인 입동 전날", "annual-month-flow", "올해 흐름 속 이번 달", "이달의 초점 · ",
+        for token in ("한로(10월 8일)부터 다음 달이 시작되는 입동 전날", "annual-month-flow", "올해 흐름 속 이번 달", "이달의 초점 · ",
                       "분야별 한 줄", "<strong>할 일</strong>", "<strong>피할 일</strong>"):
             self.assertIn(token, card)
 
