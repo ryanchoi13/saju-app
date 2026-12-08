@@ -191,7 +191,9 @@ html[data-brand] #archiveModalBody .long-reading > .reading-chapter:first-child 
 html[data-brand] #archiveModalBody { background:var(--ui-surface); padding:8px 3px 20px!important; }
 html[data-brand] #archiveModalBody :is(p,li) { font-size:16px!important; line-height:2!important; }
 html[data-brand] #archiveModalBody :is(h3,h4) { font-family:var(--brand-serif)!important; font-size:21px!important; line-height:1.75!important; }
-html[data-brand] #archiveModalBody [style*="background"] { background:var(--ui-soft)!important; border-color:var(--ui-line)!important; }
+/* 12/08 정오님: 풀이 속 강조 칸은 회색 면 대신 왼쪽 인주색 세로줄 */
+html[data-brand] #archiveModalBody :is(div,section,article,details)[style*="background"] { background:transparent!important; border:0!important; border-left:2px solid var(--c-point,#B5341F)!important; border-radius:0!important; padding-left:14px!important; }
+html[data-brand] #archiveModalBody [style*="background"]:not(div,section,article,details) { background:var(--ui-soft)!important; border-color:var(--ui-line)!important; }
 html[data-brand] #archiveModalBody .annual-reader-months button { background:var(--ui-page); border-color:var(--ui-line); color:var(--ui-ink); border-radius:7px; }
 html[data-brand] #archiveModalBody .annual-reader-months button[aria-pressed="true"] { color:#FFF; background:var(--ui-accent); }
 html[data-brand] #archiveDetailModal[data-annual-partitioned="true"] #readingReportContents { background:var(--ui-soft); border-radius:10px; }
