@@ -10,6 +10,9 @@ docs/codi-knowledge/cases/<나라>-<집단>-<스타일>-<시즌>.md 의 카드 �
   올리브·카키는 공식집에서 가라앉은 색이라 바탕으로 센다.
 - 장신구(시계·목걸이·선글라스 등)와 무늬 설명만 있는 칸은 세지 않는다.
 - 결과: python3 scripts/codi_point_color_stats.py  → 표를 출력하고 /tmp/codi_point_stats.json 저장
+- 시험용 빼고 세기: python3 scripts/codi_point_color_stats.py --exclude-test
+  (README "시험용 떼어 두기": 5의 배수 카드는 공식 근거 수에서 뺀다. 2026-12-08 PR #431 리뷰로 추가.
+   옵션 없이 돌리면 예전과 같이 시험용을 포함해 센다 — 앞 기록과 비교할 때 쓴다.)
 """
 import json
 import re
@@ -156,6 +159,9 @@ def pct(a, b):
 
 def main():
     rows = [r for p in sorted(CASES.glob("*.md")) for r in parse_file(p)]
+    if "--exclude-test" in sys.argv[1:]:
+        rows = [r for r in rows if not r["test"]]
+        print("(시험용 카드 뺌 — 근거 수 기준)")
     out = {"rows": len(rows), "groups": []}
     combos = []
     for group in ("f20", "m40"):
