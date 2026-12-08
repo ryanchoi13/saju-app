@@ -30,8 +30,6 @@
     }
     const date=document.getElementById('journalDate');
     if(date)date.textContent=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'short'}).format(new Date());
-    // Do not put decorative placeholders above real results while data loads.
-    document.querySelectorAll('.ad-slot-box').forEach(el=>{if(/광고 영역/.test(el.textContent)&&!el.querySelector('iframe,ins'))el.hidden=true;});
     // Keep the theme after component-injected rules. Semantic clothing/color swatches are never recolored.
     const stylesheet=document.getElementById('dalhaBrandStyles');if(stylesheet)document.head.append(stylesheet);
   }
