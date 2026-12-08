@@ -205,15 +205,20 @@ def main():
                 top = ", ".join(f"{k} {v}" for k, v in list(s["slots"].items())[:4])
                 print(f"- {group} {tag}: {s['n']}착장 · 색 있음 {pct(s['with_color'], s['n'])} · {top}")
     # 상황별(실착, 상황 칸이 있는 것 — 2차 조사부터)
+    # 2026-12-09: 2차 9번(SS 출근)부터 시즌을 나눠 센다. FW 줄의 이름·숫자는 예전과 같다(SS 줄만 새로 붙음).
     print("\n## 한국 실착 상황별(2차 조사 파일 r2-*만 — 1차 카드의 상황 칸은 섞지 않음)")
-    for group in ("f20", "m40"):
-        for tag in ("출근", "주말", "데이트", "나들이"):
-            sel = [r for r in rows if r["country"] == "kr" and r["group"] == group and r["kind"] == "실착" and r["style"].startswith("r2-") and tag in r["situation"]]
-            s = summarize(sel, f"{group}-{tag}-실착")
-            if s:
-                out["situations"][f"{group}-{tag}-실착"] = s
-                top = ", ".join(f"{k} {v}" for k, v in list(s["slots"].items())[:4])
-                print(f"- {group} {tag} 실착: {s['n']}착장 · 색 있음 {pct(s['with_color'], s['n'])} · {top} · 신발 {s['shoe']}")
+    for season in ("fw", "ss"):
+        for group in ("f20", "m40"):
+            for tag in ("출근", "주말", "데이트", "나들이"):
+                sel = [r for r in rows if r["country"] == "kr" and r["group"] == group and r["kind"] == "실착" and r["season"] == season
+                       and r["style"].startswith("r2-") and tag in r["situation"]]
+                key = f"{group}-{tag}-실착" + ("" if season == "fw" else "-ss")
+                s = summarize(sel, key)
+                if s:
+                    out["situations"][key] = s
+                    top = ", ".join(f"{k} {v}" for k, v in list(s["slots"].items())[:4])
+                    label = "" if season == "fw" else " (SS)"
+                    print(f"- {group} {tag} 실착{label}: {s['n']}착장 · 색 있음 {pct(s['with_color'], s['n'])} · {top} · 신발 {s['shoe']}")
     Path("/tmp/codi_point_stats.json").write_text(json.dumps(out, ensure_ascii=False, indent=1))
 
 
