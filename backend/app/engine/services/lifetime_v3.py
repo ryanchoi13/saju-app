@@ -872,7 +872,8 @@ def _now_article(now, info, profile, missing, day_stem: str, seen=None) -> tuple
     ages = f'{now["start_age"]}~{now["end_age"]}세'
     html = (f'<article class="lifetime-sub" data-lifetime-section="current-cycle" data-current-cycle="true" '
             f'data-report-cycle="{now["index"]}" data-cycle-ages="{ages}">'
-            f'<h4>{escape(copy.NOW_HEADING.format(ages=ages, ganji=pillar["ganji"]))}</h4>'
+            f'<h5>{escape(copy.NOW_HEADING.format(ages=ages, ganji=pillar["ganji"]))} · '
+            f'<span class="lifetime-now-tag">{escape(copy.NOW_TAG)}</span></h5>'
             f'<p>{escape(p1)}</p><p>{escape(p2)}</p>' + _why(*why) + '</article>')
     return html, ("fill_again" if repeated else kind)
 

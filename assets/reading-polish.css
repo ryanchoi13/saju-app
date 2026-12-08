@@ -67,6 +67,8 @@ html[data-brand] .reading-view .card.reading-lead { background-image:url('/asset
 .lifetime-now-mark { display:inline-block; margin-left:4px; padding:1px 7px; border-radius:999px; background:var(--c-ink,#1D2129); color:#fff; font-size:11px; }
 .lifetime-v3 h5 { margin:16px 0 6px; font-size:14.5px; color:var(--c-ink,#1D2129); font-weight:800; }
 .lifetime-past { padding-left:12px; border-left:2px solid #E8E2D8; }
+.lifetime-now-tag, :is(#archiveModalBody,.period-reading,#daewoonBox) .lifetime-v3 .lifetime-now-tag { color:var(--c-point,#B5341F)!important; }
+.lifetime-v3 [data-current-cycle="true"] > h5:first-child { margin-top:4px!important; }
 .lifetime-now-lead { font-size:13px; color:#59636D; margin:0 0 6px!important; }
 .lifetime-v3 [data-current-cycle="true"] { background:transparent; border-left:2px solid var(--c-point,#B5341F); border-radius:0; padding:2px 0 8px 14px; }
 /* 풀이 근거: 접지 않고 본문 아래 작은 글씨로(11/02). 보관함의 긴 글 문단 규칙(#archiveModalBody p)보다 우선 */
