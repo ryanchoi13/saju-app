@@ -30,13 +30,15 @@ body { color:var(--ui-ink); }
 :is(#archiveModalBody,.period-reading) :is(div,p,li,span,strong,em,summary) { color:var(--ui-ink)!important; }
 :is(#archiveModalBody,.period-reading) :is(p,li,div,summary) { font-size:1rem!important; line-height:1.9!important; }
 :is(#archiveModalBody,.period-reading) :is(h3,h4,h5,h6) { color:var(--ui-ink)!important; font-size:1.125rem!important; line-height:1.65!important; }
+/* 12/08 정오님: 회색 바탕 상자 대신 왼쪽 인주색 세로줄로 강조(지난 대운 칸의 왼쪽 선과 같은 결). */
 :is(#archiveModalBody,.period-reading) :is(div,section,article,details)[style*="background"] {
-  background:var(--ui-soft)!important; border-color:var(--ui-line)!important;
+  background:transparent!important; border:0!important; border-left:2px solid var(--c-point,#B5341F)!important;
+  border-radius:0!important; padding-left:14px!important;
 }
 :is(#archiveModalBody,.period-reading) [style*="border-left"] { border-left-color:var(--ui-accent)!important; }
 :is(#archiveModalBody,.period-reading) :is(details,section,article) { margin-bottom:16px; }
 :is(#archiveModalBody,.period-reading) summary { padding:8px 0; }
-:is(#archiveModalBody,.period-reading) [data-current-cycle="true"] { border:2px solid var(--ui-accent)!important; }
+:is(#archiveModalBody,.period-reading) [data-current-cycle="true"] { border:0!important; border-left:2px solid var(--c-point,#B5341F)!important; border-radius:0!important; background:transparent!important; }
 #readingReportContents button { background:var(--ui-surface); border-color:var(--ui-line); color:var(--ui-accent); }
 #readingReportMeta { color:var(--ui-muted); }
 
