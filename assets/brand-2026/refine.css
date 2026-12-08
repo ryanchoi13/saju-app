@@ -219,6 +219,11 @@ html[data-brand] body .dh-season-next { margin:6px 0 0; font-size:12px; color:va
 html[data-brand] body #view-today .dh-season.is-today { border-color:var(--ui-ink)!important; }
 
 /* ---- 월별 운세: 달마다 계절 그림 띠 ---- */
+/* 12/08 정오님: 월 그림 위에 그 달을 여는 절기 이름 */
+html[data-brand] body .annual-month-figure { position:relative; margin:0 0 14px; }
+html[data-brand] body .annual-month-figure .annual-month-art { margin:0; }
+html[data-brand] body .annual-month-term { position:absolute; left:12px; top:10px; padding:4px 10px; border-radius:999px;
+  background:rgba(29,33,41,.62); color:#FBF9F4; font-family:var(--font-head,inherit); font-size:14px; font-weight:600; letter-spacing:.04em; }
 html[data-brand] body .annual-month-art { display:block; width:100%; aspect-ratio:16/7; object-fit:cover; border-radius:14px; margin:0 0 14px; background:var(--ui-tint); }
 
 /* =====================================================================

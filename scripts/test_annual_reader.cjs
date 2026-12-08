@@ -91,6 +91,14 @@ const current={report_key:'sinnian',report_title:generated.title,report_content:
     assert.equal(openedOn('2026-12-07T09:00:00+09:00'),'12월');
     assert.equal(openedOn('2027-01-04T09:00:00+09:00'),'12월');
     assert.equal(openedOn('2026-07-15T09:00:00+09:00'),'7월');
+    // 12/08: 그 달을 여는 절기 이름은 월 그림 위에, 기간 줄은 날짜만
+    {
+        evaluate(`Date=class extends __D{constructor(...a){super(...(a.length?a:["2026-12-08T09:00:00+09:00"]))}}`);
+        const box=doc.createElement('div'); box.innerHTML=generated.content;
+        w.setupAnnualReader(box, doc.createElement('div'));
+        assert.equal(box.querySelector('.annual-month-term')?.textContent,'대설 大雪');
+        assert.match(box.querySelector('.annual-selected-month .annual-month-period').textContent,/^12월 7일 ~ 1월 4일$/);
+    }
     evaluate('Date=__D;');
     console.log('PASS: annual reader, 12 months with grade, 5 domains, print, no refresh UI');
     dom.window.close();

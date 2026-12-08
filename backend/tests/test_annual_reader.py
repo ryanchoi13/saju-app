@@ -49,7 +49,7 @@ class AnnualReaderTests(TestCase):
         self.assertIn('data-representative-date="2026-07-01"', r['content'])
         self.assertEqual(r['content'].count('data-period-basis="monthly"'), 1)
         # 절기 기간은 실제 달력 라이브러리로 계산한다(2026년 10월 = 한로~입동 전).
-        self.assertIn('(한로)부터', r['content'])
+        self.assertIn('data-term="한로"', r['content'])
         self.assertEqual(r['content'].count('class="annual-month-period"'), 12)
         sentences = [s for m in months for s in m['reading']['sentences']]
         self.assertEqual(len(sentences), len(set(sentences)))

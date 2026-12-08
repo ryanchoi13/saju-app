@@ -89,6 +89,8 @@ window.setupAnnualReader = function(body, navigation) {
     choices.className = 'annual-reader-months';
     choices.setAttribute('role', 'group');
     choices.setAttribute('aria-label', '월 선택');
+    const TERM_HANJA = {'소한':'小寒','입춘':'立春','경칩':'驚蟄','청명':'淸明','입하':'立夏','망종':'芒種',
+                        '소서':'小暑','입추':'立秋','백로':'白露','한로':'寒露','입동':'立冬','대설':'大雪'};
     const monthBody = document.createElement('div');
     monthBody.className = 'annual-selected-month';
     monthBody.setAttribute('aria-live', 'polite');
@@ -101,11 +103,22 @@ window.setupAnnualReader = function(body, navigation) {
         button.onclick = () => {
             [...choices.children].forEach(el => el.setAttribute('aria-pressed', String(el === button)));
             // 달마다 계절 그림 한 장(장식). 그림이 없으면 풀이만 보인다.
-            const art = document.createElement('img');
-            art.className = 'annual-month-art';
-            art.src = `/assets/season/months/${String(card.dataset.reportMonth).padStart(2, '0')}.webp`;
-            art.alt = ''; art.loading = 'lazy'; art.decoding = 'async';
-            art.onerror = () => art.remove();
+            // 12/08: 그 달을 여는 절기 이름을 그림 위에 얹는다(풀이 문장에는 날짜만).
+            const art = document.createElement('figure');
+            art.className = 'annual-month-figure';
+            const img = document.createElement('img');
+            img.className = 'annual-month-art';
+            img.src = `/assets/season/months/${String(card.dataset.reportMonth).padStart(2, '0')}.webp`;
+            img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+            img.onerror = () => art.remove();
+            art.append(img);
+            const term = card.dataset.term;
+            if (term) {
+                const tag = document.createElement('figcaption');
+                tag.className = 'annual-month-term';
+                tag.textContent = TERM_HANJA[term] ? `${term} ${TERM_HANJA[term]}` : term;
+                art.append(tag);
+            }
             monthBody.replaceChildren(art, card.cloneNode(true));
         };
         choices.append(button);
@@ -122,7 +135,7 @@ window.setupAnnualReader = function(body, navigation) {
     const todayKey = key(year, month, day);
     let selected = cards.findIndex(card => {
         const m = Number(card.dataset.reportMonth);
-        const hit = (card.querySelector('.annual-month-period')?.textContent || '').match(/(\d+)월\s*(\d+)일.*?부터\s*(\d+)월\s*(\d+)일/);
+        const hit = (card.querySelector('.annual-month-period')?.textContent || '').match(/(\d+)월\s*(\d+)일[\s\S]*?(?:부터|~)[\s\S]*?(\d+)월\s*(\d+)일/);
         if (!hit || Number(hit[1]) !== m) return false;
         const endMonth = Number(hit[3]);
         const endYear = endMonth < m ? reportYear + 1 : reportYear;

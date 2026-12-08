@@ -247,9 +247,10 @@ def _render_month_card(month, reading):
     g = reading.get("grade")
     grade = (f'<p class="annual-month-grade" data-grade="{g["key"]}"><span class="annual-month-row"><strong>{annual_voice.MONTH_LABEL_REASON}</strong><span>{escape(g["reason"])}</span></span>'
              f'<span class="annual-month-row"><strong>{annual_voice.MONTH_LABEL_ADVICE}</strong><span>{escape(g["advice"])}</span></span></p>') if g else ""
-    link = (f'<h5>올해와 이어지는 점</h5><p>{escape(reading["link"])}</p>') if reading["link"] else ""
+    link = (f'<h5>올해 흐름 속 이번 달</h5><p>{escape(reading["link"])}</p>') if reading["link"] else ""
     return (
         f'<article data-report-month="{month}" data-flow="{reading["flow"]}" '
+        + (f'data-term="{escape(reading["term"])}" ' if reading.get("term") else "") +
         f'data-grade="{g["key"] if g else ""}" class="annual-month" '
         'style="border-left:4px solid #2D6A4F">'
         f'<h4>{month}월 · {escape(reading["verdict"])}</h4>{period}'
