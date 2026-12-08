@@ -182,7 +182,8 @@ class MonthTests(TestCase):
     def test_period_line(self):
         period = dict(name="한로", start=date(2026, 10, 8), end=date(2026, 11, 6))
         r = month(CopyLedger(1), 10, "indirect_wealth", period=period)
-        self.assertEqual(r["period"], "한로(10월 8일)부터 11월 6일까지의 흐름입니다.")   # 다음 절기 이름이 없을 때
+        self.assertEqual(r["period"], "10월 8일 ~ 11월 6일")
+        self.assertEqual(r["term"], "한로")
         self.assertIsNone(month(CopyLedger(1), 10, "indirect_wealth")["period"])
 
     def test_unknown_month_god_still_gives_a_month(self):
@@ -324,12 +325,12 @@ class BuilderStructureTests(TestCase):
         self.assertEqual(v2.validate_year(r["reading"]), [])
 
     def test_month_card_shows_every_block(self):
-        period = dict(name="한로", start=date(2026, 10, 8), end=date(2026, 11, 6), next_name="입동")
+        period = dict(name="한로", start=date(2026, 10, 8), end=date(2026, 11, 6))
         with patch.object(annual, "_term_period", return_value=period):
             r = run_builder(fake_core())
         card = r["content"][r["content"].index('data-report-month="10"'):]
         card = card[:card.index("</article>")]
-        for token in ("한로(10월 8일)부터 다음 달이 시작되는 입동 전날", "annual-month-flow", "올해 흐름 속 이번 달", "이달의 초점 · ",
+        for token in ('data-term="한로"', "10월 8일 ~ 11월 6일", "annual-month-flow", "올해 흐름 속 이번 달", "이달의 초점 · ",
                       "분야별 한 줄", "<strong>할 일</strong>", "<strong>피할 일</strong>"):
             self.assertIn(token, card)
 

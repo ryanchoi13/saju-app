@@ -944,16 +944,14 @@ def compose_month(ledger: CopyLedger, month: int, *, month_god: str | None, year
     do, avoid = ledger.take(f"m:do:{god}", pairs, offset=month)[1].split("\t")
 
     period_text = None
-    if period:
+    if period:   # 12/08 정오님: 절기 이름은 월 그림 위에 얹고, 문장은 날짜 기간만
         s, e = period["start"], period["end"]
-        nxt = period.get("next_name")   # 12/08 정오님: '12월 7일(대설)'이 날짜 이름처럼 읽혀서 절기를 앞에
-        period_text = (f"{period['name']}({s.month}월 {s.day}일)부터 다음 달이 시작되는 {nxt} 전날({e.month}월 {e.day}일)까지의 흐름입니다."
-                       if nxt else f"{period['name']}({s.month}월 {s.day}일)부터 {e.month}월 {e.day}일까지의 흐름입니다.")
+        period_text = f"{s.month}월 {s.day}일 ~ {e.month}월 {e.day}일"
 
     sentences = [*split_sentences(flow_text), *(split_sentences(link) if link else []),
                  *focus_sentences, *[l["text"] for l in lines]]
     return dict(
-        verdict=grade["label"] if grade else VERDICTS[flow], grade=grade, flow=flow, god=god, period=period_text,
+        verdict=grade["label"] if grade else VERDICTS[flow], grade=grade, flow=flow, god=god, period=period_text, term=(period or {}).get("name"),
         flow_text=flow_text, link=link,
         focus=dict(area=focus_area, label=AREA_LABEL[focus_area], text=" ".join(focus_sentences)),
         lines=lines, do=do, avoid=avoid, sentences=sentences,
