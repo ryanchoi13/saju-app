@@ -27,6 +27,7 @@
     <script src="/assets/session-client.js?v=1"></script>
     <script src="/assets/talisman.js?v=20261117-1"></script>
     <link rel="stylesheet" href="/assets/annual-reading.css?v=20261124-r1">
+    <script src="/assets/ad-slots.js?v=20261208-1" defer></script>
     <script src="/assets/annual-reader.js?v=20261208-term2" defer></script>
     <script src="https://developers.kakao.com/sdk/js/kakao.min.js"></script>
     <script src="/assets/food-thumbnails-v1/catalog.js?v=3" defer></script>
@@ -142,8 +143,6 @@
         .sub-tab-box { display: flex; background: #F1F5F9; border-radius: 12px; padding: 3px; gap: 4px; margin-top: 12px; margin-bottom: 8px; }
         .sub-tab-btn { flex: 1; padding: 8px; font-size: 13px; font-weight: 700; color: var(--c-ink-60,#575B62); border: none; background: transparent; border-radius: 8px; cursor: pointer; }
         .sub-tab-btn.active { background: #0D1527; color: #F6E2A1; box-shadow: 0 1px 3px rgba(0,0,0,0.15); font-weight: 800; }
-
-        .ad-slot-box { background: #F8FAFC; border: 1px dashed #CBD5E1; border-radius: 14px; padding: 12px; text-align: center; color: #94A3B8; font-size: 12px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 64px; }
 
         .tarot-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
         .tarot-wrapper { perspective: 1000px; aspect-ratio: 2/3; cursor: pointer; }
@@ -569,7 +568,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&display=swap" rel="stylesheet">
-    <link id="dalhaBrandStyles" rel="stylesheet" href="/assets/brand-2026/brand.css?v=20261208-line1">
+    <link id="dalhaBrandStyles" rel="stylesheet" href="/assets/brand-2026/brand.css?v=20261208-ad1">
     <link rel="stylesheet" href="/assets/reading-polish.css?v=20261208-line3">
     <link rel="stylesheet" href="/assets/daily-card.css?v=20261115-title">
     <link rel="stylesheet" href="/assets/brand-2026/refine.css?v=20261208-term2">
@@ -821,6 +820,8 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                     </div>
                     <p id="menuCurationFootnote" class="menu-curation-footnote"></p>
                 </section>
+                <!-- 광고 자리 ① (12/08): 꺼 두고 assets/ad-slots.js 에서 켠다 -->
+                <aside class="dalha-ad" data-ad-slot="home-menu" aria-label="광고" hidden><span class="dalha-ad-label">광고</span><div class="dalha-ad-unit" data-ad-note="① 메뉴 카드 아래"></div></aside>
 
                 <!-- 2. 오늘 나에게 행운을 주는 것들 (폰트 크기 16.5px 통일) -->
                 <section id="dhLuckCard" class="card dh-card" aria-labelledby="dhLuckTitle">
@@ -980,9 +981,8 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                     </div>
                 </div>
 
-                <div class="ad-slot-box"><span>📢 광고 영역 (Google AdSense / Kakao AdFit 슬롯 1)</span></div>
-
-                <div class="ad-slot-box" style="margin-top: 6px;"><span>📢 광고 영역 (Google AdSense / Kakao AdFit 슬롯 3)</span></div>
+                <!-- 광고 자리 ② 홈 맨 아래 (옛 점선 상자 두 개를 대신함) -->
+                <aside class="dalha-ad" data-ad-slot="home-bottom" aria-label="광고" hidden><span class="dalha-ad-label">광고</span><div class="dalha-ad-unit" data-ad-note="② 홈 맨 아래"></div></aside>
             </div>
 
             <!-- 탭 2: 나의 사주 — 성향과 현재는 한 편으로, 올해는 별도 상품으로 -->
@@ -1186,6 +1186,8 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                     <button id="btnOpenGunghapModal" class="reading-primary" onclick="openGunghapInputModal()">상대방 정보 입력하기</button>
                     <p id="gunghapPurchaseNote" class="reading-caption">정보를 입력하고 250 복채로 열어요.</p>
                 </section>
+                <!-- 광고 자리 ④ 테마운 목록 끝 -->
+                <aside class="dalha-ad" data-ad-slot="theme-list" aria-label="광고" hidden><span class="dalha-ad-label">광고</span><div class="dalha-ad-unit" data-ad-note="④ 테마운 목록 끝"></div></aside>
             </div>
 
             <!-- 탭 4: 마이페이지 -->
@@ -1222,6 +1224,8 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                         <li><button type="button" class="my-row" onclick="openLegalNotice('이용약관')"><span class="my-row-main"><b>이용약관</b></span><span class="my-row-meta">준비 중</span><i class="my-chevron" aria-hidden="true"></i></button></li>
                     </ul>
                 </section>
+                <!-- 광고 자리 ⑤ 마이페이지 끝 -->
+                <aside class="dalha-ad" data-ad-slot="my-bottom" aria-label="광고" hidden><span class="dalha-ad-label">광고</span><div class="dalha-ad-unit" data-ad-note="⑤ 마이페이지 끝"></div></aside>
             </div>
         </main>
 
@@ -1598,6 +1602,8 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
             <div class="journal-times dc3-times" hidden aria-hidden="true">
                 <span id="timeMorningText">-</span><span id="timeAfternoonText">-</span><span id="timeEveningText">-</span>
             </div>
+            <!-- 광고 자리 ③ 오늘의 운세 자세히 보기 끝 -->
+            <aside class="dalha-ad" data-ad-slot="daily-sheet" aria-label="광고" hidden><span class="dalha-ad-label">광고</span><div class="dalha-ad-unit" data-ad-note="③ 자세히 보기 끝"></div></aside>
         </div>
         <div class="dc3-foot"><button type="button" id="dc3Close" class="dc3-close" onclick="closeDailySheet()">닫기</button></div>
     </section>
