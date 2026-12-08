@@ -136,7 +136,7 @@ def _term_period(target):
         name = TERM_KO.get(prev.getName())
         if not name or not start <= target <= end:
             return None
-        return dict(name=name, start=start, end=end)
+        return dict(name=name, start=start, end=end, next_name=TERM_KO.get(nxt.getName()))
     except Exception:  # 라이브러리 버전 차이 등. 풀이 전체를 막지 않는다.
         logger.warning("절기 기간 계산 실패 target=%s", target, exc_info=True)
         return None
@@ -247,7 +247,7 @@ def _render_month_card(month, reading):
     g = reading.get("grade")
     grade = (f'<p class="annual-month-grade" data-grade="{g["key"]}"><span class="annual-month-row"><strong>{annual_voice.MONTH_LABEL_REASON}</strong><span>{escape(g["reason"])}</span></span>'
              f'<span class="annual-month-row"><strong>{annual_voice.MONTH_LABEL_ADVICE}</strong><span>{escape(g["advice"])}</span></span></p>') if g else ""
-    link = (f'<h5>올해와 이어지는 점</h5><p>{escape(reading["link"])}</p>') if reading["link"] else ""
+    link = (f'<h5>올해 흐름 속 이번 달</h5><p>{escape(reading["link"])}</p>') if reading["link"] else ""
     return (
         f'<article data-report-month="{month}" data-flow="{reading["flow"]}" '
         f'data-grade="{g["key"] if g else ""}" class="annual-month" '

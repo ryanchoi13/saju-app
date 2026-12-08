@@ -122,7 +122,7 @@ window.setupAnnualReader = function(body, navigation) {
     const todayKey = key(year, month, day);
     let selected = cards.findIndex(card => {
         const m = Number(card.dataset.reportMonth);
-        const hit = (card.querySelector('.annual-month-period')?.textContent || '').match(/(\d+)월\s*(\d+)일.*?부터\s*(\d+)월\s*(\d+)일/);
+        const hit = (card.querySelector('.annual-month-period')?.textContent || '').match(/(\d+)월\s*(\d+)일[\s\S]*?부터[\s\S]*?(\d+)월\s*(\d+)일/);
         if (!hit || Number(hit[1]) !== m) return false;
         const endMonth = Number(hit[3]);
         const endYear = endMonth < m ? reportYear + 1 : reportYear;

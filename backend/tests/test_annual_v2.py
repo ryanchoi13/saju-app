@@ -130,14 +130,14 @@ class MonthTests(TestCase):
                         self.assertEqual(v2.validate_month(r), [], (year_god, god, area, flow))
                         self.assertEqual(r["verdict"], v2.VERDICTS[flow])
 
-    def test_month_has_all_blocks_and_focus_is_excluded_from_lines(self):
+    def test_month_has_all_blocks_and_lines_cover_all_five(self):   # 12/08: 초점 분야도 분야별 한 줄에 넣는다
         r = month(CopyLedger(1), 10, "indirect_wealth", area="wealth", flow="join")
         self.assertEqual(len(split_sentences(r["flow_text"])), 3)
         self.assertEqual(len(split_sentences(r["link"])), 2)
         self.assertEqual(r["focus"]["area"], "wealth")
         self.assertEqual(r["focus"]["label"], "재물")
-        self.assertEqual([l["area"] for l in r["lines"]], ["love", "work", "health", "study"])
-        self.assertEqual([l["label"] for l in r["lines"]], ["애정", "일", "건강", "학업"])
+        self.assertEqual([l["area"] for l in r["lines"]], ["wealth", "work", "love", "health", "study"])
+        self.assertEqual([l["label"] for l in r["lines"]], ["재물", "일", "애정", "건강", "학업"])
         self.assertTrue(r["do"] and r["avoid"])
         self.assertGreaterEqual(len(r["sentences"]), 10)
 
@@ -182,7 +182,7 @@ class MonthTests(TestCase):
     def test_period_line(self):
         period = dict(name="한로", start=date(2026, 10, 8), end=date(2026, 11, 6))
         r = month(CopyLedger(1), 10, "indirect_wealth", period=period)
-        self.assertEqual(r["period"], "10월 8일(한로)부터 11월 6일까지의 흐름입니다.")
+        self.assertEqual(r["period"], "한로(10월 8일)부터 11월 6일까지의 흐름입니다.")   # 다음 절기 이름이 없을 때
         self.assertIsNone(month(CopyLedger(1), 10, "indirect_wealth")["period"])
 
     def test_unknown_month_god_still_gives_a_month(self):
@@ -324,12 +324,12 @@ class BuilderStructureTests(TestCase):
         self.assertEqual(v2.validate_year(r["reading"]), [])
 
     def test_month_card_shows_every_block(self):
-        period = dict(name="한로", start=date(2026, 10, 8), end=date(2026, 11, 6))
+        period = dict(name="한로", start=date(2026, 10, 8), end=date(2026, 11, 6), next_name="입동")
         with patch.object(annual, "_term_period", return_value=period):
             r = run_builder(fake_core())
         card = r["content"][r["content"].index('data-report-month="10"'):]
         card = card[:card.index("</article>")]
-        for token in ("(한로)부터", "annual-month-flow", "올해와 이어지는 점", "이달의 초점 · ",
+        for token in ("한로(10월 8일)부터 다음 절기인 입동 전날", "annual-month-flow", "올해 흐름 속 이번 달", "이달의 초점 · ",
                       "분야별 한 줄", "<strong>할 일</strong>", "<strong>피할 일</strong>"):
             self.assertIn(token, card)
 
@@ -374,9 +374,9 @@ class MonthGradeTests(TestCase):
     def test_reason_follows_the_grade_direction(self):
         items = [("day지 육합", 15), ("hour지 충", -8)]
         good = v2.month_grade("좋음", items)
-        self.assertIn("나 자신의 자리(일지)에 힘을 보태는", good["reason"])
+        self.assertIn("나 자신과 가까운 관계에 힘을 보태", good["reason"])   # 12/08: 일지 같은 자리 이름 대신 생활 영역
         caution = v2.month_grade("주의", items)
-        self.assertIn("계획과 마무리의 자리(시지)", caution["reason"])
+        self.assertIn("앞으로의 계획이", caution["reason"])
         self.assertIn("크게 흔들리는", caution["reason"])   # 11/23: '기운(충)' 같은 풀이말 대신 무슨 달인지를 말한다
         self.assertIn(caution["advice"], v2.ADVICE["caution"]["clash"])
         self.assertIn("함께", v2.month_grade("보통", items)["reason"])
@@ -385,7 +385,7 @@ class MonthGradeTests(TestCase):
         labels = ["day지 충", "month지 형", "day지 해파", "삼합", "일간 천간충", "억부 희신", "억부 기신",
                   "결핍 채움", "과다 강화", "12운성 birth", "12운성 death", "천을귀인", "문창", "양인 일진", ""]
         texts = [v2._reason_text(l) for l in labels]
-        texts += [t for pool in v2.ADVICE.values() for opts in pool.values() for t in opts]
+        texts += [x for pool in v2.ADVICE.values() for opts in pool.values() for t in opts for x in split_sentences(t)]
         pattern = re.compile(r"(생깁니다|일어납니다|찾아옵니다|사고가|질병|수술|반드시)")
         for t in texts:
             self.assertLessEqual(len(t), v2.SENTENCE_MAX_MONTH, t)
