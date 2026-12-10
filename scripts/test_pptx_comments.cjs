@@ -14,8 +14,9 @@ const hidden=id=>$(id).classList.contains('hidden');
     assert.deepEqual(titles,['내 정보','계정','약관 및 정책']);
     assert.equal(doc.querySelectorAll('#view-mypage .my-box').length,3);
     for(const box of doc.querySelectorAll('#view-mypage .my-box')) assert.ok(box.querySelectorAll('.my-row').length>=2);
-    const account=[...doc.querySelectorAll('#myAccountHeading ~ .my-rows .my-row')].map(b=>b.textContent.trim());
+    const account=[...doc.querySelectorAll('#myAccountHeading ~ .my-rows .my-row')].filter(b=>!b.closest('li').hidden).map(b=>b.textContent.trim());
     assert.deepEqual(account,['로그아웃','회원 탈퇴']);
+    assert.ok(doc.getElementById('testerResetRow').hidden);   // 12/10 '처음으로 만들기'는 테스트 계정에만 보인다
     assert.equal(doc.querySelector('#view-mypage details'),null);   // 펼침 방식은 없다
 
     // 감명서 보관함은 팝업
