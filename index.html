@@ -575,7 +575,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
     <link href="https://fonts.googleapis.com/css2?family=Song+Myung&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/brand-2026/ilryeok.css?v=20261210-rx1">
     <link rel="stylesheet" href="/assets/brand-2026/splash.css?v=20261121-s5">
-    <link rel="stylesheet" href="/assets/dalha-ui.css?v=20261210-g1">
+    <link rel="stylesheet" href="/assets/dalha-ui.css?v=20261210-g2">
     <script src="/assets/reading-polish.js?v=20261113-hier1" defer></script>
     <script src="/assets/brand-2026/brand-ui.js?v=20261208-ad1" defer></script>
 </head>
@@ -4374,24 +4374,32 @@ function renderScoreBasis(fortune) {
                 title: li.querySelector('strong')?.textContent.trim() || li.textContent.trim(),
             }));
         }
-        // 공통 틀: 잠긴 목차 + 결제 버튼 한 곳 + 안내 한 줄. 테마운·올해운세·궁합·타로가 같이 쓴다.
+        // 공통 틀(12/10 정오님 2차): 흐려진 글 바로 아래에 버튼이 오게 짧게 — 한 줄 안내 + 다음 칸 3개까지 + '외 N개' + 버튼.
+        // 긴 잠금 목록을 먼저 늘어놓고 버튼을 맨 아래 두던 방식은 버튼이 멀어서 뺐다(전체 목차는 들어오기 전 화면에 있다).
         function buildPreviewGate({locked = [], price, soon = false, onBuy, label}) {
             const gate = document.createElement('section');
             gate.className = 'd-gate theme-fade-gate';
             gate.dataset.previewGate = 'true';
+            const head = document.createElement('p');
+            head.className = 'd-gate-head';
+            head.textContent = locked.length ? `이어서 ${locked.length}개 풀이가 더 있어요` : '이어지는 풀이가 더 있어요';
+            gate.append(head);
             if (locked.length) {
-                const head = document.createElement('p');
-                head.className = 'd-gate-head';
-                head.textContent = '이어지는 풀이';
                 const list = document.createElement('ol');
                 list.className = 'd-gate-toc';
-                locked.forEach(({num, title}) => {
+                locked.slice(0, 3).forEach(({num, title}) => {
                     const li = document.createElement('li');
                     const n = document.createElement('span'); n.className = 'd-gate-num'; n.textContent = num;
                     const t = document.createElement('span'); t.className = 'd-gate-title'; t.textContent = title;
                     li.append(n, t); list.append(li);
                 });
-                gate.append(head, list);
+                gate.append(list);
+                if (locked.length > 3) {
+                    const more = document.createElement('p');
+                    more.className = 'd-gate-more';
+                    more.textContent = `외 ${locked.length - 3}개`;
+                    gate.append(more);
+                }
             }
             const cta = document.createElement(soon ? 'span' : 'button');
             if (soon) {
@@ -4405,7 +4413,7 @@ function renderScoreBasis(fortune) {
             }
             const note = document.createElement('p');
             note.className = 'theme-preview-note';
-            note.textContent = soon ? '앞부분은 지금 무료로 읽을 수 있어요.' : '결제하면 잠긴 부분이 바로 열려요. 다시 읽을 때는 추가 결제가 없어요.';
+            note.textContent = soon ? '앞부분은 지금 무료로 읽을 수 있어요.' : '한 번 열면 다시 볼 때는 무료예요.';
             gate.append(cta, note);
             return gate;
         }

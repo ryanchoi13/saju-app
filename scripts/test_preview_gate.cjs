@@ -51,9 +51,12 @@ const FIXTURES = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], '
         assert.equal(free[free.length - 1].classList.contains('d-fade'), !innerFade, `${key}: 마지막 무료 칸 흐림(안쪽 흐림이 있으면 그대로)`);
         free.slice(0, -1).forEach(s => assert.ok(!s.classList.contains('d-fade'), `${key}: 앞 무료 칸은 다 보임`));
         const toc = [...gates[0].querySelectorAll('.d-gate-toc li')];
-        assert.ok(toc.length > 0, `${key}: 잠긴 목차가 보인다`);
+        assert.ok(toc.length > 0 && toc.length <= 3, `${key}: 다음 칸은 3개까지만`);
+        assert.match(gates[0].querySelector('.d-gate-head').textContent, /^이어서 \d+개 풀이가 더 있어요$/);
+        const kids = [...gates[0].children].map(e => e.className);
+        assert.ok(kids.indexOf('d-gate-head') < kids.findIndex(c => c.includes('d-gate-cta')), `${key}: 안내 다음 버튼`);
         assert.ok(toc.every(li => li.querySelector('.d-gate-num').textContent && li.querySelector('.d-gate-title').textContent), `${key}: 번호·제목`);
-        if (!process.argv[2] && key === 'career') assert.deepEqual(toc.map(li => li.textContent), ['03셋', '04넷']);
+        if (!process.argv[2] && key === 'career') { assert.deepEqual(toc.map(li => li.textContent), ['03셋', '04넷']); assert.equal(gates[0].querySelector('.d-gate-more'), null); }
         if (!process.argv[2] && key === 'study') assert.equal(toc[0].querySelector('.d-gate-num').textContent, '03');   // 들어오기 전 목차에서 무료 칸 다음부터
     }
     // 곧 열려요 상태: 버튼 대신 안내 글

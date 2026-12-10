@@ -1,28 +1,29 @@
-/* 달하 공통 틀 (12/10 정오님 승인 — 정보 구조 A안·공통 틀 2단계)
-   ① 미리보기 흐림  ② 잠긴 목차 + 버튼 한 곳(.d-gate)  ③ 읽기 화면 아래 고정 버튼(.d-sticky-cta)
-   상자·색칠 없이: 선·글자 위계로만 구분. 강조 색은 인주(--c-point) 하나. 이모지 아이콘 쓰지 않음. */
+/* 달하 공통 틀 (12/10 정오님 승인 — 정보 구조 A안·공통 틀 2단계, 12/10 2차: 버튼을 흐린 글 바로 아래로)
+   ① 미리보기 흐림  ② 짧은 잠금 안내 + 버튼(.d-gate)  ③ 읽기 화면 아래 고정 버튼(.d-sticky-cta)
+   상자·색칠 없이 선·글자 위계로만. 강조 색은 인주(--c-point) 하나. 이모지 아이콘 없음. */
 
-/* ① 마지막 무료 칸 끝을 흐린다(앞 몇 줄만 보임) */
+/* ① 마지막 무료 칸 끝을 흐린다 */
 html body .theme-preview section.d-fade {
   max-height: 15.5em; overflow: hidden; position: relative; pointer-events: none; user-select: none;
-  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 98%);
-          mask-image: linear-gradient(to bottom, #000 45%, transparent 98%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent 100%);
+          mask-image: linear-gradient(to bottom, #000 40%, transparent 100%);
 }
 
-/* ② 잠긴 목차 + 버튼 한 곳 */
+/* ② 흐린 글 바로 아래: 한 줄 안내 → 다음 칸 3개 → 외 N개 → 버튼 → 작은 안내 */
 html body .d-gate {
-  display: flex; flex-direction: column; align-items: stretch; gap: 10px;
-  margin: 4px 0 24px; padding: 18px 0 0; border-top: 1px solid var(--c-line, #D9D5CB); text-align: left;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  margin: -6px 0 28px; padding: 4px 0 0; text-align: center;
 }
-html body .d-gate .d-gate-head { margin: 0; font-size: 13px; font-weight: 700; color: var(--c-ink-60, #575B62); letter-spacing: -0.01em; }
-html body .d-gate .d-gate-toc { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 7px; }
-html body .d-gate .d-gate-toc li { display: grid; grid-template-columns: 2.2em 1fr; align-items: baseline; color: var(--c-ink-60, #575B62); font-size: 15px; line-height: 1.5; }
-html body .d-gate .d-gate-num { font-size: 13px; font-weight: 600; color: var(--c-point, #B5341F); font-variant-numeric: tabular-nums; }
+html body .d-gate .d-gate-head { margin: 0 0 2px; font-size: 16px; font-weight: 700; color: var(--c-ink, #1D2129); letter-spacing: -0.02em; }
+html body .d-gate .d-gate-toc { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+html body .d-gate .d-gate-toc li { display: flex; justify-content: center; gap: 6px; align-items: baseline; color: var(--c-ink-60, #575B62); font-size: 14px; line-height: 1.5; }
+html body .d-gate .d-gate-num { font-size: 12px; font-weight: 600; color: var(--c-point, #B5341F); font-variant-numeric: tabular-nums; }
 html body .d-gate .d-gate-title { word-break: keep-all; }
-html body .d-gate .d-gate-cta { width: 100%; }
-html body .d-gate .theme-preview-note { text-align: center; }
+html body .d-gate .d-gate-more { margin: 0; font-size: 13px; color: var(--c-ink-40, #8A8D92); }
+html body .d-gate .d-gate-cta { width: 100%; margin-top: 8px; }
+html body .d-gate .theme-preview-note { margin: 0; text-align: center; }
 
-/* ③ 읽기 화면에서 버튼이 아직 아래에 있으면 같은 버튼을 바닥에 고정 */
+/* ③ 버튼이 아직 아래에 있으면 같은 버튼을 바닥에 고정 */
 html body .d-sticky-cta {
   position: sticky; bottom: 0; z-index: 3; margin: 0 -20px; padding: 10px 20px calc(10px + env(safe-area-inset-bottom, 0px));
   background: linear-gradient(to bottom, rgba(253,252,249,0), var(--c-paper, #FDFCF9) 30%);
