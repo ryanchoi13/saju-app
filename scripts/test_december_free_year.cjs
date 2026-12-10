@@ -25,6 +25,10 @@ const FREE = {status:'free', report_key:'sinnian', report_year:2026, report_titl
     assert.ok(calls.some(u => u.includes('/api/reports/annual-free')));
     assert.ok(!doc.getElementById('archiveDetailModal').classList.contains('hidden'));
     assert.match(doc.getElementById('archiveModalBody').textContent, /총운/);
+    const next = doc.querySelector('#archiveModalBody .free-year-next .d-gate-cta');
+    assert.ok(next, '무료 풀이 끝에 다음 해 버튼');
+    assert.equal(next.querySelector('.d-cta-label').textContent, '2027년 운세 보기');
+    assert.equal(next.querySelector('.d-cta-price').textContent, '300 복채');
     w.dismissReadingReport();
     // 올해 것을 이미 산 사람: 무료 버튼 대신 원래 '풀이 보기'
     w.eval(`serverUnlockedReports=[{report_key:'sinnian', report_year:2026, report_title:'2026', report_content:'<p>산 풀이</p>', created_at:'2026.02.01'}]; refreshReportEntrypoints();`);
