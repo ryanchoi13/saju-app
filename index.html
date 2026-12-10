@@ -1112,6 +1112,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                             <div id="annualMonthReading" class="period-reading" aria-live="polite"></div>
                         </div>
                         <button id="btnSinnian" class="reading-primary" onclick="handleUnlockReportOnServer('sinnian', 300)">300 복채로 올해운세 읽기</button>
+                        <button id="btnSinnianFreeYear" type="button" class="reading-secondary hidden" onclick="openFreeYearReading()">올해 운세 무료로 보기</button>
                     </div>
                 </section>
             </div>
@@ -4159,7 +4160,15 @@ function renderScoreBasis(fortune) {
                 if (key === 'sinnian') {
                     // 12월: 올해 풀이를 읽는 사람에게도 다음 해 풀이 결제 버튼을 아래에 함께 보여 준다.
                     const ownsSaleYear = ownedAnnualIndex('sale') >= 0;
-                    button.textContent = nextYearOnSale ? `300 ${COIN_UNIT}로 ${saleYear}년 운세 읽기` : `300 ${COIN_UNIT}로 올해운세 읽기`;
+                    button.textContent = nextYearOnSale ? `300 ${COIN_UNIT}로 ${saleYear}년 운세 보기` : `300 ${COIN_UNIT}로 올해운세 읽기`;
+                    // 12/10 정오님: 12월에는 끝나 가는 올해 풀이(총운·월별 전부)를 무료로. 올해 것을 이미 산 사람은 원래 '풀이 보기'로 연다.
+                    const freeBtn = document.getElementById('btnSinnianFreeYear');
+                    if (freeBtn) {
+                        const thisYear = koreaYearMonth().year;
+                        const ownsThisYear = serverUnlockedReports.some(r => r.report_key === 'sinnian' && Number(r.report_year) === thisYear);
+                        freeBtn.textContent = `${thisYear}년 운세 무료로 보기`;
+                        freeBtn.classList.toggle('hidden', !nextYearOnSale || ownsThisYear);
+                    }
                     button.classList.toggle('hidden', ownsSaleYear);
                     button.classList.toggle('reading-primary', index < 0);
                     button.classList.toggle('reading-secondary', index >= 0 && !ownsSaleYear);
@@ -4500,8 +4509,25 @@ function renderScoreBasis(fortune) {
             });
         }
 
-        function openReadingReport(index) {
-            const owned = serverUnlockedReports[index];
+        // 12/10: 12월에 끝나 가는 올해 풀이를 무료로 연다(보관함에 저장하지 않음, 서버가 그때그때 만든다)
+        async function openFreeYearReading() {
+            if (!currentUserId) return;
+            const btn = document.getElementById('btnSinnianFreeYear');
+            if (btn) { btn.disabled = true; btn.setAttribute('aria-busy', 'true'); }
+            try {
+                const res = await fetch('/api/reports/annual-free', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({user_id: currentUserId})});
+                const data = await res.json();
+                if (!res.ok) { alert(data.detail || '풀이를 불러오지 못했어요. 다시 시도해 주세요.'); return; }
+                openReadingReport(-1, data);
+            } catch (_) {
+                alert('연결이 원활하지 않아요. 다시 시도해 주세요.');
+            } finally {
+                if (btn) { btn.disabled = false; btn.setAttribute('aria-busy', 'false'); }
+            }
+        }
+        function openReadingReport(index, freeItem = null) {
+            // freeItem: 사지 않고 무료로 보는 풀이(12월의 끝나 가는 올해운세). 보관함 순번이 없어 index 는 -1.
+            const owned = freeItem || serverUnlockedReports[index];
             if (!owned) return;
             const item = owned;
             const modal = document.getElementById('archiveDetailModal');
@@ -4512,7 +4538,7 @@ function renderScoreBasis(fortune) {
                 readingReturnState = {scrollY:window.scrollY, focus:document.activeElement, overflow:document.body.style.overflow, url:location.href};
                 history.pushState({dalhaReader:true}, '', '#report');
             }
-            readingReportIndex = index;
+            readingReportIndex = freeItem ? -1 : index;
             // 11/15: 화면 제목에서 '○○님 정통 명리' 머리말은 뺀다(예: '평생운세 · 성향과 흐름'). 저장된 원래 제목은 그대로 둔다.
             const shortTitle = String(item.report_title || '').replace(/^\S+님\s*정통\s*명리\s*/, '').trim() || item.report_title;
             document.getElementById('archiveModalTitle').textContent = shortTitle;

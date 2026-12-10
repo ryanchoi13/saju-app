@@ -199,3 +199,23 @@ class AgeTests(TestCase):
             for age in (85, 92, 99):
                 with self.subTest(key=key, age=age):
                     self.assertNotRegex(text_of(self.read(key, self.year(age))), r'다음 10년\((9[1-9]|1\d\d)세부터')
+
+
+class DecemberFreeYearTests(AnnualEditionTests):
+    """12/10 정오님: 12월에는 다음 해만 팔고, 끝나 가는 올해 풀이(총운·월별 전부)는 무료로(저장·차감 없음)."""
+
+    def test_december_gives_this_year_free_and_does_not_store_it(self):
+        self.save(); self.on(2026, 12, 10)
+        before = main.wallet_store.load(USER)
+        data = main.annual_free_year(main.AnnualFreeRequest(user_id=USER))
+        self.assertEqual((data['status'], data['report_year']), ('free', 2026))
+        self.assertIn('2026', data['report_title'])
+        self.assertIn('data-report-month', data['report_content'])          # 월별까지 다
+        after = main.wallet_store.load(USER)
+        self.assertEqual((after['balance'], len(after['reports'])), (before['balance'], len(before['reports'])))
+
+    def test_not_december_is_refused(self):
+        self.save(); self.on(2027, 3, 2)
+        with self.assertRaises(HTTPException) as caught:
+            main.annual_free_year(main.AnnualFreeRequest(user_id=USER))
+        self.assertEqual(caught.exception.status_code, 422)
