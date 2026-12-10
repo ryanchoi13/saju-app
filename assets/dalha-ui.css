@@ -69,3 +69,7 @@ html body .d-sticky-cta .d-gate-cta { margin: 0; }
 /* 12/10 3차: 미리보기는 첫 칸의 3분의 2쯤까지만(높이는 JS 가 재서 넣고, 못 재면 이 값) */
 html body .theme-preview section.d-crop { max-height: 18em; }
 html body .lifetime-preview .d-gate { margin-top: 0; }
+
+/* 12/10: 테마운은 누르면 바로 미리보기 — 맨 위에 그 풀이 한 줄 소개 */
+html body .theme-preview-page .theme-preview-lead { margin: 2px 0 18px; font-size: 15px; line-height: 1.65; color: var(--c-ink-60, #575B62); word-break: keep-all; }
+html body #archiveModalBody .theme-intro-loading { margin: 24px 0; text-align: center; }
