@@ -2456,9 +2456,16 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                     method: 'POST', headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify({user_id: currentUserId, confirm: true})
                 });
-                if (!response.ok) throw new Error('withdraw failed');
-            } catch (_) {
-                setWithdrawError(cancelling ? '탈퇴 취소를 완료하지 못했어요. 잠시 후 다시 시도해 주세요.' : resetting ? '처음으로 만들지 못했어요. 잠시 후 다시 시도해 주세요.' : '탈퇴 신청을 완료하지 못했어요. 잠시 후 다시 시도해 주세요.');
+                if (!response.ok) {
+                    // 12/10 '처음으로 만들기'는 서버가 준 단계·오류 종류를 그대로 보여 준다(원인 확인용, 테스트 계정 전용)
+                    let detail = '';
+                    if (resetting) { try { detail = String((await response.json()).detail || ''); } catch (_) {} }
+                    throw new Error(detail ? `${detail} [${response.status}]` : `[${response.status}]`);
+                }
+            } catch (error) {
+                setWithdrawError(cancelling ? '탈퇴 취소를 완료하지 못했어요. 잠시 후 다시 시도해 주세요.'
+                    : resetting ? (String(error?.message || '').includes('처음으로') ? error.message : `처음으로 만들지 못했어요. 잠시 후 다시 시도해 주세요. ${error?.message?.startsWith('[') ? error.message : ''}`.trim())
+                    : '탈퇴 신청을 완료하지 못했어요. 잠시 후 다시 시도해 주세요.');
                 confirm.disabled = false;
                 return;
             }

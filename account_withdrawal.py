@@ -79,8 +79,41 @@ def _ensure_stores():
     production_store.initialize()
 
 
-def purge_account(user_id, now=None):
+# 지워야 끝나는 표(이게 안 지워지면 계정이 남는다). 나머지는 지우다 실패해도 건너뛰고 기록만 남긴다.
+_CRITICAL = ('account_profiles', 'account_assets', 'users')
+
+
+def _try(conn, pg, label, sql, params, skipped):
+    """한 문장씩 지운다. Postgres 는 SAVEPOINT 로 묶어, 한 표가 실패해도 나머지 삭제가 이어지게 한다.
+
+    실서버 표는 예전 버전이 만든 모양일 수 있어(CREATE TABLE IF NOT EXISTS 는 열을 고치지 않음) 표 하나의 실패가
+    탈퇴 삭제 전체를 막지 않게 한다. 꼭 지워야 하는 표(_CRITICAL)가 실패하면 그대로 올려 보내 전체를 되돌린다.
+    """
+    if pg:
+        _execute(conn, pg, 'SAVEPOINT dalha_purge')
+    try:
+        _execute(conn, pg, sql, params)
+    except Exception as exc:
+        if pg:
+            _execute(conn, pg, 'ROLLBACK TO SAVEPOINT dalha_purge')
+        if label in _CRITICAL:
+            raise PurgeError(label, type(exc).__name__) from None
+        skipped.append(f'{label}:{type(exc).__name__}')
+        _LOG.warning('purge skipped %s (%s)', label, type(exc).__name__)
+        return
+    if pg:
+        _execute(conn, pg, 'RELEASE SAVEPOINT dalha_purge')
+
+
+class PurgeError(ValueError):   # _connection 이 ValueError 는 되돌린 뒤 그대로 올려 보낸다
+    def __init__(self, stage, kind):
+        super().__init__(f'{stage}:{kind}')
+        self.stage, self.kind = stage, kind
+
+
+def purge_account(user_id, now=None, skipped=None):
     """Delete every row of one account. Returns False if the request was cancelled meanwhile."""
+    skipped = skipped if skipped is not None else []
     _ensure_stores()
     initialize()
     now = int(now if now is not None else time.time())
@@ -93,12 +126,12 @@ def purge_account(user_id, now=None):
             return False
         for table in ('account_profiles', 'account_assets', 'menu_recommendation_days',
                       'meal_set_days_v2', 'tarot_days', 'outfit_days_v1'):
-            _execute(conn, pg, f'DELETE FROM {table} WHERE owner_key=%s', (key,))
-        _execute(conn, pg, 'DELETE FROM account_sessions WHERE user_id=%s', (user_id,))
+            _try(conn, pg, table, f'DELETE FROM {table} WHERE owner_key=%s', (key,), skipped)
+        _try(conn, pg, 'account_sessions', 'DELETE FROM account_sessions WHERE user_id=%s', (user_id,), skipped)
         kakao_id = user_id[5:]
-        _execute(conn, pg, 'DELETE FROM wardrobe_items WHERE user_id IN (SELECT id FROM users WHERE kakao_id=%s)',
-                 (kakao_id,))
-        _execute(conn, pg, 'DELETE FROM users WHERE kakao_id=%s', (kakao_id,))
+        _try(conn, pg, 'wardrobe_items',
+             'DELETE FROM wardrobe_items WHERE user_id IN (SELECT id FROM users WHERE kakao_id=%s)', (kakao_id,), skipped)
+        _try(conn, pg, 'users', 'DELETE FROM users WHERE kakao_id=%s', (kakao_id,), skipped)
         _execute(conn, pg, '''INSERT INTO withdrawn_accounts(owner_key,withdrawn_at) VALUES(%s,%s)
             ON CONFLICT(owner_key) DO UPDATE SET withdrawn_at=excluded.withdrawn_at''', (key, now))
     _purge_meal_feedback(user_id)
@@ -116,10 +149,11 @@ def reset_now(user_id, now=None):
     with _connection() as (conn, pg):
         _execute(conn, pg, '''INSERT INTO account_withdrawals(owner_key,user_id,requested_at) VALUES(%s,%s,%s)
             ON CONFLICT(owner_key) DO UPDATE SET requested_at=excluded.requested_at''', (key, user_id, 0))
-    purge_account(user_id, now)
+    skipped = []
+    purge_account(user_id, now, skipped)
     with _connection() as (conn, pg):
         _execute(conn, pg, 'DELETE FROM withdrawn_accounts WHERE owner_key=%s', (key,))
-    return True
+    return skipped
 
 
 def _purge_meal_feedback(user_id):
