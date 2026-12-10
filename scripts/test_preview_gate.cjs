@@ -44,7 +44,9 @@ const FIXTURES = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], '
         assert.equal(gates.length, 1, `${key}: 버튼 묶음은 한 곳`);
         assert.equal(wrap.querySelectorAll('[data-paywall-cta],[data-paywall="locked"],hr[data-paywall-boundary]').length, 0, `${key}: 서버 잠금 상자·링크·경계선 제거`);
         assert.equal(wrap.querySelectorAll('.d-gate-cta').length, 1, `${key}: 결제 버튼 하나`);
-        assert.match(wrap.querySelector('.d-gate-cta').textContent, /^220 .+으로 전체 보기$/);
+        assert.equal(wrap.querySelector('.d-gate-cta .d-cta-label').textContent, '전체 풀이 열기');
+        assert.match(wrap.querySelector('.d-gate-cta .d-cta-price').textContent, /^220 /);
+        assert.equal(wrap.querySelector('.d-gate-seal').getAttribute('aria-hidden'), 'true');
         assert.ok(!wrap.textContent.includes('🔒'), `${key}: 자물쇠 이모지 없음`);
         assert.equal(free[free.length - 1].nextElementSibling, gates[0], `${key}: 버튼은 마지막 무료 칸 바로 아래`);
         const innerFade = free[free.length - 1].querySelector('[data-paywall-fade]');
@@ -53,7 +55,7 @@ const FIXTURES = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], '
         const toc = [...gates[0].querySelectorAll('.d-gate-toc li')];
         assert.ok(toc.length > 0 && toc.length <= 3, `${key}: 다음 칸은 3개까지만`);
         assert.match(gates[0].querySelector('.d-gate-head').textContent, /^이어서 \d+개 풀이가 더 있어요$/);
-        const kids = [...gates[0].children].map(e => e.className);
+        const kids = [...gates[0].querySelector('.d-gate-sheet').children].map(e => e.className);
         assert.ok(kids.indexOf('d-gate-head') < kids.findIndex(c => c.includes('d-gate-cta')), `${key}: 안내 다음 버튼`);
         assert.ok(toc.every(li => li.querySelector('.d-gate-num').textContent && li.querySelector('.d-gate-title').textContent), `${key}: 번호·제목`);
         if (!process.argv[2] && key === 'career') { assert.deepEqual(toc.map(li => li.textContent), ['03셋', '04넷']); assert.equal(gates[0].querySelector('.d-gate-more'), null); }

@@ -575,7 +575,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
     <link href="https://fonts.googleapis.com/css2?family=Song+Myung&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/brand-2026/ilryeok.css?v=20261210-rx1">
     <link rel="stylesheet" href="/assets/brand-2026/splash.css?v=20261121-s5">
-    <link rel="stylesheet" href="/assets/dalha-ui.css?v=20261210-g2">
+    <link rel="stylesheet" href="/assets/dalha-ui.css?v=20261210-g3">
     <script src="/assets/reading-polish.js?v=20261113-hier1" defer></script>
     <script src="/assets/brand-2026/brand-ui.js?v=20261208-ad1" defer></script>
 </head>
@@ -4374,47 +4374,37 @@ function renderScoreBasis(fortune) {
                 title: li.querySelector('strong')?.textContent.trim() || li.textContent.trim(),
             }));
         }
-        // 공통 틀(12/10 정오님 2차): 흐려진 글 바로 아래에 버튼이 오게 짧게 — 한 줄 안내 + 다음 칸 3개까지 + '외 N개' + 버튼.
-        // 긴 잠금 목록을 먼저 늘어놓고 버튼을 맨 아래 두던 방식은 버튼이 멀어서 뺐다(전체 목차는 들어오기 전 화면에 있다).
+        // 공통 틀(12/10 정오님 3차 — 디자인까지): 무료 글은 일력의 '뜯는 선'에서 끝나고, 그 아래는 아직 뜯지 않은 한 장.
+        // 그 장에 인주로 '封'(봉할 봉) 도장을 찍어 잠긴 것을 보여 준다. 한 줄 안내 → 다음 칸 3개 → 외 N개 → 버튼(가격은 오른쪽).
         function buildPreviewGate({locked = [], price, soon = false, onBuy, label}) {
-            const gate = document.createElement('section');
-            gate.className = 'd-gate theme-fade-gate';
+            const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+            const gate = el('section', 'd-gate theme-fade-gate');
             gate.dataset.previewGate = 'true';
-            const head = document.createElement('p');
-            head.className = 'd-gate-head';
-            head.textContent = locked.length ? `이어서 ${locked.length}개 풀이가 더 있어요` : '이어지는 풀이가 더 있어요';
-            gate.append(head);
+            const perf = el('div', 'd-gate-perf'); perf.setAttribute('aria-hidden', 'true');
+            const sheet = el('div', 'd-gate-sheet');
+            const seal = el('span', 'd-gate-seal', '封'); seal.setAttribute('aria-hidden', 'true');
+            sheet.append(seal, el('p', 'd-gate-head', locked.length ? `이어서 ${locked.length}개 풀이가 더 있어요` : '이어지는 풀이가 더 있어요'));
             if (locked.length) {
-                const list = document.createElement('ol');
-                list.className = 'd-gate-toc';
+                const list = el('ol', 'd-gate-toc');
                 locked.slice(0, 3).forEach(({num, title}) => {
-                    const li = document.createElement('li');
-                    const n = document.createElement('span'); n.className = 'd-gate-num'; n.textContent = num;
-                    const t = document.createElement('span'); t.className = 'd-gate-title'; t.textContent = title;
-                    li.append(n, t); list.append(li);
+                    const li = el('li');
+                    li.append(el('span', 'd-gate-num', num), el('span', 'd-gate-title', title));
+                    list.append(li);
                 });
-                gate.append(list);
-                if (locked.length > 3) {
-                    const more = document.createElement('p');
-                    more.className = 'd-gate-more';
-                    more.textContent = `외 ${locked.length - 3}개`;
-                    gate.append(more);
-                }
+                sheet.append(list);
+                if (locked.length > 3) sheet.append(el('p', 'd-gate-more', `외 ${locked.length - 3}개`));
             }
-            const cta = document.createElement(soon ? 'span' : 'button');
             if (soon) {
-                cta.className = 'lock-soon';
-                cta.textContent = '전체 풀이는 곧 열려요';
+                sheet.append(el('span', 'lock-soon', '전체 풀이는 곧 열려요'));
             } else {
+                const cta = el('button', 'reading-primary theme-unlock-cta d-gate-cta');
                 cta.type = 'button';
-                cta.className = 'reading-primary theme-unlock-cta d-gate-cta';
-                cta.textContent = label || `${price} ${COIN_UNIT}으로 전체 보기`;
+                cta.append(el('span', 'd-cta-label', label || '전체 풀이 열기'), el('span', 'd-cta-price', `${price} ${COIN_UNIT}`));
                 cta.onclick = onBuy;
+                sheet.append(cta);
             }
-            const note = document.createElement('p');
-            note.className = 'theme-preview-note';
-            note.textContent = soon ? '앞부분은 지금 무료로 읽을 수 있어요.' : '한 번 열면 다시 볼 때는 무료예요.';
-            gate.append(cta, note);
+            sheet.append(el('p', 'theme-preview-note', soon ? '앞부분은 지금 무료로 읽을 수 있어요.' : '한 번 열면 다시 볼 때는 무료예요.'));
+            gate.append(perf, sheet);
             return gate;
         }
         // 읽기 화면에서 버튼이 화면 밖에 있으면 아래에 같은 버튼을 고정해 보여 준다.
@@ -4428,7 +4418,8 @@ function renderScoreBasis(fortune) {
             bar.className = 'd-sticky-cta';
             bar.hidden = true;
             const btn = document.createElement('button');
-            btn.type = 'button'; btn.className = 'reading-primary'; btn.textContent = source.textContent;
+            btn.type = 'button'; btn.className = 'reading-primary d-gate-cta';
+            btn.append(...[...source.childNodes].map(n => n.cloneNode(true)));
             btn.onclick = () => source.click();
             bar.append(btn);
             scroller.append(bar);
