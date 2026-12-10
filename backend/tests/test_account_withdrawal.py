@@ -202,6 +202,9 @@ class PurgeRobustnessTests(TestCase):
                                       'DALHA_WARDROBE_DB': self.tmp.name + '/p.sqlite',
                                       'DALHA_MENU_HISTORY_DB': self.tmp.name + '/m.sqlite'})
         ctx.start(); self.addCleanup(ctx.stop)
+        # 식단 기록 DB 연결은 전역이라, 임시 폴더를 가리킨 채 남으면 뒤 테스트가 '읽기 전용 DB' 오류를 낸다.
+        saved_db, meal_history._DB = meal_history._DB, None
+        self.addCleanup(WithdrawalTests._restore_meal_db, saved_db)
 
     def test_broken_optional_table_is_skipped_and_reported(self):
         from wardrobe_store import _connection, _execute
@@ -225,3 +228,36 @@ class PurgeRobustnessTests(TestCase):
             with self.assertRaises(account_withdrawal.PurgeError) as caught:
                 account_withdrawal.reset_now('user_qa-broken')
         self.assertEqual(caught.exception.stage, 'account_assets')
+
+
+class LifetimePaidPreviewTests(WithdrawalTests):
+    """12/10 정오님: 평생운세 450 복채. 안 산 사람은 원국표 + 1번 칸만 받고, 2번부터는 제목만 받는다."""
+
+    def _preview(self):
+        return self.client.post('/api/reports/preview', json={'user_id': 'user_qa-leaver', 'report_key': 'daewoon'})
+
+    def test_preview_holds_only_first_section_and_price(self):
+        from datetime import date as _d, time as _t
+        from app.engine.core.models import BirthInput
+        from app.engine.orchestrator import calculate_myeongri_core
+        from app.engine.services import lifetime
+        core = calculate_myeongri_core(BirthInput(name='가상사용자', gender='female', birth_date=_d(1992, 9, 21),
+                                                  birth_time=None, time_unknown=True), target_date=_d(2026, 12, 10))
+        full = lifetime.build_lifetime_overall_report(core, '가상사용자')
+        self.login(); self.register()
+        with patch.object(main, 'generate_detailed_report', return_value=full):
+            r = self._preview()
+            self.assertEqual(r.status_code, 200, r.text)
+            data = r.json()
+            self.assertEqual((data['status'], data['price_coins']), ('preview', 450))
+            self.assertIn('data-lifetime-section="map" data-paywall="free"', data['content'])
+            for hidden in ('data-lifetime-section="core"', 'data-lifetime-section="flow"', 'data-lifetime-section="closing"'):
+                self.assertNotIn(hidden, data['content'])      # 2번부터 본문은 보내지 않는다
+            self.assertEqual(data['content'].count('class="locked-num"'), 5)
+            body = {'user_id': 'user_qa-leaver', 'report_key': 'daewoon', 'cost': 0}
+            self.assertEqual(self.client.post('/api/reports/unlock', json=body).status_code, 200)
+            self.assertEqual(wallet_store.load('user_qa-leaver')['balance'], 550)   # 450 차감
+            self.assertEqual(self._preview().json()['status'], 'owned')
+
+    def test_unknown_shape_sends_no_body(self):
+        self.assertEqual(main._lifetime_preview('<div>예전 모양</div>'), '')

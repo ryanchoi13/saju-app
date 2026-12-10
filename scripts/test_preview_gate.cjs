@@ -48,24 +48,37 @@ const FIXTURES = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], '
         assert.match(wrap.querySelector('.d-gate-cta .d-cta-price').textContent, /^220 /);
         assert.equal(wrap.querySelector('.d-gate-seal').getAttribute('aria-hidden'), 'true');
         assert.ok(!wrap.textContent.includes('🔒'), `${key}: 자물쇠 이모지 없음`);
-        assert.equal(free[free.length - 1].nextElementSibling, gates[0], `${key}: 버튼은 마지막 무료 칸 바로 아래`);
-        const innerFade = free[free.length - 1].querySelector('[data-paywall-fade]');
-        assert.equal(free[free.length - 1].classList.contains('d-fade'), !innerFade, `${key}: 마지막 무료 칸 흐림(안쪽 흐림이 있으면 그대로)`);
-        free.slice(0, -1).forEach(s => assert.ok(!s.classList.contains('d-fade'), `${key}: 앞 무료 칸은 다 보임`));
+        assert.equal(free.length, 1, `${key}: 미리보기는 첫 칸 하나만`);
+        assert.equal(free[0].nextElementSibling, gates[0], `${key}: 버튼 묶음은 첫 칸 바로 아래`);
+        assert.ok(free[0].classList.contains('d-fade') && free[0].classList.contains('d-crop'), `${key}: 첫 칸은 3분의 2쯤에서 흐림`);
+        assert.equal(wrap.querySelectorAll('[data-paywall-fade]').length, 0, `${key}: 다른 흐림 장치 없음`);
         const toc = [...gates[0].querySelectorAll('.d-gate-toc li')];
         assert.ok(toc.length > 0 && toc.length <= 3, `${key}: 다음 칸은 3개까지만`);
+        assert.equal(toc[0].querySelector('.d-gate-num').textContent, '02', `${key}: 잠긴 목록은 02부터`);
         assert.match(gates[0].querySelector('.d-gate-head').textContent, /^이어서 \d+개 풀이가 더 있어요$/);
         const kids = [...gates[0].querySelector('.d-gate-sheet').children].map(e => e.className);
         assert.ok(kids.indexOf('d-gate-head') < kids.findIndex(c => c.includes('d-gate-cta')), `${key}: 안내 다음 버튼`);
-        assert.ok(toc.every(li => li.querySelector('.d-gate-num').textContent && li.querySelector('.d-gate-title').textContent), `${key}: 번호·제목`);
-        if (!process.argv[2] && key === 'career') { assert.deepEqual(toc.map(li => li.textContent), ['03셋', '04넷']); assert.equal(gates[0].querySelector('.d-gate-more'), null); }
-        if (!process.argv[2] && key === 'study') assert.equal(toc[0].querySelector('.d-gate-num').textContent, '03');   // 들어오기 전 목차에서 무료 칸 다음부터
     }
     // 곧 열려요 상태: 버튼 대신 안내 글
     w.eval(`DALHA_SOON_REPORTS.add('career'); themePreviewCache.career.on_sale = false`);
     const soon = w.eval(`buildThemePreview('career')`);
     assert.equal(soon.querySelectorAll('.d-gate-cta').length, 0);
     assert.equal(soon.querySelector('[data-preview-gate] .lock-soon').textContent, '전체 풀이는 곧 열려요');
-    console.log(`PASS: preview gate — ${Object.keys(FIXTURES).join(', ')}`);
+    // 평생운세(12/10 정오님: 450 복채): 서버가 원국표 + 1번 칸 + 잠긴 제목만 보낸다 → 봉한 한 장 + 450 버튼
+    const lifetime = '<div class="long-reading lifetime-v3" data-lifetime-v3="1"><section data-lifetime-section="head"><div class="pc-grid">표</div></section>'
+        + '<section class="lifetime-v3-section" data-lifetime-section="map" data-paywall="free"><h3>1. 나는 어떤 그림으로 태어났을까</h3><p>본문</p></section>'
+        + '<section data-paywall="locked"><ul data-locked-toc><li><span class="locked-num">02</span> 나를 움직이는 진짜 성격</li>'
+        + '<li><span class="locked-num">03</span> 남들 눈에 먼저 보이는 나</li><li><span class="locked-num">04</span> 다섯 자리의 나</li>'
+        + '<li><span class="locked-num">05</span> 내 인생의 계절</li><li><span class="locked-num">06</span> 한마디</li></ul></section></div>';
+    const box = doc.getElementById('daewoonBox');
+    w.eval(`paintDaewoonFree(${JSON.stringify({status:'preview', content:lifetime, price_coins:450, on_sale:true})}, document.getElementById('daewoonBox'))`);
+    assert.ok(!box.classList.contains('hidden'));
+    assert.equal(box.querySelectorAll('[data-paywall="locked"]').length, 0);
+    assert.equal(box.querySelector('.d-gate-cta .d-cta-price').textContent, '450 복채');
+    assert.equal(box.querySelector('.d-gate-head').textContent, '이어서 5개 풀이가 더 있어요');
+    assert.equal(box.querySelector('.d-gate-toc .d-gate-num').textContent, '02');
+    assert.ok(box.querySelector('section[data-paywall="free"]').classList.contains('d-crop'));
+    assert.ok(doc.getElementById('sajuEvidence').classList.contains('hidden'), '원국표가 두 번 나오지 않게 위 카드 숨김');
+    console.log(`PASS: preview gate — ${Object.keys(FIXTURES).join(', ')}, lifetime`);
     w.close();
 })().catch(e => { console.error(e); process.exit(1); });
