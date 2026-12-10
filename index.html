@@ -575,7 +575,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
     <link href="https://fonts.googleapis.com/css2?family=Song+Myung&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/brand-2026/ilryeok.css?v=20261210-rx1">
     <link rel="stylesheet" href="/assets/brand-2026/splash.css?v=20261121-s5">
-    <link rel="stylesheet" href="/assets/dalha-ui.css?v=20261210-g4">
+    <link rel="stylesheet" href="/assets/dalha-ui.css?v=20261210-g5">
     <script src="/assets/reading-polish.js?v=20261113-hier1" defer></script>
     <script src="/assets/brand-2026/brand-ui.js?v=20261208-ad1" defer></script>
 </head>
@@ -3903,24 +3903,19 @@ function renderScoreBasis(fortune) {
             { const meta = document.getElementById('readingReportMeta'); meta.textContent = ''; meta.hidden = true; }
             const contents = document.getElementById('readingReportContents');
             contents.replaceChildren(); contents.classList.add('hidden');
-            const intro = document.createElement('section');
-            intro.className = 'theme-intro-inline';
-            const heading = document.createElement('h3');
-            heading.textContent = section.querySelector('h3')?.textContent || '';
-            const desc = document.createElement('p');
-            desc.textContent = section.querySelector('h3 + p')?.textContent || '';
-            const toc = section.querySelector('.report-preview');
-            const go = document.createElement('button');
-            go.type = 'button'; go.className = 'reading-primary'; go.textContent = '풀이 보기';
-            go.onclick = () => { selectConcern(key); showThemePreview(key, '기본'); };
-            intro.append(heading, desc, ...(toc ? [toc.cloneNode(true)] : []), go);
+            // 12/10 정오님: '목차 + 풀이 보기' 화면을 거치지 않고 바로 미리보기(첫 칸 + 봉한 한 장 + 버튼)를 연다.
+            const loading = document.createElement('p');
+            loading.className = 'theme-intro-loading reading-caption';
+            loading.textContent = '풀이를 펼치고 있어요…';
             const body = document.getElementById('archiveModalBody');
-            body.replaceChildren(intro);
+            body.replaceChildren(loading);
             modal.classList.remove('hidden');
             document.body.style.overflow = 'hidden';
             body.scrollTop = 0;
             (window.requestAnimationFrame || setTimeout)(() => { body.scrollTop = 0; });
             document.getElementById('readingCloseButton').focus({preventScroll:true});
+            selectConcern(key);
+            showThemePreview(key, '기본');
         }
         function themePageOpenFor(key) {
             const modal = document.getElementById('archiveDetailModal');
@@ -4018,21 +4013,8 @@ function renderScoreBasis(fortune) {
             }
         }
         function openOwnedThemeIntro(key, index) {
+            // 12/10 정오님: 목차 화면 → '풀이 보기' 두 단계를 없앴다. 산 풀이는 누르면 바로 본문.
             openReadingReport(index);
-            const body = document.getElementById('archiveModalBody');
-            const intro = document.createElement('section');
-            intro.className = 'theme-intro-inline';
-            const heading = document.createElement('h3');
-            heading.textContent = document.getElementById('themeIntroTitle').textContent;
-            const desc = document.createElement('p');
-            desc.textContent = document.getElementById('themeIntroDesc').textContent;
-            const go = document.createElement('button');
-            go.type = 'button'; go.className = 'reading-primary'; go.textContent = '풀이 보기';
-            go.onclick = () => openReadingReport(index);   // 같은 팝업 안에서 본문으로 바꾼다
-            intro.append(heading, desc, ...document.getElementById('themeIntroToc').children, go);
-            body.replaceChildren(intro);
-            document.getElementById('archiveDetailModal').dataset.themeIntro = 'true';   // 목차 화면에서는 PDF 저장·닫기 줄을 숨긴다
-            body.scrollTop = 0;
         }
         function closeThemeIntro() { document.getElementById('themeIntroModal')?.classList.add('hidden'); }
         function confirmThemeIntro() {
@@ -4351,6 +4333,8 @@ function renderScoreBasis(fortune) {
                 const body = document.getElementById('archiveModalBody');
                 const page = buildThemePreview(key);
                 page.classList.add('theme-preview-page');
+                const lead = document.getElementById(`concern-${key}`)?.querySelector('h3 + p')?.textContent || '';
+                if (lead) { const p = document.createElement('p'); p.className = 'theme-preview-lead'; p.textContent = lead; page.prepend(p); }
                 body.replaceChildren(page);
                 window.polishReading?.(body);
                 body.scrollTop = 0;
@@ -4482,16 +4466,27 @@ function renderScoreBasis(fortune) {
                     body: JSON.stringify({user_id: currentUserId, report_key: key, sub_option: subOption})
                 });
                 const data = await res.json();
-                if (!res.ok) { alert(data.detail || '미리보기를 불러오지 못했어요. 다시 시도해 주세요.'); return; }
+                if (!res.ok) { previewPageError(key, data.detail); return; }
                 if (data.status === 'owned') { refreshReportEntrypoints(); openReadingReport(latestOwnedReportIndex(key)); return; }
                 themePreviewCache[key] = {...data, subOption};
                 renderThemePreview(key);
                 if (!themePageOpenFor(key)) document.getElementById(`themeReport_${key}`)?.scrollIntoView({block:'start', behavior:'smooth'});
             } catch (error) {
-                alert('연결이 원활하지 않아요. 다시 시도해 주세요.');
+                previewPageError(key, '연결이 원활하지 않아요. 다시 시도해 주세요.');
             } finally {
                 reportRequestPending = false; setReportRequestState(false);
             }
+        }
+        // 바로 미리보기를 여는 전체 화면에서는 알림창 대신 그 화면에 안내 + 다시 시도 버튼
+        function previewPageError(key, message) {
+            const text = message || '미리보기를 불러오지 못했어요. 다시 시도해 주세요.';
+            if (!themePageOpenFor(key)) { alert(text); return; }
+            const box = document.createElement('div'); box.className = 'theme-intro-loading';
+            const p = document.createElement('p'); p.className = 'reading-caption'; p.textContent = text;
+            const retry = document.createElement('button'); retry.type = 'button'; retry.className = 'reading-secondary'; retry.textContent = '다시 시도';
+            retry.onclick = () => showThemePreview(key, '기본');
+            box.append(p, retry);
+            document.getElementById('archiveModalBody').replaceChildren(box);
         }
 
         function setReportRequestState(pending) {

@@ -37,7 +37,7 @@ const hidden=id=>$(id).classList.contains('hidden');
         w.closeLegalNotice(); assert.ok(hidden('legalModal'));
     }
 
-    // 테마운(안 산 풀이): 11/25 작은 팝업 대신 전체 화면(왼쪽 위 뒤로 가기)에서 '이런 이야기를 읽어요' → 풀이 보기로 미리보기
+    // 테마운(안 산 풀이): 12/10 정오님 — 목차 화면 → '풀이 보기' 두 단계를 없애고 누르면 바로 미리보기를 불러온다
     let previewed=[]; w.fetch=async(url,opts)=>{previewed.push(JSON.parse(opts.body).report_key);throw Error('stop');};
     vm.runInContext('currentUserId="u1"',ctx);
     assert.match(doc.querySelector('[data-concern-choice="wealth"]').getAttribute('onclick'),/openThemeIntro\('wealth'\)/);
@@ -45,27 +45,21 @@ const hidden=id=>$(id).classList.contains('hidden');
     assert.ok(hidden('themeIntroModal'));
     assert.ok(!hidden('archiveDetailModal'));
     assert.equal($('archiveModalTitle').textContent,'평생 재물운');
-    assert.match($('archiveModalBody').textContent,/이런 이야기를 읽어요/);
-    assert.ok(doc.querySelectorAll('#archiveModalBody .theme-intro-inline li').length>=5);
-    assert.equal($('archiveDetailModal').dataset.themeIntro,'true');
-    await $('archiveModalBody').querySelector('button.reading-primary').onclick();
+    assert.equal($('archiveModalBody').querySelector('button.reading-primary'), null);   // 중간 '풀이 보기' 버튼 없음
+    assert.ok(previewed.includes('wealth'));                                              // 바로 미리보기 요청
     assert.ok(!doc.querySelector('#concern-wealth').classList.contains('hidden'));
-    assert.ok(previewed.includes('wealth'));
+    assert.equal($('archiveDetailModal').dataset.themeIntro,'true');
+    await new Promise(r=>setTimeout(r,0));
     w.dismissReadingReport();
 
-    // 이미 산 풀이: 팝업은 하나(풀이 팝업). 목차 → 풀이 보기가 같은 팝업 안에서 이어진다.
+    // 이미 산 풀이: 누르면 바로 본문
     vm.runInContext('serverUnlockedReports=[{report_key:"wealth",report_title:"재물운",report_content:"<h3>본문 시작</h3>"}]',ctx);
     w.openThemeIntro('wealth');
     assert.ok(hidden('themeIntroModal'));
     assert.ok(!hidden('archiveDetailModal'));
-    assert.ok(doc.querySelectorAll('#archiveModalBody .theme-intro-inline li').length>=5);
-    assert.doesNotMatch($('archiveModalBody').textContent,/본문 시작/);
-    assert.equal($('archiveDetailModal').dataset.themeIntro,'true');   // 목차 화면: PDF 저장·닫기 줄 숨김
-    assert.match(fs.readFileSync('assets/brand-2026/refine.css','utf8'),/data-theme-intro="true"\] \.reading-modal-actions \{ display:none/);
-    $('archiveModalBody').querySelector('button.reading-primary').onclick();
-    assert.equal($('archiveDetailModal').dataset.themeIntro,undefined);
     assert.match($('archiveModalBody').textContent,/본문 시작/);
-    assert.ok(hidden('themeIntroModal'));
+    assert.equal($('archiveDetailModal').dataset.themeIntro,undefined);
+    assert.match(fs.readFileSync('assets/brand-2026/refine.css','utf8'),/data-theme-intro="true"\] \.reading-modal-actions \{ display:none/);
     vm.runInContext('serverUnlockedReports=[]',ctx);
 
     // 나의 사주: 용어, 풀이 근거 ▼▲, 평생운세 번호 목차, 정보 수정 버튼 상자
