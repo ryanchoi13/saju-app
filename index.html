@@ -575,7 +575,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
     <link href="https://fonts.googleapis.com/css2?family=Song+Myung&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/brand-2026/ilryeok.css?v=20261210-rx1">
     <link rel="stylesheet" href="/assets/brand-2026/splash.css?v=20261121-s5">
-    <link rel="stylesheet" href="/assets/dalha-ui.css?v=20261210-g3">
+    <link rel="stylesheet" href="/assets/dalha-ui.css?v=20261210-g4">
     <script src="/assets/reading-polish.js?v=20261113-hier1" defer></script>
     <script src="/assets/brand-2026/brand-ui.js?v=20261208-ad1" defer></script>
 </head>
@@ -4225,17 +4225,22 @@ function renderScoreBasis(fortune) {
             });
             document.getElementById('daewoonFlowOpen').textContent = latestOwnedReportIndex('daewoon') >= 0 ? '구매한 평생운세 전체 읽기' : '같은 평생운세에 포함된 풀이';
             if (latestOwnedReportIndex('daewoon') < 0) applyDaewoonFreeChrome();
-            else document.getElementById('sajuEvidence')?.classList.remove('hidden');   // 산 사람은 버튼으로 열어 보므로 위 원국표를 그대로 둔다
+            else {   // 산 사람은 버튼으로 열어 보므로 위 원국표를 그대로 두고 미리보기는 치운다
+                document.getElementById('sajuEvidence')?.classList.remove('hidden');
+                const box = document.getElementById('daewoonBox'); if (box) { box.replaceChildren(); box.classList.add('hidden'); }
+                if (currentUserId) delete daewoonFreeCache[currentUserId];
+            }
             DALHA_SOON_REPORTS.forEach(applySoonEntrypoint);
         }
 
         // ---- v2 Tab 2: 현재 대운 + 타고난 성향은 무료, 다음 대운은 잠금 티저 (서버 /api/reports/preview daewoon) ----
         const daewoonFreeCache = {};
         function applyDaewoonFreeChrome() {
+            // 12/10 정오님: 평생운세는 450 복채. 안 산 사람은 원국표 + 1번 칸 미리보기 → 봉한 한 장 + 버튼.
             const price = document.querySelector('[data-report-price="daewoon"]');
-            if (price) { price.textContent = '무료'; price.classList.remove('report-owned'); }
+            if (price) { price.textContent = `450 ${COIN_UNIT}`; price.classList.remove('report-owned'); }
             const facts = price?.previousElementSibling;
-            if (facts) facts.textContent = '현재 대운 + 타고난 성향';
+            if (facts) facts.textContent = '성향 + 지금 대운 + 인생 흐름 · 한 번 구매';
             ['btnDaewoon','daewoonTeaserBox','lifetimePurchaseCaption','daewoonFlowOpen'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
             document.getElementById('daewoonFlowOpen')?.nextElementSibling?.classList.add('hidden');
             document.getElementById('lifetimeLeadTitle').textContent = '타고난 성향과 인생 흐름';
@@ -4250,8 +4255,26 @@ function renderScoreBasis(fortune) {
             });
             box.replaceChildren();
             box.classList.add('daewoon-free');
-            // v3(B안): 원국표부터 한마디까지 한 편의 글이라 통째로 싣는다. 대운 표가 들어 있어 아래 '참고' 카드는 숨긴다.
             const v3 = tpl.content.querySelector('[data-lifetime-v3]');
+            if (v3 && data.status === 'preview') {
+                // 12/10: 서버가 원국표 + 1번 칸만 보낸다. 1번 칸은 3분의 2쯤에서 흐리고, 아래에 봉한 한 장 + 450 버튼.
+                const serverToc = [...v3.querySelectorAll('[data-locked-toc] li')];
+                v3.querySelectorAll('[data-paywall="locked"]').forEach(n => n.remove());
+                const first = v3.querySelector('section[data-paywall="free"]');
+                const wrap = document.createElement('div');
+                wrap.className = 'theme-preview lifetime-preview';
+                wrap.append(v3);
+                if (first) first.classList.add('d-fade', 'd-crop');
+                const gate = buildPreviewGate({locked: lockedTitles('daewoon', 1, serverToc), price: data.price_coins,
+                    soon: data.on_sale === false, onBuy: () => handleUnlockReportOnServer('daewoon', data.price_coins)});
+                (first || v3).after(gate);
+                document.getElementById('saju-life')?.classList.add('hidden');
+                document.getElementById('sajuEvidence')?.classList.add('hidden');
+                box.append(wrap); box.classList.remove('hidden');
+                cropPreview(box);
+                return;
+            }
+            // v3(B안): 원국표부터 한마디까지 한 편의 글이라 통째로 싣는다. 대운 표가 들어 있어 아래 '참고' 카드는 숨긴다.
             document.getElementById('saju-life')?.classList.toggle('hidden', Boolean(v3));
             // 12/10 정오님: v3 글은 원국표·오행 구성으로 시작하므로, 위의 '나의 원국과 오행' 카드는 숨겨 표가 두 번 나오지 않게 한다.
             document.getElementById('sajuEvidence')?.classList.toggle('hidden', Boolean(v3));
@@ -4281,6 +4304,7 @@ function renderScoreBasis(fortune) {
                     body: JSON.stringify({user_id: currentUserId, report_key: 'daewoon'})
                 });
                 const data = await res.json();
+                if (res.ok && data.status === 'owned') { box.classList.add('hidden'); refreshReportEntrypoints(); return; }
                 if (!res.ok || !data.content) throw new Error(data.detail || 'preview failed');
                 daewoonFreeCache[currentUserId] = data;
                 if (latestOwnedReportIndex('daewoon') < 0) paintDaewoonFree(data, box);
@@ -4321,6 +4345,7 @@ function renderScoreBasis(fortune) {
             if (!state || !slot) return;
             slot.replaceChildren(buildThemePreview(key));
             slot.classList.remove('hidden');
+            cropPreview(slot);
             // 11/25: 전체 화면 테마 페이지가 열려 있으면 미리보기도 그 안에서 보여 준다(작은 카드로 내려가지 않게).
             if (themePageOpenFor(key)) {
                 const body = document.getElementById('archiveModalBody');
@@ -4329,6 +4354,7 @@ function renderScoreBasis(fortune) {
                 body.replaceChildren(page);
                 window.polishReading?.(body);
                 body.scrollTop = 0;
+                cropPreview(page);
                 attachStickyCta(body, page.querySelector('[data-preview-gate]'));
             }
             const price = document.querySelector(`[data-report-price="${key}"]`);
@@ -4348,31 +4374,46 @@ function renderScoreBasis(fortune) {
             const wrap = document.createElement('div');
             wrap.className = 'theme-preview';
             wrap.append(tpl.content);
+            // 12/10 정오님 3차: 미리보기가 너무 많다 → 01 칸 하나만, 그것도 3분의 2쯤에서 흐려지게. 02부터는 잠긴 목록으로.
             const free = [...wrap.querySelectorAll('section[data-paywall="free"]')];
-            const last = free[free.length - 1];
-            if (last && !last.querySelector('[data-paywall-fade]')) last.classList.add('d-fade');
+            free.slice(1).forEach(sec => sec.remove());
+            const last = free[0];
+            if (last) { last.querySelectorAll('[data-paywall-fade]').forEach(n => n.remove()); last.classList.add('d-fade', 'd-crop'); }
             const soon = DALHA_SOON_REPORTS.has(key) && state.on_sale !== true;
             const gate = buildPreviewGate({
-                locked: lockedTitles(key, free.length, serverToc),
+                locked: lockedTitles(key, free.length ? 1 : 0, serverToc, free.slice(1)),
                 price: state.price_coins, soon,
                 onBuy: () => handleUnlockReportOnServer(key, state.price_coins, state.subOption || '기본'),
             });
-            const anchor = last || wrap.querySelector('[data-paywall-fade]')?.closest('section');
+            const anchor = last;
             const evidence = wrap.querySelector('.reading-evidence');
             if (anchor) anchor.after(gate); else if (evidence) evidence.before(gate); else wrap.append(gate);
             return wrap;
         }
         // 잠긴 칸 번호·제목: 서버 목록이 있으면 그것, 없으면 들어오기 전 목차(.theme-toc)에서 무료 칸 다음 번호부터.
-        function lockedTitles(key, freeCount, serverToc) {
+        // 잠긴 칸 번호·제목: 들어오기 전 목차(.theme-toc)에서 보여 준 칸 다음부터. 목차가 없으면 숨긴 무료 칸 제목 + 서버 잠금 목록.
+        function lockedTitles(key, shownCount, serverToc, hiddenFree = []) {
+            const intro = [...document.querySelectorAll(`#concern-${key} .theme-toc li`)];
+            if (intro.length) return intro.slice(shownCount).map(li => ({
+                num: li.querySelector('.toc-num')?.textContent.trim() || '',
+                title: li.querySelector('strong')?.textContent.trim() || li.textContent.trim(),
+            }));
+            const fromHidden = hiddenFree.map((sec, i) => ({num: String(shownCount + i + 1).padStart(2, '0'),
+                title: (sec.querySelector('h2,h3')?.textContent || '').replace(/^\s*\d+[.\s]*/, '').trim()})).filter(x => x.title);
             const fromServer = serverToc.map(li => {
                 const num = li.querySelector('.locked-num')?.textContent.trim() || '';
                 return {num, title: li.textContent.replace(num, '').trim()};
             }).filter(x => x.title);
-            if (fromServer.length) return fromServer;
-            return [...document.querySelectorAll(`#concern-${key} .theme-toc li`)].slice(freeCount).map(li => ({
-                num: li.querySelector('.toc-num')?.textContent.trim() || '',
-                title: li.querySelector('strong')?.textContent.trim() || li.textContent.trim(),
-            }));
+            return [...fromHidden, ...fromServer];
+        }
+        // 흐림 높이: 그 칸 실제 높이의 3분의 2(화면에 붙은 뒤 잰다). 재지 못하면 CSS 기본값.
+        function cropPreview(root) {
+            const run = () => root.querySelectorAll('.d-crop').forEach(sec => {
+                sec.style.maxHeight = '';
+                const h = sec.scrollHeight;
+                if (h > 0) sec.style.maxHeight = `${Math.max(160, Math.round(h * 0.66))}px`;
+            });
+            (window.requestAnimationFrame || setTimeout)(run);
         }
         // 공통 틀(12/10 정오님 3차 — 디자인까지): 무료 글은 일력의 '뜯는 선'에서 끝나고, 그 아래는 아직 뜯지 않은 한 장.
         // 그 장에 인주로 '封'(봉할 봉) 도장을 찍어 잠긴 것을 보여 준다. 한 줄 안내 → 다음 칸 3개 → 외 N개 → 버튼(가격은 오른쪽).

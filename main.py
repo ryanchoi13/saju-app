@@ -1,3 +1,4 @@
+import re
 import hashlib
 import json
 import os
@@ -90,8 +91,9 @@ def hydrate_account(user_id):
     """Caches are for rendering only; database state always wins."""
     saved = account_store.load(user_id)
     previous = users_db.get(user_id, {})
-    assets = wallet_store.load(user_id, initial_balance=previous.get('coin', 1000),
-                               initial_reports=reports_db.get(user_id, []))
+    # 12/10: 메모리 캐시로 지갑을 새로 만들지 않는다. 처음으로 만들기·탈퇴 삭제 직후 다른 요청(또는 다른 작업자)의
+    # 낡은 캐시가 옛 복채·옛 풀이를 되살리던 문제. 지갑이 없으면 늘 새 계정 값(가입 선물, 재가입 제한은 wallet_store 가 판단).
+    assets = wallet_store.load(user_id, initial_balance=1000, initial_reports=[])
     user = dict(previous, user_id=user_id, kakao_id=user_id[5:], coin=assets['balance'])
     if saved:
         user.update(saved['profile'], profile_complete=saved['confirmed'])
@@ -1040,8 +1042,7 @@ def auth_kakao(req: KakaoAuthRequest, response: Response = None, request: Reques
     try:
         if not saved:
             account_store.save(user_id, _public_profile(user), confirmed=user['profile_complete'])
-        assets = wallet_store.load(user_id, initial_balance=user['coin'],
-                                   initial_reports=reports_db.get(user_id, []))
+        assets = wallet_store.load(user_id, initial_balance=1000, initial_reports=[])   # 12/10: 캐시로 되살리지 않음
         user['coin'] = assets['balance']
         reports_db[user_id] = assets['reports']
         if response is not None and req.profile_source == 'kakao':
@@ -1446,6 +1447,21 @@ class PreviewReportRequest(BaseModel):
     sub_option: Optional[str] = "기본"
 
 
+_LIFETIME_FREE_UNTIL = '<section class="lifetime-v3-section" data-lifetime-section="core">'
+
+
+def _lifetime_preview(content: str) -> str:
+    """평생운세 미리보기: 머리(원국표) + 1번 칸까지만 남기고, 2번부터는 번호·제목 목록만 붙인다."""
+    cut = content.find(_LIFETIME_FREE_UNTIL)
+    if cut < 0:
+        return ''   # 모양을 모르면 본문을 흘리지 않는다
+    rest = content[cut:]
+    titles = re.findall(r'<h[23][^>]*>\s*(\d+)\.\s*([^<]+?)\s*</h[23]>', rest)
+    toc = ''.join(f'<li><span class="locked-num">{int(n):02d}</span> {t}</li>' for n, t in titles)
+    head = content[:cut].replace('data-lifetime-section="map"', 'data-lifetime-section="map" data-paywall="free"', 1)
+    return head + f'<section data-paywall="locked"><ul data-locked-toc>{toc}</ul></section></div>'
+
+
 @app.post('/api/reports/preview')
 def preview_report(req: PreviewReportRequest):
     """구매 전 무료 미리보기(1·2단). 3·4단 본문은 만들지도, 보내지도 않는다.
@@ -1459,13 +1475,25 @@ def preview_report(req: PreviewReportRequest):
         raise HTTPException(status_code=404, detail="User not found")
     user = hydrate_account(req.user_id)
     if req.report_key in report_access.FREE_REPORTS:
-        # 대운: 현재 대운 + 타고난 성향은 무료, 다음 대운부터는 빌더가 잠금 티저로만 만든다.
         if not user.get('profile_complete'):
             raise HTTPException(status_code=422, detail='사주 정보를 먼저 확인해 주세요.')
         generated = generate_detailed_report(req.report_key, '기본', '', '',
                                              user.get('name', '회원'), user=user, is_unlocked=False)
         return dict(status='free', report_key=req.report_key, is_unlocked=False, price_coins=0,
                     title=generated['title'], content=generated['content'],
+                    narrative_version=generated.get('narrative_version'))
+    if req.report_key == 'daewoon':
+        # 12/10 정오님: 평생운세는 450 복채. 안 산 사람에게는 원국표 + 1번 칸만 보내고, 나머지는 제목만(본문은 보내지 않음).
+        if not user.get('profile_complete'):
+            raise HTTPException(status_code=422, detail='사주 정보를 먼저 확인해 주세요.')
+        stored = _owned_for_current_saju(req.user_id, 'daewoon', user)
+        if stored:
+            return dict(status='owned', report_key='daewoon', report=_client_report(stored, _saju_key(user)))
+        generated = generate_detailed_report('daewoon', '기본', '', '', user.get('name', '회원'), user=user, is_unlocked=False)
+        return dict(status='preview', report_key='daewoon', is_unlocked=False,
+                    price_coins=report_access.REPORT_PRICES['daewoon'],
+                    on_sale=report_access.on_sale('daewoon', _is_tester(req.user_id)),
+                    title=generated['title'], content=_lifetime_preview(generated['content']),
                     narrative_version=generated.get('narrative_version'))
     stored = _owned_for_current_saju(req.user_id, req.report_key, user) if user.get('profile_complete') else None
     if stored:
