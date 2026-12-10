@@ -151,3 +151,43 @@ class WithdrawalTests(TestCase):
         account_withdrawal.purge_due(now=time.time() + 8 * DAY)
         self.assertEqual(account_store.load('user_qa-keeper')['profile']['name'], '가상사용자')
         self.assertEqual(wallet_store.load('user_qa-keeper')['balance'], 1000)
+
+
+class TesterResetTests(WithdrawalTests):
+    """12/10 테스트 계정 전용 '처음으로 만들기': 바로 모두 지우고, 다시 로그인하면 새 계정처럼 복채 1000부터."""
+
+    def reset(self, client=None, identity='qa-leaver', confirm=True):
+        return (client or self.client).post('/api/user/test-reset',
+                                            json={'user_id': 'user_' + identity, 'confirm': confirm})
+
+    def test_only_testers_can_reset(self):
+        self.login(); self.register()
+        with patch.dict(os.environ, {'DALHA_TEST_USER_IDS': ''}):
+            self.assertEqual(self.reset().status_code, 403)
+            self.assertFalse(self.login().json().get('is_tester'))
+        self.assertIsNotNone(account_store.load('user_qa-leaver'))
+
+    def test_cannot_reset_someone_else(self):
+        self.login(); self.register()
+        other = self.new_client(); self.login(other, 'qa-other'); self.register(other, 'qa-other')
+        with patch.dict(os.environ, {'DALHA_TEST_USER_IDS': 'user_qa-leaver'}):
+            self.assertEqual(self.reset(other).status_code, 403)   # 남의 계정 id 로는 세션 경계에서 막힌다
+        self.assertIsNotNone(account_store.load('user_qa-leaver'))
+
+    def test_reset_wipes_now_and_rejoin_starts_fresh_with_welcome_coins(self):
+        self.login(); self.register()
+        body = {'user_id': 'user_qa-leaver', 'report_key': 'daewoon', 'cost': 0}
+        self.assertEqual(self.client.post('/api/reports/unlock', json=body).status_code, 200)
+        with patch.dict(os.environ, {'DALHA_TEST_USER_IDS': 'user_qa-leaver'}):
+            self.assertTrue(self.login().json()['is_tester'])
+            self.assertEqual(self.reset(confirm=False).status_code, 422)
+            token = self.client.cookies.get(session_store.COOKIE)
+            r = self.reset()
+            self.assertEqual(r.status_code, 200, r.text)
+            self.assertIsNone(session_store.resolve(token))          # 로그아웃
+            self.assertIsNone(account_store.load('user_qa-leaver'))  # 유예 없이 바로 삭제
+            self.assertIsNone(account_withdrawal.pending('user_qa-leaver'))
+            again = self.login(self.new_client())
+            self.assertEqual(again.json()['status'], 'new_user')      # 사주 입력부터
+            self.assertEqual(again.json()['coin_balance'], 1000)      # 재가입 제한 없음
+            self.assertEqual(wallet_store.load('user_qa-leaver')['reports'], [])

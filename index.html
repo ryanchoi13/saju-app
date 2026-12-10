@@ -1215,6 +1215,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                     <ul class="my-rows">
                         <li><button type="button" class="my-row" onclick="logoutKakaoUser()"><span class="my-row-main"><b>로그아웃</b></span></button></li>
                         <li><button type="button" class="my-row" onclick="openWithdrawDialog()"><span class="my-row-main"><b>회원 탈퇴</b></span></button></li>
+                        <li id="testerResetRow" hidden><button type="button" class="my-row" onclick="openTesterResetDialog()"><span class="my-row-main"><b>처음으로 만들기</b><small>테스트 계정 전용</small></span></button></li>
                     </ul>
                 </section>
 
@@ -2388,7 +2389,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
         }
         function syncWithdrawButton() {
             const confirm = document.getElementById('withdrawConfirm');
-            confirm.disabled = withdrawMode === 'request' && !document.getElementById('withdrawAgree').checked;
+            confirm.disabled = (withdrawMode === 'request' || withdrawMode === 'reset') && !document.getElementById('withdrawAgree').checked;
         }
         function showWithdrawDialog(mode, info) {
             withdrawMode = mode;
@@ -2405,6 +2406,19 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                 agreeRow.classList.add('hidden');
                 confirm.textContent = '탈퇴 취소';
                 keep.textContent = '그대로 둘게요';
+            } else if (mode === 'reset') {
+                // 12/10 테스트 계정 전용 '처음으로 만들기': 바로 모두 지우고, 다시 로그인하면 새 계정처럼 시작
+                const reports = Array.isArray(serverUnlockedReports) ? serverUnlockedReports.length : 0;
+                title.textContent = '처음으로 만들기';
+                body.replaceChildren();
+                [
+                    `지워지는 것: 사주 정보, 남은 복채 ${currentCoin}, 구매한 감명서 ${reports}건, 보관함·메뉴·코디·타로 기록`,
+                    '지금 바로 지워지고 되돌릴 수 없어요.',
+                    '다시 카카오로 로그인하면 첫 화면부터 새 계정처럼 시작하고, 가입 선물 복채를 다시 받아요.'
+                ].forEach(text => { const line = document.createElement('p'); line.style.margin = '0 0 6px'; line.textContent = text; body.append(line); });
+                agreeRow.classList.remove('hidden');
+                confirm.textContent = '처음으로 만들기';
+                keep.textContent = '닫기';
             } else {
                 const reports = Array.isArray(serverUnlockedReports) ? serverUnlockedReports.length : 0;
                 title.textContent = '회원 탈퇴';
@@ -2435,14 +2449,15 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
             if (!currentUserId || confirm.disabled) return;
             confirm.disabled = true; setWithdrawError('');
             const cancelling = withdrawMode === 'pending';
+            const resetting = withdrawMode === 'reset';
             try {
-                const response = await fetch(cancelling ? '/api/user/withdraw/cancel' : '/api/user/withdraw', {
+                const response = await fetch(cancelling ? '/api/user/withdraw/cancel' : resetting ? '/api/user/test-reset' : '/api/user/withdraw', {
                     method: 'POST', headers: {'Content-Type': 'application/json'},
                     body: JSON.stringify({user_id: currentUserId, confirm: true})
                 });
                 if (!response.ok) throw new Error('withdraw failed');
             } catch (_) {
-                setWithdrawError(cancelling ? '탈퇴 취소를 완료하지 못했어요. 잠시 후 다시 시도해 주세요.' : '탈퇴 신청을 완료하지 못했어요. 잠시 후 다시 시도해 주세요.');
+                setWithdrawError(cancelling ? '탈퇴 취소를 완료하지 못했어요. 잠시 후 다시 시도해 주세요.' : resetting ? '처음으로 만들지 못했어요. 잠시 후 다시 시도해 주세요.' : '탈퇴 신청을 완료하지 못했어요. 잠시 후 다시 시도해 주세요.');
                 confirm.disabled = false;
                 return;
             }
@@ -2451,8 +2466,12 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
             location.reload();
         }
         function offerWithdrawalCancel(payload) {
+            // 12/10 테스트 계정이면 마이페이지에 '처음으로 만들기'를 보인다(서버가 다시 확인한다)
+            const resetRow = document.getElementById('testerResetRow');
+            if (resetRow) resetRow.hidden = !(payload && payload.is_tester === true);
             if (payload && payload.withdrawal_pending) showWithdrawDialog('pending', payload.withdrawal_pending);
         }
+        function openTesterResetDialog() { showWithdrawDialog('reset'); }
 
         async function logoutKakaoUser() {
             try {

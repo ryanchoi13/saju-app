@@ -1075,6 +1075,7 @@ def auth_kakao(req: KakaoAuthRequest, response: Response = None, request: Reques
             "profile": _public_profile(user),
             "tarot_state": tarot_service.get_state(user_id),
             "withdrawal_pending": _withdrawal_pending(user_id),
+            "is_tester": _is_tester(user_id),
         }
     return {
         "status": "new_user",
@@ -1082,6 +1083,7 @@ def auth_kakao(req: KakaoAuthRequest, response: Response = None, request: Reques
         "coin_balance": user["coin"],
         "kakao_prefill": _public_profile(user),
         "withdrawal_pending": _withdrawal_pending(user_id),
+        "is_tester": _is_tester(user_id),
         **wardrobe,
     }
 
@@ -1113,6 +1115,23 @@ def withdraw_account(req: WithdrawRequest, request: Request, response: Response)
     session_store.revoke(request.cookies.get(session_store.COOKIE))
     response.delete_cookie(session_store.COOKIE, path='/')
     return {'status': 'success', **state}
+
+
+@app.post("/api/user/test-reset")
+def reset_test_account(req: WithdrawRequest, request: Request, response: Response):
+    """12/10 테스트 계정 전용 '처음으로 만들기'. 계정 정보를 모두 지우고 로그아웃한다(되돌릴 수 없음)."""
+    if not _is_tester(req.user_id):
+        raise HTTPException(status_code=403, detail='테스트 계정에서만 쓸 수 있어요.')
+    if req.confirm is not True:
+        raise HTTPException(status_code=422, detail='지워지는 내용을 확인해 주세요.')
+    try:
+        account_withdrawal.reset_now(req.user_id)
+    except account_withdrawal.StorageUnavailable:
+        raise HTTPException(status_code=503, detail='처음으로 만들지 못했어요. 다시 시도해 주세요.')
+    _forget_cached_account(req.user_id)
+    session_store.revoke(request.cookies.get(session_store.COOKIE))
+    response.delete_cookie(session_store.COOKIE, path='/')
+    return {'status': 'success'}
 
 
 @app.post("/api/user/withdraw/cancel")

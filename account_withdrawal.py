@@ -105,6 +105,23 @@ def purge_account(user_id, now=None):
     return True
 
 
+def reset_now(user_id, now=None):
+    """12/10 테스트 계정 전용 '처음으로 만들기': 탈퇴 삭제를 유예 없이 바로 하고, 재가입 제한은 남기지 않는다.
+
+    다시 로그인하면 새 계정처럼 첫 화면·사주 입력·가입 선물 복채부터 시작한다. 테스트 계정인지는 main.py 가 확인한다.
+    """
+    initialize()
+    now = int(now if now is not None else time.time())
+    key = owner_key(user_id)
+    with _connection() as (conn, pg):
+        _execute(conn, pg, '''INSERT INTO account_withdrawals(owner_key,user_id,requested_at) VALUES(%s,%s,%s)
+            ON CONFLICT(owner_key) DO UPDATE SET requested_at=excluded.requested_at''', (key, user_id, 0))
+    purge_account(user_id, now)
+    with _connection() as (conn, pg):
+        _execute(conn, pg, 'DELETE FROM withdrawn_accounts WHERE owner_key=%s', (key,))
+    return True
+
+
 def _purge_meal_feedback(user_id):
     """Feedback lives in the menu-history SQLite file, keyed by sha256(account id)."""
     try:
