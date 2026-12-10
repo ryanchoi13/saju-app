@@ -11,6 +11,8 @@ docs/codi-knowledge/cases/<나라>-<집단>-<스타일>-<시즌>.md 의 카드 �
 - 장신구(시계·목걸이·선글라스 등)와 무늬 설명만 있는 칸은 세지 않는다.
 - 결과: python3 scripts/codi_point_color_stats.py  → 표를 출력하고 /tmp/codi_point_stats.json 저장
 - 시험용 빼고 세기: python3 scripts/codi_point_color_stats.py --exclude-test
+- 연령 미표기 집단(2026-12-10 PR #437 리뷰): 2차 파일 첫 줄 집단을 f-na / m-na(성별만 확인)로 적으면
+  '20대 여성'·'40대 남성' 누적 줄에 넣지 않고, 칸별·상황별 줄에만 따로 나온다.
   (README "시험용 떼어 두기": 5의 배수 카드는 공식 근거 수에서 뺀다. 2026-12-08 PR #431 리뷰로 추가.
    옵션 없이 돌리면 예전과 같이 시험용을 포함해 센다 — 앞 기록과 비교할 때 쓴다.)
 """
@@ -90,7 +92,7 @@ def parse_file(path):
     else:
         # 2차 조사 파일(r2-<번호>-<이름>.md)은 첫 줄 <!-- stats: <나라> <집단> <시즌> --> 으로 읽는다(2026-11-25).
         m2 = re.match(r"r2-(\d+)-[a-z0-9-]+\.md", path.name)
-        meta = re.search(r"<!--\s*stats:\s*(kr|us|eu|jp)\s+(f20|m40)\s+(fw|ss)\s*-->", path.read_text(encoding="utf-8")) if m2 else None
+        meta = re.search(r"<!--\s*stats:\s*(kr|us|eu|jp)\s+(f20|m40|f-na|m-na)\s+(fw|ss)\s*-->", path.read_text(encoding="utf-8")) if m2 else None
         if not meta:
             return []
         country, group, season = meta.groups()
@@ -208,7 +210,7 @@ def main():
     # 2026-12-09: 2차 9번(SS 출근)부터 시즌을 나눠 센다. FW 줄의 이름·숫자는 예전과 같다(SS 줄만 새로 붙음).
     print("\n## 한국 실착 상황별(2차 조사 파일 r2-*만 — 1차 카드의 상황 칸은 섞지 않음)")
     for season in ("fw", "ss"):
-        for group in ("f20", "m40"):
+        for group in ("f20", "m40", "f-na", "m-na"):
             for tag in ("출근", "주말", "데이트", "나들이"):
                 sel = [r for r in rows if r["country"] == "kr" and r["group"] == group and r["kind"] == "실착" and r["season"] == season
                        and r["style"].startswith("r2-") and tag in r["situation"]]
