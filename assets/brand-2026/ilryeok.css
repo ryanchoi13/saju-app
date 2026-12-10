@@ -215,3 +215,13 @@
 
 /* 11/9 자세히 창: 총운 머리에 오늘의 제목(본문은 제목 문장을 뺀 나머지) */
 .dc3-sheet .dc3-block-title.dc3-story-head { color:var(--c-ink); font-size:20px; line-height:1.45; word-break:keep-all; margin-bottom:10px; }
+
+/* 12/10 '오늘은 이렇게' 목록: 피할 것 1 · 할 것 1~2. 상자·색칠 없이 작은 머리말 + 문장 */
+#view-today .il-rx-list, .dc3-sheet .il-rx-list { list-style:none; margin:6px 0 4px; padding:0; }
+.il-rx-list[hidden] { display:none; }
+.il-rx-item { display:grid; grid-template-columns:3.6em 1fr; column-gap:8px; align-items:baseline; padding:5px 0; }
+.il-rx-tag { font-size:12px; font-weight:600; letter-spacing:-0.01em; color:var(--c-ink-60,#59636D); white-space:nowrap; }
+.il-rx-item[data-kind="dont"] .il-rx-tag { color:var(--il-seal,#B3412E); }
+.il-rx-text { font-size:15px; line-height:1.6; color:var(--c-ink-80,#2B3138); word-break:keep-all; }
+.dc3-sheet .il-rx-list--sheet { margin:0 0 12px; }
+.dc3-sheet .il-rx-list--sheet .il-rx-text { font-size:16px; color:var(--il-ink,#1D2129); }

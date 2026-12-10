@@ -573,7 +573,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
     <link rel="stylesheet" href="/assets/daily-card.css?v=20261115-title">
     <link rel="stylesheet" href="/assets/brand-2026/refine.css?v=20261208-term2">
     <link href="https://fonts.googleapis.com/css2?family=Song+Myung&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/assets/brand-2026/ilryeok.css?v=20261108-p5">
+    <link rel="stylesheet" href="/assets/brand-2026/ilryeok.css?v=20261210-rx1">
     <link rel="stylesheet" href="/assets/brand-2026/splash.css?v=20261121-s5">
     <script src="/assets/reading-polish.js?v=20261113-hier1" defer></script>
     <script src="/assets/brand-2026/brand-ui.js?v=20261208-ad1" defer></script>
@@ -735,6 +735,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                     </div>
                     <p id="resGradeRxHomeLabel" class="il-rx-label">오늘은 이렇게</p>
                     <p id="resGradeEvidence" class="dc3-evidence"></p>
+                    <ul id="resGradeRxList" class="il-rx-list" hidden></ul>
                     <button type="button" id="dc3Open" class="dc3-open" aria-haspopup="dialog" aria-controls="dc3Sheet" onclick="openDailySheet()"><span>자세히 보기</span><span class="dc3-open-chev" aria-hidden="true">›</span></button>
                 </section>
 
@@ -1583,6 +1584,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
             <div class="dc3-block" id="dc3StoryBlock">
                 <p id="resOverallLabel" class="dc3-block-title" hidden>총운</p>
                 <p id="dc3StoryLead" class="dc3-text" style="margin-bottom:10px" hidden></p>
+                <ul id="dc3StoryLeadList" class="il-rx-list il-rx-list--sheet" hidden></ul>
                 <p id="resAdvice" class="dc3-text"></p>
             </div>
             <div class="dc3-block" id="dc3SecBlock" hidden>
@@ -2717,7 +2719,27 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
         }
 
         // "근거" 블록: score_items 중 영향이 큰 5개. 값은 서버 weight 그대로(진짜 마이너스 기호).
-        function renderScoreBasis(fortune) {
+        // 12/10 '오늘은 이렇게' 목록: 피할 것 1 · 할 것 1~2. 글은 textContent 로만 넣는다
+function renderRxList(ul, items) {
+    if (!ul) return;
+    ul.replaceChildren();
+    (items || []).forEach((it) => {
+        const li = document.createElement('li');
+        li.className = 'il-rx-item';
+        li.dataset.kind = it.kind === 'dont' ? 'dont' : 'do';
+        const tag = document.createElement('span');
+        tag.className = 'il-rx-tag';
+        tag.textContent = it.kind === 'dont' ? '피할 것' : '할 것';
+        const text = document.createElement('span');
+        text.className = 'il-rx-text';
+        text.textContent = String(it.text || '');
+        li.append(tag, text);
+        ul.append(li);
+    });
+    ul.hidden = !ul.children.length;
+}
+
+function renderScoreBasis(fortune) {
             // 11/8 정오님: 점수를 어떻게 매기는지(가감 항목)는 보여 주지 않는다
             const block = document.getElementById('dc3BasisBlock');
             if (block) { block.hidden = true; return; }
@@ -2744,7 +2766,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
             if (!card || !badge) return;
             const grade = fortune?.grade;
             const score = fortune?.score;
-            const rest = ['resGradeDomain', 'resGradeEvidence', 'resGradeDomainText', 'resGradeRx', 'dc3SheetSub', 'dc3StoryLead'];
+            const rest = ['resGradeDomain', 'resGradeEvidence', 'resGradeDomainText', 'resGradeRx', 'dc3SheetSub', 'dc3StoryLead', 'resGradeRxList', 'dc3StoryLeadList'];
             if (!grade) {                               // 등급이 없는 옛 응답: 점수 배지만, 창 열기 없음
                 badge.textContent = fortune?.mode_badge || (score ? `운세 ${score}점` : '');
                 badge.dataset.grade = '보통';
@@ -2776,16 +2798,21 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
             // 홈: 근거 대신 '오늘은 이렇게'(처방). 근거는 자세히 창에. 처방이 없는 옛 응답은 근거를 그대로 보인다
             const evidenceEl = document.getElementById('resGradeEvidence');
             const homeRx = fortune.rx_text || '';
-            evidenceEl.textContent = homeRx || fortune.evidence_text || '';
+            // 12/10 정오님: '오늘은 이렇게'는 피할 것 1 · 할 것 2 목록으로. 목록이 없는 옛 응답은 예전처럼 한 덩어리로
+            const rxItems = Array.isArray(fortune.rx_items) && fortune.rx_items.length ? fortune.rx_items : null;
+            renderRxList(document.getElementById('resGradeRxList'), rxItems);
+            evidenceEl.textContent = rxItems ? '' : (homeRx || fortune.evidence_text || '');
             evidenceEl.hidden = !evidenceEl.textContent;
             document.getElementById('resGradeRxHomeLabel').hidden = !homeRx;
             if (homeRx) document.getElementById('resGradeRxHomeLabel').textContent = fortune.rx_label || '오늘은 이렇게';
             // 11/25 정오님: 홈 카드에서 읽은 두 줄이 '자세히 보기' 창 첫머리에도 그대로 나와야 이어진다(제목 바로 아래).
             {
                 const lead = document.getElementById('dc3StoryLead');
-                const leadText = (fortune.story && fortune.story.body_rest) ? evidenceEl.textContent : '';
+                const hasRest = !!(fortune.story && fortune.story.body_rest);
+                const leadText = hasRest ? evidenceEl.textContent : '';
                 lead.textContent = leadText;
                 lead.hidden = !leadText;
+                renderRxList(document.getElementById('dc3StoryLeadList'), hasRest ? rxItems : null);
             }
             document.getElementById('dc3EvidenceFull').textContent = fortune.evidence_text || '';
             // 11/9 정오님: 하루 줄기가 하나가 되면서 '오늘은 이런 날'은 총운과 같은 말을 되풀이했다. 창에서는 총운 하나로 말한다
