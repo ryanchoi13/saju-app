@@ -4209,7 +4209,9 @@ function renderScoreBasis(fortune) {
             if (latestOwnedReportIndex('daewoon') < 0) applyDaewoonFreeChrome();
             else {   // 산 사람은 버튼으로 열어 보므로 위 원국표를 그대로 두고 미리보기는 치운다
                 document.getElementById('sajuEvidence')?.classList.remove('hidden');
-                const box = document.getElementById('daewoonBox'); if (box) { box.replaceChildren(); box.classList.add('hidden'); }
+                // 12/10 고침: daewoonBox 는 산 사람의 '풀이 보기' 버튼 자리이기도 하다 → 비우지 않고 미리보기 표시만 걷는다
+                document.getElementById('daewoonBox')?.classList.remove('daewoon-free');
+                document.getElementById('saju-life')?.classList.remove('hidden');
                 if (currentUserId) delete daewoonFreeCache[currentUserId];
             }
             DALHA_SOON_REPORTS.forEach(applySoonEntrypoint);
