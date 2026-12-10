@@ -5,12 +5,12 @@
 /* ① 마지막 무료 칸 끝을 흐린다 */
 html body .theme-preview section.d-fade {
   max-height: 15.5em; overflow: hidden; position: relative; pointer-events: none; user-select: none;
-  -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent 100%);
-          mask-image: linear-gradient(to bottom, #000 35%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 35%, rgba(0,0,0,.28) 80%, rgba(0,0,0,0) 100%);
+          mask-image: linear-gradient(to bottom, #000 35%, rgba(0,0,0,.28) 80%, rgba(0,0,0,0) 100%);
 }
 
 /* ② 뜯는 선 + 봉한 한 장 */
-html body .d-gate { margin: 0 0 32px; padding: 0; display: block; text-align: left; }
+html body .d-gate { margin: -8px 0 32px; padding: 0; display: block; text-align: left; }
 html body .d-gate .d-gate-perf {
   height: 10px; margin: 0 2px;
   background: radial-gradient(circle at 50% 50%, var(--c-desk, #E9E6DE) 0 3.2px, transparent 3.7px) 0 0 / 14px 10px repeat-x;
@@ -73,3 +73,20 @@ html body .lifetime-preview .d-gate { margin-top: 0; }
 /* 12/10: 테마운은 누르면 바로 미리보기 — 맨 위에 그 풀이 한 줄 소개 */
 html body .theme-preview-page .theme-preview-lead { margin: 2px 0 18px; font-size: 15px; line-height: 1.65; color: var(--c-ink-60, #575B62); word-break: keep-all; }
 html body #archiveModalBody .theme-intro-loading { margin: 24px 0; text-align: center; }
+
+/* 12/10 실화면: 풀이 창(#archiveModalBody)은 글자 색을 먹색으로 강제(design-system.css, !important)한다.
+   그 규칙이 버튼 안 글자까지 먹색으로 덮어 버튼 글자가 안 보였다 → 미리보기 틀의 글자 색을 여기서 다시 정한다. */
+html body :is(#archiveModalBody, .period-reading, #daewoonBox, .theme-preview) .d-gate-cta :is(span, .d-cta-label, .d-cta-price) { color: var(--c-paper, #FDFCF9) !important; }
+html body :is(#archiveModalBody, .period-reading, #daewoonBox, .theme-preview) .d-gate .d-gate-num,
+html body :is(#archiveModalBody, .period-reading, #daewoonBox, .theme-preview) .d-gate .d-gate-seal { color: var(--c-point, #B5341F) !important; }
+html body :is(#archiveModalBody, .period-reading, #daewoonBox, .theme-preview) .d-gate :is(.d-gate-more, .theme-preview-note) { color: var(--c-ink-60, #575B62) !important; }
+html body :is(#archiveModalBody, .period-reading, #daewoonBox, .theme-preview) .d-gate .d-gate-title { color: var(--c-ink-80, #3A3E45) !important; }
+html body :is(#archiveModalBody, .period-reading, #daewoonBox, .theme-preview) .d-gate .d-gate-head { color: var(--c-ink, #1D2129) !important; }
+html body .d-gate .d-gate-more { margin: 6px 0 0 2em !important; }
+/* 12/10 실화면 다듬기: 흐린 글과 뜯는 선 사이 빈칸 줄이기, 목록 간격·'외 N개' 들여쓰기·안내 간격 */
+html body :is(#archiveModalBody, #daewoonBox, .theme-preview) .d-gate { margin-top: -6px !important; position: relative; }
+html body :is(#archiveModalBody, #daewoonBox, .theme-preview) .d-gate .d-gate-toc { gap: 2px !important; margin: 0 !important; }
+html body :is(#archiveModalBody, #daewoonBox, .theme-preview) .d-gate .d-gate-toc li { margin: 0 !important; padding: 0 !important; min-height: 0 !important; line-height: 1.6 !important; }
+html body :is(#archiveModalBody, #daewoonBox, .theme-preview) .d-gate .d-gate-more { margin: 2px 0 0 !important; padding-left: 30px !important; font-size: 13px !important; }
+html body :is(#archiveModalBody, #daewoonBox, .theme-preview) .d-gate .theme-preview-note { margin: 12px 0 0 !important; font-size: 13px !important; }
+html body :is(#archiveModalBody, #daewoonBox, .theme-preview) .d-gate .d-gate-head { margin: 0 64px 12px 0 !important; }

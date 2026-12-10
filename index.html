@@ -575,7 +575,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
     <link href="https://fonts.googleapis.com/css2?family=Song+Myung&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/brand-2026/ilryeok.css?v=20261210-rx1">
     <link rel="stylesheet" href="/assets/brand-2026/splash.css?v=20261121-s5">
-    <link rel="stylesheet" href="/assets/dalha-ui.css?v=20261210-g5">
+    <link rel="stylesheet" href="/assets/dalha-ui.css?v=20261210-g6">
     <script src="/assets/reading-polish.js?v=20261113-hier1" defer></script>
     <script src="/assets/brand-2026/brand-ui.js?v=20261208-ad1" defer></script>
 </head>
@@ -4403,7 +4403,7 @@ function renderScoreBasis(fortune) {
         // 그 장에 인주로 '封'(봉할 봉) 도장을 찍어 잠긴 것을 보여 준다. 한 줄 안내 → 다음 칸 3개 → 외 N개 → 버튼(가격은 오른쪽).
         function buildPreviewGate({locked = [], price, soon = false, onBuy, label}) {
             const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
-            const gate = el('section', 'd-gate theme-fade-gate');
+            const gate = el('div', 'd-gate theme-fade-gate');   // section 이면 풀이 칸(section) 간격 규칙이 덮어써서 div
             gate.dataset.previewGate = 'true';
             const perf = el('div', 'd-gate-perf'); perf.setAttribute('aria-hidden', 'true');
             const sheet = el('div', 'd-gate-sheet');
