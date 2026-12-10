@@ -551,6 +551,7 @@ def build_daily_fortune(
         # 11/13 오늘의 신살 한 줄(일지 기준 12신살). 이름이 화면에 나오는 곳은 여기뿐이고, 본문은 장면으로만 말한다
         "shinsal": daily_shinsal.note(core, target_date) if target_date >= daily_shinsal.EPOCH else None,
         "rx_text": rx["rx_text"],
+        "rx_items": rx.get("rx_items"),   # 12/10 피할 것 1 · 할 것 1~2 (화면은 이 목록을 쓰고, rx_text 는 옛 화면용)
         "domain_note": domain_note,
         "badge": mode_badge,
         "mode_badge": mode_badge,

@@ -266,6 +266,29 @@ class SelectorTests(unittest.TestCase):
         self.assertEqual(daily_rx.BANK["day_clash"]["dont"][i][0], daily_rx.BANK["day_clash"]["do"][j][0])
         self.assertEqual(len(split_sentences(text)), 2)
 
+    def test_rx_items_are_one_dont_and_up_to_two_distinct_dos(self):
+        # 12/10 정오님: '오늘은 이렇게'는 피할 것 1 · 할 것 2. 두 번째가 없으면 1개만(억지로 채우지 않음)
+        core = _jungoh()
+        daily_rx._RENDER_CACHE.clear()
+        daily_rx._HISTORY_CACHE.clear()
+        start, twos = date(2026, 12, 10), 0
+        for i in range(40):
+            out = daily_rx.render_day(core, "acc-rx-items", start + timedelta(days=i))
+            items = out["rx_items"]
+            if not out["rx_text"]:
+                self.assertIsNone(items)
+                continue
+            self.assertEqual(items[0]["kind"], "dont")
+            dos = [x["text"] for x in items[1:]]
+            self.assertTrue(all(x["kind"] == "do" for x in items[1:]))
+            self.assertIn(len(dos), (1, 2))
+            self.assertTrue(out["rx_text"].startswith(items[0]["text"]))     # 옛 화면용 rx_text 는 피할 것 + 첫 할 것
+            self.assertTrue(out["rx_text"].endswith(dos[0]))
+            heads = [x["text"].split()[0] for x in items]
+            self.assertEqual(len(heads), len(set(heads)), heads)
+            twos += len(dos) == 2
+        self.assertGreater(twos, 0)
+
     def test_rx_element_rules(self):
         items = [("day지 충", -20), ("일간 천간충", -12), ("억부 희신", 10)]
         self.assertEqual(daily_rx.rx_element(items, "나쁨", ("사람", "주의")), "day_clash")

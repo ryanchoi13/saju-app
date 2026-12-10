@@ -622,6 +622,31 @@ LUCKY_MAP = {
     "결핍 채움": "fill", "억부 희신": "fill", "12운성 up": "fill",
     "천을귀인": "noble", "문창": "noble",
 }
+def second_do(account_key: str, d: date, element: str, kind: str, first: int, dont: str,
+              recent: list[tuple[str, str, int]], scene: str | None = None,
+              recent_week: list[tuple[str, str, int]] | None = None) -> tuple[int, str] | None:
+    """12/10 정오님: '오늘은 이렇게'를 피할 것 1 · 할 것 2로. 두 번째 할 것을 고른다.
+
+    첫 번째 할 것(first)을 가장 최근에 쓴 것으로 보고 같은 규칙(pick)으로 하나 더 고른다. 같은 장면을 앞세우고,
+    첫마디·낱말이 피할 것·첫 번째 할 것과 겹치지 않게 뒤로 보낸다. 고를 문장이 첫 번째뿐이면 None(빈칸·억지 문장 금지).
+    """
+    rows = _rows(element, kind)
+    first_text = rows[first][2]
+    j, text = pick(account_key, d, element, kind, list(recent) + [(element, kind, first)], scene=scene,
+                   avoid_head=first_text.split()[0], recent_week=list(recent_week or []) + [(element, kind, first)],
+                   avoid_words=_stems(dont) | _stems(first_text))
+    if j == first or text.split()[0] in (first_text.split()[0], dont.split()[0]):
+        return None
+    return j, text
+
+
+def rx_items(dont: str | None, dos: list[str]) -> list[dict] | None:
+    """화면용 목록: 피할 것 1 + 할 것 1~2."""
+    if not dont:
+        return None
+    return [{"kind": "dont", "text": dont}] + [{"kind": "do", "text": t} for t in dos]
+
+
 CAUTION_GRADES = {"나쁨", "주의"}
 WEEK_DAYS = 7          # 11/12: 처방 장면 문장은 30일 안 되풀이를 허용하되 7일 안에는 되풀이하지 않는다
 LUCKY_GRADES = {"좋음", "아주 좋음"}
@@ -829,7 +854,7 @@ def select_for_day(core: MyeongriCoreResult, account_key: str, d: date,
         i, evidence_text = pick(account_key, d, key, "evidence", recent)
         uses.append((key, "evidence", i))
     element = rx_element(ev["items"], ev["grade"], ev["standout"])
-    rx_text, rx_scene = None, None
+    rx_text, rx_scene, items = None, None, None
     if shinsal and shinsal["tone"] != "평":       # 줄기가 신살이면 처방도 신살 결(분야 장면 없음)
         tone, element = shinsal["tone"], shinsal["key"]
         i = shinsal["variant"]                    # '~날이니' 이유가 제목과 같은 벌에서 나오게
@@ -837,11 +862,25 @@ def select_for_day(core: MyeongriCoreResult, account_key: str, d: date,
         j, do = pick(account_key, d, element, f"do:{tone}", recent, avoid_head=dont.split()[0], avoid_words=_stems(dont))
         rx_text = f"{dont} {do}"
         uses.extend([(element, f"dont:{tone}", i), (element, f"do:{tone}", j)])
+        dos = [do]
+        extra = second_do(account_key, d, element, f"do:{tone}", j, dont, recent, recent_week=recent_week)
+        if extra:
+            uses.append((element, f"do:{tone}", extra[0]))
+            dos.append(extra[1])
+        items = rx_items(dont, dos)
     elif element:
         blocked, prefer = rx_scene_rules(ev["grade"], tiers, ev["standout"])
         rx_text, used = compose_rx(account_key, d, element, recent, blocked, prefer, recent_week)
         uses.extend(used)
         rx_scene = BANK[element]["dont"][used[0][2]][0]
+        dont, do = BANK[element]["dont"][used[0][2]][2], BANK[element]["do"][used[1][2]][2]
+        dos = [do]
+        extra = second_do(account_key, d, element, "do", used[1][2], dont, recent,
+                          scene=BANK[element]["do"][used[1][2]][0], recent_week=recent_week)
+        if extra:
+            uses.append((element, "do", extra[0]))
+            dos.append(extra[1])
+        items = rx_items(dont, dos)
     domain_note = None
     if ev["standout"]:
         domain, kind = ev["standout"]
@@ -849,7 +888,7 @@ def select_for_day(core: MyeongriCoreResult, account_key: str, d: date,
         uses.append((domain, kind, j))
         domain_note = {"domain": domain, "kind": kind, "text": text}
     out = {"evaluation": ev, "evidence_key": key, "evidence_text": evidence_text,
-           "rx_element": element, "rx_text": rx_text, "rx_scene": rx_scene, "domain_note": domain_note, "uses": uses,
+           "rx_element": element, "rx_text": rx_text, "rx_items": items, "rx_scene": rx_scene, "domain_note": domain_note, "uses": uses,
            "story": None, "story_uses": [], "shinsal": shinsal, "use_shinsal": use_shinsal}
     try:
         from app.engine.services import daily_story          # 순환 import 방지(daily_story 가 이 모듈을 읽는다)
