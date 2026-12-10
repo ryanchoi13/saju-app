@@ -1471,6 +1471,42 @@ def annual_free_year(req: AnnualFreeRequest):
                 report_content=generated['content'], created_at=today.strftime('%Y.%m.%d'))
 
 
+# 12/11 정오님: 미리보기 옆 '견본 보기' — 가상 인물의 전체 풀이. 테마마다 내용이 가장 풍부하게 나오는 사주를 골랐다
+# (1978~1998년생 무작위 600명 중 풀이 글자 수가 가장 많은 사람, /tmp 스크립트 pick_samples). 이름은 가상.
+SAMPLE_PROFILES = {
+    'business': dict(name='도윤', gender='male', birth_year=1980, birth_month=1, birth_day=21, sijin_index=1),
+    'venture': dict(name='지훈', gender='male', birth_year=1994, birth_month=8, birth_day=21, sijin_index=11),
+    'love': dict(name='서윤', gender='female', birth_year=1983, birth_month=10, birth_day=28, sijin_index=7),
+    'health': dict(name='민준', gender='male', birth_year=1988, birth_month=12, birth_day=24, sijin_index=1),
+    'wealth': dict(name='수아', gender='female', birth_year=1979, birth_month=3, birth_day=8, sijin_index=5),
+    'study': dict(name='하은', gender='female', birth_year=1989, birth_month=8, birth_day=8, sijin_index=11),
+    'daewoon': dict(name='지아', gender='female', birth_year=1983, birth_month=12, birth_day=1, sijin_index=8),
+}
+_SAMPLE_CACHE: Dict[tuple, Dict[str, Any]] = {}
+
+
+class SampleRequest(BaseModel):
+    report_key: str
+
+
+@app.post('/api/reports/sample')
+def sample_reading(req: SampleRequest):
+    """견본 풀이(가상 인물 전체). 로그인과 상관없고 저장·차감 없음. 하루 단위로 만들어 둔다(12개월 흐름이 날짜를 따라서)."""
+    profile = SAMPLE_PROFILES.get(req.report_key)
+    if not profile:
+        raise HTTPException(status_code=404, detail='견본이 없는 풀이예요.')
+    key = (req.report_key, _kst_today().isoformat())
+    if key not in _SAMPLE_CACHE:
+        user = dict(profile, calendar_type='solar', profile_complete=True)
+        generated = generate_detailed_report(req.report_key, '기본', '', '', profile['name'], user=user, is_unlocked=True)
+        if len(_SAMPLE_CACHE) > 40:
+            _SAMPLE_CACHE.clear()
+        _SAMPLE_CACHE[key] = dict(status='sample', report_key=req.report_key, report_title=generated['title'],
+                                  report_content=generated['content'], sample_name=profile['name'],
+                                  sample_label=f"{profile['birth_year']}년생 {'여성' if profile['gender'] == 'female' else '남성'}")
+    return _SAMPLE_CACHE[key]
+
+
 _LIFETIME_FREE_UNTIL = '<section class="lifetime-v3-section" data-lifetime-section="core">'
 
 

@@ -94,3 +94,17 @@ html body :is(#archiveModalBody, #daewoonBox, .theme-preview) .d-gate .d-gate-he
 /* 12/10: 무료 올해 풀이 끝의 다음 해 버튼 */
 html body #archiveModalBody .free-year-next { margin: 36px 0 12px !important; padding-top: 22px; border-top: 1px solid var(--c-line, #D9D5CB); }
 html body #archiveModalBody .free-year-next .d-gate-head { margin: 0 0 4px !important; }
+
+/* 12/11 견본 보기: 왼쪽 흰 버튼(견본) · 오른쪽 먹색 버튼(내 풀이). 좁은 폰에서는 견본이 1, 내 풀이가 2 비율 */
+html body .d-gate .d-gate-actions { display: grid; grid-template-columns: minmax(92px, 0.9fr) 2fr; gap: 8px; margin-top: 18px; }
+html body .d-gate .d-gate-actions .d-cta-label { white-space: nowrap; }
+html body .d-gate .d-gate-actions .d-gate-cta { margin: 0 !important; }
+html body :is(#archiveModalBody, #daewoonBox, .theme-preview) .d-gate .d-gate-sample {
+  min-height: 54px; margin: 0; padding: 0 10px !important; border: 1px solid var(--c-ink, #1D2129); border-radius: 3px;
+  background: var(--c-paper, #FDFCF9); color: var(--c-ink, #1D2129) !important; font-size: 15px; font-weight: 700; white-space: nowrap;
+}
+html body .d-gate .d-gate-actions .d-gate-cta { padding: 0 14px !important; font-size: 15px; }
+html body #archiveModalBody .sample-note {
+  margin: 0 0 18px !important; padding: 10px 0 10px 12px; border-left: 3px solid var(--c-point, #B5341F);
+  font-size: 13.5px !important; line-height: 1.6; color: var(--c-ink-60, #575B62) !important;
+}
