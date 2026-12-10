@@ -1124,14 +1124,23 @@ def reset_test_account(req: WithdrawRequest, request: Request, response: Respons
         raise HTTPException(status_code=403, detail='테스트 계정에서만 쓸 수 있어요.')
     if req.confirm is not True:
         raise HTTPException(status_code=422, detail='지워지는 내용을 확인해 주세요.')
+    # 12/10: 실서버에서 실패 원인을 알 수 있게, 테스트 계정에게만 단계·오류 종류(데이터·주소 없이)를 돌려준다.
     try:
-        account_withdrawal.reset_now(req.user_id)
+        skipped = account_withdrawal.reset_now(req.user_id)
+    except account_withdrawal.PurgeError as exc:
+        raise HTTPException(status_code=500, detail=f'처음으로 만들지 못했어요. (단계 {exc.stage} · {exc.kind})')
     except account_withdrawal.StorageUnavailable:
-        raise HTTPException(status_code=503, detail='처음으로 만들지 못했어요. 다시 시도해 주세요.')
-    _forget_cached_account(req.user_id)
-    session_store.revoke(request.cookies.get(session_store.COOKIE))
+        raise HTTPException(status_code=503, detail='처음으로 만들지 못했어요. 저장소에 연결하지 못했어요. (단계 storage)')
+    except Exception as exc:
+        logger.warning('tester reset failed (%s)', type(exc).__name__)
+        raise HTTPException(status_code=500, detail=f'처음으로 만들지 못했어요. (단계 reset · {type(exc).__name__})')
+    try:
+        _forget_cached_account(req.user_id)
+        session_store.revoke(request.cookies.get(session_store.COOKIE))
+    except Exception as exc:   # 계정은 이미 지워졌다. 로그아웃 정리만 실패해도 성공으로 본다.
+        logger.warning('tester reset cleanup (%s)', type(exc).__name__)
     response.delete_cookie(session_store.COOKIE, path='/')
-    return {'status': 'success'}
+    return {'status': 'success', 'skipped': skipped}
 
 
 @app.post("/api/user/withdraw/cancel")

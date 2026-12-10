@@ -191,3 +191,37 @@ class TesterResetTests(WithdrawalTests):
             self.assertEqual(again.json()['status'], 'new_user')      # 사주 입력부터
             self.assertEqual(again.json()['coin_balance'], 1000)      # 재가입 제한 없음
             self.assertEqual(wallet_store.load('user_qa-leaver')['reports'], [])
+
+
+class PurgeRobustnessTests(TestCase):
+    """12/10: 실서버의 예전 모양 표 하나가 실패해도 삭제가 이어지고, 꼭 지워야 하는 표가 실패하면 전체를 되돌린다."""
+
+    def setUp(self):
+        self.tmp = TemporaryDirectory(); self.addCleanup(self.tmp.cleanup)
+        ctx = patch.dict(os.environ, {'DATABASE_URL': '', 'RENDER': '', 'RENDER_SERVICE_ID': '',
+                                      'DALHA_WARDROBE_DB': self.tmp.name + '/p.sqlite',
+                                      'DALHA_MENU_HISTORY_DB': self.tmp.name + '/m.sqlite'})
+        ctx.start(); self.addCleanup(ctx.stop)
+
+    def test_broken_optional_table_is_skipped_and_reported(self):
+        from wardrobe_store import _connection, _execute
+        account_withdrawal._ensure_stores()
+        with _connection() as (conn, pg):   # 예전 모양: owner_key 열이 없는 tarot_days
+            _execute(conn, pg, 'DROP TABLE tarot_days')
+            _execute(conn, pg, 'CREATE TABLE tarot_days (who TEXT)')
+        orig = account_withdrawal._ensure_stores
+        with patch.object(account_withdrawal, '_ensure_stores', lambda: None):
+            skipped = account_withdrawal.reset_now('user_qa-broken')
+        self.assertEqual(skipped, ['tarot_days:OperationalError'])
+        self.assertIsNone(account_withdrawal.pending('user_qa-broken'))
+
+    def test_broken_critical_table_rolls_back(self):
+        from wardrobe_store import _connection, _execute
+        account_withdrawal._ensure_stores()
+        with _connection() as (conn, pg):
+            _execute(conn, pg, 'DROP TABLE account_assets')
+            _execute(conn, pg, 'CREATE TABLE account_assets (who TEXT)')
+        with patch.object(account_withdrawal, '_ensure_stores', lambda: None):
+            with self.assertRaises(account_withdrawal.PurgeError) as caught:
+                account_withdrawal.reset_now('user_qa-broken')
+        self.assertEqual(caught.exception.stage, 'account_assets')
