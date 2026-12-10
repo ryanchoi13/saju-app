@@ -219,3 +219,22 @@ class DecemberFreeYearTests(AnnualEditionTests):
         with self.assertRaises(HTTPException) as caught:
             main.annual_free_year(main.AnnualFreeRequest(user_id=USER))
         self.assertEqual(caught.exception.status_code, 422)
+
+
+class SampleReadingTests(TestCase):
+    """12/11 정오님: 미리보기 옆 '견본 보기' — 가상 인물의 전체 풀이(저장·차감 없음)."""
+
+    def test_every_paid_reading_has_a_full_sample(self):
+        main._SAMPLE_CACHE.clear()
+        for key in ('business', 'venture', 'love', 'health', 'wealth', 'study', 'daewoon'):
+            data = main.sample_reading(main.SampleRequest(report_key=key))
+            self.assertEqual(data['status'], 'sample', key)
+            self.assertNotIn('data-paywall="locked"', data['report_content'], key)   # 잠금 없이 전체
+            self.assertIn(main.SAMPLE_PROFILES[key]['name'], data['report_title'] + data['report_content'], key)
+            self.assertTrue(data['sample_label'].endswith(('여성', '남성')), key)
+        self.assertIs(main.sample_reading(main.SampleRequest(report_key='love')), main._SAMPLE_CACHE[('love', main._kst_today().isoformat())])
+
+    def test_unknown_key(self):
+        with self.assertRaises(HTTPException) as caught:
+            main.sample_reading(main.SampleRequest(report_key='gunghap'))
+        self.assertEqual(caught.exception.status_code, 404)

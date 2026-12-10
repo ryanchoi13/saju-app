@@ -575,7 +575,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
     <link href="https://fonts.googleapis.com/css2?family=Song+Myung&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/brand-2026/ilryeok.css?v=20261210-rx1">
     <link rel="stylesheet" href="/assets/brand-2026/splash.css?v=20261121-s5">
-    <link rel="stylesheet" href="/assets/dalha-ui.css?v=20261210-g7">
+    <link rel="stylesheet" href="/assets/dalha-ui.css?v=20261211-s1">
     <script src="/assets/reading-polish.js?v=20261113-hier1" defer></script>
     <script src="/assets/brand-2026/brand-ui.js?v=20261208-ad1" defer></script>
 </head>
@@ -4259,7 +4259,8 @@ function renderScoreBasis(fortune) {
                 wrap.append(v3);
                 if (first) first.classList.add('d-fade', 'd-crop');
                 const gate = buildPreviewGate({locked: lockedTitles('daewoon', 1, serverToc), price: data.price_coins,
-                    soon: data.on_sale === false, onBuy: () => handleUnlockReportOnServer('daewoon', data.price_coins)});
+                    soon: data.on_sale === false, onBuy: () => handleUnlockReportOnServer('daewoon', data.price_coins),
+                    onSample: () => openSampleReading('daewoon', data.price_coins, () => handleUnlockReportOnServer('daewoon', data.price_coins))});
                 (first || v3).after(gate);
                 document.getElementById('saju-life')?.classList.add('hidden');
                 document.getElementById('sajuEvidence')?.classList.add('hidden');
@@ -4381,6 +4382,7 @@ function renderScoreBasis(fortune) {
                 locked: lockedTitles(key, free.length ? 1 : 0, serverToc, free.slice(1)),
                 price: state.price_coins, soon,
                 onBuy: () => handleUnlockReportOnServer(key, state.price_coins, state.subOption || '기본'),
+                onSample: () => openSampleReading(key, state.price_coins, () => handleUnlockReportOnServer(key, state.price_coins, state.subOption || '기본')),
             });
             const anchor = last;
             const evidence = wrap.querySelector('.reading-evidence');
@@ -4414,7 +4416,7 @@ function renderScoreBasis(fortune) {
         }
         // 공통 틀(12/10 정오님 3차 — 디자인까지): 무료 글은 일력의 '뜯는 선'에서 끝나고, 그 아래는 아직 뜯지 않은 한 장.
         // 그 장에 인주로 '封'(봉할 봉) 도장을 찍어 잠긴 것을 보여 준다. 한 줄 안내 → 다음 칸 3개 → 외 N개 → 버튼(가격은 오른쪽).
-        function buildPreviewGate({locked = [], price, soon = false, onBuy, label}) {
+        function buildPreviewGate({locked = [], price, soon = false, onBuy, onSample, label}) {
             const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
             const gate = el('div', 'd-gate theme-fade-gate');   // section 이면 풀이 칸(section) 간격 규칙이 덮어써서 div
             gate.dataset.previewGate = 'true';
@@ -4437,9 +4439,19 @@ function renderScoreBasis(fortune) {
             } else {
                 const cta = el('button', 'reading-primary theme-unlock-cta d-gate-cta');
                 cta.type = 'button';
-                cta.append(el('span', 'd-cta-label', label || '전체 풀이 열기'), el('span', 'd-cta-price', `${price} ${COIN_UNIT}`));
+                cta.append(el('span', 'd-cta-label', label || '내 풀이 보기'), el('span', 'd-cta-price', `${price} ${COIN_UNIT}`));
                 cta.onclick = onBuy;
-                sheet.append(cta);
+                // 12/11 정오님: 목차만으로는 감이 안 온다 → 왼쪽에 '견본 보기'(가상 인물의 전체 풀이), 오른쪽에 내 풀이 결제
+                if (onSample) {
+                    const row = el('div', 'd-gate-actions');
+                    const sample = el('button', 'reading-secondary d-gate-sample', '견본 보기');
+                    sample.type = 'button';
+                    sample.onclick = onSample;
+                    row.append(sample, cta);
+                    sheet.append(row);
+                } else {
+                    sheet.append(cta);
+                }
             }
             sheet.append(el('p', 'theme-preview-note', soon ? '앞부분은 지금 무료로 읽을 수 있어요.' : '한 번 열면 다시 볼 때는 무료예요.'));
             gate.append(perf, sheet);
@@ -4509,6 +4521,37 @@ function renderScoreBasis(fortune) {
             });
         }
 
+        // 12/11: 견본 풀이 — 가상 인물의 전체 풀이를 읽기 화면으로 연다. 맨 위 '견본' 안내, 맨 아래 내 풀이 결제 버튼.
+        // 닫으면 테마운은 보던 미리보기로 돌아간다.
+        let sampleReturnKey = null;
+        async function openSampleReading(key, price, onBuy) {
+            try {
+                const res = await fetch('/api/reports/sample', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({report_key: key})});
+                const data = await res.json();
+                if (!res.ok) { alert(data.detail || '견본을 불러오지 못했어요. 다시 시도해 주세요.'); return; }
+                const returnTo = ['business', 'venture', 'love', 'health', 'wealth', 'study'].includes(key) ? key : null;
+                openReadingReport(-1, {...data, report_title: data.report_title, created_at: ''});
+                sampleReturnKey = returnTo;
+                const body = document.getElementById('archiveModalBody');
+                const note = document.createElement('p');
+                note.className = 'sample-note';
+                note.textContent = `견본 풀이예요 · ${data.sample_label} 가상 인물. 내 풀이는 내 사주로 새로 써요.`;
+                body.prepend(note);
+                const end = document.createElement('div');
+                end.className = 'd-gate free-year-next sample-end';
+                const head = document.createElement('p'); head.className = 'd-gate-head'; head.textContent = '내 사주로는 어떻게 나올까요?';
+                const cta = document.createElement('button'); cta.type = 'button'; cta.className = 'reading-primary d-gate-cta';
+                const l = document.createElement('span'); l.className = 'd-cta-label'; l.textContent = '내 풀이 보기';
+                const pr = document.createElement('span'); pr.className = 'd-cta-price'; pr.textContent = `${price} ${COIN_UNIT}`;
+                cta.append(l, pr);
+                cta.onclick = () => { sampleReturnKey = null; dismissReadingReport(); onBuy(); };
+                end.append(head, cta);
+                body.append(end);
+                body.scrollTop = 0;
+            } catch (_) {
+                alert('연결이 원활하지 않아요. 다시 시도해 주세요.');
+            }
+        }
         // 12/10: 12월에 끝나 가는 올해 풀이를 무료로 연다(보관함에 저장하지 않음, 서버가 그때그때 만든다)
         async function openFreeYearReading() {
             if (!currentUserId) return;
@@ -4539,6 +4582,8 @@ function renderScoreBasis(fortune) {
                 history.pushState({dalhaReader:true}, '', '#report');
             }
             readingReportIndex = freeItem ? -1 : index;
+            // 견본·무료로 보는 풀이는 내 보관함 풀이가 아니라 PDF 저장 버튼을 숨긴다
+            document.querySelector('#archiveDetailModal .reading-pdf-button')?.classList.toggle('hidden', Boolean(freeItem));
             // 11/15: 화면 제목에서 '○○님 정통 명리' 머리말은 뺀다(예: '평생운세 · 성향과 흐름'). 저장된 원래 제목은 그대로 둔다.
             const shortTitle = String(item.report_title || '').replace(/^\S+님\s*정통\s*명리\s*/, '').trim() || item.report_title;
             document.getElementById('archiveModalTitle').textContent = shortTitle;
@@ -4620,6 +4665,7 @@ function renderScoreBasis(fortune) {
             }
             readingReturnState = null;
             readingReportIndex = -1;
+            if (sampleReturnKey) { const key = sampleReturnKey; sampleReturnKey = null; openThemeIntro(key); }
         }
 
         function printReadingReport() {
