@@ -111,6 +111,26 @@ class PurgeError(ValueError):   # _connection 이 ValueError 는 되돌린 뒤 �
         self.stage, self.kind = stage, kind
 
 
+_FK_CHILDREN = """SELECT c.conrelid::regclass::text, ca.attname, pa.attname
+    FROM pg_constraint c
+    JOIN pg_attribute ca ON ca.attrelid=c.conrelid AND ca.attnum=c.conkey[1]
+    JOIN pg_attribute pa ON pa.attrelid=c.confrelid AND pa.attnum=c.confkey[1]
+    WHERE c.contype='f' AND c.confrelid=to_regclass(%s) AND array_length(c.conkey,1)=1"""
+
+
+def _purge_children(conn, pg, parent, parent_ids_sql, params, skipped, depth=0):
+    """Postgres: parent 행을 가리키는 자식 표의 행을 먼저 지운다(손자 표까지, 최대 3단계)."""
+    if depth >= 3:
+        return
+    for child, col, ref in _execute(conn, pg, _FK_CHILDREN, (parent,)).fetchall():
+        if child == parent:
+            continue
+        ids_sql = parent_ids_sql if ref == 'id' else parent_ids_sql.replace('SELECT id ', f'SELECT "{ref}" ', 1)
+        child_ids = f'SELECT id FROM {child} WHERE "{col}" IN ({ids_sql})'
+        _purge_children(conn, pg, child, child_ids, params, skipped, depth + 1)
+        _try(conn, pg, f'fk:{child}', f'DELETE FROM {child} WHERE "{col}" IN ({ids_sql})', params, skipped)
+
+
 def purge_account(user_id, now=None, skipped=None):
     """Delete every row of one account. Returns False if the request was cancelled meanwhile."""
     skipped = skipped if skipped is not None else []
@@ -129,6 +149,10 @@ def purge_account(user_id, now=None, skipped=None):
             _try(conn, pg, table, f'DELETE FROM {table} WHERE owner_key=%s', (key,), skipped)
         _try(conn, pg, 'account_sessions', 'DELETE FROM account_sessions WHERE user_id=%s', (user_id,), skipped)
         kakao_id = user_id[5:]
+        if pg:
+            # 12/10 실서버: users 를 가리키는 예전 표가 더 있어(ForeignKeyViolation) users 가 안 지워졌다.
+            # 그 표들의 이 계정 행부터 지운다(최대 3단계, 표 이름은 DB 목록에서만 가져온다).
+            _purge_children(conn, pg, 'users', 'SELECT id FROM users WHERE kakao_id=%s', (kakao_id,), skipped)
         _try(conn, pg, 'wardrobe_items',
              'DELETE FROM wardrobe_items WHERE user_id IN (SELECT id FROM users WHERE kakao_id=%s)', (kakao_id,), skipped)
         _try(conn, pg, 'users', 'DELETE FROM users WHERE kakao_id=%s', (kakao_id,), skipped)
