@@ -1447,6 +1447,30 @@ class PreviewReportRequest(BaseModel):
     sub_option: Optional[str] = "기본"
 
 
+class AnnualFreeRequest(BaseModel):
+    user_id: str
+
+
+@app.post('/api/reports/annual-free')
+def annual_free_year(req: AnnualFreeRequest):
+    """12/10 정오님: 12월에는 다음 해 올해운세만 팔고, 끝나 가는 올해 풀이(총운·월별 전부)는 무료로 보여 준다.
+
+    12월이 아니면 쓰지 않는다(422). 보관함에 저장하지 않고 그때그때 만든다.
+    """
+    if req.user_id not in users_db:
+        raise HTTPException(status_code=404, detail="User not found")
+    user = hydrate_account(req.user_id)
+    today = _kst_today()
+    if today.month != 12:
+        raise HTTPException(status_code=422, detail='올해 풀이 무료 보기는 12월에만 열려요.')
+    if not user.get('profile_complete'):
+        raise HTTPException(status_code=422, detail='사주 정보를 먼저 확인해 주세요.')
+    generated = generate_detailed_report('sinnian', '기본', '', '', user.get('name', '회원'), user=user,
+                                         report_year=today.year, is_unlocked=True)
+    return dict(status='free', report_key='sinnian', report_year=today.year, report_title=generated['title'],
+                report_content=generated['content'], created_at=today.strftime('%Y.%m.%d'))
+
+
 _LIFETIME_FREE_UNTIL = '<section class="lifetime-v3-section" data-lifetime-section="core">'
 
 

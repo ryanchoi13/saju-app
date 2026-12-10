@@ -90,3 +90,7 @@ html body :is(#archiveModalBody, #daewoonBox, .theme-preview) .d-gate .d-gate-to
 html body :is(#archiveModalBody, #daewoonBox, .theme-preview) .d-gate .d-gate-more { margin: 2px 0 0 !important; padding-left: 30px !important; font-size: 13px !important; }
 html body :is(#archiveModalBody, #daewoonBox, .theme-preview) .d-gate .theme-preview-note { margin: 12px 0 0 !important; font-size: 13px !important; }
 html body :is(#archiveModalBody, #daewoonBox, .theme-preview) .d-gate .d-gate-head { margin: 0 64px 12px 0 !important; }
+
+/* 12/10: 무료 올해 풀이 끝의 다음 해 버튼 */
+html body #archiveModalBody .free-year-next { margin: 36px 0 12px !important; padding-top: 22px; border-top: 1px solid var(--c-line, #D9D5CB); }
+html body #archiveModalBody .free-year-next .d-gate-head { margin: 0 0 4px !important; }
