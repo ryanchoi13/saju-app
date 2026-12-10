@@ -4241,7 +4241,7 @@ function renderScoreBasis(fortune) {
             if (v3 && data.status === 'preview') {
                 // 12/10: 서버가 원국표 + 1번 칸만 보낸다. 1번 칸은 3분의 2쯤에서 흐리고, 아래에 봉한 한 장 + 450 버튼.
                 const serverToc = [...v3.querySelectorAll('[data-locked-toc] li')];
-                v3.querySelectorAll('[data-paywall="locked"]').forEach(n => n.remove());
+                v3.querySelectorAll('[data-paywall="locked"], .reading-evidence, .reading-caption').forEach(n => n.remove());
                 const first = v3.querySelector('section[data-paywall="free"]');
                 const wrap = document.createElement('div');
                 wrap.className = 'theme-preview lifetime-preview';
@@ -4361,6 +4361,8 @@ function renderScoreBasis(fortune) {
             // 12/10 정오님 3차: 미리보기가 너무 많다 → 01 칸 하나만, 그것도 3분의 2쯤에서 흐려지게. 02부터는 잠긴 목록으로.
             const free = [...wrap.querySelectorAll('section[data-paywall="free"]')];
             free.slice(1).forEach(sec => sec.remove());
+            // 12/10 정오님: '이 풀이의 근거'와 맨 아래 안내 문구는 결제 후 전체 풀이에서만. 미리보기에서는 뺀다.
+            wrap.querySelectorAll('.reading-evidence, .reading-caption').forEach(n => n.remove());
             const last = free[0];
             if (last) { last.querySelectorAll('[data-paywall-fade]').forEach(n => n.remove()); last.classList.add('d-fade', 'd-crop'); }
             const soon = DALHA_SOON_REPORTS.has(key) && state.on_sale !== true;

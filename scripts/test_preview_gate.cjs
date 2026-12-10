@@ -49,6 +49,7 @@ const FIXTURES = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], '
         assert.equal(wrap.querySelector('.d-gate-seal').getAttribute('aria-hidden'), 'true');
         assert.ok(!wrap.textContent.includes('🔒'), `${key}: 자물쇠 이모지 없음`);
         assert.equal(free.length, 1, `${key}: 미리보기는 첫 칸 하나만`);
+        assert.equal(wrap.querySelectorAll('.reading-evidence, .reading-caption').length, 0, `${key}: 풀이 근거·안내 문구는 미리보기에 없음`);
         assert.equal(free[0].nextElementSibling, gates[0], `${key}: 버튼 묶음은 첫 칸 바로 아래`);
         assert.ok(free[0].classList.contains('d-fade') && free[0].classList.contains('d-crop'), `${key}: 첫 칸은 3분의 2쯤에서 흐림`);
         assert.equal(wrap.querySelectorAll('[data-paywall-fade]').length, 0, `${key}: 다른 흐림 장치 없음`);
