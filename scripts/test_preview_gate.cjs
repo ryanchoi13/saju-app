@@ -45,7 +45,7 @@ const FIXTURES = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], '
         assert.equal(wrap.querySelectorAll('[data-paywall-cta],[data-paywall="locked"],hr[data-paywall-boundary]').length, 0, `${key}: 서버 잠금 상자·링크·경계선 제거`);
         assert.equal(wrap.querySelectorAll('.d-gate-cta').length, 1, `${key}: 결제 버튼 하나`);
         assert.equal(wrap.querySelector('.d-gate-cta .d-cta-label').textContent, '내 풀이 보기');
-        assert.equal(wrap.querySelector('.d-gate-actions .d-gate-sample').textContent, '견본 보기', `${key}: 왼쪽 견본 보기`);
+        assert.equal(wrap.querySelector('.d-gate-actions .d-gate-sample').textContent, '샘플 보기', `${key}: 왼쪽 샘플 보기`);
         assert.match(wrap.querySelector('.d-gate-cta .d-cta-price').textContent, /^220 /);
         assert.equal(wrap.querySelector('.d-gate-seal').getAttribute('aria-hidden'), 'true');
         assert.ok(!wrap.textContent.includes('🔒'), `${key}: 자물쇠 이모지 없음`);
@@ -54,12 +54,11 @@ const FIXTURES = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], '
         assert.equal(free[0].nextElementSibling, gates[0], `${key}: 버튼 묶음은 첫 칸 바로 아래`);
         assert.ok(free[0].classList.contains('d-fade') && free[0].classList.contains('d-crop'), `${key}: 첫 칸은 3분의 2쯤에서 흐림`);
         assert.equal(wrap.querySelectorAll('[data-paywall-fade]').length, 0, `${key}: 다른 흐림 장치 없음`);
-        const toc = [...gates[0].querySelectorAll('.d-gate-toc li')];
-        assert.ok(toc.length > 0 && toc.length <= 3, `${key}: 다음 칸은 3개까지만`);
-        assert.equal(toc[0].querySelector('.d-gate-num').textContent, '02', `${key}: 잠긴 목록은 02부터`);
+        assert.equal(gates[0].querySelectorAll('.d-gate-toc, .d-gate-more').length, 0, `${key}: 목차는 보여 주지 않음(12/11)`);
+        assert.equal(gates[0].querySelector('.d-gate-sub').textContent, '어떤 풀이인지 샘플로 먼저 살펴보세요.');
         assert.match(gates[0].querySelector('.d-gate-head').textContent, /^이어서 \d+개 풀이가 더 있어요$/);
         const kids = [...gates[0].querySelector('.d-gate-sheet').children].map(e => e.className);
-        assert.ok(kids.indexOf('d-gate-head') < kids.findIndex(c => c.includes('d-gate-actions')), `${key}: 안내 다음 버튼 줄(견본 · 내 풀이)`);
+        assert.ok(kids.indexOf('d-gate-head') < kids.findIndex(c => c.includes('d-gate-actions')), `${key}: 안내 다음 버튼 줄(샘플 · 내 풀이)`);
     }
     // 곧 열려요 상태: 버튼 대신 안내 글
     w.eval(`DALHA_SOON_REPORTS.add('career'); themePreviewCache.career.on_sale = false`);
@@ -77,9 +76,9 @@ const FIXTURES = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], '
     assert.ok(!box.classList.contains('hidden'));
     assert.equal(box.querySelectorAll('[data-paywall="locked"]').length, 0);
     assert.equal(box.querySelector('.d-gate-cta .d-cta-price').textContent, '450 복채');
-    assert.ok(box.querySelector('.d-gate-sample'), '평생운세도 견본 보기');
+    assert.ok(box.querySelector('.d-gate-sample'), '평생운세도 샘플 보기');
     assert.equal(box.querySelector('.d-gate-head').textContent, '이어서 5개 풀이가 더 있어요');
-    assert.equal(box.querySelector('.d-gate-toc .d-gate-num').textContent, '02');
+    assert.equal(box.querySelector('.d-gate-toc'), null, '평생운세도 목차 없음');
     assert.ok(box.querySelector('section[data-paywall="free"]').classList.contains('d-crop'));
     assert.ok(doc.getElementById('sajuEvidence').classList.contains('hidden'), '원국표가 두 번 나오지 않게 위 카드 숨김');
     // 평생운세를 산 사람: '풀이 보기' 버튼이 그 자리에 보여야 한다(12/10 버튼이 사라지던 문제)

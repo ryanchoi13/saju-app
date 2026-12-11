@@ -4415,7 +4415,7 @@ function renderScoreBasis(fortune) {
             (window.requestAnimationFrame || setTimeout)(run);
         }
         // 공통 틀(12/10 정오님 3차 — 디자인까지): 무료 글은 일력의 '뜯는 선'에서 끝나고, 그 아래는 아직 뜯지 않은 한 장.
-        // 그 장에 인주로 '封'(봉할 봉) 도장을 찍어 잠긴 것을 보여 준다. 한 줄 안내 → 다음 칸 3개 → 외 N개 → 버튼(가격은 오른쪽).
+        // 그 장에 인주로 '封'(봉할 봉) 도장을 찍어 잠긴 것을 보여 준다. 안내 두 줄 → 버튼(샘플 · 내 풀이, 가격은 오른쪽).
         function buildPreviewGate({locked = [], price, soon = false, onBuy, onSample, label}) {
             const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
             const gate = el('div', 'd-gate theme-fade-gate');   // section 이면 풀이 칸(section) 간격 규칙이 덮어써서 div
@@ -4424,16 +4424,8 @@ function renderScoreBasis(fortune) {
             const sheet = el('div', 'd-gate-sheet');
             const seal = el('span', 'd-gate-seal', '封'); seal.setAttribute('aria-hidden', 'true');
             sheet.append(seal, el('p', 'd-gate-head', locked.length ? `이어서 ${locked.length}개 풀이가 더 있어요` : '이어지는 풀이가 더 있어요'));
-            if (locked.length) {
-                const list = el('ol', 'd-gate-toc');
-                locked.slice(0, 3).forEach(({num, title}) => {
-                    const li = el('li');
-                    li.append(el('span', 'd-gate-num', num), el('span', 'd-gate-title', title));
-                    list.append(li);
-                });
-                sheet.append(list);
-                if (locked.length > 3) sheet.append(el('p', 'd-gate-more', `외 ${locked.length - 3}개`));
-            }
+            // 12/11 정오님: 목차(다음 칸 3개 · 외 N개)는 빼고 안내 한 줄 + 버튼만
+            if (!soon) sheet.append(el('p', 'd-gate-sub', onSample ? '어떤 풀이인지 샘플로 먼저 살펴보세요.' : '내 사주로 전체 풀이를 열어 보세요.'));
             if (soon) {
                 sheet.append(el('span', 'lock-soon', '전체 풀이는 곧 열려요'));
             } else {
@@ -4444,7 +4436,7 @@ function renderScoreBasis(fortune) {
                 // 12/11 정오님: 목차만으로는 감이 안 온다 → 왼쪽에 '견본 보기'(가상 인물의 전체 풀이), 오른쪽에 내 풀이 결제
                 if (onSample) {
                     const row = el('div', 'd-gate-actions');
-                    const sample = el('button', 'reading-secondary d-gate-sample', '견본 보기');
+                    const sample = el('button', 'reading-secondary d-gate-sample', '샘플 보기');
                     sample.type = 'button';
                     sample.onclick = onSample;
                     row.append(sample, cta);
@@ -4528,14 +4520,14 @@ function renderScoreBasis(fortune) {
             try {
                 const res = await fetch('/api/reports/sample', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({report_key: key})});
                 const data = await res.json();
-                if (!res.ok) { alert(data.detail || '견본을 불러오지 못했어요. 다시 시도해 주세요.'); return; }
+                if (!res.ok) { alert(data.detail || '샘플을 불러오지 못했어요. 다시 시도해 주세요.'); return; }
                 const returnTo = ['business', 'venture', 'love', 'health', 'wealth', 'study'].includes(key) ? key : null;
                 openReadingReport(-1, {...data, report_title: data.report_title, created_at: ''});
                 sampleReturnKey = returnTo;
                 const body = document.getElementById('archiveModalBody');
                 const note = document.createElement('p');
                 note.className = 'sample-note';
-                note.textContent = `견본 풀이예요 · ${data.sample_label} 가상 인물. 내 풀이는 내 사주로 새로 써요.`;
+                note.textContent = `샘플 풀이예요 · ${data.sample_label} 가상 인물. 내 풀이는 내 사주로 새로 써요.`;
                 body.prepend(note);
                 const end = document.createElement('div');
                 end.className = 'd-gate free-year-next sample-end';
