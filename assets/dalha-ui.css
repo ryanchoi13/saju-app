@@ -95,7 +95,7 @@ html body :is(#archiveModalBody, #daewoonBox, .theme-preview) .d-gate .d-gate-he
 html body #archiveModalBody .free-year-next { margin: 36px 0 12px !important; padding-top: 22px; border-top: 1px solid var(--c-line, #D9D5CB); }
 html body #archiveModalBody .free-year-next .d-gate-head { margin: 0 0 4px !important; }
 
-/* 12/11 견본 보기: 왼쪽 흰 버튼(견본) · 오른쪽 먹색 버튼(내 풀이). 좁은 폰에서는 견본이 1, 내 풀이가 2 비율 */
+/* 12/11 샘플 보기: 왼쪽 흰 버튼(샘플) · 오른쪽 먹색 버튼(내 풀이). 좁은 폰에서는 샘플이 1, 내 풀이가 2 비율 */
 html body .d-gate .d-gate-actions { display: grid; grid-template-columns: minmax(92px, 0.9fr) 2fr; gap: 8px; margin-top: 18px; }
 html body .d-gate .d-gate-actions .d-cta-label { white-space: nowrap; }
 html body .d-gate .d-gate-actions .d-gate-cta { margin: 0 !important; }
@@ -108,3 +108,7 @@ html body #archiveModalBody .sample-note {
   margin: 0 0 18px !important; padding: 10px 0 10px 12px; border-left: 3px solid var(--c-point, #B5341F);
   font-size: 13.5px !important; line-height: 1.6; color: var(--c-ink-60, #575B62) !important;
 }
+
+/* 12/11 목차 빼고 안내 한 줄(제목 아래) */
+html body .d-gate .d-gate-sub { margin: 0 64px 0 0; font-size: 14.5px; line-height: 1.6; color: var(--c-ink-60, #575B62); word-break: keep-all; }
+html body :is(#archiveModalBody, .period-reading, #daewoonBox, .theme-preview) .d-gate .d-gate-sub { margin: -4px 64px 0 0 !important; color: var(--c-ink-60, #575B62) !important; }

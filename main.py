@@ -1494,7 +1494,7 @@ def sample_reading(req: SampleRequest):
     """견본 풀이(가상 인물 전체). 로그인과 상관없고 저장·차감 없음. 하루 단위로 만들어 둔다(12개월 흐름이 날짜를 따라서)."""
     profile = SAMPLE_PROFILES.get(req.report_key)
     if not profile:
-        raise HTTPException(status_code=404, detail='견본이 없는 풀이예요.')
+        raise HTTPException(status_code=404, detail='샘플이 없는 풀이예요.')
     key = (req.report_key, _kst_today().isoformat())
     if key not in _SAMPLE_CACHE:
         user = dict(profile, calendar_type='solar', profile_complete=True)
