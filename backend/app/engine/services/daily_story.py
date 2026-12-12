@@ -79,6 +79,32 @@ def ending(s: str) -> str:
     return last[-2:]
 
 
+# 12/13 흐름: 둘째 문장 조각의 연결어는 앞 문장을 모르는 채 은행에 박혀 있어서 "그래도… 다만…"처럼 꺾는 말이 겹치거나,
+# 꺾이는 자리에 연결어가 없었다. 조각 앞의 연결어는 떼고, 조립에서 방향이 처음 꺾이는 자리에만 하나 붙인다.
+_CONN = re.compile(r"^(게다가|여기에|거기다|거기에 더해|덧붙이면|한 가지 더|덤으로|그래도|다만|물론|그런데|그렇다고|그 와중에|다행히)\s*,?\s*")
+_SELF_TURN = re.compile(r"^좋은 날이어도")      # 문장 안에 이미 꺾는 말이 들어 있는 조각
+
+
+def _bare(text: str) -> str:
+    return _CONN.sub("", text, count=1)
+
+
+def _flow(top: str | None, sec: str | None, opp: str | None, body: str | None) -> list[str]:
+    """줄기와 같은 방향 조각을 먼저, 반대 방향 조각을 뒤에 모으고 처음 꺾이는 자리에만 연결어(다만/그래도)를 붙인다.
+    몸 조각은 늘 흉 쪽이라, 줄기가 흉이면 앞 무리에, 길이면 꺾인 뒤 무리에 들어간다."""
+    lead_dir = top or "길"
+    pieces = [(t, d) for t, d in ((sec, lead_dir), (opp, "흉" if lead_dir == "길" else "길"), (body, "흉")) if t]
+    out = [_bare(t) for t, d in pieces if d == lead_dir]
+    for i, t in enumerate([t for t, d in pieces if d != lead_dir]):
+        if _SELF_TURN.match(t):
+            out.append(t)
+        elif i == 0:
+            out.append(("다만 " if lead_dir == "길" else "그래도 ") + _bare(t))
+        else:
+            out.append(_bare(t))
+    return out
+
+
 def _adjacent_ok(ss: list[str]) -> bool:
     return all(ending(a) != ending(b) or any((a + " " + b) in g for g in B.GOLD) for a, b in zip(ss, ss[1:]))
 
@@ -147,8 +173,10 @@ def card_nouns(text: str | None) -> set[str]:
 
 
 def _fit_order(items, key: str, grade: str) -> list[str]:
+    # 12/13: 근거에 맞는 조각만 쓴다. fits 가 빈 땜빵 조각("아주 막힌 날은 아니어서…", "한 가지 더, 작은 일이…")은
+    # 말하는 내용 없이 흐름만 끊고 줄기 문장을 되풀이해서, 맞는 조각이 없으면 그 자리를 비운다.
     items = [x for x in items if B.grade_ok(x, grade)]
-    return [x["text"] for x in items if key in x["fits"]] + [x["text"] for x in items if not x["fits"]]
+    return [x["text"] for x in items if key in x["fits"]] or [None]
 
 
 def _order(n: int, recent, kind: str) -> list[int]:
@@ -304,7 +332,7 @@ def _build_general(day: dict, recent) -> tuple[str, int, dict, list]:
                 for opp in opps:
                     for body in body_list:
                         for kind, ti, tail in tails:
-                            segs = [lead["scene"]] + [x for x in (sec, opp, body) if x] + [tail]
+                            segs = [lead["scene"]] + _flow(top, sec, opp, body) + [tail]
                             par = " ".join(segs)
                             ss = sents(par)
                             if not _adjacent_ok(ss) or not _today_ok(par):
