@@ -506,13 +506,18 @@ class CopyLedger:
         offset: int,
         avoid_family: str | None = None,
         avoid_prefixes: frozenset | set = frozenset(),
+        avoid_phrases: frozenset | set = frozenset(),
     ) -> tuple[int, str]:
-        """아직 안 쓴 문장 하나를 고른다. 이웃 문장과 어미 계열·머리말이 겹치지 않는 쪽을 먼저 고른다."""
+        """아직 안 쓴 문장 하나를 고른다. 이웃 문장과 어미 계열·머리말이 겹치지 않는 쪽을 먼저 고른다.
+        avoid_phrases(12/13): 같은 칸·같은 달에 이미 나온 두 어절 구절. 겹치지 않는 문장을 먼저 고른다."""
         n = len(pool)
         used = self._used.setdefault(key, set())
         start = (self.seed + offset) % n
         order = [(start + i) % n for i in range(n)]
         free = [i for i in order if i not in used]
+        if free and avoid_phrases:
+            free = ([i for i in free if not (phrases(pool[i]) & avoid_phrases)]
+                    + [i for i in free if phrases(pool[i]) & avoid_phrases])
         if free:
             ok_prefix = [i for i in free if _prefix(pool[i]) not in avoid_prefixes]
             ok_both = [i for i in ok_prefix if avoid_family is None or ending_family(pool[i]) != avoid_family]
@@ -523,6 +528,15 @@ class CopyLedger:
             logger.warning("카피 풀 소진 key=%s — 문장을 재사용합니다", key)
         used.add(pick)
         return pick, pool[pick]
+
+
+_PHRASE_STOP = frozenset("올해 이달 이번 달 있습니다 됩니다 합니다 좋습니다 해입니다 달입니다 먼저 하나 한 번 더 수 것 일 때 그 이 내 큰 작은 하세요 두세요 보세요".split())
+
+
+def phrases(text: str) -> set[str]:
+    """12/13 겹침 검사용 두 어절 구절('결정은 직접', '계획을 그대로'). 흔한 말과 짧은 조합은 뺀다."""
+    w = re.findall(r"[가-힣]+", text or "")
+    return {f"{a} {b}" for a, b in zip(w, w[1:]) if a not in _PHRASE_STOP and b not in _PHRASE_STOP and len(a) + len(b) >= 5}
 
 
 def seed_from(*parts) -> int:

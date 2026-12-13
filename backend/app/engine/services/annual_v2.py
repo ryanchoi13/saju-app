@@ -17,7 +17,7 @@
 from __future__ import annotations
 
 from app.engine.services.annual_copy import (
-    CopyLedger, find_banned, split_sentences,
+    CopyLedger, find_banned, phrases, split_sentences,
 )
 
 V2_VERSION = "annual-v2"
@@ -903,11 +903,11 @@ def _take_month_flow(ledger: CopyLedger, god: str, grade_key: str | None, month:
     return ledger.take(f"m:flow:{god}", annual_voice.MONTH_FLOW.get(god) or MONTH_FLOW[god], offset=month)[1]
 
 
-def _take_if_free(ledger: CopyLedger, key: str, pool: list, offset: int):
+def _take_if_free(ledger: CopyLedger, key: str, pool: list, offset: int, avoid_phrases=frozenset()):
     """풀이 남아 있으면 하나 고르고, 바닥났으면 None. (같은 문장을 다시 쓰지 않기 위해 빼는 쪽을 택한다)"""
     if not pool or not ledger.has_free(key, pool):
         return None
-    return ledger.take(key, pool, offset)[1]
+    return ledger.take(key, pool, offset, avoid_phrases=avoid_phrases)[1]
 
 
 def compose_month(ledger: CopyLedger, month: int, *, month_god: str | None, year_god: str | None,
@@ -927,21 +927,31 @@ def compose_month(ledger: CopyLedger, month: int, *, month_god: str | None, year
         template = ledger.take(f"m:link:{relation}", LINK[relation], offset=month)[1]
         link = template.format(m=month, Y=YEAR_PHRASE[year_god], M=MONTH_PHRASE[god])
 
-    focus = ledger.take(f"m:focus:{focus_area}", FOCUS[focus_area], offset=month * 3)[1]
-    mode_line = _take_if_free(ledger, f"m:mode:{flow}", MODE_LINES.get(flow, []), month * 2)
+    # 12/13: 한 달 칸 안에서 같은 조언이 칸만 바꿔 되풀이되지 않게(예: 첫 문단 "결정은 직접 내리세요" ↔ 한 줄 "결정은 직접 하세요"),
+    # 앞에서 나온 두 어절 구절을 모아 두고 뒤 칸은 겹치지 않는 변형을 먼저 고른다. 다 겹치면 예전처럼 고른다.
+    seen = phrases(flow_text) | phrases(link or "")
+    if grade:
+        seen |= phrases(grade.get("reason", "")) | phrases(grade.get("advice", ""))
+    focus = ledger.take(f"m:focus:{focus_area}", FOCUS[focus_area], offset=month * 3, avoid_phrases=seen)[1]
+    seen |= phrases(focus)
+    mode_line = _take_if_free(ledger, f"m:mode:{flow}", MODE_LINES.get(flow, []), month * 2, seen)
+    if mode_line and phrases(mode_line) & seen:   # 덧붙이는 한 문장이라 겹치면 뺀다
+        mode_line = None
     focus_sentences = split_sentences(focus) + ([mode_line] if mode_line else [])
+    seen |= phrases(mode_line or "")
 
     family = FAMILY.get(god, "peer") if god else None
     lines = []
     for area in MONTH_LINE_ORDER:   # 12/08 정오님: 초점 분야도 빼지 않고 다섯 분야 모두
         if family is None:
             continue
-        text = _take_if_free(ledger, f"m:area:{family}:{area}", AREA_LINES[family][area], month)
+        text = _take_if_free(ledger, f"m:area:{family}:{area}", AREA_LINES[family][area], month, seen)
         if text:
             lines.append(dict(area=area, label=MONTH_AREA_LABEL[area], text=text))
+            seen |= phrases(text)
 
     pairs = [f"{d}\t{a}" for d, a in (DO_AVOID[god] if god else GENERAL_DO_AVOID)]
-    do, avoid = ledger.take(f"m:do:{god}", pairs, offset=month)[1].split("\t")
+    do, avoid = ledger.take(f"m:do:{god}", pairs, offset=month, avoid_phrases=seen)[1].split("\t")
 
     period_text = None
     if period:   # 12/08 정오님: 절기 이름은 월 그림 위에 얹고, 문장은 날짜 기간만
