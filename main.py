@@ -1787,6 +1787,21 @@ if os.path.exists("index.html"):
     def serve_index():
         return FileResponse("index.html")
 
+    # 12/14: 네이버·구글 검색 수집용. 첫 화면 한 장만 알리고 API·시안 화면은 막는다.
+    @app.get("/robots.txt", include_in_schema=False)
+    def serve_robots():
+        from fastapi.responses import PlainTextResponse
+        return PlainTextResponse("User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /design/\n\nSitemap: https://dalha.kr/sitemap.xml\n")
+
+    @app.get("/sitemap.xml", include_in_schema=False)
+    def serve_sitemap():
+        from fastapi.responses import Response
+        xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+               '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+               '  <url><loc>https://dalha.kr/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>\n'
+               '</urlset>\n')
+        return Response(xml, media_type="application/xml")
+
     @app.get("/design/{variant}", include_in_schema=False)
     def serve_design_comparison(variant: str):
         if variant == "fashion-age-research":
