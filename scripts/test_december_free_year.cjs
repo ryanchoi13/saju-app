@@ -18,7 +18,7 @@ const FREE = {status:'free', report_key:'sinnian', report_year:2026, report_titl
     await new Promise(r => w.addEventListener('load', r));
     w.eval(`koreaYearMonth = () => ({year:2026, month:12}); currentUserId='u1'; serverUnlockedReports=[]; refreshReportEntrypoints();`);
     const buy = doc.getElementById('btnSinnian'), free = doc.getElementById('btnSinnianFreeYear');
-    assert.equal(buy.textContent, '300 복채로 2027년 운세 보기');
+    assert.equal(buy.textContent, '590 복채로 2027년 운세 보기');
     assert.ok(!free.classList.contains('hidden'));
     assert.equal(free.textContent, '2026년 운세 무료로 보기');
     await w.openFreeYearReading();
@@ -28,7 +28,7 @@ const FREE = {status:'free', report_key:'sinnian', report_year:2026, report_titl
     const next = doc.querySelector('#archiveModalBody .free-year-next .d-gate-cta');
     assert.ok(next, '무료 풀이 끝에 다음 해 버튼');
     assert.equal(next.querySelector('.d-cta-label').textContent, '2027년 운세 보기');
-    assert.equal(next.querySelector('.d-cta-price').textContent, '300 복채');
+    assert.equal(next.querySelector('.d-cta-price').textContent, '590 복채');
     w.dismissReadingReport();
     // 올해 것을 이미 산 사람: 무료 버튼 대신 원래 '풀이 보기'
     w.eval(`serverUnlockedReports=[{report_key:'sinnian', report_year:2026, report_title:'2026', report_content:'<p>산 풀이</p>', created_at:'2026.02.01'}]; refreshReportEntrypoints();`);
@@ -36,7 +36,7 @@ const FREE = {status:'free', report_key:'sinnian', report_year:2026, report_titl
     // 12월이 아니면 무료 버튼 없음
     w.eval(`koreaYearMonth = () => ({year:2027, month:3}); serverUnlockedReports=[]; refreshReportEntrypoints();`);
     assert.ok(free.classList.contains('hidden'));
-    assert.equal(buy.textContent, '300 복채로 올해운세 읽기');
+    assert.equal(buy.textContent, '590 복채로 올해운세 읽기');
     console.log('PASS: december free year — 2027 buy + 2026 free, owner keeps 풀이 보기, hidden outside December');
     w.close();
 })().catch(e => { console.error(e); process.exit(1); });

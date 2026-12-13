@@ -17,6 +17,21 @@ import tarot_store
 import tarot_service
 
 
+# 12/14 가격 변경(테마운 390·궁합 490·올해 590·평생 990, 가입 선물 250) 뒤에도 이 파일은 지갑·구매 동작을 본다.
+# 숫자를 예전 값으로 고정해 계산을 그대로 두고, 실제 가격·선물은 test_pricing_1214.py 가 확인한다.
+import report_access as _ra_prices, wallet_store as _ws_prices
+_SAVED_PRICES = {}
+def setUpModule():
+    _SAVED_PRICES.update(prices=dict(_ra_prices.REPORT_PRICES), gift=_ws_prices.SIGNUP_GIFT_COINS)
+    _ra_prices.REPORT_PRICES.update({"daewoon": 450, "sinnian": 300, "gunghap": 250,
+        **{k: 220 for k in ("wealth", "business", "venture", "love", "health", "study")}})
+    _ws_prices.SIGNUP_GIFT_COINS = 1000
+def tearDownModule():
+    _ra_prices.REPORT_PRICES.clear(); _ra_prices.REPORT_PRICES.update(_SAVED_PRICES["prices"])
+    _ws_prices.SIGNUP_GIFT_COINS = _SAVED_PRICES["gift"]
+
+
+
 class AccountSecurityTests(TestCase):
     def setUp(self):
         self.tmp=TemporaryDirectory(); self.addCleanup(self.tmp.cleanup)
