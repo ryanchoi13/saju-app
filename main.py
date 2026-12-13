@@ -1793,6 +1793,12 @@ if os.path.exists("index.html"):
         from fastapi.responses import PlainTextResponse
         return PlainTextResponse("User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /design/\n\nSitemap: https://dalha.kr/sitemap.xml\n")
 
+    # 12/14: 네이버 서치어드바이저 소유 확인(https://dalha.kr). 지우면 소유 확인이 풀린다.
+    @app.get("/naver6c32229ba7d5361b1b4972e550c064b1.html", include_in_schema=False)
+    def serve_naver_site_verification():
+        from fastapi.responses import HTMLResponse
+        return HTMLResponse("naver-site-verification: naver6c32229ba7d5361b1b4972e550c064b1.html")
+
     @app.get("/sitemap.xml", include_in_schema=False)
     def serve_sitemap():
         from fastapi.responses import Response
