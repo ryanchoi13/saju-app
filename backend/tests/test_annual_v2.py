@@ -71,7 +71,8 @@ class CentralAreaTests(TestCase):
         for domain in set(ENGINE_DOMAINS) - set(v2.ENGINE_TO_AREA):
             reading = v2.compose_year(selection("direct_officer", [domain], "change"))
             self.assertEqual(reading["centers"], [dict(area="work", mode="change", basis="ten_god")])
-            self.assertIn(v2.MODE_NOTE["work"]["change"], reading["areas"][0]["text"])
+            # 12/13: 흐름 노트의 조언 문장은 '이렇게 해 보세요'로 옮겨 가므로 문장마다 칸 안에 있는지 본다
+            self.assertTrue(all(s in reading["areas"][0]["sentences"] for s in split_sentences(v2.MODE_NOTE["work"]["change"])))
 
     def test_five_areas_are_wealth_love_work_health_study(self):
         self.assertEqual([label for _, label in v2.AREAS], ["재물", "애정", "일", "건강", "학업"])
@@ -100,7 +101,8 @@ class CentralAreaTests(TestCase):
 
     def test_mode_note_only_on_the_central_block(self):
         reading = v2.compose_year(selection("peer", ["work"], "change"))
-        self.assertIn(v2.MODE_NOTE["work"]["change"], reading["areas"][0]["text"])
+        # 12/13: 흐름 노트의 조언 문장은 '이렇게 해 보세요'로 옮겨 가므로 문장마다 칸 안에 있는지 본다
+        self.assertTrue(all(s in reading["areas"][0]["sentences"] for s in split_sentences(v2.MODE_NOTE["work"]["change"])))
         self.assertTrue(all("달라지는 대목" not in a["text"] for a in reading["areas"][1:]))
 
     def test_deterministic(self):
@@ -445,7 +447,10 @@ class AnnualVoiceV2Tests(unittest.TestCase):
             scene = annual_voice.area_scene(reading["god"], area["area"])
             start = 1 if area["central"] else 0
             self.assertEqual(area["paragraphs"]["lead"][start:start + 2], scene, area["area"])
-            self.assertEqual((len(area["paragraphs"]["do"]), len(area["paragraphs"]["watch"])), (2, 2))
+            # 12/13: 풀이 문단에 섞여 있던 조언이 '이렇게 해 보세요'로 옮겨 와 둘보다 많을 수 있다. 풀이 문단엔 조언이 없다
+            self.assertGreaterEqual(len(area["paragraphs"]["do"]), 2)
+            self.assertLessEqual(len(area["paragraphs"]["watch"]), 2)
+            self.assertFalse([x for x in area["paragraphs"]["lead"] if x.endswith("세요.")], area["area"])
         self.assertEqual(annual_v2.validate_year(reading), [])
 
     def test_overview_three_and_month_flow_are_rewritten_with_a_scene(self):
