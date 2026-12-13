@@ -42,7 +42,7 @@ class Resources extends ResourceLoader {
             assert.ok(fs.existsSync(path.join(root, file)), 'real food illustration exists: ' + file);
         }
         assert.ok(!/다이어트|칼로리|식단/.test(gate.textContent), 'landing must not promise removed diet/calorie features');
-        assert.match(gate.querySelector('.landing-gift').textContent, /첫 가입 선물 복채 1,000/);
+        assert.match(gate.querySelector('.landing-gift').textContent, /첫 가입 선물 복채 250/);
         assert.equal(gate.querySelector('#btnKakaoLogin').textContent.trim(), '카카오로 시작하기');
         assert.ok(!/생년월일을 입력|기본 정보를 입력/.test(gate.querySelector('.landing-hero').textContent));
         assert.match(gate.querySelector('.landing-footer').textContent, /정읍사/);

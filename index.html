@@ -638,7 +638,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                         </div>
                     </div>
                     <div class="landing-actions">
-                        <p class="landing-gift"><span class="landing-gift-star" aria-hidden="true">✦</span><span>첫 가입 선물 <strong>복채 1,000</strong>을 드려요</span><span class="landing-gift-star" aria-hidden="true">✦</span></p>
+                        <p class="landing-gift"><span class="landing-gift-star" aria-hidden="true">✦</span><span>첫 가입 선물 <strong>복채 250</strong>을 드려요</span><span class="landing-gift-star" aria-hidden="true">✦</span></p>
                         <button id="btnKakaoLogin" type="button" onclick="loginWithKakaoReal()" class="kakao-login-btn">
                             <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.8 6.7L6 21.5c-.1.3.2.6.5.4l4.4-2.9c.4 0 .7.1 1.1.1 5.5 0 10-3.6 10-8s-4.5-8-10-8z"/></svg>
                             카카오로 시작하기
@@ -654,7 +654,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
             <!-- 온보딩 명식 입력 폼 -->
             <div id="onboardingInputView" class="card hidden" style="text-align: center;">
                 <button type="button" id="sajuEditBack" class="saju-edit-back hidden" aria-label="뒤로 가기" onclick="closeSajuEditForm()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-                <div class="gift-badge saju-first-only" style="margin-bottom: 12px;">🎁 가입 선물로 1,000 복채를 드렸어요</div>
+                <div class="gift-badge saju-first-only" style="margin-bottom: 12px;">🎁 가입 선물로 250 복채를 드렸어요</div>
                 <h2 id="sajuFormTitle" style="font-size: 21px; font-weight: 800; margin-bottom: 2px; font-family: 'Noto Serif KR', serif;">사주 명식 입력</h2>
                 <p class="saju-first-only" style="font-size: 13px; color: var(--c-ink-60,#575B62); margin-bottom: 16px;">처음 한 번만 정보를 입력해 주세요.<br>다음부터는 바로 이어서 볼 수 있어요.</p>
                 <div id="kakaoProfileHelp" hidden style="margin-bottom:16px; text-align:left;">
@@ -1061,14 +1061,14 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                         <span class="reading-eyebrow">평생운세</span>
                         <h3 id="lifetimeLeadTitle">타고난 성향과 인생 흐름</h3>
                         <p id="lifetimeLeadDescription">타고난 성향과 지금 대운으로 일·돈·관계를 읽어요. 지나온 시기와 앞으로의 흐름도 담았어요.</p>
-                        <div class="report-facts"><span>성향 + 현재 대운 + 인생 흐름 · 한 번 구매</span><strong data-report-price="daewoon">450 복채</strong></div>
+                        <div class="report-facts"><span>성향 + 현재 대운 + 인생 흐름 · 한 번 구매</span><strong data-report-price="daewoon">990 복채</strong></div>
                         <div id="daewoonTeaserBox" class="report-preview">
                             <span class="preview-label">이런 이야기를 읽어요</span>
                             <ol class="theme-toc"><li><span class="toc-num">01</span><strong>나는 어떤 그림으로 태어났을까</strong></li><li><span class="toc-num">02</span><strong>나를 움직이는 진짜 성격</strong></li><li><span class="toc-num">03</span><strong>남들 눈에 먼저 보이는 나</strong></li><li><span class="toc-num">04</span><strong>돈·사랑·일·사람·쉼, 다섯 자리의 나</strong></li><li><span class="toc-num">05</span><strong>내 인생의 계절, 지나온 길과 지금</strong></li><li><span class="toc-num">06</span><strong>한마디</strong></li></ol>
                         </div>
                         <div id="daewoonBox" class="hidden"></div>
-                        <button id="btnDaewoon" class="reading-primary" onclick="handleUnlockReportOnServer('daewoon', 450)">450 복채로 평생운세 읽기</button>
-                        <p id="lifetimePurchaseCaption" class="reading-caption">450 복채로 모두 읽어요. 다시 볼 땐 무료예요.</p>
+                        <button id="btnDaewoon" class="reading-primary" onclick="handleUnlockReportOnServer('daewoon', 990)">990 복채로 평생운세 읽기</button>
+                        <p id="lifetimePurchaseCaption" class="reading-caption">990 복채로 모두 읽어요. 다시 볼 땐 무료예요.</p>
                     </div>
                 <details id="saju-life" class="card lifetime-reference">
                     <summary>참고: 10년 단위 인생 흐름 <span>펼쳐 보기</span></summary>
@@ -1092,7 +1092,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                             <div id="lifeCycleChoices" class="period-choices" role="group" aria-label="대운 구간 선택"></div>
                             <div id="lifeCycleReading" class="period-reading" aria-live="polite"></div>
                         </div>
-                        <button id="daewoonFlowOpen" class="reading-text-button" onclick="handleUnlockReportOnServer('daewoon', 450)">같은 평생운세에 포함된 풀이</button>
+                        <button id="daewoonFlowOpen" class="reading-text-button" onclick="handleUnlockReportOnServer('daewoon', 990)">같은 평생운세에 포함된 풀이</button>
                         <p class="reading-caption">평생운세에 들어 있어요. 따로 살 필요 없어요.</p>
                     </div>
                 </details>
@@ -1101,7 +1101,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                     <div class="card reading-lead">
                         <span id="annualYearLabel" class="reading-eyebrow">올해·월별</span>
                         <h3>올해의 큰 그림,<br>한 달씩 나의 속도로</h3>
-                        <div class="report-facts"><span>올해 총운 + 5개 분야 + 12개월</span><strong data-report-price="sinnian">300 복채</strong></div>
+                        <div class="report-facts"><span>올해 총운 + 5개 분야 + 12개월</span><strong data-report-price="sinnian">590 복채</strong></div>
                         <div id="sinnianTeaserBox" class="report-preview">
                             <span class="preview-label">한 해를 이렇게 읽어요</span>
                             <ol><li><strong>올해 총운</strong><span>한 해의 중심 흐름과 살펴볼 점</span></li><li><strong>분야별 이야기</strong><span>재물·애정·일·건강·학업</span></li><li><strong>12개월 풀이</strong><span>달마다 눈여겨볼 점과 생활 속 실천</span></li></ol>
@@ -1111,7 +1111,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                             <div id="annualMonthChoices" class="period-choices" role="group" aria-label="월별 풀이 선택"></div>
                             <div id="annualMonthReading" class="period-reading" aria-live="polite"></div>
                         </div>
-                        <button id="btnSinnian" class="reading-primary" onclick="handleUnlockReportOnServer('sinnian', 300)">300 복채로 올해운세 읽기</button>
+                        <button id="btnSinnian" class="reading-primary" onclick="handleUnlockReportOnServer('sinnian', 590)">590 복채로 올해운세 읽기</button>
                         <button id="btnSinnianFreeYear" type="button" class="reading-secondary hidden" onclick="openFreeYearReading()">올해 운세 무료로 보기</button>
                     </div>
                 </section>
@@ -1184,10 +1184,10 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                     <p>연인·동료·친구, 두 사람의 사주를 함께 읽어요.</p>
                     <div class="report-preview"><span class="preview-label">이런 이야기를 읽어요</span><ol class="theme-toc"><li><span class="toc-num">01</span><strong>첫인상과 끌림</strong></li><li><span class="toc-num">02</span><strong>가까워지면 보이는 진짜 모습</strong></li><li><span class="toc-num">03</span><strong>찰떡같이 맞는 순간</strong></li><li><span class="toc-num">04</span><strong>부딪히는 결정적 패턴</strong></li><li><span class="toc-num">05</span><strong>틀어진 뒤 풀리는 길</strong></li><li><span class="toc-num">06</span><strong>앞으로 10년</strong></li></ol></div>
                     <div class="compatibility-topics"><span>끌림과 차이</span><span>대화와 갈등</span><span>함께하는 생활</span></div>
-                    <div class="report-facts"><span>두 사람의 생년정보로 풀이</span><strong data-report-price="gunghap">250 복채</strong></div>
+                    <div class="report-facts"><span>두 사람의 생년정보로 풀이</span><strong data-report-price="gunghap">490 복채</strong></div>
                     <div id="gunghapReportBox" class="hidden"></div>
                     <button id="btnOpenGunghapModal" class="reading-primary" onclick="openGunghapInputModal()">상대방 정보 입력하기</button>
-                    <p id="gunghapPurchaseNote" class="reading-caption">정보를 입력하고 250 복채로 열어요.</p>
+                    <p id="gunghapPurchaseNote" class="reading-caption">정보를 입력하고 490 복채로 열어요.</p>
                 </section>
                 <!-- 광고 자리 ④ 테마운 목록 끝 -->
                 <aside class="dalha-ad" data-ad-slot="theme-list" aria-label="광고" hidden><span class="dalha-ad-label">광고</span><div class="dalha-ad-unit" data-ad-note="④ 테마운 목록 끝"></div></aside>
@@ -1398,7 +1398,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                 </select>
             </div>
             <button id="gunghapSubmitButton" onclick="confirmUnlockGunghapOnServer()" style="width: 100%; background: var(--c-ink,#1D2129); color: white; border: none; font-size: 14.5px; font-weight: 800; padding: 13px; border-radius: 12px; cursor: pointer;">
-                <span class="btn-coin-icon-white"></span> 250 복채로 궁합 보기
+                <span class="btn-coin-icon-white"></span> 490 복채로 궁합 보기
             </button>
         </div>
     </div>
@@ -1411,7 +1411,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                 <button onclick="closeThemeSelectModal()" style="background: none; border: none; font-size: 18px; color: #59636D; cursor: pointer;">&times;</button>
             </div>
             <div id="modalOptionBox" style="display: flex; flex-direction: column; gap: 8px;"></div>
-            <button id="themeSelectConfirm" onclick="confirmUnlockThemeOnServer()" style="width: 100%; background: var(--c-ink,#1D2129); color: white; border: none; font-size: 14.5px; font-weight: 800; padding: 13px; border-radius: 12px; cursor: pointer;"><span class="btn-coin-icon-white"></span> 220 복채로 즉시 열람하기</button>
+            <button id="themeSelectConfirm" onclick="confirmUnlockThemeOnServer()" style="width: 100%; background: var(--c-ink,#1D2129); color: white; border: none; font-size: 14.5px; font-weight: 800; padding: 13px; border-radius: 12px; cursor: pointer;"><span class="btn-coin-icon-white"></span> 390 복채로 즉시 열람하기</button>
         </div>
     </div>
 
@@ -1480,16 +1480,16 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                 <button onclick="closeChargeStore()" style="background: none; border: none; font-size: 20px; color: #59636D; cursor: pointer;">&times;</button>
             </div>
             <div style="display: flex; flex-direction: column; gap: 10px;">
-                <button onclick="openPgModal(250, 2900, '250 복채')" style="background: #F3F0E8; border: 1px solid #DEDCD4; border-radius: 16px; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; text-align: left; cursor: pointer;">
-                    <div style="display: flex; align-items: center; gap: 6px;"><span class="btn-coin-icon"></span><p style="font-size: 13px; font-weight: 800; color: var(--c-ink,#1D2129);">250 복채 체험팩</p></div>
+                <button onclick="openPgModal(300, 2900, '300 복채')" style="background: #F3F0E8; border: 1px solid #DEDCD4; border-radius: 16px; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; text-align: left; cursor: pointer;">
+                    <div style="display: flex; align-items: center; gap: 6px;"><span class="btn-coin-icon"></span><p style="font-size: 13px; font-weight: 800; color: var(--c-ink,#1D2129);">300 복채 체험팩</p></div>
                     <span style="background: #DEDCD4; color: var(--c-ink,#1D2129); font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 6px;">₩2,900</span>
                 </button>
-                <button onclick="openPgModal(550, 4900, '550 복채 (추천)')" style="background: #F8F6F1; border: 1.5px solid #DEDCD4; border-radius: 16px; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; text-align: left; cursor: pointer;">
-                    <div style="display: flex; align-items: center; gap: 6px;"><span class="btn-coin-icon"></span><div><p style="font-size: 13px; font-weight: 800; color: var(--c-ink,#1D2129);">550 복채 실속팩</p><p style="font-size: 10.5px; color: var(--c-ink,#1D2129); font-weight: 700;">+10% 보너스</p></div></div>
+                <button onclick="openPgModal(550, 4900, '550 복채 (500 + 보너스 50)')" style="background: #F8F6F1; border: 1.5px solid #DEDCD4; border-radius: 16px; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; text-align: left; cursor: pointer;">
+                    <div style="display: flex; align-items: center; gap: 6px;"><span class="btn-coin-icon"></span><div><p style="font-size: 13px; font-weight: 800; color: var(--c-ink,#1D2129);">550 복채 실속팩</p><p style="font-size: 10.5px; color: var(--c-ink,#1D2129); font-weight: 700;">500 + 보너스 50</p></div></div>
                     <span style="background: var(--c-ink,#1D2129); color: white; font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 6px;">₩4,900</span>
                 </button>
-                <button onclick="openPgModal(1300, 9900, '1,300 복채 (인기 최고)')" style="background: #F8F6F1; border: 1.5px solid var(--c-ink,#1D2129); border-radius: 16px; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; text-align: left; cursor: pointer;">
-                    <div style="display: flex; align-items: center; gap: 6px;"><span class="btn-coin-icon-white"></span><div><p style="font-size: 13px; font-weight: 800; color: var(--c-ink,#1D2129);">1,300 복채 인기팩</p><p style="font-size: 10.5px; color: var(--c-ink,#1D2129); font-weight: 700;">+25% 보너스</p></div></div>
+                <button onclick="openPgModal(1250, 9900, '1,250 복채 (1,000 + 보너스 250)')" style="background: #F8F6F1; border: 1.5px solid var(--c-ink,#1D2129); border-radius: 16px; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; text-align: left; cursor: pointer;">
+                    <div style="display: flex; align-items: center; gap: 6px;"><span class="btn-coin-icon-white"></span><div><p style="font-size: 13px; font-weight: 800; color: var(--c-ink,#1D2129);">1,250 복채 인기팩</p><p style="font-size: 10.5px; color: var(--c-ink,#1D2129); font-weight: 700;">1,000 + 보너스 250</p></div></div>
                     <span style="background: var(--c-ink,#1D2129); color: white; font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 6px;">₩9,900</span>
                 </button>
             </div>
@@ -3701,7 +3701,7 @@ function renderScoreBasis(fortune) {
         }
 
         function openGunghapInputModal() {
-            document.getElementById('gunghapSubmitButton').textContent = '250 복채로 궁합 보기';
+            document.getElementById('gunghapSubmitButton').textContent = '490 복채로 궁합 보기';
             const nameInput = document.getElementById('partnerNameInput');
             const relSelect = document.getElementById('partnerRelationSelect');
 
@@ -3767,7 +3767,7 @@ function renderScoreBasis(fortune) {
                 partner_birth_hour: partnerTime.hour,
                 partner_birth_minute: partnerTime.minute
             };
-            handleUnlockReportOnServer('gunghap', 250, "기본", pName, rel, partnerInput);
+            handleUnlockReportOnServer('gunghap', 490, "기본", pName, rel, partnerInput);
         }
 
         function openThemeSelectModal(key) {
@@ -4160,7 +4160,7 @@ function renderScoreBasis(fortune) {
                 if (key === 'sinnian') {
                     // 12월: 올해 풀이를 읽는 사람에게도 다음 해 풀이 결제 버튼을 아래에 함께 보여 준다.
                     const ownsSaleYear = ownedAnnualIndex('sale') >= 0;
-                    button.textContent = nextYearOnSale ? `300 ${COIN_UNIT}로 ${saleYear}년 운세 보기` : `300 ${COIN_UNIT}로 올해운세 읽기`;
+                    button.textContent = nextYearOnSale ? `590 ${COIN_UNIT}로 ${saleYear}년 운세 보기` : `590 ${COIN_UNIT}로 올해운세 읽기`;
                     // 12/10 정오님: 12월에는 끝나 가는 올해 풀이(총운·월별 전부)를 무료로. 올해 것을 이미 산 사람은 원래 '풀이 보기'로 연다.
                     const freeBtn = document.getElementById('btnSinnianFreeYear');
                     if (freeBtn) {
@@ -4229,9 +4229,9 @@ function renderScoreBasis(fortune) {
         // ---- v2 Tab 2: 현재 대운 + 타고난 성향은 무료, 다음 대운은 잠금 티저 (서버 /api/reports/preview daewoon) ----
         const daewoonFreeCache = {};
         function applyDaewoonFreeChrome() {
-            // 12/10 정오님: 평생운세는 450 복채. 안 산 사람은 원국표 + 1번 칸 미리보기 → 봉한 한 장 + 버튼.
+            // 12/10 정오님: 평생운세 유료(12/14 가격 990). 안 산 사람은 원국표 + 1번 칸 미리보기 → 봉한 한 장 + 버튼.
             const price = document.querySelector('[data-report-price="daewoon"]');
-            if (price) { price.textContent = `450 ${COIN_UNIT}`; price.classList.remove('report-owned'); }
+            if (price) { price.textContent = `990 ${COIN_UNIT}`; price.classList.remove('report-owned'); }
             const facts = price?.previousElementSibling;
             if (facts) facts.textContent = '성향 + 지금 대운 + 인생 흐름 · 한 번 구매';
             ['btnDaewoon','daewoonTeaserBox','lifetimePurchaseCaption','daewoonFlowOpen'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
@@ -4630,9 +4630,9 @@ function renderScoreBasis(fortune) {
                 const head = document.createElement('p'); head.className = 'd-gate-head'; head.textContent = `${next}년 운세도 이어서 볼까요?`;
                 const cta = document.createElement('button'); cta.type = 'button'; cta.className = 'reading-primary d-gate-cta';
                 const l = document.createElement('span'); l.className = 'd-cta-label'; l.textContent = `${next}년 운세 보기`;
-                const pr = document.createElement('span'); pr.className = 'd-cta-price'; pr.textContent = `300 ${COIN_UNIT}`;
+                const pr = document.createElement('span'); pr.className = 'd-cta-price'; pr.textContent = `590 ${COIN_UNIT}`;
                 cta.append(l, pr);
-                cta.onclick = () => { dismissReadingReport(); handleUnlockReportOnServer('sinnian', 300); };
+                cta.onclick = () => { dismissReadingReport(); handleUnlockReportOnServer('sinnian', 590); };
                 box.append(head, cta);
                 body.append(box);
             }

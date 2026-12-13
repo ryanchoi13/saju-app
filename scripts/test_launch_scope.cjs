@@ -36,10 +36,10 @@ class Resources extends ResourceLoader {
         assert.ok(!doc.querySelector('#drawerTalisman').hasAttribute('hidden'), 'talisman stays');
 
         w.eval('DALHA_SOON_REPORTS.forEach(applySoonEntrypoint)');
-        // 11/20: 궁합은 복채 결제로 연다 — '곧 열려요' 표시가 없고 가격(250 복채)이 보인다.
+        // 11/20: 궁합은 복채 결제로 연다 — '곧 열려요' 표시가 없고 가격(490 복채)이 보인다.
         assert.ok(!doc.getElementById('btnOpenGunghapModal').classList.contains('soon-hidden'), 'gunghap purchase button visible');
         assert.equal(doc.getElementById('soon_gunghap'), null, 'gunghap has no soon badge');
-        assert.equal(doc.querySelector('[data-report-price="gunghap"]').textContent, '250 복채');
+        assert.equal(doc.querySelector('[data-report-price="gunghap"]').textContent, '490 복채');
         for (const key of ['business', 'love', 'health', 'wealth', 'study']) {
             assert.ok(!doc.getElementById(`btnTheme_${key}`).classList.contains('soon-hidden'), `${key} free preview stays`);
             // 11/15: 테마운 칸의 가격 안내 줄은 뺐다(열람 버튼·'전체 풀이는 곧 열려요'가 대신 알려 줌).

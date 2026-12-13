@@ -53,6 +53,7 @@ from typing import List, Optional, Dict, Any
 import datetime
 import os
 import random
+
  
 app = FastAPI(title="DALHA - Style Destiny Backend Engine")
 app.mount("/assets", StaticFiles(directory=os.path.join(os.path.dirname(__file__), "assets")), name="assets")
@@ -93,7 +94,7 @@ def hydrate_account(user_id):
     previous = users_db.get(user_id, {})
     # 12/10: 메모리 캐시로 지갑을 새로 만들지 않는다. 처음으로 만들기·탈퇴 삭제 직후 다른 요청(또는 다른 작업자)의
     # 낡은 캐시가 옛 복채·옛 풀이를 되살리던 문제. 지갑이 없으면 늘 새 계정 값(가입 선물, 재가입 제한은 wallet_store 가 판단).
-    assets = wallet_store.load(user_id, initial_balance=1000, initial_reports=[])
+    assets = wallet_store.load(user_id, initial_balance=wallet_store.SIGNUP_GIFT_COINS, initial_reports=[])
     user = dict(previous, user_id=user_id, kakao_id=user_id[5:], coin=assets['balance'])
     if saved:
         user.update(saved['profile'], profile_complete=saved['confirmed'])
@@ -1020,7 +1021,7 @@ def auth_kakao(req: KakaoAuthRequest, response: Response = None, request: Reques
             "birth_hour": None,
             "birth_minute": None,
             "profile_complete": False,
-            "coin": 1000,
+            "coin": wallet_store.SIGNUP_GIFT_COINS,
         }
         reports_db[user_id] = []
 
@@ -1042,7 +1043,7 @@ def auth_kakao(req: KakaoAuthRequest, response: Response = None, request: Reques
     try:
         if not saved:
             account_store.save(user_id, _public_profile(user), confirmed=user['profile_complete'])
-        assets = wallet_store.load(user_id, initial_balance=1000, initial_reports=[])   # 12/10: 캐시로 되살리지 않음
+        assets = wallet_store.load(user_id, initial_balance=wallet_store.SIGNUP_GIFT_COINS, initial_reports=[])   # 12/10: 캐시로 되살리지 않음
         user['coin'] = assets['balance']
         reports_db[user_id] = assets['reports']
         if response is not None and req.profile_source == 'kakao':
@@ -1192,7 +1193,7 @@ def register_saju(req: RegisterSajuRequest):
     except account_store.StorageUnavailable:
         raise HTTPException(status_code=503, detail='사주 정보를 저장하지 못했어요. 다시 시도해 주세요.')
     if req.user_id not in users_db:
-        users_db[req.user_id] = {"coin": 1000}
+        users_db[req.user_id] = {"coin": wallet_store.SIGNUP_GIFT_COINS}
 
     users_db[req.user_id].update({
         "name": req.name,
