@@ -60,6 +60,10 @@ def _extras(core, timing, year=None):
             for m in range(1, 13):
                 ganji = daily_score.calendar_ganji(date(year, m, 15))[1]
                 if supplement in (GAN_WUXING.get(ganji[0]), ZHI_WUXING.get(ganji[1])):
+                    # 12/13: 월별 탭에서 '주의'인 달은 뺀다. 개운법이 "이달에 미뤄 둔 일을 시작하세요"라고 하는데
+                    # 같은 달 월별 운세가 주의라고 하면 한 풀이 안에서 서로 반대로 말하게 된다(샘플 100명 중 73명).
+                    if ((_month_grade(core, date(year, m, 15)) or {}).get("key")) == "caution":
+                        continue
                     months.append(m)
         return annual_depth.compose_extras(
             supplement=supplement, day_element=GAN_WUXING.get(p["day"].stem),
