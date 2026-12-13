@@ -563,7 +563,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
     <link rel="stylesheet" href="/assets/tarot-v2.css?v=1">
     <link rel="stylesheet" href="/assets/reading-tabs-v2.css?v=20261108-p1">
     <link rel="stylesheet" href="/assets/landing.css?v=20261118-onepage">
-    <script src="/assets/design-controls.js?v=20261001-4" defer></script>
+    <script src="/assets/design-controls.js?v=20261214-f2" defer></script>
     <script src="/assets/design-sample.js?v=20261029-1" defer></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -575,7 +575,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
     <link href="https://fonts.googleapis.com/css2?family=Song+Myung&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/brand-2026/ilryeok.css?v=20261210-rx1">
     <link rel="stylesheet" href="/assets/brand-2026/splash.css?v=20261121-s5">
-    <link rel="stylesheet" href="/assets/dalha-ui.css?v=20261211-s1">
+    <link rel="stylesheet" href="/assets/dalha-ui.css?v=20261214-f2">
     <script src="/assets/reading-polish.js?v=20261113-hier1" defer></script>
     <script src="/assets/brand-2026/brand-ui.js?v=20261208-ad1" defer></script>
 </head>
@@ -1124,14 +1124,14 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                     <p>어디서부터 풀어볼까요?</p>
                 </header>
                 <div class="reading-section-title concern-choice-title"><h3 id="concernChoiceTitle">궁금한 이야기를 골라보세요</h3></div>
-                <div class="concern-choices" role="group" aria-label="궁금한 주제 선택">
-                    <button data-concern-choice="business" aria-pressed="false" aria-controls="concern-business" onclick="openThemeIntro('business')"><i data-brand-icon="briefcase" class="concern-symbol" aria-hidden="true"></i><span class="concern-category">일·진로</span><strong>내 강점을 어떤 일에 써볼까요?</strong><span class="concern-open">풀이 살펴보기 <span aria-hidden="true">→</span></span></button>
-                    <button data-concern-choice="venture" aria-pressed="false" aria-controls="concern-venture" onclick="openThemeIntro('venture')"><i data-brand-icon="store" class="concern-symbol" aria-hidden="true"></i><span class="concern-category">사업</span><strong>내가 사업을 한다면?</strong><span class="concern-open">풀이 살펴보기 <span aria-hidden="true">→</span></span></button>
-                    <button data-concern-choice="love" aria-pressed="false" aria-controls="concern-love" onclick="openThemeIntro('love')"><i data-brand-icon="heart" class="concern-symbol" aria-hidden="true"></i><span class="concern-category">애정·관계</span><strong>나는 어떤 사랑을 할까요?</strong><span class="concern-open">풀이 살펴보기 <span aria-hidden="true">→</span></span></button>
-                    <button data-concern-choice="wealth" aria-pressed="false" aria-controls="concern-wealth" onclick="openThemeIntro('wealth')"><i data-brand-icon="coins" class="concern-symbol" aria-hidden="true"></i><span class="concern-category">돈·생활</span><strong>돈을 모으고 쓰는 기준이 궁금해요</strong><span class="concern-open">풀이 살펴보기 <span aria-hidden="true">→</span></span></button>
-                    <button data-concern-choice="study" aria-pressed="false" aria-controls="concern-study" onclick="openThemeIntro('study')"><i data-brand-icon="book" class="concern-symbol" aria-hidden="true"></i><span class="concern-category">학업·시험</span><strong>나에게 맞는 공부법을 찾고 싶어요</strong><span class="concern-open">풀이 살펴보기 <span aria-hidden="true">→</span></span></button>
-                    <button data-concern-choice="health" aria-pressed="false" aria-controls="concern-health" onclick="openThemeIntro('health')"><i data-brand-icon="moon" class="concern-symbol" aria-hidden="true"></i><span class="concern-category">몸·건강</span><strong>타고난 체질과 조심할 때가 궁금해요</strong><span class="concern-open">풀이 살펴보기 <span aria-hidden="true">→</span></span></button>
-                    <button data-concern-choice="gunghap" aria-pressed="false" aria-controls="concern-gunghap" onclick="openThemeIntro('gunghap')"><i data-brand-icon="people" class="concern-symbol" aria-hidden="true"></i><span class="concern-category">궁합</span><strong>두 사람은 어떻게 잘 지낼 수 있을까요?</strong><span class="concern-open">풀이 살펴보기 <span aria-hidden="true">→</span></span></button>
+                <div class="concern-choices d-qlist" role="group" aria-label="궁금한 주제 선택">
+                    <button class="d-qrow" data-kind="saju" data-concern-choice="business" aria-pressed="false" aria-controls="concern-business" onclick="openThemeIntro('business')"><i data-brand-icon="briefcase" class="concern-symbol" aria-hidden="true"></i><span class="concern-category">일·진로</span><strong>내 강점을 어떤 일에 써볼까요?</strong><span class="concern-open">풀이 살펴보기 <span aria-hidden="true">→</span></span></button>
+                    <button class="d-qrow" data-kind="saju" data-concern-choice="venture" aria-pressed="false" aria-controls="concern-venture" onclick="openThemeIntro('venture')"><i data-brand-icon="store" class="concern-symbol" aria-hidden="true"></i><span class="concern-category">사업</span><strong>내가 사업을 한다면?</strong><span class="concern-open">풀이 살펴보기 <span aria-hidden="true">→</span></span></button>
+                    <button class="d-qrow" data-kind="saju" data-concern-choice="love" aria-pressed="false" aria-controls="concern-love" onclick="openThemeIntro('love')"><i data-brand-icon="heart" class="concern-symbol" aria-hidden="true"></i><span class="concern-category">애정·관계</span><strong>나는 어떤 사랑을 할까요?</strong><span class="concern-open">풀이 살펴보기 <span aria-hidden="true">→</span></span></button>
+                    <button class="d-qrow" data-kind="saju" data-concern-choice="wealth" aria-pressed="false" aria-controls="concern-wealth" onclick="openThemeIntro('wealth')"><i data-brand-icon="coins" class="concern-symbol" aria-hidden="true"></i><span class="concern-category">돈·생활</span><strong>돈을 모으고 쓰는 기준이 궁금해요</strong><span class="concern-open">풀이 살펴보기 <span aria-hidden="true">→</span></span></button>
+                    <button class="d-qrow" data-kind="saju" data-concern-choice="study" aria-pressed="false" aria-controls="concern-study" onclick="openThemeIntro('study')"><i data-brand-icon="book" class="concern-symbol" aria-hidden="true"></i><span class="concern-category">학업·시험</span><strong>나에게 맞는 공부법을 찾고 싶어요</strong><span class="concern-open">풀이 살펴보기 <span aria-hidden="true">→</span></span></button>
+                    <button class="d-qrow" data-kind="saju" data-concern-choice="health" aria-pressed="false" aria-controls="concern-health" onclick="openThemeIntro('health')"><i data-brand-icon="moon" class="concern-symbol" aria-hidden="true"></i><span class="concern-category">몸·건강</span><strong>타고난 체질과 조심할 때가 궁금해요</strong><span class="concern-open">풀이 살펴보기 <span aria-hidden="true">→</span></span></button>
+                    <button class="d-qrow" data-kind="saju" data-concern-choice="gunghap" aria-pressed="false" aria-controls="concern-gunghap" onclick="openThemeIntro('gunghap')"><i data-brand-icon="people" class="concern-symbol" aria-hidden="true"></i><span class="concern-category">궁합</span><strong>두 사람은 어떻게 잘 지낼 수 있을까요?</strong><span class="concern-open">풀이 살펴보기 <span aria-hidden="true">→</span></span></button>
                 </div>
                 <div class="reading-section-title concern-result-title hidden"><h3 id="concernSelectionTitle" tabindex="-1">관련 풀이 안내</h3></div>
                 <p id="concernSelectionHint" class="reading-caption">질문을 고르면 내용과 가격을 먼저 보여 드려요.</p>
@@ -1244,7 +1244,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
     </div>
 
     <!-- 비주얼 옷장 등록 / 전면 수정 모달 위저드 -->
-    <div id="wardrobeAddModal" class="modal-bg hidden">
+    <div id="wardrobeAddModal" class="modal-bg d-sheet hidden">
         <div class="modal-content" style="max-width: 360px; text-align: left; padding: 20px;">
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #F3F0E8; padding-bottom: 8px;">
                 <div>
@@ -1347,7 +1347,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
     </div>
 
     <!-- 궁합 상대방 정보 모달 -->
-    <div id="gunghapModal" class="modal-bg hidden">
+    <div id="gunghapModal" class="modal-bg d-sheet hidden">
         <div class="modal-content" style="max-width: 350px; max-height: 90vh; overflow-y: auto; text-align: left;">
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #F3F0E8; padding-bottom: 8px;">
                 <h3 style="font-size: 15px; font-weight: 800; color: var(--c-ink,#1D2129); font-family: 'Noto Serif KR', serif;">상대방 사주 정보 입력</h3>
@@ -1404,7 +1404,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
     </div>
 
     <!-- 상황별 테마 선택 모달 -->
-    <div id="themeSelectModal" class="modal-bg hidden">
+    <div id="themeSelectModal" class="modal-bg d-sheet hidden">
         <div class="modal-content" style="text-align: left;">
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #F3F0E8; padding-bottom: 8px;">
                 <h3 id="modalThemeTitle" style="font-size: 15px; font-weight: 800; color: var(--c-ink,#1D2129); font-family: 'Noto Serif KR', serif;">상황별 맞춤 리포트 선택</h3>
@@ -1473,7 +1473,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
     </div>
 
     <!-- 복채 충전소 모달 -->
-    <div id="chargeModal" class="modal-bg hidden">
+    <div id="chargeModal" class="modal-bg d-sheet hidden">
         <div class="modal-content" style="max-width: 340px;">
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #F3F0E8; padding-bottom: 10px;">
                 <div style="display: flex; align-items: center; gap: 6px;"><span id="chargeModalHeaderCoinSvg"></span><h3 style="font-size: 15px; font-weight: 800; color: var(--c-ink,#1D2129); font-family: 'Noto Serif KR', serif;">복채 충전소</h3></div>
@@ -1497,7 +1497,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
     </div>
 
     <!-- PG 결제 모달 -->
-    <div id="pgModal" class="modal-bg hidden">
+    <div id="pgModal" class="modal-bg d-sheet hidden">
         <div class="modal-content" style="max-width: 340px; text-align: left;">
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #F3F0E8; padding-bottom: 8px;"><h3 style="font-size: 15px; font-weight: 800; color: var(--c-ink,#1D2129);">💳 안전 결제창</h3><button onclick="closePgModal()" style="background: none; border: none; font-size: 20px; color: #59636D; cursor: pointer;">&times;</button></div>
             <div style="background: #F3F0E8; border-radius: 12px; padding: 12px; border: 1px solid #DEDCD4;"><span style="font-size: 12px; color: #59636D;">선택 상품</span><h4 id="pgItemName" style="font-size: 15px; font-weight: 800; color: var(--c-ink,#1D2129); margin: 2px 0 4px;">550 복채</h4><div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed #D4D0C6; padding-top: 6px; margin-top: 4px;"><span style="font-size: 12px; font-weight: 700; color: #59636D;">최종 결제 금액</span><span id="pgItemPrice" style="font-size: 16px; font-weight: 900; color: #DC2626;">₩4,900</span></div></div>
@@ -1507,32 +1507,32 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
     </div>
 
     <!-- 보관함 다시보기 모달 -->
-    <div id="themeIntroModal" class="modal-bg hidden" role="dialog" aria-modal="true" aria-labelledby="themeIntroTitle" onclick="if(event.target===this)closeThemeIntro()">
+    <div id="themeIntroModal" class="modal-bg d-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="themeIntroTitle" onclick="if(event.target===this)closeThemeIntro()">
         <div class="modal-content theme-intro-modal" style="text-align: left; gap: 12px;">
             <h3 id="themeIntroTitle" style="font-size: 18px; font-weight: 800; font-family: 'Noto Serif KR', serif; color: var(--c-ink,#1D2129);"></h3>
             <p id="themeIntroDesc" style="font-size: 13px; line-height: 1.75; color: #3C4651;"></p>
             <div id="themeIntroToc"></div>
-            <div style="display: flex; gap: 8px; justify-content: flex-end;">
+            <div class="d-sheet-actions" style="display: flex; gap: 8px; justify-content: flex-end;">
                 <button type="button" class="dh-btn-quiet" onclick="closeThemeIntro()">닫기</button>
                 <button type="button" id="themeIntroGo" class="dh-btn-quiet theme-intro-go" onclick="confirmThemeIntro()">풀이 보기</button>
             </div>
         </div>
     </div>
-    <div id="archiveListModal" class="modal-bg hidden" role="dialog" aria-modal="true" aria-labelledby="archiveListTitle" onclick="if(event.target===this)closeArchiveListModal()">
+    <div id="archiveListModal" class="modal-bg d-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="archiveListTitle" onclick="if(event.target===this)closeArchiveListModal()">
         <div class="modal-content archive-list-modal" style="text-align: left; gap: 12px;">
             <h3 id="archiveListTitle" style="font-size: 17px; font-weight: 800; font-family: 'Noto Serif KR', serif; color: var(--c-ink,#1D2129);">감명서 보관함</h3>
             <div id="unlockedArchiveList"></div>
-            <div style="display: flex; justify-content: flex-end;"><button type="button" class="dh-btn-quiet" onclick="closeArchiveListModal()">닫기</button></div>
+            <div class="d-sheet-actions" style="display: flex; justify-content: flex-end;"><button type="button" class="dh-btn-quiet" onclick="closeArchiveListModal()">닫기</button></div>
         </div>
     </div>
-    <div id="legalModal" class="modal-bg hidden" role="dialog" aria-modal="true" aria-labelledby="legalModalTitle" onclick="if(event.target===this)closeLegalNotice()">
+    <div id="legalModal" class="modal-bg d-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="legalModalTitle" onclick="if(event.target===this)closeLegalNotice()">
         <div class="modal-content" style="text-align: left; gap: 12px;">
             <h3 id="legalModalTitle" style="font-size: 17px; font-weight: 800; font-family: 'Noto Serif KR', serif; color: var(--c-ink,#1D2129);"></h3>
             <p style="font-size: 14px; line-height: 1.8; color: #3C4651;">아직 준비 중이에요.</p>
-            <div style="display: flex; justify-content: flex-end;"><button type="button" class="dh-btn-quiet" onclick="closeLegalNotice()">닫기</button></div>
+            <div class="d-sheet-actions" style="display: flex; justify-content: flex-end;"><button type="button" class="dh-btn-quiet" onclick="closeLegalNotice()">닫기</button></div>
         </div>
     </div>
-    <div id="withdrawModal" class="modal-bg hidden" role="dialog" aria-modal="true" aria-labelledby="withdrawTitle">
+    <div id="withdrawModal" class="modal-bg d-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="withdrawTitle">
         <div class="modal-content" style="text-align: left; gap: 12px;">
             <h3 id="withdrawTitle" style="font-size: 17px; font-weight: 800; font-family: 'Noto Serif KR', serif; color: var(--c-ink,#1D2129);"></h3>
             <div id="withdrawBody" style="font-size: 13px; line-height: 1.8; color: #3C4651;"></div>
@@ -1541,7 +1541,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                 <span>위 내용을 확인했어요.</span>
             </label>
             <p id="withdrawError" role="alert" class="hidden" style="font-size: 12px; color: #B3402E;"></p>
-            <div style="display: flex; gap: 8px; justify-content: flex-end;">
+            <div class="d-sheet-actions" style="display: flex; gap: 8px; justify-content: flex-end;">
                 <button type="button" id="withdrawKeep" class="dh-btn-quiet" onclick="closeWithdrawDialog()">닫기</button>
                 <button type="button" id="withdrawConfirm" class="dh-btn-quiet" onclick="submitWithdrawDialog()"></button>
             </div>
@@ -1550,7 +1550,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
 
     <div id="archiveDetailModal" class="modal-bg hidden" role="dialog" aria-modal="true" aria-labelledby="archiveModalTitle">
         <div class="modal-content" style="max-width: 380px; max-height: 85vh; display: flex; flex-direction: column; text-align: left; padding: 20px; border-radius: 24px;">
-            <div class="reading-report-heading" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #F3F0E8; padding-bottom: 10px; margin-bottom: 12px;">
+            <div class="reading-report-heading d-read-head" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #F3F0E8; padding-bottom: 10px; margin-bottom: 12px;">
                 <button id="readingCloseButton" class="reading-text-button" aria-label="뒤로 가기" onclick="closeArchiveDetailModal()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
                 <h3 id="archiveModalTitle" style="font-size: 14px; font-weight: 800; color: var(--c-ink,#1D2129); font-family: 'Noto Serif KR', serif;">운세 리포트</h3>
             </div>

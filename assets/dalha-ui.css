@@ -112,3 +112,65 @@ html body #archiveModalBody .sample-note {
 /* 12/11 목차 빼고 안내 한 줄(제목 아래) */
 html body .d-gate .d-gate-sub { margin: 0 64px 0 0; font-size: 14.5px; line-height: 1.6; color: var(--c-ink-60, #575B62); word-break: keep-all; }
 html body :is(#archiveModalBody, .period-reading, #daewoonBox, .theme-preview) .d-gate .d-gate-sub { margin: -4px 64px 0 0 !important; color: var(--c-ink-60, #575B62) !important; }
+
+/* ───────── 12/14 공통 틀 ② ─────────
+   여는 방식은 두 가지로 정리한다(plan-2026-12-10-content-and-ia, UI 정돈 원칙 1).
+   읽기 = 전체 화면 + 왼쪽 위 뒤로(.d-read-head) / 짧은 확인·입력 = 아래에서 올라오는 시트(.d-sheet).
+   질문 목록은 질문 행(.d-qlist > .d-qrow) 하나로 — 테마운·궁합 다음에 타로 질문도 같은 행을 쓴다. */
+
+/* ④ 질문 행: 작은 분류 + 굵은 질문 + 오른쪽 꺾쇠. 상자 없이 점선으로만 나눈다(일력 톤). */
+html body .d-qlist { display: block !important; margin: 0; padding: 4px 18px !important; background: var(--c-paper, #FDFCF9); border-radius: 2px; }
+html body .d-qlist > .d-qrow {
+  display: grid !important; grid-template-columns: 28px minmax(0,1fr) 16px; column-gap: 12px; row-gap: 2px; align-items: center;
+  width: 100%; min-height: 76px !important; margin: 0 !important; padding: 16px 2px !important;
+  background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+  text-align: left; color: var(--c-ink, #1D2129); cursor: pointer;
+}
+html body .d-qlist > .d-qrow + .d-qrow { border-top: 1px dashed var(--c-perf, #D4D0C6) !important; }
+html body .d-qlist > .d-qrow .concern-symbol { grid-column: 1; grid-row: 1 / 3; width: 28px; height: 28px; display: grid; place-items: center; color: var(--c-ink, #1D2129); }
+html body .d-qlist > .d-qrow .concern-category { grid-column: 2; grid-row: 1; margin: 0; font-size: 12px !important; font-weight: 600 !important; line-height: 1.5; color: var(--c-ink-60, #575B62) !important; }
+html body .d-qlist > .d-qrow strong { grid-column: 2; grid-row: 2; margin: 0; font-size: 16px !important; font-weight: 600 !important; line-height: 1.55 !important; color: var(--c-ink, #1D2129) !important; word-break: keep-all; }
+html body .d-qlist > .d-qrow .concern-open { grid-column: 3; grid-row: 1 / 3; align-self: center; margin: 0; padding: 0; font-size: 0 !important; }
+html body .d-qlist > .d-qrow .concern-open::after { content: ''; display: block; width: 8px; height: 8px; border-top: 1.6px solid var(--c-ink-60, #575B62); border-right: 1.6px solid var(--c-ink-60, #575B62); transform: rotate(45deg); }
+html body .d-qlist > .d-qrow .concern-open > span { display: none !important; }
+html body .d-qlist > .d-qrow[aria-pressed="true"] { background: transparent !important; border-color: transparent !important; }
+html body .d-qlist > .d-qrow[aria-pressed="true"] strong { color: var(--c-point, #B5341F) !important; }
+html body .d-qlist > .d-qrow:active { background: rgba(29,33,41,.035) !important; }
+html body .d-qlist > .d-qrow:focus-visible { outline: 2px solid var(--c-point, #B5341F); outline-offset: -2px; }
+/* 사주/타로 표시: 물어보기 탭에서 두 종류가 섞일 때만 보인다 */
+html body .d-qlist:not([data-mixed]) .d-qrow-kind { display: none; }
+html body .d-qrow-kind { margin-left: 6px; font-size: 11px; font-weight: 600; color: var(--c-point, #B5341F); }
+
+/* ⑤ 시트: 휴대폰 폭에서는 짧은 창이 아래에서 올라온다. 넓은 화면에서는 가운데 창 그대로. */
+@media (max-width: 560px) {
+  html body .modal-bg.d-sheet { align-items: flex-end !important; justify-content: center; padding: 0 !important; }
+  html body .modal-bg.d-sheet > .modal-content {
+    width: 100% !important; max-width: 560px !important; max-height: 92dvh !important; margin: 0 !important;
+    border: 0 !important; border-radius: 14px 14px 0 0 !important; box-shadow: 0 -8px 32px rgba(16,32,44,.16) !important;
+    padding: 26px 20px calc(16px + env(safe-area-inset-bottom, 0px)) !important; position: relative;
+    overflow-y: auto; overscroll-behavior: contain;
+    animation: d-sheet-up .26s cubic-bezier(.2,.8,.2,1) both;
+  }
+  /* 손잡이 */
+  html body .modal-bg.d-sheet > .modal-content::before {
+    content: ''; position: absolute; top: 9px; left: 50%; width: 36px; height: 4px; margin-left: -18px;
+    border-radius: 2px; background: var(--c-line, #D9D5CB);
+  }
+  /* 닫기·확인 버튼 줄은 폭을 나눠 쓴다(엄지로 누르기 쉽게) */
+  html body .modal-bg.d-sheet .d-sheet-actions { justify-content: stretch !important; gap: 8px !important; }
+  html body .modal-bg.d-sheet .d-sheet-actions > button { flex: 1 1 0; min-height: 52px; }
+}
+@keyframes d-sheet-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { html body .modal-bg.d-sheet > .modal-content { animation: none !important; } }
+
+/* ⑥ 읽기 화면 머리: 왼쪽 위 뒤로(44px) · 가운데 제목 · 오른쪽 빈칸(또는 보조 버튼). 위에 붙어 있다. */
+html body .d-read-head {
+  display: grid !important; grid-template-columns: 44px minmax(0,1fr) 44px; align-items: center; gap: 4px;
+  position: sticky; top: 0; z-index: 4; margin: 0 !important; padding: 0 0 6px !important;
+  border-bottom: 0 !important; background: var(--ui-surface, var(--c-paper, #FDFCF9));
+}
+html body .d-read-head > button:first-child {
+  grid-column: 1; width: 44px; height: 44px; min-width: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent;
+  display: inline-flex; align-items: center; justify-content: center; color: var(--c-ink, #1D2129);
+}
+html body .d-read-head > h3 { grid-column: 2; margin: 0; text-align: center; font-family: var(--brand-serif, 'Song Myung', serif) !important; font-size: 17px !important; line-height: 1.5 !important; word-break: keep-all; }

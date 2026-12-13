@@ -45,6 +45,15 @@
         if (returnFocus?.isConnected) returnFocus.focus();
       }
     };
+    // 12/14 공통 틀 ②: 아래에서 올라오는 시트는 바깥(어두운 곳)을 누르면 닫힌다. 원래 닫기 버튼을 그대로 누른다.
+    document.querySelectorAll('.modal-bg.d-sheet:not([onclick])').forEach(sheet => {
+      sheet.addEventListener('click', event => {
+        if (event.target !== sheet) return;
+        const close = sheet.querySelector('[data-dialog-close]') || sheet.querySelector('.ui-close') ||
+          [...sheet.querySelectorAll('button[onclick]')].find(b => /^close/.test(b.getAttribute('onclick')));
+        close?.click();
+      });
+    });
     const observer=new MutationObserver(syncDialogFocus);
     document.querySelectorAll('.modal-bg').forEach(modal=>observer.observe(modal,{attributes:true,attributeFilter:['class']}));
     document.addEventListener('keydown',event=>{
