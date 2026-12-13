@@ -16,6 +16,8 @@
 """
 from __future__ import annotations
 
+import re
+
 from app.engine.services.annual_copy import (
     CopyLedger, find_banned, phrases, split_sentences,
 )
@@ -411,6 +413,33 @@ def _overview_more(god):
     return annual_depth.OVERVIEW_MORE.get(god, annual_depth.OVERVIEW_MORE_GENERAL)
 
 
+_ADVICE_END = re.compile(r"세요\.$")
+
+
+def _settle_area(lead: list[str], do: list[str], watch: list[str]):
+    """12/13: 분야 칸 풀이 문단에 섞인 '~하세요' 조언은 '이렇게 해 보세요'로 옮기고(풀이는 장면·흐름만),
+    앞에 나온 말과 두 어절 구절이 겹치는 문장은 뺀다. 샘플 100명 중 풀이 문단에 조언이 2개 이상인 칸 456/500,
+    같은 칸 안 반복 약 160건('…잠이 얕아집니다. … 생각이 많아 잠이 얕아집니다.')."""
+    seen: set[str] = set()
+
+    def fresh(s):
+        p = phrases(s)
+        if p & seen:
+            return False
+        seen.update(p)
+        return True
+
+    kept, moved = [], []
+    for s in lead:
+        if _ADVICE_END.search(s):
+            moved.append(s)
+        elif fresh(s):
+            kept.append(s)
+    if not kept:            # 풀이 문단이 비면 예전대로 둔다
+        return lead, do, watch
+    return kept, [s for s in moved + do if fresh(s)], [s for s in watch if fresh(s)]
+
+
 def compose_year(selection: dict) -> dict:
     """올해 총운 · 세 가지 · 분야 5칸. 같은 입력이면 항상 같은 결과."""
     god = selection.get("focal_god")
@@ -438,6 +467,7 @@ def compose_year(selection: dict) -> dict:
             head = lead[:1] if central else []          # 중심 분야는 '가장 크게 움직이는 분야' 문장 다음에 장면
             lead = head + scene + lead[len(head):]
             do, watch = do[:2], watch[:2]
+        lead, do, watch = _settle_area(lead, do, watch)
         sentences = lead + do + watch
         return dict(area=area, label=AREA_LABEL[area], central=central,
                     mode=mode_of.get(area, "base"), sentences=sentences,

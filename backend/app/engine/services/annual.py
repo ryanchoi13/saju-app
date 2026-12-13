@@ -21,7 +21,7 @@ from app.engine.semantic.overall import select_overall_domains, OVERALL_VERSION
 from app.engine.services import annual_voice
 from app.engine.services.annual_editorial import NARRATIVE_VERSION
 from app.engine.services.annual_copy import (
-    CopyLedger, seed_from, flow_of,
+    CopyLedger, seed_from, flow_of, phrases,
 )
 from app.engine.services import annual_v2, daily_score
 from app.engine.services import annual_touch
@@ -110,10 +110,12 @@ def _extend_areas(reading, extra):
         cap = annual_v2.AREA_SENTENCE_MAX_CENTRAL if area["central"] else annual_v2.AREA_SENTENCE_MAX
         sentences = list(area["sentences"])
         added = area.setdefault("paragraphs", dict(lead=list(sentences), do=[], watch=[], basis=[]))["basis"]
+        seen = set().union(*(phrases(x) for x in sentences)) if sentences else set()
         for s in extra.get(area["area"], ()):
             if len(sentences) >= cap:
                 break
-            if s not in sentences:
+            if s not in sentences and not (phrases(s) & seen):   # 12/13: 앞 문장과 같은 말이면 붙이지 않는다
+                seen |= phrases(s)
                 sentences.append(s)
                 added.append(s)
         area["sentences"], area["text"] = sentences, " ".join(sentences)
