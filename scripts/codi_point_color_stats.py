@@ -48,12 +48,18 @@ LEGS = ("타이츠", "양말", "삭스", "레그워머", "니삭스", "스타킹
 BELT = ("벨트",)
 
 WORDS = sorted(list(CHROMA) + NEUTRAL, key=len, reverse=True)
+# 색 낱말이 들어 있지만 색이 아닌 낱말: '스틸'(스틸 그레이·스틸레토)·'유틸리티'의 '틸'을 청록으로 세지 않는다(2026-12-16 고침).
+NOT_COLOR = ("스틸", "유틸리티")
 
 
 def colors_in(text):
     """글자에서 색 낱말을 찾아 [(분류, 이름)]. 괄호 안을 먼저 본다."""
     inside = " ".join(re.findall(r"\(([^)]*)\)", text)) or text
     found, used = [], [False] * len(inside)
+    for w in NOT_COLOR:
+        for m in re.finditer(re.escape(w), inside):
+            for i in range(m.start(), m.end()):
+                used[i] = True
     for w in WORDS:
         for m in re.finditer(re.escape(w), inside):
             if any(used[m.start():m.end()]):
