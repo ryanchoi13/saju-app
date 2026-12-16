@@ -1466,6 +1466,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                 <div style="display: flex; align-items: center; gap: 6px;"><span id="chargeModalHeaderCoinSvg"></span><h3 style="font-size: 15px; font-weight: 800; color: var(--c-ink,#1D2129); font-family: 'Noto Serif KR', serif;">복채 충전소</h3></div>
                 <button onclick="closeChargeStore()" style="background: none; border: none; font-size: 20px; color: #59636D; cursor: pointer;">&times;</button>
             </div>
+            <p id="chargeNeed" class="charge-need" role="status" hidden></p>
             <div style="display: flex; flex-direction: column; gap: 10px;">
                 <button onclick="openPgModal(300, 2900, '300 복채')" style="background: #F3F0E8; border: 1px solid #DEDCD4; border-radius: 16px; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; text-align: left; cursor: pointer;">
                     <div style="display: flex; align-items: center; gap: 6px;"><span class="btn-coin-icon"></span><p style="font-size: 13px; font-weight: 800; color: var(--c-ink,#1D2129);">300 복채 체험팩</p></div>
@@ -3555,7 +3556,7 @@ function renderScoreBasis(fortune) {
             const ownedIndex = perPartner ? -1 : reportKey === 'sinnian' ? ownedAnnualIndex('sale') : latestOwnedReportIndex(reportKey);
             if (ownedIndex >= 0) { openReadingReport(ownedIndex); return; }
             if (reportRequestPending) return;
-            if (!perPartner && currentCoin < cost) { openChargeStore(); return; }
+            if (!perPartner && currentCoin < cost) { openChargeStore(cost - currentCoin); return; }
 
             reportRequestPending = true;
             setReportRequestState(true);
@@ -4251,7 +4252,7 @@ function renderScoreBasis(fortune) {
                 wrap.className = 'theme-preview lifetime-preview';
                 wrap.append(v3);
                 if (first) markPreviewFade(first);
-                const gate = buildPreviewGate({locked: lockedTitles('daewoon', 1, serverToc), price: data.price_coins,
+                const gate = buildPreviewGate({key: 'daewoon', locked: lockedTitles('daewoon', 1, serverToc), price: data.price_coins,
                     soon: data.on_sale === false, onBuy: () => handleUnlockReportOnServer('daewoon', data.price_coins),
                     onSample: () => openSampleReading('daewoon', data.price_coins, () => handleUnlockReportOnServer('daewoon', data.price_coins))});
                 (first || v3).after(gate);
@@ -4366,7 +4367,7 @@ function renderScoreBasis(fortune) {
             if (last) { last.querySelectorAll('[data-paywall-fade]').forEach(n => n.remove()); markPreviewFade(last); }
             const soon = DALHA_SOON_REPORTS.has(key) && state.on_sale !== true;
             const gate = buildPreviewGate({
-                locked: lockedTitles(key, free.length ? 1 : 0, serverToc, free.slice(1)),
+                key, locked: lockedTitles(key, free.length ? 1 : 0, serverToc, free.slice(1)),
                 price: state.price_coins, soon,
                 onBuy: () => handleUnlockReportOnServer(key, state.price_coins, state.subOption || '기본'),
                 onSample: () => openSampleReading(key, state.price_coins, () => handleUnlockReportOnServer(key, state.price_coins, state.subOption || '기본')),
@@ -4432,46 +4433,51 @@ function renderScoreBasis(fortune) {
         }
         // 공통 틀(12/10 정오님 3차 — 디자인까지): 무료 글은 일력의 '뜯는 선'에서 끝나고, 그 아래는 아직 뜯지 않은 한 장.
         // 그 장에 인주로 '封'(봉할 봉) 도장을 찍어 잠긴 것을 보여 준다. 안내 두 줄 → 버튼(샘플 · 내 풀이, 가격은 오른쪽).
-        function buildPreviewGate({locked = [], price, soon = false, onBuy, onSample, label}) {
+        // 12/16 정오님: '이어서 N개 풀이가 더 있어요' 대신 열면 무엇을 알게 되는지. 모든 사람의 잠긴 칸에 실제로 있는 내용만 쓴다.
+        // 버튼은 '○○ 보기'(잔액과 상관없이 같은 이름, 모자라면 누른 뒤 충전 창에서 알림), '복채'는 버튼 가격에만.
+        const GATE_PITCH = {
+            daewoon: {name: '평생운세', head: '지나온 10년이 왜 그랬는지, 지금 10년은 어디로 가는지', sub: '성격의 속과 겉, 돈·사랑·일·사람에서의 나까지 이어서 읽어요.'},
+            business: {name: '직업운', head: '나에게 맞는 일터와 돈 버는 방식', sub: '이번 10년과 자리가 움직이는 달까지 이어서 읽어요.'},
+            love: {name: '애정운', head: '내 매력, 잘 맞는 사람, 다툰 뒤 풀리는 법', sub: '이번 10년과 앞으로 12개월 관계의 때를 이어서 읽어요.'},
+            wealth: {name: '재물운', head: '돈이 들어오는 길과 재물이 모이는 나이', sub: '나에게 맞는 재테크와 앞으로 12개월 금전 흐름까지 읽어요.'},
+            health: {name: '건강운', head: '타고난 체질과 나에게 맞는 음식·운동', sub: '아껴 쓸 나이와 앞으로 12개월 컨디션까지 이어서 읽어요.'},
+            study: {name: '학업운', head: '나에게 맞는 공부법과 시험에 좋은 해', sub: '어울리는 진로와 앞으로 12개월까지 이어서 읽어요.'},
+            venture: {name: '사업운', head: '나에게 맞는 업종과 문 열기 좋은 달', sub: '동업과 앞으로 5년 사업 흐름까지 이어서 읽어요.'},
+        };
+        const gateLabel = key => GATE_PITCH[key] ? `${GATE_PITCH[key].name} 보기` : '내 풀이 보기';
+        function buildPreviewGate({key, locked = [], price, soon = false, onBuy, onSample, label}) {
             const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
             const gate = el('div', 'd-gate theme-fade-gate');   // section 이면 풀이 칸(section) 간격 규칙이 덮어써서 div
             gate.dataset.previewGate = 'true';
             const perf = el('div', 'd-gate-perf'); perf.setAttribute('aria-hidden', 'true');
             const sheet = el('div', 'd-gate-sheet');
             const seal = el('span', 'd-gate-seal', '封'); seal.setAttribute('aria-hidden', 'true');
-            sheet.append(seal, el('p', 'd-gate-head', locked.length ? `이어서 ${locked.length}개 풀이가 더 있어요` : '이어지는 풀이가 더 있어요'));
-            // 12/11 정오님: 목차(다음 칸 3개 · 외 N개)는 빼고 안내 한 줄 + 버튼만
-            // 12/16 정오님: 미리보기를 읽은 뒤라 '어떤 풀이인지 샘플로 먼저'는 헷갈린다 → 이어지는 풀이가 중심, 샘플은 가상 인물의 전체 구성이라고 밝힌다.
-            if (!soon) sheet.append(el('p', 'd-gate-sub', onSample
-                ? '열면 내 사주로 끝까지 이어서 읽어요. 샘플은 가상 인물로 쓴 전체 구성이에요.'
-                : '열면 내 사주로 끝까지 이어서 읽어요.'));
+            const pitch = GATE_PITCH[key];
+            sheet.append(seal, el('p', 'd-gate-head', pitch ? pitch.head
+                : (locked.length ? `이어서 ${locked.length}개 풀이가 더 있어요` : '이어지는 풀이가 더 있어요')));
+            if (!soon) sheet.append(el('p', 'd-gate-sub', pitch ? pitch.sub : '열면 내 사주로 끝까지 이어서 읽어요.'));
             if (soon) {
                 sheet.append(el('span', 'lock-soon', '전체 풀이는 곧 열려요'));
             } else {
-                const cta = gateCtaButton(price, label, 'reading-primary theme-unlock-cta d-gate-cta');
+                const cta = gateCtaButton(price, label || gateLabel(key), 'reading-primary theme-unlock-cta d-gate-cta');
                 cta.onclick = onBuy;
-                // 12/11 정오님: 목차만으로는 감이 안 온다 → 왼쪽에 '견본 보기'(가상 인물의 전체 풀이), 오른쪽에 내 풀이 결제
+                // 12/16 정오님: 두 버튼이 크기가 달라 겨루는 모양 → 할 일은 먹색 버튼 하나(폭 전체), 샘플은 그 아래 가운데 글자 버튼
+                const row = el('div', 'd-gate-actions');
+                row.append(cta);
                 if (onSample) {
-                    const row = el('div', 'd-gate-actions');
-                    const sample = el('button', 'reading-secondary d-gate-sample');
+                    const sample = el('button', 'd-gate-sample', '샘플 보기');
                     sample.type = 'button';
-                    sample.append(el('span', 'd-sample-label', '샘플 보기'), el('span', 'd-sample-hint', '가상 인물 · 전체'));
-                    sample.setAttribute('aria-label', '샘플 보기 — 가상 인물로 쓴 전체 구성');
+                    sample.setAttribute('aria-label', '샘플 보기 — 가상 인물로 쓴 전체 풀이');
                     sample.onclick = onSample;
-                    row.append(sample, cta);
-                    sheet.append(row);
-                } else {
-                    sheet.append(cta);
+                    row.append(sample);
                 }
-                sheet.append(gateBalanceLine(price));
+                sheet.append(row);
             }
-            sheet.append(el('p', 'theme-preview-note', soon ? '앞부분은 지금 무료로 읽을 수 있어요.' : '한 번 열면 다시 볼 때는 무료예요.'));
+            sheet.append(el('p', 'theme-preview-note', soon ? '앞부분은 지금 무료로 읽을 수 있어요.' : '한 번 열어 둔 풀이는 보관함에서 언제든 다시 볼 수 있어요.'));
             gate.append(perf, sheet);
-            paintGateBalances(gate);
             return gate;
         }
-        // 12/16 정오님: 결제 버튼 가까이에 지금 복채와 연 뒤 남는 복채. 모자라면 누르기 전에 알 수 있게(버튼도 '충전하고 보기').
-        // 값은 currentCoin·가격 그대로 쓰고 바꾸지 않는다. 잔액이 바뀌면 updateCoinDisplay 가 paintGateBalances 를 부른다.
+        // 결제 버튼: 왼쪽 할 일, 오른쪽 가격. (12/16 정오님: 잔액 줄·'충전하고 보기'는 뺐다 — 잔액은 화면 오른쪽 위에 늘 있다)
         function gateCtaButton(price, label, className = 'reading-primary d-gate-cta') {
             const cta = document.createElement('button');
             cta.type = 'button'; cta.className = className;
@@ -4482,33 +4488,6 @@ function renderScoreBasis(fortune) {
             cta.dataset.label = label || '내 풀이 보기';
             l.textContent = cta.dataset.label;
             return cta;
-        }
-        function gateBalanceLine(price) {
-            const line = document.createElement('p');
-            line.className = 'd-gate-balance';
-            line.dataset.gateBalance = String(price);
-            line.setAttribute('aria-live', 'polite');
-            return line;
-        }
-        function paintGateBalances(root = document) {
-            const coin = Number(currentCoin);
-            if (!Number.isFinite(coin)) return;
-            const fmt = n => Number(n).toLocaleString('ko-KR');
-            root.querySelectorAll('[data-gate-balance]').forEach(line => {
-                const cost = Number(line.dataset.gateBalance);
-                if (!Number.isFinite(cost)) return;
-                const short = coin < cost;
-                line.classList.toggle('is-short', short);
-                line.textContent = short
-                    ? `내 복채 ${fmt(coin)} · ${fmt(cost - coin)} 복채가 모자라요`
-                    : `내 복채 ${fmt(coin)} · 열면 ${fmt(coin - cost)} 남아요`;
-            });
-            root.querySelectorAll('.d-gate-cta[data-cost]').forEach(cta => {
-                const cost = Number(cta.dataset.cost);
-                const label = cta.querySelector('.d-cta-label');
-                if (!label || !Number.isFinite(cost)) return;
-                label.textContent = coin < cost ? '충전하고 보기' : (cta.dataset.label || '내 풀이 보기');
-            });
         }
         // 읽기 화면에서 버튼이 화면 밖에 있으면 아래에 같은 버튼을 고정해 보여 준다.
         let previewStickyObserver = null;
@@ -4598,10 +4577,9 @@ function renderScoreBasis(fortune) {
                 const end = document.createElement('div');
                 end.className = 'd-gate free-year-next sample-end';
                 const head = document.createElement('p'); head.className = 'd-gate-head'; head.textContent = '내 사주로는 어떻게 나올까요?';
-                const cta = gateCtaButton(price);
+                const cta = gateCtaButton(price, gateLabel(key));
                 cta.onclick = () => { sampleReturnKey = null; dismissReadingReport(); onBuy(); };
-                end.append(head, cta, gateBalanceLine(price));
-                paintGateBalances(end);
+                end.append(head, cta);
                 body.append(end);
                 body.scrollTop = 0;
             } catch (_) {
@@ -5155,10 +5133,14 @@ function renderScoreBasis(fortune) {
         function updateCoinDisplay() {
             document.getElementById('coinHeader').innerText = currentCoin;
             document.getElementById('coinMypage').innerText = currentCoin;
-            paintGateBalances();
         }
 
-        function openChargeStore() { document.getElementById('chargeModal').classList.remove('hidden'); }
+        // 12/16 정오님: 미리보기 화면에는 잔액·모자란 복채를 적지 않는다 → 모자란 만큼은 충전 창에서 한 번만 알린다.
+        function openChargeStore(need = 0) {
+            const line = document.getElementById('chargeNeed');
+            if (line) { line.hidden = !(need > 0); line.textContent = need > 0 ? `이 풀이를 열려면 ${Number(need).toLocaleString('ko-KR')} 복채가 더 필요해요.` : ''; }
+            document.getElementById('chargeModal').classList.remove('hidden');
+        }
         function closeChargeStore(goingToPayment = false) {
             document.getElementById('chargeModal').classList.add('hidden');
             if (tarotReturnAfterCharge && !goingToPayment) {

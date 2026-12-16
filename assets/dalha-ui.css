@@ -95,15 +95,6 @@ html body :is(#archiveModalBody, #daewoonBox, .theme-preview) .d-gate .d-gate-he
 html body #archiveModalBody .free-year-next { margin: 36px 0 12px !important; padding-top: 22px; border-top: 1px solid var(--c-line, #D9D5CB); }
 html body #archiveModalBody .free-year-next .d-gate-head { margin: 0 0 4px !important; }
 
-/* 12/11 샘플 보기: 왼쪽 흰 버튼(샘플) · 오른쪽 먹색 버튼(내 풀이). 좁은 폰에서는 샘플이 1, 내 풀이가 2 비율 */
-html body .d-gate .d-gate-actions { display: grid; grid-template-columns: minmax(92px, 0.9fr) 2fr; gap: 8px; margin-top: 18px; }
-html body .d-gate .d-gate-actions .d-cta-label { white-space: nowrap; }
-html body .d-gate .d-gate-actions .d-gate-cta { margin: 0 !important; }
-html body :is(#archiveModalBody, #daewoonBox, .theme-preview) .d-gate .d-gate-sample {
-  min-height: 54px; margin: 0; padding: 0 10px !important; border: 1px solid var(--c-ink, #1D2129); border-radius: 3px;
-  background: var(--c-paper, #FDFCF9); color: var(--c-ink, #1D2129) !important; font-size: 15px; font-weight: 700; white-space: nowrap;
-}
-html body .d-gate .d-gate-actions .d-gate-cta { padding: 0 14px !important; font-size: 15px; }
 html body #archiveModalBody .sample-note {
   margin: 0 0 18px !important; padding: 10px 0 10px 12px; border-left: 3px solid var(--c-point, #B5341F);
   font-size: 13.5px !important; line-height: 1.6; color: var(--c-ink-60, #575B62) !important;
@@ -220,22 +211,7 @@ html body :is(#archiveModalBody, .period-reading, #daewoonBox, .theme-preview) .
   margin: 0 !important; font-size: 14px !important; line-height: 1.6 !important;
 }
 html body .d-gate .d-gate-sheet { padding: 18px 18px 14px; }
-html body .d-gate .d-gate-actions { margin-top: 14px; }
 
-/* 샘플 버튼: 두 줄(샘플 보기 / 가상 인물 · 전체) */
-html body :is(#archiveModalBody, #daewoonBox, .theme-preview) .d-gate .d-gate-sample {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.25;
-}
-html body :is(#archiveModalBody, #daewoonBox, .theme-preview) .d-gate .d-gate-sample .d-sample-label { font-size: 15px; font-weight: 700; color: var(--c-ink, #1D2129) !important; }
-html body :is(#archiveModalBody, #daewoonBox, .theme-preview) .d-gate .d-gate-sample .d-sample-hint { font-size: 11.5px; font-weight: 500; color: var(--c-ink-60, #575B62) !important; }
-
-/* ③ 내 복채 */
-html body :is(#archiveModalBody, .period-reading, #daewoonBox, .theme-preview) .d-gate .d-gate-balance {
-  margin: 10px 0 0 !important; font-size: 13px !important; line-height: 1.5 !important; text-align: center;
-  font-variant-numeric: tabular-nums; color: var(--c-ink-80, #3A3E45) !important;
-}
-html body :is(#archiveModalBody, .period-reading, #daewoonBox, .theme-preview) .d-gate .d-gate-balance.is-short { color: var(--c-point, #B5341F) !important; font-weight: 600; }
-html body :is(#archiveModalBody, #daewoonBox, .theme-preview) .d-gate .d-gate-balance + .theme-preview-note { margin-top: 2px !important; }
 
 /* ④ 첫 화면 여백 */
 html body #archiveModalBody .theme-preview-page { margin-top: 0 !important; }
@@ -255,3 +231,28 @@ html body #archiveDetailModal[data-sample="true"] .reading-modal-actions .readin
   border: 1px solid var(--c-line, #D9D5CB) !important; box-shadow: none !important; font-weight: 600;
 }
 html body #archiveModalBody .sample-end .d-gate-cta { margin-top: 12px !important; }
+
+/* ───────── 12/16 정오님: 버튼 묶음 정리 ─────────
+   할 일은 먹색 버튼 하나(폭 전체, 왼쪽 '○○ 보기' · 오른쪽 가격). 샘플은 그 아래 가운데 글자 버튼.
+   두 버튼이 같은 줄에서 크기·줄 수가 달라 겨루던 모양을 없앤다. 아래 안내 한 줄과 가운데 축을 맞춘다. */
+html body .d-gate .d-gate-actions { display: flex; flex-direction: column; align-items: stretch; gap: 0; margin-top: 18px; }
+html body .d-gate .d-gate-actions .d-gate-cta { margin: 0 !important; min-height: 52px; padding: 0 18px !important; font-size: 16px; }
+html body .d-gate .d-gate-actions .d-cta-label { white-space: nowrap; }
+html body .d-gate .d-gate-actions .d-gate-sample,
+html body :is(#archiveModalBody, #daewoonBox, .theme-preview) .d-gate .d-gate-actions .d-gate-sample {
+  align-self: center; min-height: 44px; margin: 6px 0 0 !important; padding: 0 12px !important;
+  border: 0 !important; border-radius: 3px; background: transparent !important; box-shadow: none !important;
+  font-size: 14.5px; font-weight: 600; letter-spacing: -0.01em; line-height: 1;
+  color: var(--c-ink, #1D2129) !important; text-decoration: underline; text-underline-offset: 4px;
+  text-decoration-color: rgba(29,33,41,.28); text-decoration-thickness: 1px; cursor: pointer;
+}
+html body .d-gate .d-gate-actions .d-gate-sample:hover { text-decoration-color: currentColor; }
+html body .d-gate .d-gate-actions .d-gate-sample:focus-visible { outline: 2px solid var(--c-point, #B5341F); outline-offset: 2px; }
+html body :is(#archiveModalBody, .period-reading, #daewoonBox, .theme-preview) .d-gate .d-gate-actions + .theme-preview-note {
+  margin: 4px 0 0 !important; padding-top: 12px; border-top: 1px dotted var(--c-line, #D9D5CB);
+  font-size: 12.5px !important; line-height: 1.5 !important; text-align: center;
+}
+html body :is(#archiveModalBody, .period-reading, #daewoonBox, .theme-preview) .d-gate .d-gate-head { word-break: keep-all; line-height: 1.45 !important; }
+html body .d-gate :is(.d-gate-head, .d-gate-sub) { word-break: keep-all; text-wrap: pretty; }
+/* 충전 창: 모자란 복채는 여기서만 한 번 */
+html body #chargeModal .charge-need { margin: 0 0 2px; font-size: 13.5px; line-height: 1.5; color: var(--c-point, #B5341F); font-weight: 600; }
