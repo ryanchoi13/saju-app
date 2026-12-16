@@ -127,7 +127,7 @@ const FIXTURES = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], '
     assert.equal(box.querySelectorAll('[data-paywall="locked"]').length, 0);
     assert.equal(box.querySelector('.d-gate-cta .d-cta-price').textContent, '450 복채');
     assert.ok(box.querySelector('.d-gate-sample'), '평생운세도 샘플 보기');
-    assert.equal(box.querySelector('.d-gate-head').textContent, '나라는 사람, 처음부터 끝까지');
+    assert.equal(box.querySelector('.d-gate-head').textContent, '나는 어떤 사람이고, 어디쯤 와 있을까');
     assert.equal(box.querySelector('.d-gate-cta .d-cta-label').textContent, '평생운세 보기');
     assert.equal(box.querySelector('.d-gate-toc'), null, '평생운세도 목차 없음');
     assert.ok(box.querySelector('section[data-paywall="free"]').classList.contains('d-crop'));
