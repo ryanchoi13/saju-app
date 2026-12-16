@@ -562,7 +562,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
     <link rel="stylesheet" href="/assets/design-system.css?v=20261208-line1">
     <link rel="stylesheet" href="/assets/tarot-v2.css?v=1">
     <link rel="stylesheet" href="/assets/reading-tabs-v2.css?v=20261108-p1">
-    <link rel="stylesheet" href="/assets/landing.css?v=20261118-onepage">
+    <link rel="stylesheet" href="/assets/landing.css?v=20261216-saju">
     <script src="/assets/design-controls.js?v=20261214-f2" defer></script>
     <script src="/assets/design-sample.js?v=20261029-1" defer></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -611,32 +611,65 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
             <!-- 로그인 게이트 -->
             <div id="view-login-gate" class="dalha-landing">
                 <section class="landing-hero" aria-labelledby="landing-title">
-                    <p class="landing-eyebrow">나의 오늘 운세</p>
-                    <div class="landing-sheet-wrap">
-                        <div class="landing-sheet" role="img" aria-label="달하 서비스 소개 예시. 오늘의 행운 점수 92점, 서두르지 않아도 되는 날이에요. 오늘의 색은 올리브, 그레이, 아이보리. 추천 메뉴는 돌솥비빔밥, 설렁탕, 제육볶음, 아보카도 샐러드.">
-                            <div class="landing-sheet-in" aria-hidden="true">
-                                <span class="landing-hole" style="--l:15"></span><span class="landing-hole" style="--l:309"></span>
-                                <span class="landing-perf"></span>
-                                <span class="landing-moon"></span>
-                                <span class="landing-day" id="landingDay">18</span>
-                                <span class="landing-day-meta" id="landingDayMeta">11월 · 수요일</span>
-                                <span class="landing-example-label">소개용 예시</span>
-                                <div class="landing-stamp"><small>오늘의 행운</small><strong>92<em>점</em></strong></div>
-                                <h1 id="landing-title" class="landing-title">서두르지 않아도<br>되는 날이에요.</h1>
-                                                                <div class="landing-chip" style="--l:22;--t:238;--r:-8deg"><i style="background:#6B7A4B"></i><small>올리브</small></div>
-                                <div class="landing-chip" style="--l:80;--t:230;--r:3deg"><i style="background:#B8B4AA"></i><small>그레이</small></div>
-                                <div class="landing-chip" style="--l:138;--t:238;--r:10deg"><i style="background:#E8DFC9"></i><small>아이보리</small></div>
-                                <span class="landing-chip-note">오늘 더하면<br>좋은 색</span>
-                                <span class="landing-dish" style="--l:30.0;--t:341.0;--w:112.0;--h:101.9;--r:-4deg;--bw:822.56;--bx:-238.69;--by:-16.52"><i style="background-image:url(/assets/food-thumbnails-v1/food-01.webp)"></i></span><span class="landing-dish-name" style="--l:56.0;--t:454.0;--r:4deg">비빔밥</span>
-                            <span class="landing-dish" style="--l:188.0;--t:329.3;--w:108.0;--h:97.5;--r:5deg;--bw:786.73;--bx:-2.63;--by:-442.54"><i style="background-image:url(/assets/food-thumbnails-v1/food-02.webp)"></i></span><span class="landing-dish-name" style="--l:248.0;--t:438.0;--r:-5deg">설렁탕</span>
-                            <span class="landing-dish" style="--l:32.0;--t:465.0;--w:120.0;--h:94.0;--r:-6deg;--bw:896.00;--bx:-6.00;--by:-147.00"><i style="background-image:url(/assets/food-thumbnails-v1/food-03.webp)"></i></span><span class="landing-dish-name" style="--l:62.0;--t:564.0;--r:6deg">제육볶음</span>
-                            <span class="landing-dish" style="--l:186.0;--t:457.5;--w:112.0;--h:101.0;--r:4deg;--bw:822.56;--bx:-471.87;--by:-246.03"><i style="background-image:url(/assets/food-thumbnails-v1/food-05.webp)"></i></span><span class="landing-dish-name" style="--l:252.0;--t:562.0;--r:-4deg">샐러드</span>
-                                <span class="landing-spark" style="--l:150;--t:340;--d:0s">✦</span>
-                                <span class="landing-spark" style="--l:300;--t:440;--d:.9s">✦</span>
-                                <span class="landing-spark" style="--l:30;--t:456;--d:1.7s">✦</span>
+                    <!-- 12/16 정오님(Gemini 시안 정리): 오늘 운세 쪽지 대신 사주 풀이를 앞에. 3갈래(나의 결 · 삶의 방향 · 일상의 힌트)를 탭 한 장으로.
+                         색·글꼴·모서리는 달하 규칙(먹·종이·책상·인주, 송명체, 모서리 2px, 알약 없음). 예시 값은 '소개용 예시'로 밝힌다. -->
+                    <svg class="landing-moonmark" viewBox="0 0 200 140" aria-hidden="true">
+                        <ellipse class="lo-ring" cx="100" cy="72" rx="86" ry="24" transform="rotate(-14 100 72)"/>
+                        <ellipse class="lo-ring lo-ring-in" cx="100" cy="72" rx="60" ry="16" transform="rotate(-14 100 72)"/>
+                        <circle class="lo-dot" cx="182" cy="52" r="3"/><circle class="lo-dot lo-dot-s" cx="20" cy="90" r="2"/>
+                        <defs><radialGradient id="loGlow"><stop offset="0" stop-color="#FDFCF9" stop-opacity=".95"/><stop offset=".55" stop-color="#FDFCF9" stop-opacity=".45"/><stop offset="1" stop-color="#FDFCF9" stop-opacity="0"/></radialGradient></defs><circle class="lo-glow" cx="96" cy="72" r="64" fill="url(#loGlow)"/>
+                        <path class="lo-moon" d="M118 108c-24 0-43-19-43-43 0-13 6-25 15-33-22 3-39 22-39 45 0 25 20 45 45 45 18 0 33-10 40-25-5 7-11 11-18 11z"/>
+                    </svg>
+                    <h1 id="landing-title" class="landing-title">타고난 나의 결을 이해하고,<br>삶의 방향을 살피는 시간.</h1>
+                    <p class="landing-lead">사주와 운의 흐름으로 나만의 기준을 비춰 드려요.</p>
+
+                    <div class="landing-card">
+                        <span class="landing-example-label">샘플</span>
+                        <div class="landing-tabs" role="tablist" aria-label="달하에서 보는 것">
+                            <button type="button" role="tab" id="ltab-self" aria-controls="lpanel-self" aria-selected="true">나의 결</button>
+                            <button type="button" role="tab" id="ltab-flow" aria-controls="lpanel-flow" aria-selected="false" tabindex="-1">삶의 방향</button>
+                            <button type="button" role="tab" id="ltab-day" aria-controls="lpanel-day" aria-selected="false" tabindex="-1">일상의 힌트</button>
+                        </div>
+                        <div class="landing-panels">
+                        <div class="landing-panel" role="tabpanel" id="lpanel-self" aria-labelledby="ltab-self">
+                            <h2>타고난 성향을 이루는 다섯 기운</h2>
+                            <ul class="landing-bars">
+                                <li><b>목(木)</b><span><i class="el-wood" style="--v:28"></i></span><em>28%</em></li>
+                                <li><b>화(火)</b><span><i class="el-fire" style="--v:18"></i></span><em>18%</em></li>
+                                <li><b>토(土)</b><span><i class="el-earth" style="--v:24"></i></span><em>24%</em></li>
+                                <li><b>금(金)</b><span><i class="el-metal" style="--v:16"></i></span><em>16%</em></li>
+                                <li><b>수(水)</b><span><i class="el-water" style="--v:14"></i></span><em>14%</em></li>
+                            </ul>
+                            <p>나를 이루는 오행의 조화로 타고난 성정과 강점을 읽어요.</p>
+                        </div>
+                        <div class="landing-panel" role="tabpanel" id="lpanel-flow" aria-labelledby="ltab-flow" hidden>
+                            <h2>지금 나는 어떤 10년을 지나고 있을까</h2>
+                            <ol class="landing-cycles">
+                                <li><b>18~27세</b><span>배우고 넓히는 10년</span></li>
+                                <li><b>28~37세</b><span>부딪히며 자리 잡는 10년</span></li>
+                                <li class="is-now"><b>38~47세 <em>지금</em></b><span>벌고 지키는 일이 가운데로 오는 10년</span></li>
+                            </ol>
+                            <p>지나온 길과 지금 서 있는 10년, 그리고 나아갈 때와 머물 때를 짚어요.</p>
+                        </div>
+                        <div class="landing-panel" role="tabpanel" id="lpanel-day" aria-labelledby="ltab-day" hidden>
+                            <h2>오늘 더하면 좋은 색</h2>
+                            <div class="landing-colors">
+                                <span class="landing-chip"><i style="background:#6B7A4B"></i>올리브</span>
+                                <span class="landing-chip"><i style="background:#B8B4AA"></i>그레이</span>
+                                <span class="landing-chip"><i style="background:#E8DFC9"></i>아이보리</span>
                             </div>
+                            <h2 class="landing-sub-h">오늘의 추천 메뉴</h2>
+                            <ul class="landing-menu">
+                                <li><span class="landing-dish" style="aspect-ratio:112.0/101.9"><i style="background-image:url(/assets/food-thumbnails-v1/food-01.webp);background-size:734.4% auto;background-position:33.6% 2.7%"></i></span><span class="landing-dish-name">비빔밥</span></li>
+                                <li><span class="landing-dish" style="aspect-ratio:108.0/97.5"><i style="background-image:url(/assets/food-thumbnails-v1/food-02.webp);background-size:728.5% auto;background-position:0.4% 76.7%"></i></span><span class="landing-dish-name">설렁탕</span></li>
+                                <li><span class="landing-dish" style="aspect-ratio:120.0/94.0"><i style="background-image:url(/assets/food-thumbnails-v1/food-03.webp);background-size:746.7% auto;background-position:0.8% 21.8%"></i></span><span class="landing-dish-name">제육볶음</span></li>
+                                <li><span class="landing-dish" style="aspect-ratio:112.0/101.0"><i style="background-image:url(/assets/food-thumbnails-v1/food-05.webp);background-size:734.4% auto;background-position:66.4% 40.7%"></i></span><span class="landing-dish-name">샐러드</span></li>
+                            </ul>
+                            <p>매일 아침, 그날의 기운에 맞춘 색과 메뉴로 하루를 시작해요.</p>
+                        </div>
                         </div>
                     </div>
+
                     <div class="landing-actions">
                         <button id="btnKakaoLogin" type="button" onclick="loginWithKakaoReal()" class="kakao-login-btn">
                             <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.8 6.7L6 21.5c-.1.3.2.6.5.4l4.4-2.9c.4 0 .7.1 1.1.1 5.5 0 10-3.6 10-8s-4.5-8-10-8z"/></svg>
@@ -646,9 +679,9 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                     </div>
                 </section>
                 <footer class="landing-footer"><span>달하 · DALHA</span><div class="landing-brand-story"><h2>당신의 일상을 비추는 달빛, 달하</h2><p>고대가요 「정읍사」에서 달을 부르는 말처럼,<br>달하는 삶의 갈림길에서 방향을 살피는 길잡이가 되고자 합니다.</p><p>생년월일과 태어난 시간을 바탕으로 사주를 구성하고,<br>음양오행과 전통 명리학의 해석 체계를 일상의 언어로 풀어냅니다.</p></div></footer>
-                <script>(function(){try{var f=function(o){return new Intl.DateTimeFormat('ko-KR',Object.assign({timeZone:'Asia/Seoul'},o)).format(new Date())};
-                    document.getElementById('landingDay').textContent=f({day:'numeric'}).replace(/\D/g,'');
-                    document.getElementById('landingDayMeta').textContent=f({month:'numeric'}).replace(/\D/g,'')+'월 · '+f({weekday:'long'});}catch(e){}})();</script>
+                <script>(function(){var tabs=[].slice.call(document.querySelectorAll('.landing-tabs [role=tab]'));
+                    function pick(t,focus){tabs.forEach(function(b){var on=b===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;document.getElementById(b.getAttribute('aria-controls')).hidden=!on;});if(focus)t.focus();}
+                    tabs.forEach(function(t,i){t.addEventListener('click',function(){pick(t)});t.addEventListener('keydown',function(e){var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();pick(tabs[(i+d+tabs.length)%tabs.length],true);}});});})();</script>
             </div>
 
             <!-- 온보딩 명식 입력 폼 -->

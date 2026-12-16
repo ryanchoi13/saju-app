@@ -33,14 +33,30 @@ class Resources extends ResourceLoader {
         assert.equal(errors.length, 0, errors.map(e => e.message).join('\n'));
         assert.equal(gate.classList.contains('hidden'), false);
         assert.equal(gate.querySelectorAll('h1').length, 1);
-        assert.match(gate.querySelector('h1').textContent, /서두르지 않아도\s*되는 날이에요/);
-        assert.match(gate.querySelector('.landing-eyebrow').textContent, /나의 오늘 운세/);
+        // 12/16 정오님: 사주 풀이 중심 첫 화면 — 제목, 3갈래 탭(나의 결 · 삶의 방향 · 일상의 힌트), 예시 표시
+        assert.match(gate.querySelector('h1').textContent, /타고난 나의 결을 이해하고,\s*삶의 방향을 살피는 시간\./);
+        const tabs = [...gate.querySelectorAll('.landing-tabs [role=tab]')];
+        assert.deepEqual(tabs.map(t => t.textContent.trim()), ['나의 결', '삶의 방향', '일상의 힌트']);
+        const visible = () => [...gate.querySelectorAll('.landing-panel')].filter(p => !p.hidden).map(p => p.id);
+        assert.deepEqual(visible(), ['lpanel-self'], '처음엔 나의 결만');
+        assert.equal(gate.querySelectorAll('.landing-bars li').length, 5, '오행 다섯 막대');
+        tabs[1].click();
+        assert.deepEqual(visible(), ['lpanel-flow']);
+        assert.equal(tabs[1].getAttribute('aria-selected'), 'true');
+        assert.equal(gate.querySelectorAll('.landing-cycles .is-now').length, 1, '지금 대운 하나 표시');
+        tabs[2].dispatchEvent(new w.KeyboardEvent('keydown', {key:'ArrowRight', bubbles:true}));
+        assert.deepEqual(visible(), ['lpanel-self'], '화살표로 다음 탭(끝에서 처음으로)');
+        tabs[0].dispatchEvent(new w.KeyboardEvent('keydown', {key:'ArrowRight', bubbles:true}));
+        assert.deepEqual(visible(), ['lpanel-flow']);
         assert.equal(gate.querySelectorAll('.landing-chip').length, 3, 'lucky colour chips');
         assert.deepEqual([...gate.querySelectorAll('.landing-dish-name')].map(n => n.textContent), ['비빔밥', '설렁탕', '제육볶음', '샐러드']);
+        assert.deepEqual([...gate.querySelectorAll('#lpanel-day h2')].map(h => h.textContent), ['오늘 더하면 좋은 색', '오늘의 추천 메뉴'], '색과 메뉴는 위아래로 나눔');
         for (const dish of gate.querySelectorAll('.landing-dish i')) {
             const file = /url\((\/assets\/food-thumbnails-v1\/[^)]+)\)/.exec(dish.getAttribute('style'))[1];
-            assert.ok(fs.existsSync(path.join(root, file)), 'real food illustration exists: ' + file);
+            assert.ok(fs.existsSync(path.join(root, file)), '있는 음식 그림만: ' + file);
         }
+        assert.equal(gate.querySelectorAll('.landing-dish').length, 4);
+        assert.ok(!/달의 위상|초승달|보름달/.test(gate.textContent), '운의 흐름은 대운으로(달 위상 아님)');
         assert.ok(!/다이어트|칼로리|식단/.test(gate.textContent), 'landing must not promise removed diet/calorie features');
         assert.match(gate.querySelector('.landing-gift').textContent, /첫 가입 선물 복채 250/);
         assert.equal(gate.querySelector('#btnKakaoLogin').textContent.trim(), '카카오로 시작하기');
@@ -49,7 +65,7 @@ class Resources extends ResourceLoader {
         assert.match(gate.querySelector('.landing-footer').textContent, /음양오행과 전통 명리학/);
         assert.ok(!gate.querySelector('.landing-footer').textContent.includes('전문적인 판단'));
         assert.match(doc.querySelector('#menuExplorerControls details').textContent, /건강·영양 판단은 전문가와 상의해 주세요/);
-        assert.ok(gate.textContent.includes('소개용 예시'));
+        assert.equal(gate.querySelector('.landing-example-label').textContent, '샘플', '예시임을 밝힘');
         assert.ok(!gate.textContent.includes('3초'));
         for (const link of gate.querySelectorAll('a[href^="#"]')) {
             assert.ok(doc.querySelector(link.getAttribute('href')), 'anchor target exists');

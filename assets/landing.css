@@ -1,5 +1,5 @@
 /* Pre-login only: existing account, report and onboarding layouts are unchanged.
-   2026-11-18 로그인 전 첫 화면 = '오늘의 한 장'(일력 쪽지) 한 장. 팔레트·글꼴은 palette-2026-11-08 / design-system-2026-11-16 기준.
+   2026-11-18 로그인 전 첫 화면 = '오늘의 한 장'(일력 쪽지) → 2026-12-16 사주 풀이 중심(달 · 제목 · 3갈래 탭 카드). 팔레트·글꼴은 palette-2026-11-08 / design-system-2026-11-16 기준.
    쪽지 안 배치는 330 폭 도면 기준 --u(= 쪽지 폭/330) 단위로 계산해 폭이 달라져도 같은 모양을 유지한다. */
 body:has(#view-login-gate:not(.hidden)) { background:var(--c-desk,#E9E6DE); }
 .app-container:has(#view-login-gate:not(.hidden)) { max-width:none; background:var(--c-desk,#E9E6DE); box-shadow:none; padding-bottom:0; }
@@ -11,42 +11,69 @@ body:has(#view-login-gate:not(.hidden)) { background:var(--c-desk,#E9E6DE); }
 .dalha-landing { color:var(--c-ink,#1D2129); word-break:keep-all; overflow-wrap:anywhere; }
 .dalha-landing :is(button,a):focus-visible { outline:3px solid var(--c-point,#B5341F); outline-offset:4px; }
 
-.landing-hero { max-width:480px; margin:0 auto; padding:26px 16px 34px; text-align:center; }
-.landing-eyebrow { font-family:var(--brand-serif,'Song Myung','Noto Serif KR',serif); font-size:17px; font-weight:400; color:var(--c-ink,#1D2129); margin:0 0 16px; letter-spacing:.02em; }
-.landing-sheet-wrap { max-width:434px; margin:0 auto; padding:0 14px 14px 0; }
+.landing-hero { max-width:480px; margin:0 auto; padding:30px 20px 34px; text-align:center; }
 
-/* ---- 쪽지 */
-.landing-sheet { --u:calc(min(100vw - 46px,420px)/330); position:relative; text-align:left; background:var(--c-paper,#FDFCF9); border:1px solid var(--c-line,#D9D5CB); border-radius:2px;
-  box-shadow:7px 7px 0 -1px #F6F3EC,7px 7px 0 0 var(--c-line,#D9D5CB),14px 14px 0 -1px var(--c-paper-shade,#F1EEE7),14px 14px 0 0 var(--c-line,#D9D5CB); }
-@supports (container-type:inline-size) { .landing-sheet { container-type:inline-size; --u:calc(100cqw/330); } }
-.landing-sheet-in { position:relative; height:calc(var(--u)*590); overflow:hidden; }
-.landing-sheet-in > * { position:absolute; margin:0; }
-.landing-hole { left:calc(var(--u)*var(--l) - 5px); top:calc(var(--u)*9); width:10px; height:10px; border-radius:50%; background:var(--c-desk,#E9E6DE); border:1px solid var(--c-line,#D9D5CB); }
-.landing-perf { left:calc(var(--u)*8); right:calc(var(--u)*8); top:calc(var(--u)*30); border-top:1.5px dashed var(--c-perf,#D4D0C6); }
-.landing-moon { left:calc(var(--u)*22); top:calc(var(--u)*50); width:calc(var(--u)*36); height:calc(var(--u)*36); border-radius:50%; background:var(--c-ink,#1D2129); overflow:hidden; }
-.landing-moon::after { content:''; position:absolute; left:calc(var(--u)*9); top:calc(var(--u)*-3); width:calc(var(--u)*34); height:calc(var(--u)*34); border-radius:50%; background:var(--c-paper,#FDFCF9); }
-.landing-day { left:calc(var(--u)*68); top:calc(var(--u)*46); font-family:var(--brand-serif,'Song Myung','Noto Serif KR',serif); font-size:calc(var(--u)*40); line-height:1; color:var(--c-ink,#1D2129); }
-.landing-day-meta { left:calc(var(--u)*70); top:calc(var(--u)*91); font-size:max(12px,calc(var(--u)*12)); color:var(--c-ink-60,#575B62); }
-.landing-example-label { left:calc(var(--u)*70); top:calc(var(--u)*112); font-size:11px; line-height:1; color:var(--c-ink-60,#575B62); border:1px solid var(--c-line,#D9D5CB); padding:3px 5px; border-radius:2px; white-space:nowrap; }
-.landing-stamp { left:calc(var(--u)*224); top:calc(var(--u)*42); width:calc(var(--u)*88); height:calc(var(--u)*88); border-radius:50%; border:2.5px solid var(--c-point,#B5341F); color:var(--c-point,#B5341F);
-  display:flex; flex-direction:column; align-items:center; justify-content:center; transform:rotate(-8deg); font-family:var(--brand-serif,'Song Myung','Noto Serif KR',serif); }
-.landing-stamp::after { content:''; position:absolute; inset:4px; border:1px solid var(--c-point,#B5341F); border-radius:50%; }
-.landing-stamp small { font-size:max(11px,calc(var(--u)*11)); line-height:1; margin-bottom:calc(var(--u)*3); }
-.landing-stamp strong { font-weight:400; font-size:calc(var(--u)*38); line-height:1; }
-.landing-stamp em { font-style:normal; font-size:calc(var(--u)*14); margin-left:1px; }
-.landing-title { left:calc(var(--u)*24); top:calc(var(--u)*142); width:calc(var(--u)*290); font-family:var(--brand-serif,'Song Myung','Noto Serif KR',serif); font-size:calc(var(--u)*32); font-weight:400; line-height:1.28; letter-spacing:-.02em; color:var(--c-ink,#1D2129); }
-.landing-chip { left:calc(var(--u)*var(--l)); top:calc(var(--u)*var(--t)); width:calc(var(--u)*56); height:calc(var(--u)*78); background:var(--c-paper,#FDFCF9); border:1.2px solid var(--c-ink,#1D2129); transform:rotate(var(--r)); }
-.landing-chip i { position:absolute; left:calc(var(--u)*4); right:calc(var(--u)*4); top:calc(var(--u)*4); height:calc(var(--u)*50); }
-.landing-chip small { position:absolute; left:0; right:0; bottom:calc(var(--u)*5); text-align:center; font-size:11px; line-height:1; color:var(--c-ink,#1D2129); }
-.landing-chip-note { left:calc(var(--u)*214); top:calc(var(--u)*256); width:calc(var(--u)*100); text-align:center; transform:rotate(5deg); font-family:var(--brand-serif,'Song Myung','Noto Serif KR',serif); font-size:max(13px,calc(var(--u)*15)); line-height:1.35; color:var(--c-ink,#1D2129); }
-.landing-dish { left:calc(var(--u)*var(--l)); top:calc(var(--u)*var(--t)); width:calc(var(--u)*var(--w)); height:calc(var(--u)*var(--h)); transform:rotate(var(--r)); mix-blend-mode:multiply;
-  -webkit-mask-image:radial-gradient(ellipse closest-side at 50% 50%,#000 94%,transparent 100%); mask-image:radial-gradient(ellipse closest-side at 50% 50%,#000 94%,transparent 100%); }
-.landing-dish i { display:block; width:100%; height:100%; background-repeat:no-repeat; background-size:calc(var(--u)*var(--bw)) auto; background-position:calc(var(--u)*var(--bx)) calc(var(--u)*var(--by)); }
-.landing-dish-name { left:calc(var(--u)*var(--l)); top:calc(var(--u)*var(--t)); width:calc(var(--u)*60); text-align:center; transform:rotate(var(--r)); font-family:var(--brand-serif,'Song Myung','Noto Serif KR',serif); font-size:max(13px,calc(var(--u)*15)); line-height:1; color:var(--c-ink,#1D2129); }
-.landing-spark { left:calc(var(--u)*var(--l)); top:calc(var(--u)*var(--t)); font-size:calc(var(--u)*14); line-height:1; color:var(--c-point,#B5341F); animation:landing-twinkle 2.6s ease-in-out var(--d,0s) infinite; }
+/* ---- 달 (12/16: Gemini 시안의 달빛·궤도를 먹·선 색으로. 금색 아우라 대신 종이 그늘) */
+.landing-moonmark { display:block; width:184px; height:auto; margin:0 auto 18px; overflow:visible; }
+.landing-moonmark .lo-ring { fill:none; stroke:var(--c-ink-40,#8A8D92); stroke-width:.8; opacity:.55; }
+.landing-moonmark .lo-ring-in { opacity:.35; }
+.landing-moonmark .lo-dot { fill:var(--c-ink-40,#8A8D92); }
+.landing-moonmark .lo-dot-s { opacity:.6; }
+.landing-moonmark .lo-glow { animation:landing-breathe 6s ease-in-out infinite; transform-origin:96px 72px; }
+.landing-moonmark .lo-moon { fill:var(--c-ink,#1D2129); }
+@keyframes landing-breathe { 0%,100% { opacity:.55; transform:scale(.94); } 50% { opacity:1; transform:scale(1.04); } }
+
+.landing-title { margin:0 0 12px; font-family:var(--brand-serif,'Song Myung','Noto Serif KR',serif); font-size:clamp(25px,7.2vw,31px); font-weight:400; line-height:1.42; letter-spacing:-.02em; color:var(--c-ink,#1D2129); text-wrap:balance; }
+.landing-lead { margin:0 0 26px; font-size:14.5px; line-height:1.65; color:var(--c-ink-60,#575B62); }
+
+/* ---- 3갈래 카드: 종이 한 장, 모서리 2px, 그림자 없이 1px 선 */
+.landing-card { position:relative; text-align:left; background:var(--c-paper,#FDFCF9); border:1px solid var(--c-line,#D9D5CB); border-radius:2px; padding:14px 20px 22px; }
+.landing-example-label { position:absolute; top:-14px; left:12px; padding:5px 11px; font-size:13px; font-weight:700; line-height:1; letter-spacing:.04em; color:var(--c-paper,#FDFCF9); background:var(--c-point,#B5341F); border-radius:2px; white-space:nowrap; transform:rotate(-15deg); transform-origin:left center; box-shadow:0 1px 0 rgba(29,33,41,.12); }   /* 12/16 정오님: '샘플'을 왼쪽 위에, 붙여 둔 딱지처럼 15도 기울여 */
+.landing-tabs { display:grid; grid-template-columns:repeat(3,1fr); border-bottom:1px solid var(--c-line,#D9D5CB); margin:0 -4px 20px; }
+.landing-tabs [role=tab] { position:relative; min-height:48px; padding:12px 4px 10px; background:none; border:0; border-radius:0; font-size:15px; font-weight:500; letter-spacing:-.01em; color:var(--c-ink-60,#575B62); cursor:pointer; }
+.landing-tabs [role=tab][aria-selected=true] { color:var(--c-ink,#1D2129); font-weight:700; }
+/* 선택 = 글자 아래 짧은 인주 선(팔레트 규칙: 아래 탭과 같은 표시) */
+.landing-tabs [role=tab][aria-selected=true]::after { content:''; position:absolute; left:50%; bottom:-1px; width:28px; height:2px; margin-left:-14px; background:var(--c-point,#B5341F); }
+.landing-panel h2 { margin:0 0 16px; font-family:var(--brand-serif,'Song Myung','Noto Serif KR',serif); font-size:19px; font-weight:400; line-height:1.4; color:var(--c-ink,#1D2129); }
+.landing-panel > p { margin:16px 0 0; font-size:13.5px; line-height:1.65; color:var(--c-ink-60,#575B62); }
+/* 탭을 바꿔도 카드 높이가 그대로이게: 세 칸을 한 자리에 겹쳐 두고 가장 긴 칸 높이를 쓴다 */
+.landing-panels { display:grid; }
+.landing-panel { grid-area:1/1; }
+.landing-panel[hidden] { display:block; visibility:hidden; }
+
+/* 나의 결: 오행 막대(데이터 색 --el-*, 모서리 1px) */
+.landing-bars { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+.landing-bars li { display:grid; grid-template-columns:42px 1fr 36px; align-items:center; gap:8px; }
+.landing-bars b { font-size:13px; font-weight:600; color:var(--c-ink,#1D2129); }
+.landing-bars span { height:14px; background:var(--c-paper-shade,#F1EEE7); border-radius:1px; overflow:hidden; }
+.landing-bars i { display:block; height:100%; width:calc(var(--v) * 100% / 30); max-width:100%; border-radius:1px; opacity:.5; }   /* 데이터 색을 종이 위에서 낮춰 쓴다(원색 막대가 화면을 잡아먹지 않게) */
+.landing-bars em { font-style:normal; font-size:12.5px; color:var(--c-ink-60,#575B62); font-variant-numeric:tabular-nums; text-align:right; }
+
+/* 삶의 방향: 대운 칸(실제 평생운세의 10년 단위) */
+.landing-cycles { list-style:none; margin:0; padding:0; display:grid; gap:0; }
+.landing-cycles li { display:grid; grid-template-columns:92px 1fr; gap:10px; align-items:baseline; padding:10px 0 10px 12px; border-left:1px solid var(--c-line,#D9D5CB); }
+.landing-cycles li + li { border-top:1px dotted var(--c-perf,#D4D0C6); }
+.landing-cycles b { font-size:13px; font-weight:600; color:var(--c-ink-60,#575B62); font-variant-numeric:tabular-nums; }
+.landing-cycles span { font-size:14px; line-height:1.5; color:var(--c-ink-60,#575B62); }
+.landing-cycles .is-now { border-left:2px solid var(--c-point,#B5341F); padding-left:11px; }
+.landing-cycles .is-now b, .landing-cycles .is-now span { color:var(--c-ink,#1D2129); }
+.landing-cycles em { font-style:normal; display:inline-block; margin-left:4px; padding:1px 4px; font-size:11px; font-weight:600; color:var(--c-paper,#FDFCF9); background:var(--c-point,#B5341F); border-radius:2px; vertical-align:1px; }
+
+/* 일상의 힌트: 색 견본 + 메뉴 이름(사진 없이) */
+.landing-colors { display:flex; gap:10px; flex-wrap:wrap; }
+.landing-chip { display:inline-flex; align-items:center; gap:7px; padding:6px 10px 6px 6px; font-size:13px; color:var(--c-ink,#1D2129); border:1px solid var(--c-line,#D9D5CB); border-radius:2px; }
+.landing-chip i { width:18px; height:18px; border-radius:1px; box-shadow:inset 0 0 0 1px rgba(29,33,41,.08); }
+/* 12/16 정오님: 색과 메뉴를 위아래로 나누고, 메뉴는 기존 음식 그림(food-thumbnails-v1)을 작게 */
+.landing-panel .landing-sub-h { margin:22px 0 12px; padding-top:18px; border-top:1px dotted var(--c-perf,#D4D0C6); }
+.landing-menu { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+.landing-menu li { display:grid; grid-template-rows:1fr auto; justify-items:center; align-items:center; gap:6px; }   /* 그림 높이가 달라도 이름은 한 줄에 */
+.landing-dish { display:block; width:100%; mix-blend-mode:multiply;
+  -webkit-mask-image:radial-gradient(ellipse closest-side at 50% 50%,#000 92%,transparent 100%); mask-image:radial-gradient(ellipse closest-side at 50% 50%,#000 92%,transparent 100%); }
+.landing-dish i { display:block; width:100%; height:100%; background-repeat:no-repeat; }
+.landing-dish-name { font-family:var(--brand-serif,'Song Myung','Noto Serif KR',serif); font-size:15px; line-height:1.2; color:var(--c-ink,#1D2129); white-space:nowrap; }
 
 /* ---- 시작 영역 */
-.landing-actions { max-width:420px; margin:26px auto 0; }
+.landing-actions { max-width:480px; margin:28px auto 0; }
 .landing-gift { position:relative; display:flex; align-items:center; justify-content:center; gap:8px; margin:14px 0 0; padding:9px 16px; background:var(--c-paper,#FDFCF9); color:var(--c-ink-60,#575B62); border:1px dashed var(--c-line,#D9D5CB); border-radius:2px; font-size:13px; font-weight:500; letter-spacing:-.01em; transform:rotate(-.6deg); }
 .landing-gift::before,.landing-gift::after { content:''; position:absolute; top:50%; width:12px; height:12px; margin-top:-6px; border-radius:50%; background:var(--c-desk,#E9E6DE); }
 .landing-gift::before { left:-6px; } .landing-gift::after { right:-6px; }
@@ -56,13 +83,14 @@ body:has(#view-login-gate:not(.hidden)) { background:var(--c-desk,#E9E6DE); }
 .landing-actions .kakao-login-btn { min-height:54px; border-radius:10px; box-shadow:none; font-weight:700; font-size:16px; }
 .landing-actions .kakao-login-btn:hover { background:#F4DC00; }
 @keyframes landing-twinkle { 0%,100% { opacity:.25; transform:scale(.7) rotate(0); } 50% { opacity:1; transform:scale(1.15) rotate(20deg); } }
-@media (prefers-reduced-motion:reduce) { .landing-spark,.landing-gift-star { animation:none; opacity:1; transform:none; } }
+@media (prefers-reduced-motion:reduce) { .landing-gift-star,.landing-moonmark .lo-glow { animation:none; opacity:1; transform:none; } }
 
 /* ---- 하단 소개 */
-.landing-footer { padding:26px 24px 40px; max-width:520px; margin:auto; border-top:1px solid var(--c-line,#D9D5CB); display:block; color:var(--c-ink-60,#575B62); }
+.landing-footer { padding:0 24px 44px; max-width:520px; margin:auto; display:block; text-align:center; color:var(--c-ink-60,#575B62); }
+.landing-footer::before { content:''; display:block; width:1px; height:40px; margin:6px auto 26px; background:var(--c-line,#D9D5CB); }   /* 12/16: 위아래를 잇는 가는 세로선 */
 .landing-footer > span { display:block; font-size:13px; font-weight:700; color:var(--c-ink,#1D2129); }
 .landing-brand-story h2 { font-size:15px; font-weight:700; line-height:1.6; margin-top:12px; color:var(--c-ink,#1D2129); }
-.landing-footer p { font-size:12px; line-height:1.9; text-align:left; margin-top:10px; }
+.landing-footer p { font-size:12.5px; line-height:1.9; margin-top:10px; }
 .meal-info-note { margin-top:14px; color:#586779; font-size:12px; line-height:1.8; }
 .meal-info-note summary { cursor:pointer; min-height:44px; padding:12px 0; }
 .meal-info-note summary:focus-visible { outline:2px solid var(--c-point,#B5341F); outline-offset:2px; }
