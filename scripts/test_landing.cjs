@@ -50,7 +50,12 @@ class Resources extends ResourceLoader {
         assert.deepEqual(visible(), ['lpanel-flow']);
         assert.equal(gate.querySelectorAll('.landing-chip').length, 3, 'lucky colour chips');
         assert.deepEqual([...gate.querySelectorAll('.landing-dish-name')].map(n => n.textContent), ['비빔밥', '설렁탕', '제육볶음', '샐러드']);
-        assert.equal(gate.querySelectorAll('.landing-hero img, .landing-dish').length, 0, '음식 사진 없음');
+        assert.deepEqual([...gate.querySelectorAll('#lpanel-day h2')].map(h => h.textContent), ['오늘 더하면 좋은 색', '오늘의 추천 메뉴'], '색과 메뉴는 위아래로 나눔');
+        for (const dish of gate.querySelectorAll('.landing-dish i')) {
+            const file = /url\((\/assets\/food-thumbnails-v1\/[^)]+)\)/.exec(dish.getAttribute('style'))[1];
+            assert.ok(fs.existsSync(path.join(root, file)), '있는 음식 그림만: ' + file);
+        }
+        assert.equal(gate.querySelectorAll('.landing-dish').length, 4);
         assert.ok(!/달의 위상|초승달|보름달/.test(gate.textContent), '운의 흐름은 대운으로(달 위상 아님)');
         assert.ok(!/다이어트|칼로리|식단/.test(gate.textContent), 'landing must not promise removed diet/calorie features');
         assert.match(gate.querySelector('.landing-gift').textContent, /첫 가입 선물 복채 250/);
@@ -60,7 +65,7 @@ class Resources extends ResourceLoader {
         assert.match(gate.querySelector('.landing-footer').textContent, /음양오행과 전통 명리학/);
         assert.ok(!gate.querySelector('.landing-footer').textContent.includes('전문적인 판단'));
         assert.match(doc.querySelector('#menuExplorerControls details').textContent, /건강·영양 판단은 전문가와 상의해 주세요/);
-        assert.ok(gate.textContent.includes('소개용 예시'));
+        assert.equal(gate.querySelector('.landing-example-label').textContent, '샘플', '예시임을 밝힘');
         assert.ok(!gate.textContent.includes('3초'));
         for (const link of gate.querySelectorAll('a[href^="#"]')) {
             assert.ok(doc.querySelector(link.getAttribute('href')), 'anchor target exists');
