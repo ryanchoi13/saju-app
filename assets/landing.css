@@ -28,7 +28,7 @@ body:has(#view-login-gate:not(.hidden)) { background:var(--c-desk,#E9E6DE); }
 
 /* ---- 3갈래 카드: 종이 한 장, 모서리 2px, 그림자 없이 1px 선 */
 .landing-card { position:relative; text-align:left; background:var(--c-paper,#FDFCF9); border:1px solid var(--c-line,#D9D5CB); border-radius:2px; padding:14px 20px 22px; }
-.landing-example-label { position:absolute; top:-12px; left:16px; padding:5px 10px; font-size:13px; font-weight:700; line-height:1; letter-spacing:.02em; color:var(--c-paper,#FDFCF9); background:var(--c-point,#B5341F); border-radius:2px; white-space:nowrap; }   /* 12/16 정오님: '샘플'을 왼쪽에 또렷하게(인주 배지) */
+.landing-example-label { position:absolute; top:-14px; left:12px; padding:5px 11px; font-size:13px; font-weight:700; line-height:1; letter-spacing:.04em; color:var(--c-paper,#FDFCF9); background:var(--c-point,#B5341F); border-radius:2px; white-space:nowrap; transform:rotate(-15deg); transform-origin:left center; box-shadow:0 1px 0 rgba(29,33,41,.12); }   /* 12/16 정오님: '샘플'을 왼쪽 위에, 붙여 둔 딱지처럼 15도 기울여 */
 .landing-tabs { display:grid; grid-template-columns:repeat(3,1fr); border-bottom:1px solid var(--c-line,#D9D5CB); margin:0 -4px 20px; }
 .landing-tabs [role=tab] { position:relative; min-height:48px; padding:12px 4px 10px; background:none; border:0; border-radius:0; font-size:15px; font-weight:500; letter-spacing:-.01em; color:var(--c-ink-60,#575B62); cursor:pointer; }
 .landing-tabs [role=tab][aria-selected=true] { color:var(--c-ink,#1D2129); font-weight:700; }
