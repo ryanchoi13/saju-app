@@ -254,5 +254,6 @@ html body :is(#archiveModalBody, .period-reading, #daewoonBox, .theme-preview) .
 }
 html body :is(#archiveModalBody, .period-reading, #daewoonBox, .theme-preview) .d-gate .d-gate-head { word-break: keep-all; line-height: 1.45 !important; }
 html body .d-gate :is(.d-gate-head, .d-gate-sub) { word-break: keep-all; text-wrap: pretty; }
+html body .d-gate .d-gate-head { text-wrap: balance; }   /* 두 줄이면 쉼표 앞뒤로 고르게 */
 /* 충전 창: 모자란 복채는 여기서만 한 번 */
 html body #chargeModal .charge-need { margin: 0 0 2px; font-size: 13.5px; line-height: 1.5; color: var(--c-point, #B5341F); font-weight: 600; }
