@@ -26,6 +26,19 @@
       heading.classList.add('reading-section-heading');
       heading.replaceChildren(number, copy);
     });
+    // 12/16: 해시태그는 태그 하나씩 묶어 줄바꿈('#'만 줄 끝에 남지 않게). 글자는 그대로.
+    body.querySelectorAll('.theme-tags:not([data-tags-wrapped])').forEach(p => {
+      const tags = p.textContent.trim().split(/\s+/).filter(Boolean);
+      if (!tags.length) return;
+      const parts = [];
+      tags.forEach((tag, i) => {
+        if (i) parts.push(document.createTextNode(' '));
+        const span = document.createElement('span'); span.className = 'theme-tag'; span.textContent = tag;
+        parts.push(span);
+      });
+      p.replaceChildren(...parts);
+      p.dataset.tagsWrapped = '1';
+    });
   };
   // 오늘의 행운: 아이템·숫자·방위 세 칸이 같은 무게로 보이도록 아이템은 24px 선 아이콘, 방위는 화살표.
   // 브랜드 기준(24px 선 아이콘)과 같은 굵기·모서리. 그림 파일 없이 코드로 그린다.

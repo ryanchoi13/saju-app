@@ -174,3 +174,84 @@ html body .d-read-head > button:first-child {
   display: inline-flex; align-items: center; justify-content: center; color: var(--c-ink, #1D2129);
 }
 html body .d-read-head > h3 { grid-column: 2; margin: 0; text-align: center; font-family: var(--brand-serif, 'Song Myung', serif) !important; font-size: 17px !important; line-height: 1.5 !important; word-break: keep-all; }
+
+/* ───────── 12/16 유료 미리보기 UX 정리 (정오님) ─────────
+   ① 미리보기 = '내 풀이 일부', 샘플 = '가상 인물로 쓴 전체 구성'을 화면에 적는다.
+   ② 흐림: 읽히는 곳은 또렷하게(투명도 0), 가리는 곳은 아래 몇 줄을 블러 + 종이색으로 분명히 덮는다. 경계는 한 줄로 끊긴다.
+   ③ 버튼 아래 내 복채 · 연 뒤 남는 복채(모자라면 인주색).
+   ④ 버튼과 '다시 볼 때는 무료' 안내까지 첫 화면에 들어오게 위쪽 여백을 줄인다.
+   ⑤ 샘플 화면 '닫기'는 보조 버튼(흰 바탕 테두리) — 주 버튼은 '내 풀이 보기' 하나.
+   ⑥ 해시태그는 태그 단위로 줄바꿈, 封 도장은 작게. */
+
+/* ① 내 풀이 일부 */
+html body .theme-preview .d-preview-label,
+html body #archiveModalBody .theme-preview .d-preview-label {
+  display: flex; align-items: center; gap: 10px; margin: 0 0 8px !important;
+  font-size: 12.5px !important; line-height: 1.5 !important; font-weight: 700; letter-spacing: .02em;
+  color: var(--c-point, #B5341F) !important;
+}
+html body .theme-preview .d-preview-label::after { content: ''; flex: 1; height: 1px; background: var(--c-line, #D9D5CB); }
+
+/* ② 흐림: 투명도 그라데이션을 걷고, 아래쪽 띠만 블러로 가린다 */
+html body .theme-preview section.d-fade {
+  -webkit-mask-image: none !important; mask-image: none !important;
+}
+html body .theme-preview section.d-fade,
+html[data-brand] body #archiveModalBody .theme-preview .theme-reading[data-theme] > section.d-fade { position: relative !important; }
+html body .theme-preview section.d-fade > .d-veil {
+  display: block !important; position: absolute !important; left: -4px; right: -4px; bottom: 0; height: min(5.4em, 46%);
+  margin: 0 !important; padding: 0 !important;
+  -webkit-backdrop-filter: blur(4.5px); backdrop-filter: blur(4.5px);
+  background: linear-gradient(to bottom, rgba(253,252,249,.2) 0%, rgba(253,252,249,.55) 55%, var(--c-paper, #FDFCF9) 100%);
+  pointer-events: none;
+}
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  html body .theme-preview section.d-fade > .d-veil {
+    background: linear-gradient(to bottom, rgba(253,252,249,.82) 0%, rgba(253,252,249,.94) 45%, var(--c-paper, #FDFCF9) 100%);
+  }
+}
+
+/* ⑥ 封 도장은 작게, 제목은 도장 폭만큼만 비우고 안내는 끝까지 */
+html body .d-gate .d-gate-seal {
+  top: 14px; right: 14px; width: 34px; height: 34px; border-width: 1.6px; border-radius: 5px; font-size: 20px;
+}
+html body :is(#archiveModalBody, .period-reading, #daewoonBox, .theme-preview) .d-gate .d-gate-head { margin: 0 44px 6px 0 !important; }
+html body :is(#archiveModalBody, .period-reading, #daewoonBox, .theme-preview) .d-gate .d-gate-sub {
+  margin: 0 !important; font-size: 14px !important; line-height: 1.6 !important;
+}
+html body .d-gate .d-gate-sheet { padding: 18px 18px 14px; }
+html body .d-gate .d-gate-actions { margin-top: 14px; }
+
+/* 샘플 버튼: 두 줄(샘플 보기 / 가상 인물 · 전체) */
+html body :is(#archiveModalBody, #daewoonBox, .theme-preview) .d-gate .d-gate-sample {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.25;
+}
+html body :is(#archiveModalBody, #daewoonBox, .theme-preview) .d-gate .d-gate-sample .d-sample-label { font-size: 15px; font-weight: 700; color: var(--c-ink, #1D2129) !important; }
+html body :is(#archiveModalBody, #daewoonBox, .theme-preview) .d-gate .d-gate-sample .d-sample-hint { font-size: 11.5px; font-weight: 500; color: var(--c-ink-60, #575B62) !important; }
+
+/* ③ 내 복채 */
+html body :is(#archiveModalBody, .period-reading, #daewoonBox, .theme-preview) .d-gate .d-gate-balance {
+  margin: 10px 0 0 !important; font-size: 13px !important; line-height: 1.5 !important; text-align: center;
+  font-variant-numeric: tabular-nums; color: var(--c-ink-80, #3A3E45) !important;
+}
+html body :is(#archiveModalBody, .period-reading, #daewoonBox, .theme-preview) .d-gate .d-gate-balance.is-short { color: var(--c-point, #B5341F) !important; font-weight: 600; }
+html body :is(#archiveModalBody, #daewoonBox, .theme-preview) .d-gate .d-gate-balance + .theme-preview-note { margin-top: 2px !important; }
+
+/* ④ 첫 화면 여백 */
+html body #archiveModalBody .theme-preview-page { margin-top: 0 !important; }
+html body #archiveModalBody .theme-preview-page .theme-preview-lead {
+  margin: 0 0 14px !important; font-size: 14.5px !important; line-height: 1.6 !important;
+}
+html body #archiveModalBody .theme-preview-page .theme-tags { margin: 0 0 10px !important; font-size: 13.5px !important; line-height: 1.6 !important; }
+html body #archiveModalBody .theme-preview-page .theme-reading > section.d-fade { margin-top: 18px !important; }
+
+/* ⑥ 해시태그: 태그 단위 줄바꿈(#만 줄 끝에 남지 않게) */
+html body .theme-tags .theme-tag { white-space: nowrap; overflow-wrap: normal; word-break: keep-all; }
+
+/* ⑤ 샘플 화면: 닫기는 보조 버튼 */
+html body #archiveDetailModal[data-sample="true"] .reading-modal-actions { border-top: 0; padding-top: 4px; }
+html body #archiveDetailModal[data-sample="true"] .reading-modal-actions .reading-back-button {
+  background: var(--c-paper, #FDFCF9) !important; color: var(--c-ink, #1D2129) !important;
+  border: 1px solid var(--c-line, #D9D5CB) !important; box-shadow: none !important; font-weight: 600;
+}
+html body #archiveModalBody .sample-end .d-gate-cta { margin-top: 12px !important; }
