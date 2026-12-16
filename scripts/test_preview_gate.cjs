@@ -105,7 +105,8 @@ const FIXTURES = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], '
         assert.equal(body.querySelectorAll('.theme-intro-loading').length, 0, '로딩 문구 없음');
         assert.equal(body.querySelectorAll('[data-preview-gate]').length, 1, '보던 미리보기 그대로');
         assert.equal(modal.dataset.sample, undefined, '샘플 표시는 지움');
-        assert.ok(doc.getElementById('themeReport_business').classList.contains('hidden'), '목록 칸에는 같은 미리보기를 또 그리지 않음');
+        assert.equal(doc.getElementById('themeReport_business'), null, '목록 칸 미리보기는 없앰');
+        assert.ok(doc.getElementById('concern-business').classList.contains('hidden'), '목록 아래 소개 칸은 펼치지 않음');
         w.eval(`dismissReadingReport()`);
         w.fetch = async () => { throw Error('Offline test'); };
     }

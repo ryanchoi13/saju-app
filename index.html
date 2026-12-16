@@ -1133,49 +1133,36 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                     <button class="d-qrow" data-kind="saju" data-concern-choice="health" aria-pressed="false" aria-controls="concern-health" onclick="openThemeIntro('health')"><i data-brand-icon="moon" class="concern-symbol" aria-hidden="true"></i><span class="concern-category">몸·건강</span><strong>타고난 체질과 조심할 때가 궁금해요</strong><span class="concern-open">풀이 살펴보기 <span aria-hidden="true">→</span></span></button>
                     <button class="d-qrow" data-kind="saju" data-concern-choice="gunghap" aria-pressed="false" aria-controls="concern-gunghap" onclick="openThemeIntro('gunghap')"><i data-brand-icon="people" class="concern-symbol" aria-hidden="true"></i><span class="concern-category">궁합</span><strong>두 사람은 어떻게 잘 지낼 수 있을까요?</strong><span class="concern-open">풀이 살펴보기 <span aria-hidden="true">→</span></span></button>
                 </div>
-                <div class="reading-section-title concern-result-title hidden"><h3 id="concernSelectionTitle" tabindex="-1">관련 풀이 안내</h3></div>
-                <p id="concernSelectionHint" class="reading-caption">질문을 고르면 내용과 가격을 먼저 보여 드려요.</p>
+                <!-- 12/16 정오님: 테마운 목록은 질문 줄만. 아래 칸들은 화면에 보이지 않고, 전체 화면 페이지가 제목·소개·목차를 읽어 가는 자료로만 쓴다. -->
                 <section id="concern-business" class="card report-entry hidden" data-concern="business" aria-labelledby="concern-heading-business">
                     <span class="reading-eyebrow">일·진로</span>
                     <h3 id="concern-heading-business" tabindex="-1">직업운</h3><p>내가 일하는 방식과 맞는 일터, 돈을 버는 방식부터 이번 10년과 앞으로 12개월 일의 흐름까지 읽어요.</p>
                     <div class="report-preview"><span class="preview-label">이런 이야기를 읽어요</span><ol class="theme-toc"><li><span class="toc-num">01</span><strong>나는 어떻게 일하는 사람일까</strong></li><li><span class="toc-num">02</span><strong>일할 때 내가 자꾸 빠지는 함정 3가지</strong></li><li><span class="toc-num">03</span><strong>나에게 맞는 일터</strong></li><li><span class="toc-num">04</span><strong>잘 맞는 일의 종류</strong></li><li><span class="toc-num">05</span><strong>돈을 버는 방식</strong></li><li><span class="toc-num">06</span><strong>함께 일하는 사람</strong></li><li><span class="toc-num">07</span><strong>이번 10년의 일</strong></li><li><span class="toc-num">08</span><strong>앞으로 12개월 일의 흐름</strong></li><li><span class="toc-num">09</span><strong>자리가 움직이는 달</strong></li><li><span class="toc-num">10</span><strong>일을 지키는 실천</strong></li></ol></div>
-                    <div id="themeReport_business" class="hidden"></div>
-                    <button id="btnTheme_business" class="reading-primary" onclick="openThemeSelectModal('business')">상황 고르고 먼저 읽어보기</button>
                 </section>
                 <section id="concern-venture" class="card report-entry hidden" data-concern="venture" aria-labelledby="concern-heading-venture">
                     <span class="reading-eyebrow">사업</span>
                     <h3 id="concern-heading-venture" tabindex="-1">사업운</h3><p>사업이 나와 맞는지, 어떤 업종과 규모가 맞는지부터 앞으로 5년 사업 흐름과 문 열기 좋은 날까지 읽어요.</p>
                     <div class="report-preview"><span class="preview-label">이런 이야기를 읽어요</span><ol class="theme-toc"><li><span class="toc-num">01</span><strong>나는 사업이 맞는 사람일까</strong></li><li><span class="toc-num">02</span><strong>나는 어떤 사업가일까</strong></li><li><span class="toc-num">03</span><strong>사업에서 빠지기 쉬운 함정 3가지</strong></li><li><span class="toc-num">04</span><strong>나에게 맞는 사업의 성격</strong></li><li><span class="toc-num">05</span><strong>업종별로 보면</strong></li><li><span class="toc-num">06</span><strong>동업과 함께할 사람</strong></li><li><span class="toc-num">07</span><strong>돈을 거는 규모</strong></li><li><span class="toc-num">08</span><strong>이번 10년의 사업</strong></li><li><span class="toc-num">09</span><strong>앞으로 5년 사업 흐름</strong></li><li><span class="toc-num">10</span><strong>문 열기 좋은 달과 날</strong></li><li><span class="toc-num">11</span><strong>사업을 지키는 실천</strong></li></ol></div>
-                    <div id="themeReport_venture" class="hidden"></div>
-                    <button id="btnTheme_venture" class="reading-primary" onclick="showThemePreview('venture')">사업 기질 먼저 읽어보기</button>
                 </section>
                 <section id="concern-love" class="card report-entry hidden" data-concern="love" aria-labelledby="concern-heading-love">
                     <span class="reading-eyebrow">애정·관계</span>
                     <h3 id="concern-heading-love" tabindex="-1">나의 애정운</h3><p>타고난 매력과 지나온 사랑, 되풀이되는 약점을 짚고 잘 맞는 사람과 인연이 드는 시기까지 읽어요.</p>
                     <div class="report-preview"><span class="preview-label">이런 이야기를 읽어요</span><ol class="theme-toc"><li><span class="toc-num">01</span><strong>나는 어떤 사랑을 하는 사람일까</strong></li><li><span class="toc-num">02</span><strong>관계에서 내가 되풀이하는 습관 3가지</strong></li><li><span class="toc-num">03</span><strong>타고난 매력</strong></li><li><span class="toc-num">04</span><strong>지나온 사랑</strong></li><li><span class="toc-num">05</span><strong>배우자 자리로 보는 사랑</strong></li><li><span class="toc-num">06</span><strong>사랑에서 되풀이되는 약점</strong></li><li><span class="toc-num">07</span><strong>나와 잘 맞는 사람, 자주 부딪히는 사람</strong></li><li><span class="toc-num">08</span><strong>다툰 뒤 마음이 풀리는 법</strong></li><li><span class="toc-num">09</span><strong>실패 없는 연애를 위한 개운법</strong></li><li><span class="toc-num">10</span><strong>지금의 사랑</strong></li><li><span class="toc-num">11</span><strong>동반자 시기</strong></li><li><span class="toc-num">12</span><strong>이번 10년의 사랑</strong></li><li><span class="toc-num">13</span><strong>앞으로 12개월 관계의 타이밍</strong></li><li><span class="toc-num">14</span><strong>함께 가면 좋은 곳</strong></li><li><span class="toc-num">15</span><strong>다정한 관계를 위한 실천</strong></li></ol></div>
-                    <div id="themeReport_love" class="hidden"></div>
-                    <button id="btnTheme_love" class="reading-primary" onclick="showThemePreview('love','기본')">먼저 읽어보기</button>
                 </section>
                 <section id="concern-wealth" class="card report-entry hidden" data-concern="wealth" aria-labelledby="concern-heading-wealth">
                     <span class="reading-eyebrow">돈·생활</span>
                     <h3 id="concern-heading-wealth" tabindex="-1">평생 재물운</h3><p>타고난 돈 그릇과 돈이 새는 습관, 재물이 모이는 나이와 큰돈이 움직이는 해까지 읽어요.</p>
                     <div class="report-preview"><span class="preview-label">이런 이야기를 읽어요</span><ol class="theme-toc"><li><span class="toc-num">01</span><strong>타고난 돈 그릇</strong></li><li><span class="toc-num">02</span><strong>돈이 새는 습관 3가지</strong></li><li><span class="toc-num">03</span><strong>돈이 들어오는 길</strong></li><li><span class="toc-num">04</span><strong>나에게 맞는 재테크</strong></li><li><span class="toc-num">05</span><strong>돈과 사람</strong></li><li><span class="toc-num">06</span><strong>지나온 재물 흐름</strong></li><li><span class="toc-num">07</span><strong>재물이 모이는 나이</strong></li><li><span class="toc-num">08</span><strong>집·문서와 큰돈</strong></li><li><span class="toc-num">09</span><strong>앞으로 12개월 금전 흐름</strong></li><li><span class="toc-num">10</span><strong>재물 개운</strong></li><li><span class="toc-num">11</span><strong>재물을 지키는 실천</strong></li></ol></div>
-                    <div id="themeReport_wealth" class="hidden"></div>
-                    <button id="btnTheme_wealth" class="reading-primary" onclick="showThemePreview('wealth')">돈 그릇 먼저 읽어보기</button>
                 </section>
                 <section id="concern-study" class="card report-entry hidden" data-concern="study" aria-labelledby="concern-heading-study">
                     <span class="reading-eyebrow">학업·시험</span>
                     <h3 id="concern-heading-study" tabindex="-1">학업·시험운</h3><p>타고난 공부 머리와 학교 공부 궁합, 학문·기술·예체능 중 어울리는 길부터 시험·자격에 좋은 해까지 읽어요.</p>
                     <div class="report-preview"><span class="preview-label">이런 이야기를 읽어요</span><ol class="theme-toc"><li><span class="toc-num">01</span><strong>타고난 공부 머리</strong></li><li><span class="toc-num">02</span><strong>공부를 방해하는 습관 3가지</strong></li><li><span class="toc-num">03</span><strong>학교 공부와의 궁합</strong></li><li><span class="toc-num">04</span><strong>어울리는 진로 방향</strong></li><li><span class="toc-num">05</span><strong>나에게 맞는 공부법</strong></li><li><span class="toc-num">06</span><strong>잘 맞는 공부 분야</strong></li><li><span class="toc-num">07</span><strong>나의 시험운</strong></li><li><span class="toc-num">08</span><strong>공부가 잘 붙는 나이</strong></li><li><span class="toc-num">09</span><strong>시험·자격에 좋은 해</strong></li><li><span class="toc-num">10</span><strong>앞으로 12개월 학업 흐름</strong></li><li><span class="toc-num">11</span><strong>학업 개운</strong></li><li><span class="toc-num">12</span><strong>공부를 이어 가는 실천</strong></li></ol></div>
-                    <div id="themeReport_study" class="hidden"></div>
-                    <button id="btnTheme_study" class="reading-primary" onclick="showThemePreview('study')">공부 머리 먼저 읽어보기</button>
                 </section>
                 <section id="concern-health" class="card report-entry hidden" data-concern="health" aria-labelledby="concern-heading-health">
                     <span class="reading-eyebrow">몸·건강</span>
                     <h3 id="concern-heading-health" tabindex="-1">타고난 체질과 건강</h3><p>타고난 체질과 강한 곳·아껴 쓸 곳, 나에게 맞는 음식과 나이로 보는 조심할 시기까지 읽어요.</p>
                     <div class="report-preview"><span class="preview-label">이런 이야기를 읽어요</span><ol class="theme-toc"><li><span class="toc-num">01</span><strong>내 몸의 에너지는 어떻게 흐를까</strong></li><li><span class="toc-num">02</span><strong>지칠 때 내가 되풀이하는 습관 2가지</strong></li><li><span class="toc-num">03</span><strong>타고난 체질</strong></li><li><span class="toc-num">04</span><strong>강한 곳과 아껴 쓸 곳</strong></li><li><span class="toc-num">05</span><strong>나에게 맞는 음식</strong></li><li><span class="toc-num">06</span><strong>몸에 맞는 운동과 쉼</strong></li><li><span class="toc-num">07</span><strong>나이로 보는 조심할 시기</strong></li><li><span class="toc-num">08</span><strong>계절로 보는 컨디션</strong></li><li><span class="toc-num">09</span><strong>앞으로 12개월 컨디션</strong></li><li><span class="toc-num">10</span><strong>건강 개운법</strong></li><li><span class="toc-num">11</span><strong>생활 활력 3원칙</strong></li></ol></div>
-                    <div id="themeReport_health" class="hidden"></div>
-                    <button id="btnTheme_health" class="reading-primary" onclick="showThemePreview('health')">체질 먼저 읽어보기</button>
                     <p class="reading-caption report-scope">질병을 진단하지 않아요. 몸의 불편함은 의료진과 확인해 주세요.</p>
                 </section>
                 <section id="concern-gunghap" class="card report-entry compatibility-card hidden" data-concern="gunghap" aria-labelledby="compatibilityTitle">
@@ -3875,7 +3862,7 @@ function renderScoreBasis(fortune) {
             // 궁합은 상대마다 따로 보는 풀이라 작은 팝업이 아니라 전체 화면 페이지(목차 + 이전에 본 궁합)로 연다.
             if (key === 'gunghap') { openGunghapPage(); return; }
             const section = document.getElementById(`concern-${key}`);
-            if (!section) { selectConcern(key, true); return; }
+            if (!section) return;
             themeIntroKey = key;
             document.getElementById('themeIntroTitle').textContent = section.querySelector('h3')?.textContent || '';
             document.getElementById('themeIntroDesc').textContent = section.querySelector('h3 + p')?.textContent || '';
@@ -4043,16 +4030,8 @@ function renderScoreBasis(fortune) {
         function selectConcern(key, reveal = false) {
             const labels = {wealth:'돈과 생활을 살펴보는 풀이', love:'나의 연애 패턴을 살펴보는 풀이', business:'일과 사업의 방향을 살펴보는 풀이', venture:'맞는 사업과 시기를 살펴보는 풀이', study:'공부 방식을 살펴보는 풀이', health:'체질과 건강을 살펴보는 풀이', gunghap:'두 사람의 관계를 살펴보는 풀이'};
             if (!labels[key]) return;
-            document.querySelectorAll('[data-concern]').forEach(el => el.classList.toggle('hidden', el.dataset.concern !== key));
+            // 12/16 정오님: 목록 아래에 소개 칸을 펼치지 않는다(풀이는 전체 화면에서만). 고른 질문 줄 표시만 바꾼다.
             document.querySelectorAll('[data-concern-choice]').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.concernChoice === key)));
-            document.getElementById('concernSelectionTitle').textContent = labels[key];
-            document.getElementById('concernSelectionHint').classList.add('hidden');
-            document.querySelector('.concern-result-title').classList.remove('hidden');
-            if (reveal) {
-                const heading = document.getElementById(key === 'gunghap' ? 'compatibilityTitle' : `concern-heading-${key}`);
-                heading.focus({preventScroll:true});
-                heading.scrollIntoView({block:'start', behavior:'smooth'});
-            }
         }
 
 
@@ -4145,7 +4124,7 @@ function renderScoreBasis(fortune) {
             const configs = {
                 daewoon:['daewoonBox','btnDaewoon','daewoonTeaserBox'],
                 sinnian:['sinnianBox','btnSinnian','sinnianTeaserBox'],
-                ...Object.fromEntries(['wealth','love','business','venture','health','study'].map(k => [k,[`themeReport_${k}`,`btnTheme_${k}`,null]]))
+                // 12/16: 테마운은 목록 칸·버튼이 없다(질문 줄 → 전체 화면). 산 풀이도 질문 줄을 누르면 바로 본문이 열린다.
             };
             document.getElementById('annualMonthExplorer').classList.add('hidden');
             document.getElementById('lifeCycleExplorer').classList.add('hidden');
@@ -4191,7 +4170,6 @@ function renderScoreBasis(fortune) {
                 if (teaserId) document.getElementById(teaserId).classList.toggle('hidden', key === 'daewoon' ? index < 0 : index >= 0);
                 if (index < 0) {
                     if (key === 'daewoon') renderDaewoonFree();
-                    else if (themePreviewCache[key]) renderThemePreview(key);
                     return;
                 }
                 const item = serverUnlockedReports[index];
@@ -4350,35 +4328,18 @@ function renderScoreBasis(fortune) {
         const themePreviewCache = {};
         function renderThemePreview(key) {
             const state = themePreviewCache[key];
-            const slot = document.getElementById(`themeReport_${key}`);
-            if (!state || !slot) return;
-            // 12/16: 같은 미리보기를 목록 칸과 전체 화면에 두 번 그리던 것을 정리 — 전체 화면이 열려 있으면 그 안에만 그린다.
-            // 목록 칸(themeReport_*)은 전체 화면 없이 목록에서 바로 '먼저 읽어보기'를 눌렀을 때만 쓴다.
-            if (!themePageOpenFor(key)) {
-                slot.replaceChildren(buildThemePreview(key));
-                slot.classList.remove('hidden');
-                cropPreview(slot);
-            } else {
-                slot.replaceChildren();
-                slot.classList.add('hidden');
-            }
-            // 11/25: 전체 화면 테마 페이지가 열려 있으면 미리보기도 그 안에서 보여 준다(작은 카드로 내려가지 않게).
-            if (themePageOpenFor(key)) {
-                const body = document.getElementById('archiveModalBody');
-                const page = buildThemePreview(key);
-                page.classList.add('theme-preview-page');
-                const lead = document.getElementById(`concern-${key}`)?.querySelector('h3 + p')?.textContent || '';
-                if (lead) { const p = document.createElement('p'); p.className = 'theme-preview-lead'; p.textContent = lead; page.prepend(p); }
-                body.replaceChildren(page);
-                window.polishReading?.(body);
-                body.scrollTop = 0;
-                cropPreview(page);
-                attachStickyCta(body, page.querySelector('[data-preview-gate]'));
-            }
-            const price = document.querySelector(`[data-report-price="${key}"]`);
-            if (price) price.textContent = DALHA_SOON_REPORTS.has(key) ? '앞부분 무료 · 전체는 곧 열려요' : `${state.price_coins} ${COIN_UNIT}`;
-            const button = document.getElementById(`btnTheme_${key}`);
-            if (button) button.textContent = (key === 'health' || key === 'wealth' || key === 'study' || key === 'venture') ? '다시 불러오기' : '상황 다시 고르기';
+            // 12/16 정오님: 미리보기는 전체 화면 페이지 한 곳에만 그린다(목록 칸에 같은 내용을 또 그리던 것 정리).
+            if (!state || !themePageOpenFor(key)) return;
+            const body = document.getElementById('archiveModalBody');
+            const page = buildThemePreview(key);
+            page.classList.add('theme-preview-page');
+            const lead = document.getElementById(`concern-${key}`)?.querySelector('h3 + p')?.textContent || '';
+            if (lead) { const p = document.createElement('p'); p.className = 'theme-preview-lead'; p.textContent = lead; page.prepend(p); }
+            body.replaceChildren(page);
+            window.polishReading?.(body);
+            body.scrollTop = 0;
+            cropPreview(page);
+            attachStickyCta(body, page.querySelector('[data-preview-gate]'));
         }
         function buildThemePreview(key) {
             // 12/10 정오님: 테마운 6종 모두 같은 미리보기 틀(사업운 예외 없음).
@@ -4576,6 +4537,8 @@ function renderScoreBasis(fortune) {
             if (!currentUserId) { alert('로그인해 주세요.'); return; }
             const ownedIndex = latestOwnedReportIndex(key);
             if (ownedIndex >= 0) { openReadingReport(ownedIndex); return; }
+            // 12/16: 미리보기는 전체 화면 한 곳에서만 — 다른 곳(예전 선택 창·견본 비교 등)에서 불러도 전체 화면으로 연다.
+            if (!themePageOpenFor(key) && document.getElementById(`concern-${key}`)) { openThemePage(key); return; }
             if (reportRequestPending) return;
             reportRequestPending = true; setReportRequestState(true);
             try {
@@ -4588,7 +4551,6 @@ function renderScoreBasis(fortune) {
                 if (data.status === 'owned') { refreshReportEntrypoints(); openReadingReport(latestOwnedReportIndex(key)); return; }
                 themePreviewCache[key] = {...data, subOption, owner: currentUserId};
                 renderThemePreview(key);
-                if (!themePageOpenFor(key)) document.getElementById(`themeReport_${key}`)?.scrollIntoView({block:'start', behavior:'smooth'});
             } catch (error) {
                 previewPageError(key, '연결이 원활하지 않아요. 다시 시도해 주세요.');
             } finally {

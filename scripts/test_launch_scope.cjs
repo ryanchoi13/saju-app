@@ -41,15 +41,17 @@ class Resources extends ResourceLoader {
         assert.equal(doc.getElementById('soon_gunghap'), null, 'gunghap has no soon badge');
         assert.equal(doc.querySelector('[data-report-price="gunghap"]').textContent, '490 복채');
         for (const key of ['business', 'love', 'health', 'wealth', 'study']) {
-            assert.ok(!doc.getElementById(`btnTheme_${key}`).classList.contains('soon-hidden'), `${key} free preview stays`);
+            // 12/16: 목록 칸 버튼은 없앴다(질문 줄 → 전체 화면 미리보기)
+            assert.equal(doc.getElementById(`btnTheme_${key}`), null, `${key}: 목록 칸 버튼 없음`);
+            assert.equal(doc.getElementById(`themeReport_${key}`), null, `${key}: 목록 칸 미리보기 없음`);
             // 11/15: 테마운 칸의 가격 안내 줄은 뺐다(열람 버튼·'전체 풀이는 곧 열려요'가 대신 알려 줌).
             assert.equal(doc.querySelector(`[data-report-price="${key}"]`), null);
         }
         w.eval('DALHA_SOON_REPORTS.forEach(applySoonEntrypoint)');
         assert.equal(doc.querySelectorAll('#soon_gunghap').length, 0, 'idempotent');
 
-        w.eval(`themePreviewCache.business = {content:'<p>앞부분</p><a data-paywall-cta href="#">결제</a>', price_coins:220}; renderThemePreview('business');`);
-        const slot = doc.getElementById('themeReport_business');
+        w.eval(`themePreviewCache.business = {content:'<p>앞부분</p><a data-paywall-cta href="#">결제</a>', price_coins:220, owner: currentUserId}; openThemePage('business', {restoreScroll: 0});`);
+        const slot = doc.getElementById('archiveModalBody');   // 12/16: 미리보기는 전체 화면 한 곳에만
         // 11/25: '곧 열려요'를 없앴다 — 테마운 미리보기 아래에 복채 결제 버튼이 나온다.
         assert.match(slot.querySelector('.theme-unlock-cta').textContent, /220 복채/);
         assert.equal(slot.querySelector('[data-paywall-cta]'), null);
