@@ -45,7 +45,10 @@ const FIXTURES = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], '
         assert.equal(wrap.querySelectorAll('[data-paywall-cta],[data-paywall="locked"],hr[data-paywall-boundary]').length, 0, `${key}: 서버 잠금 상자·링크·경계선 제거`);
         assert.equal(wrap.querySelectorAll('.d-gate-cta').length, 1, `${key}: 결제 버튼 하나`);
         assert.equal(wrap.querySelector('.d-gate-cta .d-cta-label').textContent, '내 풀이 보기');
-        assert.equal(wrap.querySelector('.d-gate-actions .d-gate-sample').textContent, '샘플 보기', `${key}: 왼쪽 샘플 보기`);
+        assert.equal(wrap.querySelector('.d-gate-actions .d-gate-sample .d-sample-label').textContent, '샘플 보기', `${key}: 왼쪽 샘플 보기`);
+        assert.equal(wrap.querySelector('.d-gate-actions .d-gate-sample .d-sample-hint').textContent, '가상 인물 · 전체', `${key}: 샘플은 가상 인물 전체 구성`);
+        assert.equal(wrap.querySelector('.d-preview-label').textContent, '내 풀이 일부', `${key}: 미리보기 본문 위 '내 풀이 일부'`);
+        assert.equal(free[0]?.querySelectorAll(':scope > .d-veil').length ?? 1, 1, `${key}: 흐림은 아래 띠 하나(블러)`);
         assert.match(wrap.querySelector('.d-gate-cta .d-cta-price').textContent, /^220 /);
         assert.equal(wrap.querySelector('.d-gate-seal').getAttribute('aria-hidden'), 'true');
         assert.ok(!wrap.textContent.includes('🔒'), `${key}: 자물쇠 이모지 없음`);
@@ -55,10 +58,57 @@ const FIXTURES = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], '
         assert.ok(free[0].classList.contains('d-fade') && free[0].classList.contains('d-crop'), `${key}: 첫 칸은 3분의 2쯤에서 흐림`);
         assert.equal(wrap.querySelectorAll('[data-paywall-fade]').length, 0, `${key}: 다른 흐림 장치 없음`);
         assert.equal(gates[0].querySelectorAll('.d-gate-toc, .d-gate-more').length, 0, `${key}: 목차는 보여 주지 않음(12/11)`);
-        assert.equal(gates[0].querySelector('.d-gate-sub').textContent, '어떤 풀이인지 샘플로 먼저 살펴보세요.');
+        assert.equal(gates[0].querySelector('.d-gate-sub').textContent, '열면 내 사주로 끝까지 이어서 읽어요. 샘플은 가상 인물로 쓴 전체 구성이에요.');
+        // 12/16: 버튼 아래 잔액(값은 currentCoin 그대로) — 모자라면 미리 알린다
+        const balance = gates[0].querySelector('.d-gate-balance');
+        assert.ok(balance && balance.nextElementSibling.classList.contains('theme-preview-note'), `${key}: 잔액 줄 → 다시 볼 때는 무료 안내`);
         assert.match(gates[0].querySelector('.d-gate-head').textContent, /^이어서 \d+개 풀이가 더 있어요$/);
         const kids = [...gates[0].querySelector('.d-gate-sheet').children].map(e => e.className);
         assert.ok(kids.indexOf('d-gate-head') < kids.findIndex(c => c.includes('d-gate-actions')), `${key}: 안내 다음 버튼 줄(샘플 · 내 풀이)`);
+    }
+    // 12/16: 잔액 표시 — 충분하면 남는 복채, 모자라면 모자란 복채 + '충전하고 보기'. 잔액이 바뀌면 다시 칠한다.
+    w.eval(`currentCoin = 1000`);
+    const rich = w.eval(`buildThemePreview('career')`);
+    assert.equal(rich.querySelector('.d-gate-balance').textContent, '내 복채 1,000 · 열면 780 남아요');
+    assert.equal(rich.querySelector('.d-gate-cta .d-cta-label').textContent, '내 풀이 보기');
+    w.eval(`currentCoin = 100`);
+    const poor = w.eval(`buildThemePreview('career')`);
+    assert.equal(poor.querySelector('.d-gate-balance').textContent, '내 복채 100 · 120 복채가 모자라요');
+    assert.ok(poor.querySelector('.d-gate-balance').classList.contains('is-short'));
+    assert.equal(poor.querySelector('.d-gate-cta .d-cta-label').textContent, '충전하고 보기');
+    assert.match(poor.querySelector('.d-gate-cta .d-cta-price').textContent, /^220 /, '가격은 그대로');
+    doc.body.append(poor);
+    w.eval(`currentCoin = 500; updateCoinDisplay()`);
+    assert.equal(poor.querySelector('.d-gate-balance').textContent, '내 복채 500 · 열면 280 남아요', '충전하면 다시 칠한다');
+    assert.equal(poor.querySelector('.d-gate-cta .d-cta-label').textContent, '내 풀이 보기');
+    poor.remove();
+    // 12/16: 해시태그는 태그 단위로 묶는다(글자는 그대로)
+    const tagBox = doc.createElement('div');
+    tagBox.innerHTML = '<p class="theme-tags">#곧게뻗은큰나무 #현실을읽는감각의사람 #남는것부터따지기</p>';
+    w.polishReading(tagBox);
+    assert.deepEqual([...tagBox.querySelectorAll('.theme-tag')].map(n => n.textContent), ['#곧게뻗은큰나무', '#현실을읽는감각의사람', '#남는것부터따지기']);
+    assert.equal(tagBox.textContent, '#곧게뻗은큰나무 #현실을읽는감각의사람 #남는것부터따지기');
+    // 12/16: 샘플을 닫고 돌아오면 서버를 다시 부르지 않고(로딩 없이) 받아 둔 미리보기를 그린다. 샘플 화면의 '닫기' 표시는 지운다.
+    {
+        let calls = 0;
+        w.fetch = async () => { calls++; throw Error('Offline test'); };
+        w.eval(`currentUserId = 'user_t'; currentCoin = 1000;
+            themePreviewCache.business = {content:${JSON.stringify(FIXTURES.career)}, price_coins:390, on_sale:true, subOption:'기본', owner:'user_t'};
+            openThemePage('business', {restoreScroll: 0});
+            document.getElementById('archiveDetailModal').dataset.sample = 'true';
+            sampleReturnKey = 'business'; sampleReturnScroll = 0;
+            dismissReadingReport();`);
+        const modal = doc.getElementById('archiveDetailModal');
+        const body = doc.getElementById('archiveModalBody');
+        assert.equal(calls, 0, '샘플에서 돌아올 때 서버를 다시 부르지 않음');
+        assert.ok(!modal.classList.contains('hidden'));
+        assert.equal(body.querySelectorAll('.theme-intro-loading').length, 0, '로딩 문구 없음');
+        assert.equal(body.querySelectorAll('[data-preview-gate]').length, 1, '보던 미리보기 그대로');
+        assert.equal(modal.dataset.sample, undefined, '샘플 표시는 지움');
+        assert.equal(doc.getElementById('themeReport_business'), null, '목록 칸 미리보기는 없앰');
+        assert.ok(doc.getElementById('concern-business').classList.contains('hidden'), '목록 아래 소개 칸은 펼치지 않음');
+        w.eval(`dismissReadingReport()`);
+        w.fetch = async () => { throw Error('Offline test'); };
     }
     // 곧 열려요 상태: 버튼 대신 안내 글
     w.eval(`DALHA_SOON_REPORTS.add('career'); themePreviewCache.career.on_sale = false`);

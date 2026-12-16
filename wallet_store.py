@@ -12,8 +12,14 @@ def initialize():
             reports TEXT NOT NULL DEFAULT '[]')''')
     account_withdrawal.initialize()
 
+# 첫 가입 선물 복채. 12/14 정오님: 1,000 → 250(테마운 하나는 열리고 평생운세는 결제해야 열리는 선).
+# 지갑을 처음 만들 때만 쓰므로 이미 있는 계정의 잔액은 바뀌지 않는다.
+SIGNUP_GIFT_COINS = 250
+
 @contextmanager
-def locked(user_id, *, initial_balance=1000, initial_reports=None):
+def locked(user_id, *, initial_balance=None, initial_reports=None):
+    if initial_balance is None:
+        initial_balance = SIGNUP_GIFT_COINS
     initialize()
     with _connection() as (conn, pg):
         if not pg:

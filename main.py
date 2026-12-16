@@ -53,6 +53,7 @@ from typing import List, Optional, Dict, Any
 import datetime
 import os
 import random
+
  
 app = FastAPI(title="DALHA - Style Destiny Backend Engine")
 app.mount("/assets", StaticFiles(directory=os.path.join(os.path.dirname(__file__), "assets")), name="assets")
@@ -93,7 +94,7 @@ def hydrate_account(user_id):
     previous = users_db.get(user_id, {})
     # 12/10: 메모리 캐시로 지갑을 새로 만들지 않는다. 처음으로 만들기·탈퇴 삭제 직후 다른 요청(또는 다른 작업자)의
     # 낡은 캐시가 옛 복채·옛 풀이를 되살리던 문제. 지갑이 없으면 늘 새 계정 값(가입 선물, 재가입 제한은 wallet_store 가 판단).
-    assets = wallet_store.load(user_id, initial_balance=1000, initial_reports=[])
+    assets = wallet_store.load(user_id, initial_balance=wallet_store.SIGNUP_GIFT_COINS, initial_reports=[])
     user = dict(previous, user_id=user_id, kakao_id=user_id[5:], coin=assets['balance'])
     if saved:
         user.update(saved['profile'], profile_complete=saved['confirmed'])
@@ -1020,7 +1021,7 @@ def auth_kakao(req: KakaoAuthRequest, response: Response = None, request: Reques
             "birth_hour": None,
             "birth_minute": None,
             "profile_complete": False,
-            "coin": 1000,
+            "coin": wallet_store.SIGNUP_GIFT_COINS,
         }
         reports_db[user_id] = []
 
@@ -1042,7 +1043,7 @@ def auth_kakao(req: KakaoAuthRequest, response: Response = None, request: Reques
     try:
         if not saved:
             account_store.save(user_id, _public_profile(user), confirmed=user['profile_complete'])
-        assets = wallet_store.load(user_id, initial_balance=1000, initial_reports=[])   # 12/10: 캐시로 되살리지 않음
+        assets = wallet_store.load(user_id, initial_balance=wallet_store.SIGNUP_GIFT_COINS, initial_reports=[])   # 12/10: 캐시로 되살리지 않음
         user['coin'] = assets['balance']
         reports_db[user_id] = assets['reports']
         if response is not None and req.profile_source == 'kakao':
@@ -1192,7 +1193,7 @@ def register_saju(req: RegisterSajuRequest):
     except account_store.StorageUnavailable:
         raise HTTPException(status_code=503, detail='사주 정보를 저장하지 못했어요. 다시 시도해 주세요.')
     if req.user_id not in users_db:
-        users_db[req.user_id] = {"coin": 1000}
+        users_db[req.user_id] = {"coin": wallet_store.SIGNUP_GIFT_COINS}
 
     users_db[req.user_id].update({
         "name": req.name,
@@ -1785,6 +1786,27 @@ if os.path.exists("index.html"):
     @app.get("/")
     def serve_index():
         return FileResponse("index.html")
+
+    # 12/14: 네이버·구글 검색 수집용. 첫 화면 한 장만 알리고 API·시안 화면은 막는다.
+    @app.get("/robots.txt", include_in_schema=False)
+    def serve_robots():
+        from fastapi.responses import PlainTextResponse
+        return PlainTextResponse("User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /design/\n\nSitemap: https://dalha.kr/sitemap.xml\n")
+
+    # 12/14: 네이버 서치어드바이저 소유 확인(https://dalha.kr). 지우면 소유 확인이 풀린다.
+    @app.get("/naver6c32229ba7d5361b1b4972e550c064b1.html", include_in_schema=False)
+    def serve_naver_site_verification():
+        from fastapi.responses import HTMLResponse
+        return HTMLResponse("naver-site-verification: naver6c32229ba7d5361b1b4972e550c064b1.html")
+
+    @app.get("/sitemap.xml", include_in_schema=False)
+    def serve_sitemap():
+        from fastapi.responses import Response
+        xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+               '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+               '  <url><loc>https://dalha.kr/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>\n'
+               '</urlset>\n')
+        return Response(xml, media_type="application/xml")
 
     @app.get("/design/{variant}", include_in_schema=False)
     def serve_design_comparison(variant: str):

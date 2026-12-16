@@ -48,12 +48,18 @@ LEGS = ("타이츠", "양말", "삭스", "레그워머", "니삭스", "스타킹
 BELT = ("벨트",)
 
 WORDS = sorted(list(CHROMA) + NEUTRAL, key=len, reverse=True)
+# 색 낱말이 들어 있지만 색이 아닌 낱말: '스틸'(스틸 그레이·스틸레토)·'유틸리티'의 '틸'을 청록으로 세지 않는다(2026-12-16 고침).
+NOT_COLOR = ("스틸", "유틸리티")
 
 
 def colors_in(text):
     """글자에서 색 낱말을 찾아 [(분류, 이름)]. 괄호 안을 먼저 본다."""
     inside = " ".join(re.findall(r"\(([^)]*)\)", text)) or text
     found, used = [], [False] * len(inside)
+    for w in NOT_COLOR:
+        for m in re.finditer(re.escape(w), inside):
+            for i in range(m.start(), m.end()):
+                used[i] = True
     for w in WORDS:
         for m in re.finditer(re.escape(w), inside):
             if any(used[m.start():m.end()]):
@@ -76,6 +82,9 @@ def slot_of(seg, column):
     # '숄더백'·'오프숄더'의 '숄'을 머플러(숄)로 세지 않는다(2026-11-26 고침).
     if any(k in seg.replace("숄더", "") for k in SCARF):
         return "머플러·스카프"
+    # '버킷백'·'버킷 숄더백'의 '버킷'을 모자(버킷햇)로 세지 않는다(2026-12-15 고침).
+    if column == "가방·소품" and "버킷" in seg and any(k in seg for k in ("백", "가방", "숄더", "토트")):
+        return "가방"
     if any(k in seg for k in HAT):
         return "모자"
     if any(k in seg for k in BELT):
