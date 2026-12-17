@@ -80,7 +80,8 @@ def slot_of(seg, column):
     if any(k in seg for k in LEGS):
         return "다리"
     # '숄더백'·'오프숄더'의 '숄'을 머플러(숄)로 세지 않는다(2026-11-26 고침).
-    if any(k in seg.replace("숄더", "") for k in SCARF):
+    # '숄칼라'(코트·카디건 깃 모양)의 '숄'도 머플러로 세지 않는다(2026-12-18 고침).
+    if any(k in seg.replace("숄더", "").replace("숄칼라", "") for k in SCARF):
         return "머플러·스카프"
     # '버킷백'·'버킷 숄더백'의 '버킷'을 모자(버킷햇)로 세지 않는다(2026-12-15 고침).
     if column == "가방·소품" and "버킷" in seg and any(k in seg for k in ("백", "가방", "숄더", "토트")):
