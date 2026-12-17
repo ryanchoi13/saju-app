@@ -134,14 +134,18 @@ class DailyMenuServiceTests(TestCase):
 
     def test_breakfast_and_snack_are_classified_separately(self):
         by_name = {item.name: item for item in MENU_POOL}
-        self.assertEqual(by_name["닭꼬치"].periods, frozenset({"snack"}))
+        # 2026-12-17 정오님: 간식 전용은 화면에 나올 자리가 없어 끼니로 옮긴다
+        self.assertEqual(by_name["닭꼬치"].periods, frozenset({"lunch"}))
+        self.assertEqual(by_name["그린 스무디"].periods, frozenset({"breakfast"}))
+        self.assertFalse([m.name for m in MENU_POOL if m.periods == frozenset({"snack"})])
         # 2026-10-14 정오님: 떡볶이는 점심·저녁 한 끼로도 낸다(아침은 제외).
         self.assertEqual(by_name["떡볶이"].periods, frozenset({"lunch", "dinner", "snack"}))
         self.assertNotIn("snack", by_name["토마토 에그스크램블"].periods)
         self.assertNotIn("breakfast", by_name["햄버거"].periods)
-        self.assertNotIn("breakfast", by_name["김밥"].periods)
-        self.assertNotIn("breakfast", by_name["매생이국"].periods)
-        self.assertNotIn("breakfast", by_name["굴국밥"].periods)
+        self.assertNotIn("breakfast", by_name["김치찌개"].periods)
+        # 12/17 정오님: 아침 폭을 넓힌다 — 국밥·해장국·고기도 아침에
+        for name in ("김밥", "굴국밥", "해장국", "제육볶음", "갈비탕"):
+            self.assertIn("breakfast", by_name[name].periods, name)
         self.assertEqual(by_name["문어숙회"].periods, frozenset({"dinner"}))
 
     def test_recent_menu_is_only_a_weak_tie_breaker(self):
