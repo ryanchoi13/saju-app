@@ -7,8 +7,8 @@ from app.engine.services.menu_categories import menu_category
 class CatalogRevisionTests(unittest.TestCase):
     def test_all_edits_and_merges_have_unique_targets(self):
         lookup={m.name:m for m in MENU_POOL}
-        self.assertEqual(len(MENU_POOL),500)   # 12/17: 294 + 확장 206
-        self.assertEqual(len(lookup),500)
+        self.assertEqual(len(MENU_POOL),487)   # 12/17: 294 + 확장 193
+        self.assertEqual(len(lookup),487)
         self.assertEqual(set(lookup),{m.name for m in eligible_menus()})
         self.assertTrue(set(RENAMES).isdisjoint(lookup))
         self.assertTrue(set(MERGES).isdisjoint(lookup))

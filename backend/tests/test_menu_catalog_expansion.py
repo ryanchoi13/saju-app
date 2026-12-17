@@ -1,4 +1,4 @@
-"""2026-12-17 메뉴 확장(294 → 500)·간식 전용 끼니 이동·아침 폭 넓히기."""
+"""2026-12-17 메뉴 확장(294 → 487)·간식 전용 끼니 이동·아침 폭 넓히기."""
 import unittest
 from collections import Counter
 
@@ -11,7 +11,7 @@ from app.engine.services.menu_categories import PROFILES, menu_category
 class MenuExpansionTests(unittest.TestCase):
     def test_every_new_menu_is_in_the_pool_once_with_its_grade(self):
         lookup = {m.name: m for m in MENU_POOL}
-        self.assertEqual(len(EXPANSION), 206)
+        self.assertEqual(len(EXPANSION), 193)
         for row in EXPANSION:
             item = lookup[row["name"]]
             self.assertEqual(item.popularity, int(row["grade"]), row["name"])

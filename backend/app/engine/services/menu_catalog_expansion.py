@@ -1,7 +1,7 @@
-"""2026-12-17 메뉴 풀 확장 (294 → 500) + 아침 폭 넓히기.
+"""2026-12-17 메뉴 풀 확장 (294 → 487) + 아침 폭 넓히기.
 
 정오님(12/17): 1~2달 써 보니 가짓수가 적고 거의 안 나오는 메뉴가 있다 → 약 두 배로.
-- 새 메뉴 206개: 한식·양식·일식·중식·동남아 등. 등급(1~5)은 기존 편집 등급과 같은 뜻이다(측정값 아님).
+- 새 메뉴 193개(처음 206개에서 정오님 그림 검토 뒤 낯선 13개 뺌 — 샥슈카·프리타타·로코모코·니수아즈·미네스트로네·치킨난반·비리야니·락사·팟카파오·카오만가이·스팸 무스비·팔라펠 피타·달걀죽): 한식·양식·일식·중식·동남아 등. 등급(1~5)은 기존 편집 등급과 같은 뜻이다(측정값 아님).
 - 간식·음료 전용 14개는 화면(아침·점심·저녁)에 나올 자리가 없어 한 번도 안 나왔다 → 끼니로 옮긴다.
   스무디·두유는 아침, 떡·빵과 차는 아침, 핫도그·쑥떡은 아침·점심, 닭꼬치·메밀전병은 점심.
 - 아침 제한 완화: 점심에 먹는 것 중 너무 무겁지 않은 것은 아침에도 낸다(고기·국밥·해장국 포함).
@@ -115,11 +115,8 @@ LA갈비|korean|火|fire_grill|meat_grill|D|3|
 연어 베이글|western|水|water_global|bread|BL|2|
 땅콩버터 바나나 토스트|western|土|earth_breakfast|toast|B|2|
 치즈오믈렛|western|金|metal_breakfast|egg_meal|B|2|
-샥슈카|western|火|fire_snack|egg_meal|B|1|
-프리타타|western|木|wood_breakfast|egg_meal|B|1|
 치킨 또띠아 랩|western|木|wood_breakfast|wrap|BL|2|
 반미|southeast_asian|木|wood_breakfast|sandwich|BL|2|
-미네스트로네|western|木|wood_warm|western_soup|BL|1|
 클램차우더|western|水|water_sea_soup|western_soup|BL|1|
 까르보나라|western|金|metal_clean_meal|pasta|LD|4|
 미트소스 스파게티|western|火|fire_red_meal|pasta|LD|3|
@@ -137,14 +134,12 @@ LA갈비|korean|火|fire_grill|meat_grill|D|3|
 치킨텐더 샐러드|western|木|wood_fresh|salad|L|3|
 콥샐러드|western|木|wood_fresh|salad|L|3|
 리코타 샐러드|western|金|metal_crisp|salad|L|2|
-니수아즈 샐러드|western|水|water_cool_light|salad|L|1|
 불고기피자|western|火|fire_red_meal|pizza|LD|3|
 마르게리타 피자|western|火|fire_red_meal|pizza|LD|3|
 포테이토피자|western|土|earth_global|pizza|LD|3|
 고르곤졸라 피자|western|金|metal_clean_meal|pizza|LD|2|
 하이라이스|western|土|earth_global|curry|LD|2|
 비프스튜|western|土|earth_root|western_soup|D|1|겨울 한정
-로코모코|western|土|earth_global|rice_bowl|L|1|
 규동|japanese|土|earth_rice|rice_bowl|LD|3|
 가츠동|japanese|土|earth_global|rice_bowl|LD|3|
 텐동|japanese|水|water_global|rice_bowl|LD|2|
@@ -152,7 +147,6 @@ LA갈비|korean|火|fire_grill|meat_grill|D|3|
 스테이크 덮밥|japanese|火|fire_grill|rice_bowl|LD|3|
 가라아게 정식|japanese|火|fire_grill|chicken|LD|2|
 규카츠|japanese|金|metal_simple_protein|cutlet|LD|2|
-치킨난반|japanese|火|fire_grill|chicken|LD|1|
 튀김우동|japanese|水|water_global|noodles|L|3|
 카레우동|japanese|土|earth_global|noodles|L|2|
 야끼소바|japanese|火|fire_red_meal|noodles|L|2|
@@ -178,10 +172,8 @@ LA갈비|korean|火|fire_grill|meat_grill|D|3|
 동파육|chinese|水|water_global|meat_grill|D|1|
 나시고렝|southeast_asian|火|fire_red_meal|fried_rice|LD|2|
 미고렝|southeast_asian|火|fire_red_meal|noodles|L|1|
-팟카파오|southeast_asian|火|fire_red_meal|rice_bowl|LD|1|
 그린커리|southeast_asian|木|wood_warm|curry|LD|1|
 버터치킨 커리|indian|土|earth_global|curry|LD|2|난과 함께
-비리야니|indian|土|earth_global|fried_rice|LD|1|
 부리또|mexican|火|fire_red_meal|wrap|L|2|
 퀘사디아|mexican|火|fire_red_meal|wrap|L|2|
 타코|mexican|火|fire_red_meal|wrap|LD|2|
@@ -191,7 +183,6 @@ LA갈비|korean|火|fire_grill|meat_grill|D|3|
 퀴노아 샐러드|western|木|wood_fresh|salad|L|1|
 브로콜리 수프|western|木|wood_breakfast|western_soup|BL|1|
 녹두죽|korean|木|wood_breakfast|porridge|B|1|아침 밥상형 죽
-팔라펠 피타|middle_eastern|木|wood_fresh|wrap|L|1|
 골뱅이무침과 소면|korean|木|wood_tangy|seafood_meal|D|2|
 닭가슴살 샌드위치|western|木|wood_breakfast|sandwich|BL|2|
 미나리 삼겹살|korean|木|wood_fresh|meat_grill|D|2|봄 한정
@@ -199,7 +190,6 @@ LA갈비|korean|火|fire_grill|meat_grill|D|3|
 베리 그릭요거트|western|木|wood_breakfast|breakfast_bowl|B|2|아침 간단식
 낫토밥|japanese|水|water_black_food|rice_meal|B|1|아침 간단식
 황태죽|korean|金|metal_breakfast|porridge|B|1|아침 밥상형 죽
-달걀죽|korean|金|metal_breakfast|porridge|B|2|아침 밥상형 죽
 두부 스크램블|western|土|earth_breakfast|tofu_meal|B|1|아침 간단식
 순대볶음|korean|火|fire_grill|meat_stirfry|D|2|
 닭강정|korean|火|fire_grill|chicken|LD|3|
@@ -213,10 +203,7 @@ LA갈비|korean|火|fire_grill|meat_grill|D|3|
 막창구이|korean|火|fire_grill|meat_grill|D|1|
 토마토 수프|western|火|fire_snack|western_soup|BL|1|
 차슈덮밥|japanese|土|earth_global|rice_bowl|L|1|
-카오만가이|southeast_asian|金|metal_simple_protein|rice_meal|LD|1|
 팟씨유|southeast_asian|土|earth_global|noodles|L|1|
-락사|southeast_asian|火|fire_spicy_soup|noodles|L|1|
-스팸 무스비|hawaiian|土|earth_rice|rice_meal|BL|1|아침 간단식
 황태구이 정식|korean|金|metal_simple_protein|fish_meal|LD|2|
 버섯들깨탕|korean|土|earth_comfort|soup|LD|1|
 치킨마요덮밥|korean|土|earth_global|rice_bowl|L|3|
