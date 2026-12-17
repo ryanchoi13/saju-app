@@ -68,7 +68,7 @@
         "base_color": "navy",
         "key": "item-3",
         "color_name": "네이비",
-        "hex": "#243B59",
+        "hex": "#23263A",
         "color_relation": "base"
       }
     ],
@@ -173,10 +173,10 @@
       "topColor": "#B6A5C7",
       "bottomColor": "#CBBCA0",
       "shoeColor": "#7C3E4B",
-      "outerColor": "#243B59"
+      "outerColor": "#23263A"
     },
     "review_id": "14-1",
-    "approvedSvgSha256": "bac1d80c5e117aa25ef4368e8ceca3dfbbe09cc19648d4f285d72c445636facc"
+    "approvedSvgSha256": "d9f3a235915f5a65e23ca2fa41c855c289fb98805c60469febf1063c7f881096"
   },
   {
     "id": "female-warm-transition-business_casual-trend",
@@ -217,7 +217,7 @@
         "base_color": "charcoal",
         "key": "item-1",
         "color_name": "차콜",
-        "hex": "#444951",
+        "hex": "#3C3D43",
         "color_relation": "base"
       },
       {
@@ -247,7 +247,7 @@
         "base_color": "navy",
         "key": "item-3",
         "color_name": "네이비",
-        "hex": "#243B59",
+        "hex": "#23263A",
         "color_relation": "base"
       }
     ],
@@ -355,12 +355,12 @@
       "outerMode": "carry",
       "tuck": "in",
       "topColor": "#B6A5C7",
-      "bottomColor": "#444951",
+      "bottomColor": "#3C3D43",
       "shoeColor": "#7C3E4B",
-      "outerColor": "#243B59"
+      "outerColor": "#23263A"
     },
     "review_id": "14-2",
-    "approvedSvgSha256": "17e724d73ed151b5248b422ff3b5adbe0af73f439c5d802283292eb2a82eb179"
+    "approvedSvgSha256": "23ecf086274166c0a2afe351e1693c99a7901ce3212fda6de03c20c35e911fcb"
   },
   {
     "id": "male-autumn-business_formal-daily",
@@ -385,10 +385,10 @@
         "base_color": "navy",
         "key": "item-0",
         "color_name": "차콜",
-        "hex": "#444951",
+        "hex": "#3C3D43",
         "color_relation": "exact",
         "applied_daily_color": "B",
-        "source_hex": "#444951",
+        "source_hex": "#3C3D43",
         "source_color_name": "차콜",
         "tone_reason": ""
       },
@@ -416,10 +416,10 @@
         "base_color": "navy",
         "key": "item-2",
         "color_name": "차콜",
-        "hex": "#444951",
+        "hex": "#3C3D43",
         "color_relation": "exact",
         "applied_daily_color": "B",
-        "source_hex": "#444951",
+        "source_hex": "#3C3D43",
         "source_color_name": "차콜",
         "tone_reason": ""
       },
@@ -501,7 +501,7 @@
         "B": {
           "id": "charcoal",
           "name": "차콜",
-          "hex": "#444951",
+          "hex": "#3C3D43",
           "family": "gray",
           "element": "금",
           "kind": "calm",
@@ -529,7 +529,7 @@
             2
           ],
           "name": "차콜",
-          "hex": "#444951",
+          "hex": "#3C3D43",
           "relation": "exact",
           "reason": "",
           "area": "large"
@@ -556,13 +556,13 @@
       "outerMode": "wear",
       "tuck": "in",
       "topColor": "#F5F4EF",
-      "bottomColor": "#444951",
+      "bottomColor": "#3C3D43",
       "accessoryColor": "#DDB6BC",
       "shoeColor": "#22252B",
-      "outerColor": "#444951"
+      "outerColor": "#3C3D43"
     },
     "review_id": "15-1",
-    "approvedSvgSha256": "31e22246a6b2d6e9ea2c5779bdc66b7c4c36753ba6ac07df4b9064a13b463bbb"
+    "approvedSvgSha256": "ed29dd8c54eafb57a6462f022b7033d6cccdc08a42754fd777efadc676b2e8b0"
   },
   {
     "id": "male-winter-casual-daily",
@@ -616,7 +616,7 @@
         "base_color": "charcoal",
         "key": "item-2",
         "color_name": "네이비",
-        "hex": "#243B59",
+        "hex": "#23263A",
         "color_relation": "similar",
         "applied_daily_color": "B",
         "source_hex": "#A7CEDF",
@@ -716,7 +716,7 @@
             2
           ],
           "name": "네이비",
-          "hex": "#243B59",
+          "hex": "#23263A",
           "relation": "similar",
           "reason": "원색이 해당 부위의 착장 조건에 맞지 않아 같은 계열의 착장용 톤 적용",
           "area": "large"
@@ -741,13 +741,13 @@
       "outerMode": "wear",
       "tuck": "out",
       "topColor": "#F5F4EF",
-      "bottomColor": "#243B59",
+      "bottomColor": "#23263A",
       "shoeColor": "#F5F4EF",
       "outerColor": "#7C3E4B",
       "trouserExtraLength": 24
     },
     "review_id": "17-1",
-    "approvedSvgSha256": "5fd9c82ee0dcdac2829c332ff45ca8d025f0924ba6b253d4520bd4567de04110"
+    "approvedSvgSha256": "000fd6abdae6860cabd28561cf88ac24ee9bf1b5eebfef9f64c64dc2e3ec15d8"
   },
   {
     "id": "female-autumn-business_formal-daily",
@@ -772,7 +772,7 @@
         "base_color": "navy",
         "key": "item-0",
         "color_name": "네이비",
-        "hex": "#243B59",
+        "hex": "#23263A",
         "color_relation": "base"
       },
       {
@@ -799,7 +799,7 @@
         "base_color": "navy",
         "key": "item-2",
         "color_name": "네이비",
-        "hex": "#243B59",
+        "hex": "#23263A",
         "color_relation": "base"
       },
       {
@@ -922,12 +922,12 @@
       "outerMode": "wear",
       "tuck": "in",
       "topColor": "#F5F4EF",
-      "bottomColor": "#243B59",
+      "bottomColor": "#23263A",
       "shoeColor": "#22252B",
       "bagColor": "#355B48",
-      "outerColor": "#243B59"
+      "outerColor": "#23263A"
     },
     "review_id": "18-1",
-    "approvedSvgSha256": "2a61cb9719c628fc4dc0c060bb85921b0b4931fe0b986725c2a8c286be740b77"
+    "approvedSvgSha256": "a54f9f7f5d138c4f63daecf52831832aeba3ee2b32fd1b7b88ace8ea33b75782"
   }
 ]
