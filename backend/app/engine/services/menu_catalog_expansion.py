@@ -64,7 +64,7 @@ _RAW = """
 콩나물불고기|korean|火|fire_grill|meat_stirfry|LD|2|
 돼지갈비|korean|火|fire_grill|meat_grill|D|4|
 LA갈비|korean|火|fire_grill|meat_grill|D|3|
-소고기 등심구이|korean|金|metal_simple_protein|meat_grill|D|3|
+스테이크|korean|金|metal_simple_protein|meat_grill|D|3|
 족발|korean|金|metal_simple_protein|meat_grill|D|4|
 오리주물럭|korean|火|fire_grill|meat_stirfry|D|2|
 해물파전|korean|水|water_global|seafood_meal|LD|3|
