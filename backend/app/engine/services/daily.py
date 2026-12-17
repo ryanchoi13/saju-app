@@ -11,7 +11,7 @@ from app.engine.constants import GAN_KO, ZHI_KO
 from app.engine.core.models import MyeongriCoreResult
 from app.engine.semantic.queries import build_service_query
 from app.engine.services.simple_menu import daily_choices
-from app.engine.services.daily_menu import BREAKFAST_BAPSANG, BREAKFAST_SIMPLE, MENU_POOL, NOT_A_MEAL, _SIMILAR, recommend_daily_menus
+from app.engine.services.daily_menu import BREAKFAST_BAPSANG, BREAKFAST_SIMPLE, BREAKFAST_WIDENED, MENU_POOL, NOT_A_MEAL, _SIMILAR, recommend_daily_menus
 from app.engine.services.menu_categories import menu_category
 from app.engine.services.daily_guidance import build_daily_guidance
 from app.engine.services import daily_copy, daily_menu_copy, daily_sections, daily_rx, daily_score, daily_shinsal, daily_story, daily_talisman, lucky_items
@@ -352,7 +352,8 @@ def _menu_curation_uncached(core, target_date, account_key, lucky_element, opera
             first = pick_one(meal, hour, day, avoid, used, 1, BREAKFAST_SIMPLE)       # 간단식을 빼고 고름 = 밥상형
             kind = (lambda n: _SIMILAR.get(menu_category(n), menu_category(n)))
             same_kind = frozenset(m.name for m in MENU_POOL if first and kind(m.name) == kind(first[0]))
-            second = pick_one(meal, hour, day, avoid, used | frozenset(first), 1, BREAKFAST_BAPSANG | same_kind)   # 간단식형(다른 종류)
+            second = pick_one(meal, hour, day, avoid, used | frozenset(first), 1,
+                              BREAKFAST_BAPSANG | BREAKFAST_WIDENED | same_kind)   # 간단식형(원래 아침 메뉴, 다른 종류)
             both = first + second
             return both if len(both) == 2 else pick_one(meal, hour, day, avoid, used, 2, frozenset())
         return pick_one(meal, hour, day, avoid, used, 2, frozenset())
@@ -378,7 +379,25 @@ def _menu_curation_uncached(core, target_date, account_key, lucky_element, opera
         for meal, _, hour in daily_menu_copy.MEALS:
             picked[meal] = pick(meal, hour, day, before.get(meal, frozenset()), used)
             used |= frozenset(picked[meal])
+        _prefer_breakfast_native(picked, before)
         return picked
+
+    def _prefer_breakfast_native(picked: dict[str, list[str]], before: dict[str, frozenset[str]]) -> None:
+        """12/17 정오님: 같은 날 아침에 점심형 메뉴, 점심에 아침형 메뉴가 나오면 서로 바꾼다.
+        (예: 아침 중화잡채밥 + 점심 콩나물국밥 → 아침 콩나물국밥, 점심 중화잡채밥)"""
+        breakfast, lunch = picked.get("breakfast", []), picked.get("lunch", [])
+        if len(breakfast) != 2 or not lunch or breakfast[0] not in BREAKFAST_WIDENED:
+            return
+        b = breakfast[0]
+        if b in before.get("lunch", frozenset()) or b in daily_menu_copy.DINNER_ONLY:
+            return
+        kind = (lambda n: _SIMILAR.get(menu_category(n), menu_category(n)))
+        for i, l in enumerate(lunch):
+            if (l in BREAKFAST_BAPSANG and l not in BREAKFAST_WIDENED
+                    and l not in before.get("breakfast", frozenset())
+                    and kind(l) != kind(breakfast[1]) and kind(b) not in {kind(x) for j, x in enumerate(lunch) if j != i}):
+                breakfast[0], lunch[i] = l, b
+                return
 
     # 무상태: 저장된 기록 없이 같은 규칙으로 지난 며칠을 다시 계산해 그제·어제 결과를 얻는다.
     # 이틀만 다시 계산하면 그 이틀이 실제로 보였던 것과 달라져(그 전날 기록이 빠지므로) 중복이 샌다.

@@ -32,6 +32,14 @@ class MenuExpansionTests(unittest.TestCase):
             if row["meals"] == "D":
                 self.assertIn(row["name"], DINNER_ONLY)
 
+    def test_simple_breakfast_slot_keeps_real_breakfast_food(self):
+        # 12/17 정오님: 간단식 칸에 아침으로 넓힌 점심 메뉴(중화잡채밥)가 들어가 달걀샌드위치를 밀어내면 안 된다
+        from app.engine.services.daily_menu import BREAKFAST_WIDENED
+        self.assertIn("중화잡채밥", BREAKFAST_WIDENED)
+        self.assertNotIn("중화잡채밥", BREAKFAST_SIMPLE)
+        self.assertIn("달걀샌드위치", BREAKFAST_SIMPLE)
+        self.assertTrue(BREAKFAST_SIMPLE.isdisjoint(BREAKFAST_WIDENED))
+
     def test_grilled_steak_merged_into_steak(self):
         names = {m.name for m in MENU_POOL}
         self.assertIn("스테이크", names)

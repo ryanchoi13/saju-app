@@ -1253,5 +1253,10 @@ _BAPSANG_RE = re.compile("밥|국|죽|찌개|누룽지|탕|구이|조림|정식|
 # 12/17 정오님: 조기구이·가자미구이·두부조림 정식 같은 한식 반찬 밥상도 밥상형(구이·조림·정식·볶음·불고기·탕 추가)
 BREAKFAST_BAPSANG = frozenset(item.name for item in MENU_POOL
                               if "breakfast" in item.periods and item.cuisine == "korean" and _BAPSANG_RE.search(item.name))
+# 12/17 정오님: 간단식 칸은 원래 아침 메뉴(빵·샌드위치·스무디 등)만. 아침으로 넓힌 점심 메뉴(중화잡채밥 등)는
+# 첫째 칸(든든한 한 끼)에서만 겨루고, 간단식 칸을 차지해 달걀샌드위치를 점심으로 밀어내지 않게 한다.
+from .menu_catalog_expansion import BREAKFAST_WIDENED as _WIDENED
+BREAKFAST_WIDENED = _WIDENED
 BREAKFAST_SIMPLE = frozenset(item.name for item in MENU_POOL
-                             if "breakfast" in item.periods and item.name not in BREAKFAST_BAPSANG)   # 12/17: 스무디도 아침 간단식
+                             if "breakfast" in item.periods and item.name not in BREAKFAST_BAPSANG
+                             and item.name not in BREAKFAST_WIDENED)   # 12/17: 스무디도 아침 간단식

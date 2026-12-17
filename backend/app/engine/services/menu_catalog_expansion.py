@@ -254,6 +254,11 @@ def breakfast_ok(name: str, category: str) -> bool:
     return category not in BREAKFAST_HEAVY_CATEGORIES and not any(w in name for w in BREAKFAST_HEAVY_WORDS)
 
 
+# 아침 넓히기로 '아침에도 되는' 메뉴가 된 것(원래 점심·저녁 메뉴). apply_expansion 이 채운다.
+# 12/17 정오님: 아침 칸에서 원래 아침 메뉴(달걀샌드위치 등)를 밀어내면 안 된다 → daily.py 가 이 목록으로 자리를 가린다.
+BREAKFAST_WIDENED: frozenset[str] = frozenset()
+
+
 def apply_expansion(pool, build_group, category_of):
     """새 메뉴를 더하고, 간식 전용을 끼니로 옮기고, 아침을 넓힌다."""
     template = {}
@@ -274,11 +279,14 @@ def apply_expansion(pool, build_group, category_of):
         item = build_group(row["element"], row["group"], seasons, periods, " ".join(sorted(base.tags)), row["name"])[0]
         result.append(replace(item, periods=frozenset(periods.split()), popularity=int(row["grade"]),
                               cuisine=row["cuisine"], familiarity=3))
+    global BREAKFAST_WIDENED
+    newly = set()
     widened = []
     for item in result:
         if ("lunch" in item.periods and "breakfast" not in item.periods and item.name not in SNACK_TO_MEAL
                 and breakfast_ok(item.name, category_of(item.name))):
             item = replace(item, periods=item.periods | {"breakfast"})
+            newly.add(item.name)
         widened.append(item)
     names = [m.name for m in widened]
     for target in MERGED_EXISTING.values():
@@ -286,4 +294,5 @@ def apply_expansion(pool, build_group, category_of):
             raise ValueError("Missing merge destination: " + target)
     if len(names) != len(set(names)):
         raise ValueError("Duplicate menu after expansion")
+    BREAKFAST_WIDENED = frozenset(newly)
     return tuple(widened)
