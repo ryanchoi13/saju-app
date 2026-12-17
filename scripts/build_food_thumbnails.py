@@ -18,8 +18,11 @@ MANIFEST = DEST / "manifest.json"
 def build_catalog(manifest):
     cells = {}
     for sheet_index, sheet in enumerate(manifest["sheets"]):
-        assert len(sheet["menus"]) == sheet["columns"] * sheet["rows"]
+        # 마지막 판은 빈 칸(버리는 그림)이 있을 수 있다 — 2026-12-17 확장분 food-19 는 16칸에 14개
+        assert len(sheet["menus"]) <= sheet["columns"] * sheet["rows"]
         for cell, name in enumerate(sheet["menus"]):
+            if name is None:   # 다시 그려 다른 판으로 옮겼거나 뺀 메뉴의 옛 칸 — 2026-12-17
+                continue
             assert name not in cells, f"Duplicate menu: {name}"
             cells[name] = [sheet_index, cell]
     for sheet in manifest["sheets"]:

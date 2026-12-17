@@ -17,7 +17,7 @@ from app.engine.services.meal_feedback import preference_bonus
 from app.engine.services.menu_frequency_review import REVIEWED_POPULARITY
 
 
-MENU_POOL_VERSION = "daily-menu-pool-v3"
+MENU_POOL_VERSION = "daily-menu-pool-v4"
 DIET_MENU_POOL_VERSION = "diet-menu-pool-v2"
 
 
@@ -493,6 +493,9 @@ MENU_POOL = tuple(
 
 from .menu_catalog_revision import apply_catalog_revision
 MENU_POOL = apply_catalog_revision(MENU_POOL, _group)
+# 2026-12-17 정오님: 294 → 500, 간식 전용을 끼니로, 아침 폭 넓히기
+from .menu_catalog_expansion import apply_expansion
+MENU_POOL = apply_expansion(MENU_POOL, _group, menu_category)
 
 
 # The diet pool is intentionally separate from the general pool.  These are
@@ -1246,8 +1249,9 @@ NOT_A_MEAL = frozenset(item.name for item in MENU_POOL if menu_category(item.nam
 
 # 11/10 정오님: 아침 두 메뉴는 '밥상형 하나 + 간단식형 하나'. 연령대로 나누지 않고 두 갈래를 한 끼에 같이 보여 준다
 # (아침 결식 20대 62% · 70대 이상 5%, 아침에 밥 먹는 성인 66.7% — 두 집단이 다 고를 수 있게)
-_BAPSANG_RE = re.compile("밥|국|죽|찌개|누룽지")
+_BAPSANG_RE = re.compile("밥|국|죽|찌개|누룽지|탕|구이|조림|정식|볶음|불고기")
+# 12/17 정오님: 조기구이·가자미구이·두부조림 정식 같은 한식 반찬 밥상도 밥상형(구이·조림·정식·볶음·불고기·탕 추가)
 BREAKFAST_BAPSANG = frozenset(item.name for item in MENU_POOL
                               if "breakfast" in item.periods and item.cuisine == "korean" and _BAPSANG_RE.search(item.name))
 BREAKFAST_SIMPLE = frozenset(item.name for item in MENU_POOL
-                             if "breakfast" in item.periods and item.name not in BREAKFAST_BAPSANG) - NOT_A_MEAL
+                             if "breakfast" in item.periods and item.name not in BREAKFAST_BAPSANG)   # 12/17: 스무디도 아침 간단식
