@@ -1,0 +1,1363 @@
+{
+  "casual": {
+    "status": "svg_integration_review",
+    "renderer": "approved-svg-5",
+    "looks": [
+      {
+        "id": "male-autumn-casual-daily",
+        "gender": "male",
+        "season": "autumn",
+        "tpo": "casual",
+        "look_role": "recommendation_1",
+        "status": "owner_review_pending",
+        "selection_mode": "weather_template_then_approved_garments",
+        "age_policy": "soft_preference_no_exclusion",
+        "form": "pants",
+        "formal_variant": null,
+        "items": [
+          {
+            "category": "outer",
+            "label": "블루종",
+            "color": "navy",
+            "material": "cotton",
+            "source_label": "필드 점퍼",
+            "wear_mode": "worn",
+            "base_color": "ivory",
+            "key": "item-0",
+            "color_name": "딥 청록",
+            "hex": "#099197",
+            "color_relation": "exact",
+            "applied_daily_color": "A",
+            "source_hex": "#099197",
+            "source_color_name": "딥 청록",
+            "tone_reason": ""
+          },
+          {
+            "category": "top",
+            "label": "맨투맨",
+            "color": "burgundy",
+            "material": "cotton",
+            "source_label": "맨투맨",
+            "wear_mode": "worn",
+            "base_color": "white",
+            "key": "item-1",
+            "color_name": "화이트",
+            "hex": "#F5F4EF",
+            "color_relation": "base"
+          },
+          {
+            "category": "bottom",
+            "label": "면바지",
+            "color": "beige",
+            "material": "cotton_twill",
+            "source_label": "스트레이트 청바지",
+            "wear_mode": "worn",
+            "base_color": "beige",
+            "key": "item-2",
+            "color_name": "베이지",
+            "hex": "#CBBCA0",
+            "color_relation": "similar",
+            "selection_reason": "동일한 날씨·착장 안에서 데님과 면바지를 함께 비교",
+            "applied_daily_color": "B",
+            "source_hex": "#C5A56E",
+            "source_color_name": "카멜",
+            "tone_reason": "카멜·오커 계열을 베이지·브라운의 착장용 톤으로 조정"
+          },
+          {
+            "category": "shoes",
+            "label": "운동화",
+            "color": "dark_brown",
+            "material": "suede",
+            "source_label": "스웨이드 운동화",
+            "wear_mode": "worn",
+            "base_color": "white",
+            "selection_reason": "계절·성별·TPO에 맞춰 고른 착장의 지정 신발 유지",
+            "key": "item-3",
+            "color_name": "화이트",
+            "hex": "#F5F4EF",
+            "color_relation": "base"
+          }
+        ],
+        "recommendation_number": 1,
+        "age": 48,
+        "renderer": "approved-svg-5",
+        "selection_changes": [
+          {
+            "from": "필드 점퍼",
+            "to": "블루종",
+            "reason": "49종 확정 도안으로 구성 선택"
+          },
+          {
+            "from": "스트레이트 청바지",
+            "to": "데님 바지",
+            "reason": "49종 확정 도안으로 구성 선택"
+          },
+          {
+            "from": "스웨이드 운동화",
+            "to": "운동화",
+            "reason": "49종 확정 도안으로 구성 선택"
+          },
+          {
+            "from": "데님 바지",
+            "to": "면바지",
+            "reason": "추천색을 상의에 몰지 않고 하의까지 자연스럽게 활용할 후보 비교"
+          }
+        ],
+        "styling": {
+          "tuck": "out",
+          "reason": "이 착장의 상의 밑단을 자연스럽게 꺼내기",
+          "source": "outfit_default_not_universal_fashion_rule"
+        },
+        "calendar_season": "autumn",
+        "coordination": {
+          "policy_version": "dalha-outfit-1.0",
+          "relations": [
+            {
+              "kind": "top_shoe_echo",
+              "items": [
+                "item-1",
+                "item-3"
+              ],
+              "reason": "상의와 신발의 색을 반복해 연결"
+            }
+          ],
+          "cautions": [],
+          "score_adjustment": 0,
+          "scope": "existing_candidate_evaluation",
+          "aesthetic_approval": false,
+          "wearability": {
+            "risk": 0,
+            "reasons": [],
+            "basis": "whole_outfit_colour_blocks_not_aesthetic_approval"
+          },
+          "footwear": {
+            "score": 14,
+            "reasons": [
+              "상의·하의·아우터 중 한 색 계열과 신발을 연결",
+              "계절에 자주 쓰는 운동화 색 계열",
+              "요즘 운동화의 기본색(블랙·화이트·그레이) 우선"
+            ],
+            "basis": "tpo_season_material_whole_outfit_soft_ranking"
+          },
+          "tie_separation": {
+            "ok": true,
+            "basis": "not_applicable"
+          }
+        },
+        "outfit_policy_version": "dalha-outfit-1.0",
+        "color_strategy": {
+          "priority": "outfit_quality_then_A_then_B_then_footwear",
+          "original": {
+            "A": {
+              "hex": "#099197",
+              "name_ko": "딥 청록",
+              "family": "teal",
+              "lightness": 0.3137254901960784,
+              "saturation": 0.8875000000000001,
+              "kind": "vivid"
+            },
+            "B": {
+              "hex": "#C5A56E",
+              "name_ko": "카멜",
+              "family": "orange",
+              "lightness": 0.6019607843137256,
+              "saturation": 0.42857142857142855,
+              "kind": "calm"
+            }
+          },
+          "placements": {
+            "A": {
+              "slot": "outer",
+              "indexes": [
+                0
+              ],
+              "name": "딥 청록",
+              "hex": "#099197",
+              "relation": "exact",
+              "reason": "",
+              "area": "large",
+              "parts": []
+            },
+            "B": {
+              "slot": "bottom",
+              "indexes": [
+                2
+              ],
+              "name": "베이지",
+              "hex": "#CBBCA0",
+              "relation": "similar",
+              "reason": "카멜·오커 계열을 베이지·브라운의 착장용 톤으로 조정",
+              "area": "large",
+              "parts": []
+            }
+          },
+          "unresolved": [],
+          "color_count": 3,
+          "review_required": false,
+          "additional_element_C": null
+        },
+        "garment_spec": {
+          "gender": "male",
+          "top": "맨투맨",
+          "bottom": "면바지",
+          "dress": "",
+          "outer": "블루종",
+          "shoe": "운동화",
+          "bag": "",
+          "accessories": [],
+          "accessoryItems": [],
+          "suitLinked": true,
+          "outerOpen": true,
+          "outerMode": "wear",
+          "tuck": "out",
+          "topColor": "#F5F4EF",
+          "bottomColor": "#CBBCA0",
+          "shoeColor": "#F5F4EF",
+          "outerColor": "#099197"
+        }
+      },
+      {
+        "id": "male-autumn-casual-trend",
+        "gender": "male",
+        "season": "autumn",
+        "tpo": "casual",
+        "look_role": "recommendation_2",
+        "status": "owner_review_pending",
+        "selection_mode": "weather_template_then_approved_garments",
+        "age_policy": "soft_preference_no_exclusion",
+        "form": "pants",
+        "formal_variant": null,
+        "items": [
+          {
+            "category": "outer",
+            "label": "블루종",
+            "color": "charcoal",
+            "material": "wool_blend",
+            "source_label": "워크 재킷",
+            "wear_mode": "worn",
+            "base_color": "navy",
+            "key": "item-0",
+            "color_name": "카멜",
+            "hex": "#C5A56E",
+            "color_relation": "exact",
+            "applied_daily_color": "B",
+            "source_hex": "#C5A56E",
+            "source_color_name": "카멜",
+            "tone_reason": ""
+          },
+          {
+            "category": "top",
+            "label": "후드티",
+            "color": "gray",
+            "material": "cotton",
+            "source_label": "후드 티셔츠",
+            "wear_mode": "worn",
+            "base_color": "white",
+            "key": "item-1",
+            "color_name": "화이트",
+            "hex": "#F5F4EF",
+            "color_relation": "base"
+          },
+          {
+            "category": "bottom",
+            "label": "면바지",
+            "color": "beige",
+            "material": "cotton_twill",
+            "source_label": "블랙 청바지",
+            "wear_mode": "worn",
+            "base_color": "beige",
+            "key": "item-2",
+            "color_name": "카키",
+            "hex": "#4B4E3C",
+            "color_relation": "similar",
+            "selection_reason": "동일한 날씨·착장 안에서 데님과 면바지를 함께 비교",
+            "applied_daily_color": "A",
+            "source_hex": "#099197",
+            "source_color_name": "딥 청록",
+            "tone_reason": "청록·초록 범위에서 채도를 낮춘 그린·올리브 착장용 톤 적용"
+          },
+          {
+            "category": "shoes",
+            "label": "운동화",
+            "color": "black",
+            "material": "leather",
+            "source_label": "가죽 운동화",
+            "wear_mode": "worn",
+            "base_color": "black",
+            "selection_reason": "TPO·계절·소재와 전체 배색을 함께 비교한 운동화 색상 후보",
+            "key": "item-3",
+            "color_name": "블랙",
+            "hex": "#22252B",
+            "color_relation": "base",
+            "shoe_color_origin": "template_source"
+          }
+        ],
+        "recommendation_number": 2,
+        "age": 48,
+        "renderer": "approved-svg-5",
+        "selection_changes": [
+          {
+            "from": "워크 재킷",
+            "to": "블루종",
+            "reason": "49종 확정 도안으로 구성 선택"
+          },
+          {
+            "from": "후드 티셔츠",
+            "to": "후드티",
+            "reason": "49종 확정 도안으로 구성 선택"
+          },
+          {
+            "from": "블랙 청바지",
+            "to": "데님 바지",
+            "reason": "49종 확정 도안으로 구성 선택"
+          },
+          {
+            "from": "가죽 운동화",
+            "to": "운동화",
+            "reason": "49종 확정 도안으로 구성 선택"
+          },
+          {
+            "from": "데님 바지",
+            "to": "면바지",
+            "reason": "추천색을 상의에 몰지 않고 하의까지 자연스럽게 활용할 후보 비교"
+          },
+          {
+            "from": "화이트",
+            "to": "블랙",
+            "reason": "화이트 고정 대신 TPO·계절·소재·전체 색수 안에서 운동화 색상 비교"
+          }
+        ],
+        "styling": {
+          "tuck": "out",
+          "reason": "이 착장의 상의 밑단을 자연스럽게 꺼내기",
+          "source": "outfit_default_not_universal_fashion_rule"
+        },
+        "calendar_season": "autumn",
+        "coordination": {
+          "policy_version": "dalha-outfit-1.0",
+          "relations": [],
+          "cautions": [],
+          "score_adjustment": 0,
+          "scope": "existing_candidate_evaluation",
+          "aesthetic_approval": false,
+          "wearability": {
+            "risk": 0,
+            "reasons": [],
+            "basis": "whole_outfit_colour_blocks_not_aesthetic_approval"
+          },
+          "footwear": {
+            "score": 18,
+            "reasons": [
+              "계절에 자주 쓰는 운동화 색 계열",
+              "요즘 운동화의 기본색(블랙·화이트·그레이) 우선",
+              "원래 착장 템플릿의 신발 색상"
+            ],
+            "basis": "tpo_season_material_whole_outfit_soft_ranking"
+          },
+          "tie_separation": {
+            "ok": true,
+            "basis": "not_applicable"
+          }
+        },
+        "outfit_policy_version": "dalha-outfit-1.0",
+        "color_strategy": {
+          "priority": "outfit_quality_then_A_then_B_then_footwear",
+          "original": {
+            "A": {
+              "hex": "#099197",
+              "name_ko": "딥 청록",
+              "family": "teal",
+              "lightness": 0.3137254901960784,
+              "saturation": 0.8875000000000001,
+              "kind": "vivid"
+            },
+            "B": {
+              "hex": "#C5A56E",
+              "name_ko": "카멜",
+              "family": "orange",
+              "lightness": 0.6019607843137256,
+              "saturation": 0.42857142857142855,
+              "kind": "calm"
+            }
+          },
+          "placements": {
+            "A": {
+              "slot": "bottom",
+              "indexes": [
+                2
+              ],
+              "name": "카키",
+              "hex": "#4B4E3C",
+              "relation": "similar",
+              "reason": "청록·초록 범위에서 채도를 낮춘 그린·올리브 착장용 톤 적용",
+              "area": "large",
+              "parts": []
+            },
+            "B": {
+              "slot": "outer",
+              "indexes": [
+                0
+              ],
+              "name": "카멜",
+              "hex": "#C5A56E",
+              "relation": "exact",
+              "reason": "",
+              "area": "large",
+              "parts": []
+            }
+          },
+          "unresolved": [],
+          "color_count": 4,
+          "review_required": true,
+          "additional_element_C": null
+        },
+        "garment_spec": {
+          "gender": "male",
+          "top": "후드티",
+          "bottom": "면바지",
+          "dress": "",
+          "outer": "블루종",
+          "shoe": "운동화",
+          "bag": "",
+          "accessories": [],
+          "accessoryItems": [],
+          "suitLinked": true,
+          "outerOpen": true,
+          "outerMode": "wear",
+          "tuck": "out",
+          "topColor": "#F5F4EF",
+          "bottomColor": "#4B4E3C",
+          "shoeColor": "#22252B",
+          "outerColor": "#C5A56E"
+        }
+      }
+    ],
+    "weather_applied": false
+  },
+  "business_casual": {
+    "status": "svg_integration_review",
+    "renderer": "approved-svg-5",
+    "looks": [
+      {
+        "id": "male-autumn-business_casual-daily",
+        "gender": "male",
+        "season": "autumn",
+        "tpo": "business_casual",
+        "look_role": "recommendation_1",
+        "status": "owner_review_pending",
+        "selection_mode": "weather_template_then_approved_garments",
+        "age_policy": "soft_preference_no_exclusion",
+        "form": "pants",
+        "formal_variant": null,
+        "items": [
+          {
+            "category": "outer",
+            "label": "블레이저",
+            "color": "navy",
+            "material": "wool_blend",
+            "source_label": "블레이저",
+            "wear_mode": "worn",
+            "base_color": "navy",
+            "key": "item-0",
+            "color_name": "카멜",
+            "hex": "#B38D5D",
+            "color_relation": "similar",
+            "applied_daily_color": "B",
+            "source_hex": "#C5A56E",
+            "source_color_name": "카멜",
+            "tone_reason": "카멜·오커 계열을 베이지·브라운의 착장용 톤으로 조정"
+          },
+          {
+            "category": "top",
+            "label": "니트",
+            "color": "cream",
+            "material": "wool_knit",
+            "source_label": "크루넥 니트",
+            "wear_mode": "worn",
+            "base_color": "white",
+            "key": "item-1",
+            "color_name": "화이트",
+            "hex": "#F5F4EF",
+            "color_relation": "base"
+          },
+          {
+            "category": "bottom",
+            "label": "슬랙스",
+            "color": "gray",
+            "material": "wool_blend",
+            "source_label": "슬랙스",
+            "wear_mode": "worn",
+            "base_color": "beige",
+            "key": "item-2",
+            "color_name": "딥 그린",
+            "hex": "#355B48",
+            "color_relation": "similar",
+            "applied_daily_color": "A",
+            "source_hex": "#099197",
+            "source_color_name": "딥 청록",
+            "tone_reason": "청록·초록 범위에서 채도를 낮춘 그린·올리브 착장용 톤 적용"
+          },
+          {
+            "category": "shoes",
+            "label": "로퍼",
+            "color": "dark_brown",
+            "material": "leather",
+            "source_label": "로퍼",
+            "wear_mode": "worn",
+            "base_color": "black",
+            "selection_reason": "계절·성별·TPO에 맞춰 고른 착장의 지정 신발 유지",
+            "key": "item-3",
+            "color_name": "블랙",
+            "hex": "#22252B",
+            "color_relation": "base"
+          }
+        ],
+        "recommendation_number": 1,
+        "age": 48,
+        "renderer": "approved-svg-5",
+        "selection_changes": [
+          {
+            "from": "크루넥 니트",
+            "to": "니트",
+            "reason": "49종 확정 도안으로 구성 선택"
+          }
+        ],
+        "styling": {
+          "tuck": "out",
+          "reason": "이 착장의 상의 밑단을 자연스럽게 꺼내기",
+          "source": "outfit_default_not_universal_fashion_rule"
+        },
+        "calendar_season": "autumn",
+        "coordination": {
+          "policy_version": "dalha-outfit-1.0",
+          "relations": [],
+          "cautions": [],
+          "score_adjustment": 0,
+          "scope": "existing_candidate_evaluation",
+          "aesthetic_approval": false,
+          "wearability": {
+            "risk": 0,
+            "reasons": [],
+            "basis": "existing_review_or_tpo"
+          },
+          "footwear": {
+            "score": 0,
+            "reasons": [],
+            "basis": "not_sneakers"
+          },
+          "tie_separation": {
+            "ok": true,
+            "basis": "not_applicable"
+          }
+        },
+        "outfit_policy_version": "dalha-outfit-1.0",
+        "color_strategy": {
+          "priority": "outfit_quality_then_A_then_B_then_footwear",
+          "original": {
+            "A": {
+              "hex": "#099197",
+              "name_ko": "딥 청록",
+              "family": "teal",
+              "lightness": 0.3137254901960784,
+              "saturation": 0.8875000000000001,
+              "kind": "vivid"
+            },
+            "B": {
+              "hex": "#C5A56E",
+              "name_ko": "카멜",
+              "family": "orange",
+              "lightness": 0.6019607843137256,
+              "saturation": 0.42857142857142855,
+              "kind": "calm"
+            }
+          },
+          "placements": {
+            "A": {
+              "slot": "bottom",
+              "indexes": [
+                2
+              ],
+              "name": "딥 그린",
+              "hex": "#355B48",
+              "relation": "similar",
+              "reason": "청록·초록 범위에서 채도를 낮춘 그린·올리브 착장용 톤 적용",
+              "area": "large",
+              "parts": []
+            },
+            "B": {
+              "slot": "outer",
+              "indexes": [
+                0
+              ],
+              "name": "카멜",
+              "hex": "#B38D5D",
+              "relation": "similar",
+              "reason": "카멜·오커 계열을 베이지·브라운의 착장용 톤으로 조정",
+              "area": "large",
+              "parts": []
+            }
+          },
+          "unresolved": [],
+          "color_count": 4,
+          "review_required": true,
+          "additional_element_C": null
+        },
+        "garment_spec": {
+          "gender": "male",
+          "top": "니트",
+          "bottom": "슬랙스",
+          "dress": "",
+          "outer": "블레이저",
+          "shoe": "로퍼",
+          "bag": "",
+          "accessories": [],
+          "accessoryItems": [],
+          "suitLinked": true,
+          "outerOpen": true,
+          "outerMode": "wear",
+          "tuck": "out",
+          "topColor": "#F5F4EF",
+          "bottomColor": "#355B48",
+          "shoeColor": "#22252B",
+          "outerColor": "#B38D5D"
+        }
+      },
+      {
+        "id": "male-autumn-business_casual-trend",
+        "gender": "male",
+        "season": "autumn",
+        "tpo": "business_casual",
+        "look_role": "recommendation_2",
+        "status": "owner_review_pending",
+        "selection_mode": "weather_template_then_approved_garments",
+        "age_policy": "soft_preference_no_exclusion",
+        "form": "pants",
+        "formal_variant": null,
+        "items": [
+          {
+            "category": "outer",
+            "label": "블루종",
+            "color": "olive",
+            "material": "cotton",
+            "source_label": "필드 재킷",
+            "wear_mode": "worn",
+            "base_color": "navy",
+            "key": "item-0",
+            "color_name": "베이지",
+            "hex": "#CBBCA0",
+            "color_relation": "similar",
+            "applied_daily_color": "B",
+            "source_hex": "#C5A56E",
+            "source_color_name": "카멜",
+            "tone_reason": "카멜·오커 계열을 베이지·브라운의 착장용 톤으로 조정"
+          },
+          {
+            "category": "top",
+            "label": "긴팔 캐주얼 셔츠",
+            "color": "light_blue",
+            "material": "cotton",
+            "source_label": "옥스퍼드 셔츠",
+            "wear_mode": "worn",
+            "base_color": "white",
+            "key": "item-1",
+            "color_name": "화이트",
+            "hex": "#F5F4EF",
+            "color_relation": "base"
+          },
+          {
+            "category": "bottom",
+            "label": "면바지",
+            "color": "navy",
+            "material": "cotton",
+            "source_label": "단정한 면바지",
+            "wear_mode": "worn",
+            "base_color": "charcoal",
+            "key": "item-2",
+            "color_name": "카키",
+            "hex": "#4B4E3C",
+            "color_relation": "similar",
+            "applied_daily_color": "A",
+            "source_hex": "#099197",
+            "source_color_name": "딥 청록",
+            "tone_reason": "청록·초록 범위에서 채도를 낮춘 그린·올리브 착장용 톤 적용"
+          },
+          {
+            "category": "shoes",
+            "label": "더비 구두",
+            "color": "black",
+            "material": "leather",
+            "source_label": "더비 구두",
+            "wear_mode": "worn",
+            "base_color": "black",
+            "selection_reason": "계절·성별·TPO에 맞춰 고른 착장의 지정 신발 유지",
+            "key": "item-3",
+            "color_name": "블랙",
+            "hex": "#22252B",
+            "color_relation": "base"
+          }
+        ],
+        "recommendation_number": 2,
+        "age": 48,
+        "renderer": "approved-svg-5",
+        "selection_changes": [
+          {
+            "from": "필드 재킷",
+            "to": "블루종",
+            "reason": "49종 확정 도안으로 구성 선택"
+          },
+          {
+            "from": "옥스퍼드 셔츠",
+            "to": "긴팔 캐주얼 셔츠",
+            "reason": "49종 확정 도안으로 구성 선택"
+          },
+          {
+            "from": "단정한 면바지",
+            "to": "면바지",
+            "reason": "49종 확정 도안으로 구성 선택"
+          }
+        ],
+        "styling": {
+          "tuck": "in",
+          "reason": "셔츠의 단정한 밑단 처리",
+          "source": "outfit_default_not_universal_fashion_rule"
+        },
+        "calendar_season": "autumn",
+        "coordination": {
+          "policy_version": "dalha-outfit-1.0",
+          "relations": [],
+          "cautions": [],
+          "score_adjustment": 0,
+          "scope": "existing_candidate_evaluation",
+          "aesthetic_approval": false,
+          "wearability": {
+            "risk": 0,
+            "reasons": [],
+            "basis": "existing_review_or_tpo"
+          },
+          "footwear": {
+            "score": 0,
+            "reasons": [],
+            "basis": "not_sneakers"
+          },
+          "tie_separation": {
+            "ok": true,
+            "basis": "not_applicable"
+          }
+        },
+        "outfit_policy_version": "dalha-outfit-1.0",
+        "color_strategy": {
+          "priority": "outfit_quality_then_A_then_B_then_footwear",
+          "original": {
+            "A": {
+              "hex": "#099197",
+              "name_ko": "딥 청록",
+              "family": "teal",
+              "lightness": 0.3137254901960784,
+              "saturation": 0.8875000000000001,
+              "kind": "vivid"
+            },
+            "B": {
+              "hex": "#C5A56E",
+              "name_ko": "카멜",
+              "family": "orange",
+              "lightness": 0.6019607843137256,
+              "saturation": 0.42857142857142855,
+              "kind": "calm"
+            }
+          },
+          "placements": {
+            "A": {
+              "slot": "bottom",
+              "indexes": [
+                2
+              ],
+              "name": "카키",
+              "hex": "#4B4E3C",
+              "relation": "similar",
+              "reason": "청록·초록 범위에서 채도를 낮춘 그린·올리브 착장용 톤 적용",
+              "area": "large",
+              "parts": []
+            },
+            "B": {
+              "slot": "outer",
+              "indexes": [
+                0
+              ],
+              "name": "베이지",
+              "hex": "#CBBCA0",
+              "relation": "similar",
+              "reason": "카멜·오커 계열을 베이지·브라운의 착장용 톤으로 조정",
+              "area": "large",
+              "parts": []
+            }
+          },
+          "unresolved": [],
+          "color_count": 4,
+          "review_required": true,
+          "additional_element_C": null
+        },
+        "garment_spec": {
+          "gender": "male",
+          "top": "긴팔 캐주얼 셔츠",
+          "bottom": "면바지",
+          "dress": "",
+          "outer": "블루종",
+          "shoe": "더비 구두",
+          "bag": "",
+          "accessories": [],
+          "accessoryItems": [],
+          "suitLinked": true,
+          "outerOpen": true,
+          "outerMode": "wear",
+          "tuck": "in",
+          "topColor": "#F5F4EF",
+          "bottomColor": "#4B4E3C",
+          "shoeColor": "#22252B",
+          "outerColor": "#CBBCA0"
+        }
+      }
+    ],
+    "weather_applied": false
+  },
+  "business_formal": {
+    "status": "svg_integration_review",
+    "renderer": "approved-svg-5",
+    "looks": [
+      {
+        "id": "male-autumn-business_formal-daily",
+        "gender": "male",
+        "season": "autumn",
+        "tpo": "business_formal",
+        "look_role": "recommendation_1",
+        "status": "owner_review_pending",
+        "selection_mode": "weather_template_then_approved_garments",
+        "age_policy": "soft_preference_no_exclusion",
+        "form": "pants",
+        "formal_variant": "strict",
+        "items": [
+          {
+            "category": "outer",
+            "label": "수트 재킷",
+            "color": "navy",
+            "material": "autumn_wool",
+            "suit_group": "navy_autumn",
+            "source_label": "수트 재킷",
+            "wear_mode": "worn",
+            "base_color": "navy",
+            "key": "item-0",
+            "color_name": "브라운",
+            "hex": "#705343",
+            "color_relation": "similar",
+            "applied_daily_color": "B",
+            "source_hex": "#C5A56E",
+            "source_color_name": "카멜",
+            "tone_reason": "카멜·오커 계열을 베이지·브라운의 착장용 톤으로 조정"
+          },
+          {
+            "category": "top",
+            "label": "긴팔 정장 셔츠",
+            "color": "white",
+            "material": "cotton",
+            "source_label": "드레스 셔츠",
+            "wear_mode": "worn",
+            "base_color": "white",
+            "key": "item-1",
+            "color_name": "화이트",
+            "hex": "#F5F4EF",
+            "color_relation": "base"
+          },
+          {
+            "category": "bottom",
+            "label": "수트 바지",
+            "color": "navy",
+            "material": "autumn_wool",
+            "suit_group": "navy_autumn",
+            "source_label": "수트 바지",
+            "wear_mode": "worn",
+            "base_color": "navy",
+            "key": "item-2",
+            "color_name": "브라운",
+            "hex": "#705343",
+            "color_relation": "similar",
+            "applied_daily_color": "B",
+            "source_hex": "#C5A56E",
+            "source_color_name": "카멜",
+            "tone_reason": "카멜·오커 계열을 베이지·브라운의 착장용 톤으로 조정"
+          },
+          {
+            "category": "tie",
+            "label": "넥타이",
+            "color": "burgundy_navy",
+            "material": "silk",
+            "source_label": "레지멘탈 타이",
+            "wear_mode": "worn",
+            "base_color": "burgundy",
+            "pattern": "stripe",
+            "pattern_base": "burgundy",
+            "pattern_palette": [
+              "navy",
+              "burgundy"
+            ],
+            "key": "item-3",
+            "color_name": "딥 그린",
+            "hex": "#355B48",
+            "color_relation": "similar",
+            "applied_daily_color": "A",
+            "source_hex": "#099197",
+            "source_color_name": "딥 청록",
+            "tone_reason": "청록·초록 범위에서 채도를 낮춘 그린·올리브 착장용 톤 적용",
+            "color_parts": {
+              "body": {
+                "hex": "#355B48",
+                "name": "딥 그린",
+                "source": "item_color",
+                "role": "A",
+                "original_hex": "#099197",
+                "original_name": "딥 청록",
+                "relation": "similar"
+              },
+              "pattern": {
+                "hex": "#705343",
+                "name": "브라운",
+                "source": "outfit_pattern_base"
+              }
+            },
+            "color_description": "딥 그린 바탕 · 브라운 무늬"
+          },
+          {
+            "category": "shoes",
+            "label": "옥스퍼드",
+            "color": "black",
+            "material": "leather",
+            "source_label": "옥스퍼드 구두",
+            "wear_mode": "worn",
+            "base_color": "black",
+            "selection_reason": "계절·성별·TPO에 맞춰 고른 착장의 지정 신발 유지",
+            "key": "item-4",
+            "color_name": "블랙",
+            "hex": "#22252B",
+            "color_relation": "base"
+          }
+        ],
+        "recommendation_number": 1,
+        "age": 48,
+        "renderer": "approved-svg-5",
+        "selection_changes": [
+          {
+            "from": "드레스 셔츠",
+            "to": "긴팔 정장 셔츠",
+            "reason": "49종 확정 도안으로 구성 선택"
+          },
+          {
+            "from": "레지멘탈 타이",
+            "to": "넥타이",
+            "reason": "49종 확정 도안으로 구성 선택"
+          },
+          {
+            "from": "옥스퍼드 구두",
+            "to": "옥스퍼드",
+            "reason": "49종 확정 도안으로 구성 선택"
+          }
+        ],
+        "styling": {
+          "tuck": "in",
+          "reason": "셔츠의 단정한 밑단 처리",
+          "source": "outfit_default_not_universal_fashion_rule"
+        },
+        "calendar_season": "autumn",
+        "coordination": {
+          "policy_version": "dalha-outfit-1.0",
+          "relations": [
+            {
+              "kind": "set",
+              "items": [
+                "item-0",
+                "item-2"
+              ],
+              "reason": "수트 상·하의를 같은 색으로 연결"
+            }
+          ],
+          "cautions": [],
+          "score_adjustment": 0,
+          "scope": "existing_candidate_evaluation",
+          "aesthetic_approval": false,
+          "wearability": {
+            "risk": 0,
+            "reasons": [],
+            "basis": "existing_review_or_tpo"
+          },
+          "footwear": {
+            "score": 0,
+            "reasons": [],
+            "basis": "not_sneakers"
+          },
+          "tie_separation": {
+            "ok": true,
+            "basis": "base_color",
+            "shirt_distinct": true
+          }
+        },
+        "outfit_policy_version": "dalha-outfit-1.0",
+        "color_strategy": {
+          "priority": "outfit_quality_then_A_then_B_then_footwear",
+          "original": {
+            "A": {
+              "hex": "#099197",
+              "name_ko": "딥 청록",
+              "family": "teal",
+              "lightness": 0.3137254901960784,
+              "saturation": 0.8875000000000001,
+              "kind": "vivid"
+            },
+            "B": {
+              "hex": "#C5A56E",
+              "name_ko": "카멜",
+              "family": "orange",
+              "lightness": 0.6019607843137256,
+              "saturation": 0.42857142857142855,
+              "kind": "calm"
+            }
+          },
+          "placements": {
+            "A": {
+              "slot": "tie",
+              "indexes": [
+                3
+              ],
+              "name": "딥 그린",
+              "hex": "#355B48",
+              "relation": "similar",
+              "reason": "청록·초록 범위에서 채도를 낮춘 그린·올리브 착장용 톤 적용",
+              "area": "small",
+              "parts": [
+                {
+                  "index": 3,
+                  "part": "body",
+                  "hex": "#355B48"
+                }
+              ]
+            },
+            "B": {
+              "slot": "suit",
+              "indexes": [
+                0,
+                2
+              ],
+              "name": "브라운",
+              "hex": "#705343",
+              "relation": "similar",
+              "reason": "카멜·오커 계열을 베이지·브라운의 착장용 톤으로 조정",
+              "area": "large",
+              "parts": []
+            }
+          },
+          "unresolved": [],
+          "color_count": 4,
+          "review_required": true,
+          "additional_element_C": null
+        },
+        "garment_spec": {
+          "gender": "male",
+          "top": "긴팔 정장 셔츠",
+          "bottom": "수트 바지",
+          "dress": "",
+          "outer": "수트 재킷",
+          "shoe": "옥스퍼드",
+          "bag": "",
+          "accessories": [
+            "넥타이"
+          ],
+          "accessoryItems": [
+            {
+              "id": "item-3",
+              "name": "넥타이",
+              "color": "#355B48",
+              "parts": {
+                "body": {
+                  "hex": "#355B48",
+                  "name": "딥 그린",
+                  "source": "item_color",
+                  "role": "A",
+                  "original_hex": "#099197",
+                  "original_name": "딥 청록",
+                  "relation": "similar"
+                },
+                "pattern": {
+                  "hex": "#705343",
+                  "name": "브라운",
+                  "source": "outfit_pattern_base"
+                }
+              },
+              "pattern": "stripe",
+              "variant": null
+            }
+          ],
+          "suitLinked": true,
+          "outerOpen": true,
+          "outerMode": "wear",
+          "tuck": "in",
+          "topColor": "#F5F4EF",
+          "bottomColor": "#705343",
+          "accessoryColor": "#355B48",
+          "shoeColor": "#22252B",
+          "outerColor": "#705343"
+        }
+      },
+      {
+        "id": "male-autumn-business_formal-trend",
+        "gender": "male",
+        "season": "autumn",
+        "tpo": "business_formal",
+        "look_role": "recommendation_2",
+        "status": "owner_review_pending",
+        "selection_mode": "weather_template_then_approved_garments",
+        "age_policy": "soft_preference_no_exclusion",
+        "form": "pants",
+        "formal_variant": "strict",
+        "items": [
+          {
+            "category": "outer",
+            "label": "수트 재킷",
+            "color": "charcoal",
+            "material": "autumn_wool",
+            "suit_group": "charcoal_autumn",
+            "source_label": "수트 재킷",
+            "wear_mode": "worn",
+            "base_color": "charcoal",
+            "key": "item-0",
+            "color_name": "차콜",
+            "hex": "#3C3D43",
+            "color_relation": "base"
+          },
+          {
+            "category": "top",
+            "label": "긴팔 정장 셔츠",
+            "color": "light_blue",
+            "material": "cotton",
+            "source_label": "드레스 셔츠",
+            "wear_mode": "worn",
+            "base_color": "white",
+            "key": "item-1",
+            "color_name": "화이트",
+            "hex": "#F5F4EF",
+            "color_relation": "base"
+          },
+          {
+            "category": "bottom",
+            "label": "수트 바지",
+            "color": "charcoal",
+            "material": "autumn_wool",
+            "suit_group": "charcoal_autumn",
+            "source_label": "수트 바지",
+            "wear_mode": "worn",
+            "base_color": "charcoal",
+            "key": "item-2",
+            "color_name": "차콜",
+            "hex": "#3C3D43",
+            "color_relation": "base"
+          },
+          {
+            "category": "tie",
+            "label": "넥타이",
+            "color": "burgundy",
+            "material": "silk",
+            "source_label": "솔리드 타이",
+            "wear_mode": "worn",
+            "base_color": "burgundy",
+            "key": "item-3",
+            "color_name": "청록",
+            "hex": "#367F7A",
+            "color_relation": "similar",
+            "applied_daily_color": "A",
+            "source_hex": "#099197",
+            "source_color_name": "딥 청록",
+            "tone_reason": "청록·초록 범위에서 채도를 낮춘 그린·올리브 착장용 톤 적용",
+            "color_parts": {
+              "body": {
+                "hex": "#367F7A",
+                "name": "청록",
+                "source": "item_color",
+                "role": "A",
+                "original_hex": "#099197",
+                "original_name": "딥 청록",
+                "relation": "similar"
+              }
+            },
+            "color_description": "청록"
+          },
+          {
+            "category": "shoes",
+            "label": "더비 구두",
+            "color": "dark_brown",
+            "material": "leather",
+            "source_label": "더비 구두",
+            "wear_mode": "worn",
+            "base_color": "black",
+            "selection_reason": "계절·성별·TPO에 맞춰 고른 착장의 지정 신발 유지",
+            "key": "item-4",
+            "color_name": "브라운",
+            "hex": "#705343",
+            "color_relation": "similar",
+            "applied_daily_color": "B",
+            "source_hex": "#C5A56E",
+            "source_color_name": "카멜",
+            "tone_reason": "카멜·오커 계열을 베이지·브라운의 착장용 톤으로 조정"
+          }
+        ],
+        "recommendation_number": 2,
+        "age": 48,
+        "renderer": "approved-svg-5",
+        "selection_changes": [
+          {
+            "from": "드레스 셔츠",
+            "to": "긴팔 정장 셔츠",
+            "reason": "49종 확정 도안으로 구성 선택"
+          },
+          {
+            "from": "솔리드 타이",
+            "to": "넥타이",
+            "reason": "49종 확정 도안으로 구성 선택"
+          }
+        ],
+        "styling": {
+          "tuck": "in",
+          "reason": "셔츠의 단정한 밑단 처리",
+          "source": "outfit_default_not_universal_fashion_rule"
+        },
+        "calendar_season": "autumn",
+        "coordination": {
+          "policy_version": "dalha-outfit-1.0",
+          "relations": [
+            {
+              "kind": "set",
+              "items": [
+                "item-0",
+                "item-2"
+              ],
+              "reason": "수트 상·하의를 같은 색으로 연결"
+            }
+          ],
+          "cautions": [],
+          "score_adjustment": 0,
+          "scope": "existing_candidate_evaluation",
+          "aesthetic_approval": false,
+          "wearability": {
+            "risk": 0,
+            "reasons": [],
+            "basis": "existing_review_or_tpo"
+          },
+          "footwear": {
+            "score": 0,
+            "reasons": [],
+            "basis": "not_sneakers"
+          },
+          "tie_separation": {
+            "ok": true,
+            "basis": "base_color",
+            "shirt_distinct": true
+          }
+        },
+        "outfit_policy_version": "dalha-outfit-1.0",
+        "color_strategy": {
+          "priority": "outfit_quality_then_A_then_B_then_footwear",
+          "original": {
+            "A": {
+              "hex": "#099197",
+              "name_ko": "딥 청록",
+              "family": "teal",
+              "lightness": 0.3137254901960784,
+              "saturation": 0.8875000000000001,
+              "kind": "vivid"
+            },
+            "B": {
+              "hex": "#C5A56E",
+              "name_ko": "카멜",
+              "family": "orange",
+              "lightness": 0.6019607843137256,
+              "saturation": 0.42857142857142855,
+              "kind": "calm"
+            }
+          },
+          "placements": {
+            "A": {
+              "slot": "tie",
+              "indexes": [
+                3
+              ],
+              "name": "청록",
+              "hex": "#367F7A",
+              "relation": "similar",
+              "reason": "청록·초록 범위에서 채도를 낮춘 그린·올리브 착장용 톤 적용",
+              "area": "small",
+              "parts": [
+                {
+                  "index": 3,
+                  "part": "body",
+                  "hex": "#367F7A"
+                }
+              ]
+            },
+            "B": {
+              "slot": "shoes",
+              "indexes": [
+                4
+              ],
+              "name": "브라운",
+              "hex": "#705343",
+              "relation": "similar",
+              "reason": "카멜·오커 계열을 베이지·브라운의 착장용 톤으로 조정",
+              "area": "small",
+              "parts": []
+            }
+          },
+          "unresolved": [],
+          "color_count": 4,
+          "review_required": true,
+          "additional_element_C": null
+        },
+        "garment_spec": {
+          "gender": "male",
+          "top": "긴팔 정장 셔츠",
+          "bottom": "수트 바지",
+          "dress": "",
+          "outer": "수트 재킷",
+          "shoe": "더비 구두",
+          "bag": "",
+          "accessories": [
+            "넥타이"
+          ],
+          "accessoryItems": [
+            {
+              "id": "item-3",
+              "name": "넥타이",
+              "color": "#367F7A",
+              "parts": {
+                "body": {
+                  "hex": "#367F7A",
+                  "name": "청록",
+                  "source": "item_color",
+                  "role": "A",
+                  "original_hex": "#099197",
+                  "original_name": "딥 청록",
+                  "relation": "similar"
+                }
+              },
+              "pattern": "solid",
+              "variant": null
+            }
+          ],
+          "suitLinked": true,
+          "outerOpen": true,
+          "outerMode": "wear",
+          "tuck": "in",
+          "topColor": "#F5F4EF",
+          "bottomColor": "#3C3D43",
+          "accessoryColor": "#367F7A",
+          "shoeColor": "#705343",
+          "outerColor": "#3C3D43"
+        }
+      }
+    ],
+    "weather_applied": false
+  }
+}
