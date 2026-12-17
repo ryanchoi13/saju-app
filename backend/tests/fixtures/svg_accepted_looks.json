@@ -68,7 +68,7 @@
         "base_color": "navy",
         "key": "item-3",
         "color_name": "네이비",
-        "hex": "#243B59",
+        "hex": "#23263A",
         "color_relation": "base"
       }
     ],
@@ -173,7 +173,7 @@
       "topColor": "#B6A5C7",
       "bottomColor": "#CBBCA0",
       "shoeColor": "#7C3E4B",
-      "outerColor": "#243B59"
+      "outerColor": "#23263A"
     },
     "review_id": "14-1",
     "approvedSvgSha256": "bac1d80c5e117aa25ef4368e8ceca3dfbbe09cc19648d4f285d72c445636facc"
@@ -217,7 +217,7 @@
         "base_color": "charcoal",
         "key": "item-1",
         "color_name": "차콜",
-        "hex": "#444951",
+        "hex": "#3C3D43",
         "color_relation": "base"
       },
       {
@@ -247,7 +247,7 @@
         "base_color": "navy",
         "key": "item-3",
         "color_name": "네이비",
-        "hex": "#243B59",
+        "hex": "#23263A",
         "color_relation": "base"
       }
     ],
@@ -355,9 +355,9 @@
       "outerMode": "carry",
       "tuck": "in",
       "topColor": "#B6A5C7",
-      "bottomColor": "#444951",
+      "bottomColor": "#3C3D43",
       "shoeColor": "#7C3E4B",
-      "outerColor": "#243B59"
+      "outerColor": "#23263A"
     },
     "review_id": "14-2",
     "approvedSvgSha256": "17e724d73ed151b5248b422ff3b5adbe0af73f439c5d802283292eb2a82eb179"
@@ -385,10 +385,10 @@
         "base_color": "navy",
         "key": "item-0",
         "color_name": "차콜",
-        "hex": "#444951",
+        "hex": "#3C3D43",
         "color_relation": "exact",
         "applied_daily_color": "B",
-        "source_hex": "#444951",
+        "source_hex": "#3C3D43",
         "source_color_name": "차콜",
         "tone_reason": ""
       },
@@ -416,10 +416,10 @@
         "base_color": "navy",
         "key": "item-2",
         "color_name": "차콜",
-        "hex": "#444951",
+        "hex": "#3C3D43",
         "color_relation": "exact",
         "applied_daily_color": "B",
-        "source_hex": "#444951",
+        "source_hex": "#3C3D43",
         "source_color_name": "차콜",
         "tone_reason": ""
       },
@@ -501,7 +501,7 @@
         "B": {
           "id": "charcoal",
           "name": "차콜",
-          "hex": "#444951",
+          "hex": "#3C3D43",
           "family": "gray",
           "element": "금",
           "kind": "calm",
@@ -529,7 +529,7 @@
             2
           ],
           "name": "차콜",
-          "hex": "#444951",
+          "hex": "#3C3D43",
           "relation": "exact",
           "reason": "",
           "area": "large"
@@ -556,10 +556,10 @@
       "outerMode": "wear",
       "tuck": "in",
       "topColor": "#F5F4EF",
-      "bottomColor": "#444951",
+      "bottomColor": "#3C3D43",
       "accessoryColor": "#DDB6BC",
       "shoeColor": "#22252B",
-      "outerColor": "#444951"
+      "outerColor": "#3C3D43"
     },
     "review_id": "15-1",
     "approvedSvgSha256": "31e22246a6b2d6e9ea2c5779bdc66b7c4c36753ba6ac07df4b9064a13b463bbb"
@@ -616,7 +616,7 @@
         "base_color": "charcoal",
         "key": "item-2",
         "color_name": "네이비",
-        "hex": "#243B59",
+        "hex": "#23263A",
         "color_relation": "similar",
         "applied_daily_color": "B",
         "source_hex": "#A7CEDF",
@@ -716,7 +716,7 @@
             2
           ],
           "name": "네이비",
-          "hex": "#243B59",
+          "hex": "#23263A",
           "relation": "similar",
           "reason": "원색이 해당 부위의 착장 조건에 맞지 않아 같은 계열의 착장용 톤 적용",
           "area": "large"
@@ -741,7 +741,7 @@
       "outerMode": "wear",
       "tuck": "out",
       "topColor": "#F5F4EF",
-      "bottomColor": "#243B59",
+      "bottomColor": "#23263A",
       "shoeColor": "#F5F4EF",
       "outerColor": "#7C3E4B",
       "trouserExtraLength": 24
@@ -772,7 +772,7 @@
         "base_color": "navy",
         "key": "item-0",
         "color_name": "네이비",
-        "hex": "#243B59",
+        "hex": "#23263A",
         "color_relation": "base"
       },
       {
@@ -799,7 +799,7 @@
         "base_color": "navy",
         "key": "item-2",
         "color_name": "네이비",
-        "hex": "#243B59",
+        "hex": "#23263A",
         "color_relation": "base"
       },
       {
@@ -922,10 +922,10 @@
       "outerMode": "wear",
       "tuck": "in",
       "topColor": "#F5F4EF",
-      "bottomColor": "#243B59",
+      "bottomColor": "#23263A",
       "shoeColor": "#22252B",
       "bagColor": "#355B48",
-      "outerColor": "#243B59"
+      "outerColor": "#23263A"
     },
     "review_id": "18-1",
     "approvedSvgSha256": "2a61cb9719c628fc4dc0c060bb85921b0b4931fe0b986725c2a8c286be740b77"

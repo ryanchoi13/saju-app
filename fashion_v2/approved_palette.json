@@ -26,7 +26,7 @@
   "charcoal": {
     "id": "charcoal",
     "name": "차콜",
-    "hex": "#444951",
+    "hex": "#3C3D43",
     "family": "neutral",
     "element": "금",
     "kind": "calm"
@@ -42,7 +42,7 @@
   "navy": {
     "id": "navy",
     "name": "네이비",
-    "hex": "#243B59",
+    "hex": "#23263A",
     "family": "blue",
     "element": "수",
     "kind": "calm"
@@ -97,8 +97,8 @@
   },
   "olive": {
     "id": "olive",
-    "name": "올리브",
-    "hex": "#747B54",
+    "name": "카키",
+    "hex": "#4B4E3C",
     "family": "green",
     "element": "목",
     "kind": "calm"
