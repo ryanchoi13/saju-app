@@ -176,7 +176,7 @@
       "outerColor": "#23263A"
     },
     "review_id": "14-1",
-    "approvedSvgSha256": "bac1d80c5e117aa25ef4368e8ceca3dfbbe09cc19648d4f285d72c445636facc"
+    "approvedSvgSha256": "d9f3a235915f5a65e23ca2fa41c855c289fb98805c60469febf1063c7f881096"
   },
   {
     "id": "female-warm-transition-business_casual-trend",
@@ -360,7 +360,7 @@
       "outerColor": "#23263A"
     },
     "review_id": "14-2",
-    "approvedSvgSha256": "17e724d73ed151b5248b422ff3b5adbe0af73f439c5d802283292eb2a82eb179"
+    "approvedSvgSha256": "23ecf086274166c0a2afe351e1693c99a7901ce3212fda6de03c20c35e911fcb"
   },
   {
     "id": "male-autumn-business_formal-daily",
@@ -562,7 +562,7 @@
       "outerColor": "#3C3D43"
     },
     "review_id": "15-1",
-    "approvedSvgSha256": "31e22246a6b2d6e9ea2c5779bdc66b7c4c36753ba6ac07df4b9064a13b463bbb"
+    "approvedSvgSha256": "ed29dd8c54eafb57a6462f022b7033d6cccdc08a42754fd777efadc676b2e8b0"
   },
   {
     "id": "male-winter-casual-daily",
@@ -747,7 +747,7 @@
       "trouserExtraLength": 24
     },
     "review_id": "17-1",
-    "approvedSvgSha256": "5fd9c82ee0dcdac2829c332ff45ca8d025f0924ba6b253d4520bd4567de04110"
+    "approvedSvgSha256": "000fd6abdae6860cabd28561cf88ac24ee9bf1b5eebfef9f64c64dc2e3ec15d8"
   },
   {
     "id": "female-autumn-business_formal-daily",
@@ -928,6 +928,6 @@
       "outerColor": "#23263A"
     },
     "review_id": "18-1",
-    "approvedSvgSha256": "2a61cb9719c628fc4dc0c060bb85921b0b4931fe0b986725c2a8c286be740b77"
+    "approvedSvgSha256": "a54f9f7f5d138c4f63daecf52831832aeba3ee2b32fd1b7b88ace8ea33b75782"
   }
 ]
