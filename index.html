@@ -2065,13 +2065,16 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
 
         // ---- v2: 신규 daily_menu 카드 모드. 구버전 sazu 텍스트/탐색기(DalhaMenu)는 쓰지 않는다. ----
         let currentMenuCurationMode = null;
-        // 처음 열 때는 지금 시각의 끼니(아침 4~10시, 점심 11~14시, 그 밖은 저녁)를 보여 준다. 메뉴 자체는 하루 고정.
+        let currentMenuCurationDay = null;
+        // 처음 열 때는 지금 시각의 끼니(아침 0~10시, 점심 11~14시, 15시~자정 전 저녁)를 보여 준다. 메뉴 자체는 하루 고정.
+        // 자정이 넘으면 날짜가 바뀌므로 그날의 아침부터 보여 준다(새 날 저녁을 먼저 띄우지 않는다).
         function mealForNow() {
             const h = new Date().getHours();
-            return h >= 4 && h < 11 ? 'breakfast' : (h >= 11 && h < 15 ? 'lunch' : 'dinner');
+            return h < 11 ? 'breakfast' : (h < 15 ? 'lunch' : 'dinner');
         }
         function selectMenuCurationMode(mode) {
             currentMenuCurationMode = mode;
+            currentMenuCurationDay = new Date().toDateString();
             paintMenuCuration();
         }
         function paintMenuCuration() {
@@ -2082,6 +2085,12 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
             section.hidden = cards.length === 0;
             if (!cards.length) return;
             const modes = cards.map(c => c.mode);
+            const today = new Date().toDateString();
+            if (currentMenuCurationDay !== today) {
+                // 화면을 켜 둔 채 날짜가 바뀌면 고른 탭을 버리고 지금 시각의 끼니로 다시 연다.
+                currentMenuCurationMode = null;
+                currentMenuCurationDay = today;
+            }
             if (!modes.includes(currentMenuCurationMode)) {
                 const now = mealForNow();
                 currentMenuCurationMode = modes.includes(now) ? now : modes[0];
