@@ -1,4 +1,4 @@
-"""2026-12-17 메뉴 풀 확장 (294 → 487) + 아침 폭 넓히기.
+"""2026-12-17 메뉴 풀 확장 (294 → 486) + 아침 폭 넓히기.
 
 정오님(12/17): 1~2달 써 보니 가짓수가 적고 거의 안 나오는 메뉴가 있다 → 약 두 배로.
 - 새 메뉴 193개(처음 206개에서 정오님 그림 검토 뒤 낯선 13개 뺌 — 샥슈카·프리타타·로코모코·니수아즈·미네스트로네·치킨난반·비리야니·락사·팟카파오·카오만가이·스팸 무스비·팔라펠 피타·달걀죽): 한식·양식·일식·중식·동남아 등. 등급(1~5)은 기존 편집 등급과 같은 뜻이다(측정값 아님).
@@ -223,6 +223,9 @@ _NOTE_SEASONS = {
 LUNCH_ONLY = frozenset(r["name"] for r in EXPANSION if "L" in r["meals"] and "D" not in r["meals"])
 DINNER_ONLY = frozenset(r["name"] for r in EXPANSION if "D" in r["meals"] and "L" not in r["meals"])
 
+# 12/17 정오님: 기존 메뉴와 겹쳐 하나로 합친 것(옛 이름 → 남는 이름)
+MERGED_EXISTING = {"그릴드 스테이크": "스테이크"}
+
 # 간식·음료 전용 → 끼니 (화면에 간식 칸이 없어 한 번도 안 나왔다)
 SNACK_TO_MEAL = {
     "그린 스무디": "breakfast", "사과 셀러리 주스": "breakfast", "흰콩두유": "breakfast",
@@ -258,6 +261,8 @@ def apply_expansion(pool, build_group, category_of):
         template.setdefault(item.group, item)
     result = []
     for item in pool:
+        if item.name in MERGED_EXISTING:
+            continue
         if item.name in SNACK_TO_MEAL:
             item = replace(item, periods=frozenset(SNACK_TO_MEAL[item.name].split()))
         result.append(item)
@@ -276,6 +281,9 @@ def apply_expansion(pool, build_group, category_of):
             item = replace(item, periods=item.periods | {"breakfast"})
         widened.append(item)
     names = [m.name for m in widened]
+    for target in MERGED_EXISTING.values():
+        if target not in names:
+            raise ValueError("Missing merge destination: " + target)
     if len(names) != len(set(names)):
         raise ValueError("Duplicate menu after expansion")
     return tuple(widened)

@@ -1,4 +1,4 @@
-"""2026-12-17 메뉴 확장(294 → 487)·간식 전용 끼니 이동·아침 폭 넓히기."""
+"""2026-12-17 메뉴 확장(294 → 486)·간식 전용 끼니 이동·아침 폭 넓히기."""
 import unittest
 from collections import Counter
 
@@ -31,6 +31,12 @@ class MenuExpansionTests(unittest.TestCase):
                 self.assertIn(row["name"], LUNCH_ONLY)
             if row["meals"] == "D":
                 self.assertIn(row["name"], DINNER_ONLY)
+
+    def test_grilled_steak_merged_into_steak(self):
+        names = {m.name for m in MENU_POOL}
+        self.assertIn("스테이크", names)
+        self.assertNotIn("그릴드 스테이크", names)
+        self.assertNotIn("소고기 등심구이", names)
 
     def test_no_menu_is_snack_only(self):
         # 화면에는 아침·점심·저녁만 있다. 간식 전용은 영영 안 나온다.
