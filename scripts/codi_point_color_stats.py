@@ -71,7 +71,15 @@ def colors_in(text):
 
 
 def split_segments(text):
-    return [s.strip() for s in re.split(r"\s\+\s|,\s(?![^()]*\))", text) if s.strip() and s.strip() not in ("—", "-", "없음", "안 보임")]
+    # "안 보임(블랙 끝만)"처럼 괄호 설명이 붙은 '안 보임'도 보이지 않는 것으로 뺀다(2026-12-18 PR #486 리뷰).
+    # 기준: 카드에 '안 보임'으로 적은 자리는 괄호 안에 일부 색을 적었어도 '보이는 신발·가방' 수에 넣지 않는다.
+    # 다만 괄호 안에 양말·타이츠처럼 다른 자리가 보인다고 적었으면 그 자리(다리)로는 센다
+    # (예: kr-m40-classic-fw #3 신발 칸 "안 보임(짙은 녹색 양말이 보임)").
+    def keep(seg):
+        if not seg or seg in ("—", "-", "없음", "안 보임"):
+            return False
+        return not seg.startswith("안 보임") or any(k in seg for k in LEGS)
+    return [s.strip() for s in re.split(r"\s\+\s|,\s(?![^()]*\))", text) if keep(s.strip())]
 
 
 def slot_of(seg, column):
@@ -80,7 +88,8 @@ def slot_of(seg, column):
     if any(k in seg for k in LEGS):
         return "다리"
     # '숄더백'·'오프숄더'의 '숄'을 머플러(숄)로 세지 않는다(2026-11-26 고침).
-    if any(k in seg.replace("숄더", "") for k in SCARF):
+    # '숄칼라'(코트·카디건 깃 모양)의 '숄'도 머플러로 세지 않는다(2026-12-18 고침).
+    if any(k in seg.replace("숄더", "").replace("숄칼라", "") for k in SCARF):
         return "머플러·스카프"
     # '버킷백'·'버킷 숄더백'의 '버킷'을 모자(버킷햇)로 세지 않는다(2026-12-15 고침).
     if column == "가방·소품" and "버킷" in seg and any(k in seg for k in ("백", "가방", "숄더", "토트")):
@@ -100,12 +109,13 @@ def parse_file(path):
         country, group, style, season = m.groups()
     else:
         # 2차 조사 파일(r2-<번호>-<이름>.md)은 첫 줄 <!-- stats: <나라> <집단> <시즌> --> 으로 읽는다(2026-11-25).
-        m2 = re.match(r"r2-(\d+)-[a-z0-9-]+\.md", path.name)
-        meta = re.search(r"<!--\s*stats:\s*(kr|us|eu|jp)\s+(f20|m40|f-na|m-na)\s+(fw|ss)\s*-->", path.read_text(encoding="utf-8")) if m2 else None
+        # 3차 조사 파일(r3-<번호>-<이름>.md)도 같은 방식으로 읽는다. 3차에서 연 40대 여성 집단 f40을 더함(2026-12-17).
+        m2 = re.match(r"(r[23])-(\d+)-[a-z0-9-]+\.md", path.name)
+        meta = re.search(r"<!--\s*stats:\s*(kr|us|eu|jp)\s+(f20|m40|f40|f-na|m-na)\s+(fw|ss)\s*-->", path.read_text(encoding="utf-8")) if m2 else None
         if not meta:
             return []
         country, group, season = meta.groups()
-        style = "r2-" + m2.group(1)
+        style = m2.group(1) + "-" + m2.group(2)
     rows, header, kind = [], None, None
     for line in path.read_text(encoding="utf-8").splitlines():
         if not line.startswith("|"):
@@ -175,13 +185,14 @@ def main():
         print("(시험용 카드 뺌 — 근거 수 기준)")
     out = {"rows": len(rows), "groups": []}
     combos = []
-    for group in ("f20", "m40"):
+    names = {"f20": "20대 여성", "m40": "40대 남성", "f40": "40대 여성"}
+    for group in ("f20", "m40", "f40"):
         for kind in ("룩북", "실착"):
             for season in ("fw", "ss"):
                 sel = [r for r in rows if r["group"] == group and r["kind"] == kind and r["season"] == season and r["country"] == "kr"]
-                combos.append((f"한국 {'20대 여성' if group == 'f20' else '40대 남성'} · {season.upper()} · {kind}", sel))
+                combos.append((f"한국 {names[group]} · {season.upper()} · {kind}", sel))
         sel = [r for r in rows if r["group"] == group and r["country"] in ("us", "eu")]
-        combos.append((f"미국·유럽 {'20대 여성' if group == 'f20' else '40대 남성'} · FW · 룩북", sel))
+        combos.append((f"미국·유럽 {names[group]} · FW · 룩북", sel))
     for label, sel in combos:
         s = summarize(sel, label)
         if not s:
@@ -207,7 +218,7 @@ def main():
     # 상황별(룩북 상황 칸이 있는 것만)
     out["situations"] = {}
     print("\n## 한국 룩북 상황별")
-    for group in ("f20", "m40"):
+    for group in ("f20", "m40", "f40"):
         for tag in ("출근", "주말", "데이트", "여행", "하객"):
             sel = [r for r in rows if r["country"] == "kr" and r["group"] == group and r["kind"] == "룩북" and tag in r["situation"]]
             s = summarize(sel, f"{group}-{tag}")
@@ -217,12 +228,12 @@ def main():
                 print(f"- {group} {tag}: {s['n']}착장 · 색 있음 {pct(s['with_color'], s['n'])} · {top}")
     # 상황별(실착, 상황 칸이 있는 것 — 2차 조사부터)
     # 2026-12-09: 2차 9번(SS 출근)부터 시즌을 나눠 센다. FW 줄의 이름·숫자는 예전과 같다(SS 줄만 새로 붙음).
-    print("\n## 한국 실착 상황별(2차 조사 파일 r2-*만 — 1차 카드의 상황 칸은 섞지 않음)")
+    print("\n## 한국 실착 상황별(2·3차 조사 파일 r2-*·r3-*만 — 1차 카드의 상황 칸은 섞지 않음)")
     for season in ("fw", "ss"):
-        for group in ("f20", "m40", "f-na", "m-na"):
+        for group in ("f20", "m40", "f40", "f-na", "m-na"):
             for tag in ("출근", "주말", "데이트", "나들이"):
                 sel = [r for r in rows if r["country"] == "kr" and r["group"] == group and r["kind"] == "실착" and r["season"] == season
-                       and r["style"].startswith("r2-") and tag in r["situation"]]
+                       and r["style"].startswith(("r2-", "r3-")) and tag in r["situation"]]
                 key = f"{group}-{tag}-실착" + ("" if season == "fw" else "-ss")
                 s = summarize(sel, key)
                 if s:
