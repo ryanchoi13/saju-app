@@ -185,3 +185,6 @@
   - **퀸잇 `queenit.kr`**: `web.queenit.kr`로 넘어가는데 그 주소가 프록시 403 → `web.queenit.kr` 추가 필요. robots·약관·로그인 없이 상품이 보이는지는 아직 못 봄.
   - **모어서울 `www.moirseoul.com`**: 카페24 봇 확인 화면(`veritas-hub.cafe24.com/challenge`)으로 넘김 → 자동 접속을 막는 장치라 **쓰지 않음**.
   - **`hyungjimall.com`은 형지몰이 아님** — 열어 보니 주인 없는 주차 도메인(제목이 도메인 이름뿐, 광고 서버 abovedomains). 앞 기록(12/18 "형지몰 프록시 403")의 주소가 틀렸다. 패션그룹형지 공식몰의 실제 주소는 아직 못 찾음.
+- **2026-12-18 17:00 KST(사진 서버 등 4곳 추가 뒤 다시 확인)**:
+  - **세정몰 사용 가능.** 상품 사진(`cafe24.poxo.com`)·룩북 사진(`images.sejungglobal.com`, 1200×1600) 모두 열림. **룩북 게시판** `/board/lookbook/list.html?board_no=14`(첫 쪽만 — robots가 `*board*page=` 쪽 넘김을 막음): 올리비아로렌 26 WINTER No.1~4·26 FALL No.1~4, 인디안 26 FW No.1~7, 데일리스트 26 WINTER·FALL, 브루노바피·더레이블 26 FW. 게시물 하나에 큰 사진 15장 안팎. 안 열리는 `img.echosting.cafe24.com`·`sejungmall.diskn.com`은 아이콘·위젯이라 필요 없음.
+  - **퀸잇 `web.queenit.kr` 열림(첫 화면 200)**, robots.txt는 그 밖 봇은 모두 막고 Claude-User·ClaudeBot·Claude-SearchBot은 허용하되 **상품 상세 `/product/`는 금지**. 사진 서버 `static.queenit.kr`·`image.queenit.kr`는 아직 막힘. 상세를 못 보면 목록 사진만 남아 착장 기록이 어렵다 → 보류(약관은 아직 안 봄).
