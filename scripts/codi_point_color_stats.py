@@ -110,8 +110,8 @@ def parse_file(path):
     else:
         # 2차 조사 파일(r2-<번호>-<이름>.md)은 첫 줄 <!-- stats: <나라> <집단> <시즌> --> 으로 읽는다(2026-11-25).
         # 3차 조사 파일(r3-<번호>-<이름>.md)도 같은 방식으로 읽는다. 3차에서 연 40대 여성 집단 f40을 더함(2026-12-17).
-        m2 = re.match(r"(r[23])-(\d+)-[a-z0-9-]+\.md", path.name)
-        meta = re.search(r"<!--\s*stats:\s*(kr|us|eu|jp)\s+(f20|m40|f40|f-na|m-na)\s+(fw|ss)\s*-->", path.read_text(encoding="utf-8")) if m2 else None
+        m2 = re.match(r"(r[234])-(\d+)-[a-z0-9-]+\.md", path.name)  # r4 = 4차 나이 차이 조사(12/18)
+        meta = re.search(r"<!--\s*stats:\s*(kr|us|eu|jp)\s+(f20|f30|f40|f50|m20|m30|m40|m50|f-na|m-na)\s+(fw|ss)\s*-->", path.read_text(encoding="utf-8")) if m2 else None
         if not meta:
             return []
         country, group, season = meta.groups()
@@ -185,8 +185,9 @@ def main():
         print("(시험용 카드 뺌 — 근거 수 기준)")
     out = {"rows": len(rows), "groups": []}
     combos = []
-    names = {"f20": "20대 여성", "m40": "40대 남성", "f40": "40대 여성"}
-    for group in ("f20", "m40", "f40"):
+    names = {"f20": "20대 여성", "m40": "40대 남성", "f40": "40대 여성",  # 12/18: 8집단(공식집 1-1절)
+             "f30": "30대 여성", "f50": "50대 이상 여성", "m20": "20대 남성", "m30": "30대 남성", "m50": "50대 이상 남성"}
+    for group in ("f20", "m40", "f40", "f30", "f50", "m20", "m30", "m50"):
         for kind in ("룩북", "실착"):
             for season in ("fw", "ss"):
                 sel = [r for r in rows if r["group"] == group and r["kind"] == kind and r["season"] == season and r["country"] == "kr"]
@@ -218,7 +219,7 @@ def main():
     # 상황별(룩북 상황 칸이 있는 것만)
     out["situations"] = {}
     print("\n## 한국 룩북 상황별")
-    for group in ("f20", "m40", "f40"):
+    for group in ("f20", "m40", "f40", "f30", "f50", "m20", "m30", "m50"):
         for tag in ("출근", "주말", "데이트", "여행", "하객"):
             sel = [r for r in rows if r["country"] == "kr" and r["group"] == group and r["kind"] == "룩북" and tag in r["situation"]]
             s = summarize(sel, f"{group}-{tag}")
@@ -230,7 +231,7 @@ def main():
     # 2026-12-09: 2차 9번(SS 출근)부터 시즌을 나눠 센다. FW 줄의 이름·숫자는 예전과 같다(SS 줄만 새로 붙음).
     print("\n## 한국 실착 상황별(2·3차 조사 파일 r2-*·r3-*만 — 1차 카드의 상황 칸은 섞지 않음)")
     for season in ("fw", "ss"):
-        for group in ("f20", "m40", "f40", "f-na", "m-na"):
+        for group in ("f20", "m40", "f40", "f30", "f50", "m20", "m30", "m50", "f-na", "m-na"):
             for tag in ("출근", "주말", "데이트", "나들이"):
                 sel = [r for r in rows if r["country"] == "kr" and r["group"] == group and r["kind"] == "실착" and r["season"] == season
                        and r["style"].startswith(("r2-", "r3-")) and tag in r["situation"]]
