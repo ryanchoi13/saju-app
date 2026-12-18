@@ -87,12 +87,15 @@ WINTER_STEPS = ["independent_style_review", "claude_consistency_check", "owner_f
 # 2026-10-20 23:24 owner: loafers (all-070) and pumps (all-074) avoid snow; rain unchanged.
 SNOW_CHANGED = {"all-070", "all-074"}
 SNOW_EVIDENCE = "https://github.com/ryanchoi13/saju-app/issues/188#issuecomment-6293149718"
+# 2026-12-18 owner (Claude chat): all-068 jeans fixed; independent review + consistency check recorded on #188.
+REDRAWN = {"all-068": ("https://github.com/ryanchoi13/saju-app/issues/188#issuecomment-7829604423", "2026-12-18")}
 WINTER_APPROVED = {  # drawing -> (candidate, drawing_version, scope_version, temp_range, rain/snow)
     "all-066": ("pending-female-winter-casual-shearling", "0da5d658911bc4d3", "b5c3dfd3394dbae7",
                 {"min": "open", "max_exclusive": 5}, "unsuitable"),
     "all-067": ("pending-male-winter-casual-longpadding", "0409ce025ab18202", "7c35330a1a6a73cb",
                 {"min": "open", "max_exclusive": 0}, "suitable"),
-    "all-068": ("pending-male-winter-casual-shearling", "420d52c006a5bad2", "26cc3b75fbe74d89",
+    # 2026-12-18: all-068 jeans redrawn (straight, wider); re-reviewed with the new drawing_version.
+    "all-068": ("pending-male-winter-casual-shearling", "59d8d0fb8f4f9a87", "26cc3b75fbe74d89",
                 {"min": "open", "max_exclusive": 5}, "unsuitable"),
     "all-069": ("pending-male-winter-business_casual-turtleneck", "8c152ea5af752ef8", "dbdc8f198259d9d9",
                 {"min": "open", "max_exclusive": 9}, "suitable"),
@@ -134,8 +137,9 @@ def test_real_review_file_holds_exactly_the_current_approved_records():
                 assert r["steps"] == WINTER_STEPS and r["evidence"] == SNOW_EVIDENCE
             else:
                 assert r["rain"] == r["snow"] == weather
-                assert r["steps"] == WINTER_STEPS and r["evidence"] == WINTER_EVIDENCE
-            assert r["date"] == "2026-10-20"
+                evidence, date = REDRAWN.get(r["drawing_id"], (WINTER_EVIDENCE, "2026-10-20"))
+                assert r["steps"] == WINTER_STEPS and r["evidence"] == evidence
+            assert r["date"] == REDRAWN.get(r["drawing_id"], (None, "2026-10-20"))[1]
         assert (r["candidate_id"], r["drawing_version"], r["scope_version"]) == (candidate_id, drawing_version, scope_version)
         assert cr.scope_version(candidate_id, r["drawing_id"]) == scope_version
         assert cr.drawing_version(r["drawing_id"]) == drawing_version

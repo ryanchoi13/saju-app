@@ -49,6 +49,13 @@ WINTER_DRAWINGS = {
     "all-076": "pending-female-winter-casual-coat-dress",
 }
 SELECTOR_IDS = FLEECE_IDS | set(WINTER_DRAWINGS.values())
+# 2026-12-18 (3차 조사 옷 모양 풀): stored-only drawings with review_pending candidates, no template.
+STORED_DRAWINGS = {
+    "all-077": "pending-male-autumn-casual-quilted",
+    "all-078": "pending-male-winter-business_casual-knit-vest",
+    "all-079": "pending-female-autumn-business_casual-shirred-blouse",
+    "all-080": "pending-female-autumn-business_casual-collar-blouse",
+}
 
 
 def _pending_records():
@@ -57,12 +64,13 @@ def _pending_records():
 
 def test_fleece_drawings_are_registered_with_their_existing_files():
     registry_ids = {e["id"] for e in load_registry()}
-    assert PENDING_FILES == {}
+    assert PENDING_FILES == STORED_DRAWINGS
     assert set(FLEECE_DRAWINGS) <= registry_ids and set(WINTER_DRAWINGS) <= registry_ids
+    assert not set(STORED_DRAWINGS) & registry_ids
     report = inspect_assets()
     assert report["problems"] == []
     assert report["registry_entries"] == 76 and report["files"] == 77  # + all-066..all-076
-    assert report["pending_files"] == []
+    assert report["pending_files"] == sorted(STORED_DRAWINGS)  # 2026-12-18 stored-only drawings
     for file_id in FLEECE_DRAWINGS:
         assert webp_size(ASSET_DIR / f"{file_id}.webp") == png_size(ASSET_DIR / f"{file_id}-layers.png") == (768, 768)
 
@@ -170,7 +178,18 @@ def test_provenance_keeps_audit_fields_without_pending_status():
         assert "status" not in entry and "pending_reason" not in entry
         assert len(entry["original_sha256"]) == 64 and entry["job_id"] and entry["superseded_job_id"]
     assert PROVENANCE["all-065"]["edit_reference_job_id"] == PROVENANCE["all-064"]["job_id"]
-    assert all(e.get("status") is None for e in PROVENANCE.values())
+    assert all(e.get("status") is None for k, e in PROVENANCE.items() if k not in STORED_DRAWINGS)
+    assert all(PROVENANCE[k]["status"] == "pending" for k in STORED_DRAWINGS)
+
+
+def test_stored_drawings_stay_unreachable_until_reviewed():
+    candidates = {c["candidate_id"]: c for c in reg.CANDIDATES}
+    for drawing, candidate_id in STORED_DRAWINGS.items():
+        record = candidates[candidate_id]
+        assert record["status"] == "review_pending" and record["illustration_id"] == drawing
+        assert record["activation_blockers"] and record["components"] == []
+        assert webp_size(ASSET_DIR / f"{drawing}.webp") == png_size(ASSET_DIR / f"{drawing}-layers.png") == (768, 768)
+        assert len(PROVENANCE[drawing]["original_sha256"]) == 64 and PROVENANCE[drawing]["job_id"]
 
 
 def _script_constant(script, name):

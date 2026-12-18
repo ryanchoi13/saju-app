@@ -2376,12 +2376,12 @@
       }
     ],
     "prompt": "Create one finished DALHA clothing-only outfit illustration. Reference is ONLY the approved elegant, simple adult 2D editorial illustration style. No person, mannequin, limbs, text, logo or decorations. Calm asymmetrical fashion flat-lay with slightly stylized adult proportions, attractive spacing. Long trousers MUST be full sized in proportion to the top; never tiny. Thin colour-coordinated outlines, ONE flat base + ONE hard-edged shadow tone per garment. NO gradients, fabric texture, grain, glossy highlights, photorealism or 3D. Solid uniform IVORY background, absolutely NO cast shadows on the background, no ground shadows. Each garment has a distinct source colour to enable later automatic recolouring; adhere to colours exactly even if unconventional. Colours on hidden lining match the garment. Keep all items comfortably inside frame. Preserve garment types exactly. Adult male outfit consists of EXACTLY: flat grass GREEN (#79AF79) knee-length wool overcoat; flat dusty ROSE (#D782A0) long-sleeve crewneck knit sweater; flat BLUE (#5A82C8) full-length straight jeans; warm BROWN (#915A37) pair of leather boots. Top/outerwear at upper left, bottom diagonally down the right side, shoes lower left. Layer the inner top under the outer jacket: inner sleeves fully hidden inside outer sleeves, collar/neck and front clearly visible. Top worn untucked; hem ends naturally at hips, never skirt-like. NO bag. NO accessories or jewelry. ",
-    "job_id": "2a356f8e-d454-459b-b0a2-b1e414d3dded",
-    "source_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JA8zURyEfnFTV7wDtL1dscTGxg/hf_20261218_031321_2a356f8e-d454-459b-b0a2-b1e414d3dded.91e35d439b05475ec93998c0c33b218923df09134b1b06f95d3875ec33b26b0d.png",
-    "original_sha256": "a5c5e3a47821415e5f0d9ba3ac87eab24aed337ffa3f6a32f2bde06b7dbe9570",
+    "job_id": "d07d0bfe-cd72-4337-9d0a-3a1c2994e718",
+    "source_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JA8zURyEfnFTV7wDtL1dscTGxg/hf_20261218_032830_d07d0bfe-cd72-4337-9d0a-3a1c2994e718.2e4c774f19f21a8749b4ae700d01e2623b27fc53ee338740a6c087ea41f9ea45.png",
+    "original_sha256": "a0b498632e50e0080f8203f936d026a4138dd4659e04ff5a25d376386aa214e4",
     "edit_base_illustration": "all-019",
-    "edit_instruction": "Edit this flat-lay clothing illustration. Keep everything exactly the same (style, line work, background, layout, colors, the green shearling jacket, the pink knit sweater, the brown chelsea boots). Only change the blue jeans: make each leg noticeably wider overall, as a relaxed straight-leg jean lying flat on the floor (about 25-30% wider than now from hip to hem), still the same width from knee to hem with no flare, ankle length, hem not rolled up, same waist position, same denim stitching and same blue. No text, no people, no extra items. [2026-12-18 nano_banana_3 edit (Higgsfield, owner Starter plan). Original PNG received from the owner's download in chat (the workspace proxy blocks the CDN); original_sha256 is of that file. Source PNG passes through scripts/prepare_flatlay_sources.py before mask building. Owner 2026-12-18: the jeans widened toward the hem (10/20 rule: men's trousers must not widen toward the hem) and looked too narrow for a garment laid flat; redrawn straight and wider, owner approved the result in chat.]",
-    "edit_reference_job_id": "66b5ac84-57c3-4b7c-9d69-f7c16d69f241",
+    "edit_instruction": "Edit this flat-lay clothing illustration. Keep everything exactly the same (style, line work, background, layout, colors, the green shearling jacket, the pink knit sweater, the brown chelsea boots, their positions and sizes). Only change the blue jeans: redraw them as roomy wide straight-leg jeans laid flat. Each leg must be clearly wider than now, about one third wider at the thigh, knee and hem alike, so the leg width stays the same from thigh to hem (no taper, no flare). Keep ankle length, plain unrolled hem, the same waistband position, the same denim stitching and the same blue. The two legs may sit slightly closer together so they fit in the frame. No text, no people, no extra items. [2026-12-18 nano_banana_3 edit (Higgsfield). Owner: the old jeans widened toward the hem (10/20 rule) and looked too narrow laid flat; men's casual jeans target = relaxed straight, hem/waist width about 0.6, same width knee to hem. Measured on this source at 768px: waist 160px, leg 94-102px from knee to hem (0.59-0.62). Original PNG received from the owner's download in chat (the workspace proxy blocks the CDN); original_sha256 is of that file. Source PNG passes through scripts/prepare_flatlay_sources.py before mask building.]",
+    "edit_reference_job_id": "2a356f8e-d454-459b-b0a2-b1e414d3dded",
     "edit_style_reference_job_ids": [
       "83ba7230-fb06-4e86-b7ce-71d154fb8999"
     ],
@@ -2396,7 +2396,8 @@
       "bf42b100",
       "0cceca9f",
       "66b5ac84",
-      "2a356f8e"
+      "2a356f8e",
+      "d07d0bfe"
     ],
     "source_preparation": "scripts/prepare_flatlay_sources.py",
     "edit_history": [
@@ -2414,6 +2415,10 @@
         "job_id": "66b5ac84-57c3-4b7c-9d69-f7c16d69f241",
         "edit_instruction": "Edit this flat-lay clothing illustration. Keep everything exactly the same (style, line work, background, layout, colors, the green shearling jacket, the pink knit sweater, the brown chelsea boots). Only change the blue jeans: make them a classic straight-leg cut, each leg the same width from the knee down to the hem with no flare and no widening toward the bottom, ankle length, hem not rolled up; keep the same denim stitching details and the same blue color. No text, no people, no extra items.",
         "edit_reference_media": "all-068 as shipped (imported from dalha.kr)"
+      },
+      {
+        "job_id": "2a356f8e-d454-459b-b0a2-b1e414d3dded",
+        "edit_instruction": "widen jeans (first try; measured hem/waist 0.50, too narrow)"
       }
     ]
   },
@@ -3008,12 +3013,12 @@
         "source": "brown"
       }
     ],
-    "prompt": "Edit this flat-lay clothing illustration. Keep everything exactly the same (style, line work, background, layout, colors, the green quilted jacket, the pink knit sweater, the brown chelsea boots). Only change the blue jeans: make each leg noticeably wider overall, as a relaxed straight-leg jean lying flat on the floor (about 25-30% wider than now from hip to hem), still the same width from knee to hem with no flare, ankle length, hem not rolled up, same waist position, same denim stitching and same blue. No text, no people, no extra items.",
-    "job_id": "41489d83-703e-4394-bd38-b3dd03971b28",
-    "source_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JA8zURyEfnFTV7wDtL1dscTGxg/hf_20261218_031322_41489d83-703e-4394-bd38-b3dd03971b28.df8d846ff99708bac7e4bbf517fdb7346f8854f37c8d1ddcb82708bf4c656ba4.png",
-    "original_sha256": "60eb966231238b40e4c59078b83e7e0cd8073a42fe5c09bc46fae0b55ce87f8b",
+    "prompt": "Edit the FIRST image, a flat-lay clothing illustration. Keep everything in the FIRST image exactly the same (style, line work, background, layout, the pink knit sweater, the blue jeans with their exact width and shape, the brown chelsea boots). Only replace the green shearling jacket with the green diamond-quilted jacket from the SECOND image (stand collar, snap buttons, open front, welt pockets, no shearling trim), same size, same position and the same green. No text, no people, no extra items.",
+    "job_id": "e4aa9777-ff93-46e7-8c02-79ad18fa0eba",
+    "source_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JA8zURyEfnFTV7wDtL1dscTGxg/hf_20261218_034014_e4aa9777-ff93-46e7-8c02-79ad18fa0eba.8ece14562050705f23eeb56a020459cf4928568f3cd266993aaf3b7a1da26553.png",
+    "original_sha256": "33c078947073f58f59770d1bfabd0f2eb9a2df7ebec6bb177089577cc5e31f9b",
     "edit_base_illustration": "all-068",
-    "edit_instruction": "Garment edit of all-068 (shearling -> diamond-quilted jacket), then straight-leg and wider jeans. 2026-12-18 nano_banana_3 edit (Higgsfield, owner Starter plan). Original PNG received from the owner's download in chat (the workspace proxy blocks the CDN); original_sha256 is of that file. Source PNG passes through scripts/prepare_flatlay_sources.py before mask building.",
+    "edit_instruction": "Quilted-jacket version of all-068 (2026-12-18): jacket from job dfdd4331 placed on the widened all-068 source d07d0bfe. Measured at 768px: waist 157px, leg 87-91px (hem/waist about 0.57); the owner could not see a difference from all-068 and the gap is about 4px. Original PNG received from the owner's download in chat; original_sha256 is of that file. Source PNG passes through scripts/prepare_flatlay_sources.py before mask building.",
     "edit_history": [
       {
         "job_id": "b7c9e30e-d763-4b9a-ba9a-bbf84f3649ff",
@@ -3022,16 +3027,27 @@
       {
         "job_id": "8619a94f-bc5e-4703-9bad-0640a9de62e6",
         "edit_instruction": "Edit this flat-lay clothing illustration. Keep everything exactly the same (style, line work, background, layout, colors, the green quilted jacket, the pink knit sweater, the brown chelsea boots). Only change the blue jeans: make them a classic straight-leg cut, each leg the same width from the knee down to the hem with no flare and no widening toward the bottom, ankle length, hem not rolled up; keep the same denim stitching details and the same blue color. No text, no people, no extra items."
+      },
+      {
+        "job_id": "41489d83-703e-4394-bd38-b3dd03971b28",
+        "edit_instruction": "widen jeans (hem/waist 0.53)"
+      },
+      {
+        "job_id": "dfdd4331-ee96-460d-aeed-4bf1217cb2eb",
+        "edit_instruction": "Edit this flat-lay clothing illustration. Keep everything exactly the same (style, line work, background, layout, colors, the green quilted jacket, the pink knit sweater, the brown chelsea boots, their positions and sizes). Only change the blue jeans: redraw them as roomy wide straight-leg jeans laid flat. Each leg must be clearly wider than now, about one third wider at the thigh, knee and hem alike, so the leg width stays the same from thigh to hem (no taper, no flare). Keep ankle length, plain unrolled hem, the same waistband position, the same denim stitching and the same blue. The two legs may sit slightly closer together so they fit in the frame. No text, no people, no extra items. (hem/waist 0.57)"
       }
     ],
     "redraw_chain_job_prefixes": [
       "b7c9e30e",
       "8619a94f",
-      "41489d83"
+      "41489d83",
+      "dfdd4331",
+      "e4aa9777"
     ],
     "layout": "flatlay_v2",
     "source_preparation": "scripts/prepare_flatlay_sources.py",
-    "research_basis": "docs/codi-knowledge/cases/pool-gap-r3.md (퀼팅 재킷)"
+    "research_basis": "docs/codi-knowledge/cases/pool-gap-r3.md (퀼팅 재킷)",
+    "edit_reference_job_id": "d07d0bfe-cd72-4337-9d0a-3a1c2994e718"
   },
   {
     "index": 78,
