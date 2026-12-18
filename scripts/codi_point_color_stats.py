@@ -71,7 +71,15 @@ def colors_in(text):
 
 
 def split_segments(text):
-    return [s.strip() for s in re.split(r"\s\+\s|,\s(?![^()]*\))", text) if s.strip() and s.strip() not in ("—", "-", "없음", "안 보임")]
+    # "안 보임(블랙 끝만)"처럼 괄호 설명이 붙은 '안 보임'도 보이지 않는 것으로 뺀다(2026-12-18 PR #486 리뷰).
+    # 기준: 카드에 '안 보임'으로 적은 자리는 괄호 안에 일부 색을 적었어도 '보이는 신발·가방' 수에 넣지 않는다.
+    # 다만 괄호 안에 양말·타이츠처럼 다른 자리가 보인다고 적었으면 그 자리(다리)로는 센다
+    # (예: kr-m40-classic-fw #3 신발 칸 "안 보임(짙은 녹색 양말이 보임)").
+    def keep(seg):
+        if not seg or seg in ("—", "-", "없음", "안 보임"):
+            return False
+        return not seg.startswith("안 보임") or any(k in seg for k in LEGS)
+    return [s.strip() for s in re.split(r"\s\+\s|,\s(?![^()]*\))", text) if keep(s.strip())]
 
 
 def slot_of(seg, column):
