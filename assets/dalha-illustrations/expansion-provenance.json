@@ -2376,16 +2376,16 @@
       }
     ],
     "prompt": "Create one finished DALHA clothing-only outfit illustration. Reference is ONLY the approved elegant, simple adult 2D editorial illustration style. No person, mannequin, limbs, text, logo or decorations. Calm asymmetrical fashion flat-lay with slightly stylized adult proportions, attractive spacing. Long trousers MUST be full sized in proportion to the top; never tiny. Thin colour-coordinated outlines, ONE flat base + ONE hard-edged shadow tone per garment. NO gradients, fabric texture, grain, glossy highlights, photorealism or 3D. Solid uniform IVORY background, absolutely NO cast shadows on the background, no ground shadows. Each garment has a distinct source colour to enable later automatic recolouring; adhere to colours exactly even if unconventional. Colours on hidden lining match the garment. Keep all items comfortably inside frame. Preserve garment types exactly. Adult male outfit consists of EXACTLY: flat grass GREEN (#79AF79) knee-length wool overcoat; flat dusty ROSE (#D782A0) long-sleeve crewneck knit sweater; flat BLUE (#5A82C8) full-length straight jeans; warm BROWN (#915A37) pair of leather boots. Top/outerwear at upper left, bottom diagonally down the right side, shoes lower left. Layer the inner top under the outer jacket: inner sleeves fully hidden inside outer sleeves, collar/neck and front clearly visible. Top worn untucked; hem ends naturally at hips, never skirt-like. NO bag. NO accessories or jewelry. ",
-    "job_id": "0cceca9f-53e8-4e1c-9ebc-4d2fd27deab1",
-    "source_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JA8zURyEfnFTV7wDtL1dscTGxg/hf_20261020_084608_0cceca9f-53e8-4e1c-9ebc-4d2fd27deab1.png",
-    "original_sha256": "01b52c17332f8ccf54e11022260c2bf8c0e7b8561ffd9a2cb694bfcb436a3c58",
+    "job_id": "d07d0bfe-cd72-4337-9d0a-3a1c2994e718",
+    "source_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JA8zURyEfnFTV7wDtL1dscTGxg/hf_20261218_032830_d07d0bfe-cd72-4337-9d0a-3a1c2994e718.2e4c774f19f21a8749b4ae700d01e2623b27fc53ee338740a6c087ea41f9ea45.png",
+    "original_sha256": "a0b498632e50e0080f8203f936d026a4138dd4659e04ff5a25d376386aa214e4",
     "edit_base_illustration": "all-019",
-    "edit_instruction": "2026-10-20 owner-approved '바' flat-lay layout (garments laid on the floor, top view, worn order, natural gaps and soft folds, ankle-length plain-hem trousers, one shoe flat and one tipped ~45 degrees). Redrawn from the earlier drawing with the layout reference, then edited for proportions (inner jackets and knits realistically sized, padding thicker and masculine for men, knit hem covering the waistband), the floor-laid feel of the approved female reference 72bcc0fb, straight trouser legs, hidden inner cuffs, no coat lining or tights (all-076), and solid-colour highlights so the hue mask covers every garment. Source PNG passes through scripts/prepare_flatlay_sources.py before mask building.",
-    "edit_reference_job_id": "d0b41fcc-fe7b-4835-a141-e918a068b60b",
+    "edit_instruction": "Edit this flat-lay clothing illustration. Keep everything exactly the same (style, line work, background, layout, colors, the green shearling jacket, the pink knit sweater, the brown chelsea boots, their positions and sizes). Only change the blue jeans: redraw them as roomy wide straight-leg jeans laid flat. Each leg must be clearly wider than now, about one third wider at the thigh, knee and hem alike, so the leg width stays the same from thigh to hem (no taper, no flare). Keep ankle length, plain unrolled hem, the same waistband position, the same denim stitching and the same blue. The two legs may sit slightly closer together so they fit in the frame. No text, no people, no extra items. [2026-12-18 nano_banana_3 edit (Higgsfield). Owner: the old jeans widened toward the hem (10/20 rule) and looked too narrow laid flat; men's casual jeans target = relaxed straight, hem/waist width about 0.6, same width knee to hem. Measured on this source at 768px: waist 160px, leg 94-102px from knee to hem (0.59-0.62). Original PNG received from the owner's download in chat (the workspace proxy blocks the CDN); original_sha256 is of that file. Source PNG passes through scripts/prepare_flatlay_sources.py before mask building.]",
+    "edit_reference_job_id": "2a356f8e-d454-459b-b0a2-b1e414d3dded",
     "edit_style_reference_job_ids": [
       "83ba7230-fb06-4e86-b7ce-71d154fb8999"
     ],
-    "superseded_job_id": "e4016a5f-290c-4d6b-a7d9-d8fd0da51b88",
+    "superseded_job_id": "0cceca9f-53e8-4e1c-9ebc-4d2fd27deab1",
     "layout": "flatlay_v2",
     "redraw_chain_job_prefixes": [
       "6e71b526",
@@ -2394,7 +2394,10 @@
       "c0299ee0",
       "28c4eacb",
       "bf42b100",
-      "0cceca9f"
+      "0cceca9f",
+      "66b5ac84",
+      "2a356f8e",
+      "d07d0bfe"
     ],
     "source_preparation": "scripts/prepare_flatlay_sources.py",
     "edit_history": [
@@ -2402,6 +2405,20 @@
         "job_id": "e4016a5f-290c-4d6b-a7d9-d8fd0da51b88",
         "edit_instruction": "Edit the FIRST reference image, a flat 2D clothing illustration. Replace ONLY the green knee-length wool overcoat with an OPEN hip-length SHEARLING (mouton) jacket drawn in exactly the same way as the green shearling jacket in the SECOND reference image: smooth suede-like body, wide notched shearling lapel collar, shearling cuffs and front edges marked only by sparse short curly pile marks in the darker green shadow tone, the SAME flat grass GREEN (#79AF79) everywhere, no cream or white. Proportion it for an adult man, at the same upper-left position. Keep the rose crewneck knit sweater layered under it with its neckline and front visible and its sleeves hidden inside the jacket sleeves. Keep everything else in the FIRST image identical: every other garment, the shoes, bag and accessories, their shapes, positions, colours, outlines and shadows, and the plain uniform ivory background. Keep all items comfortably inside the frame. ONE flat base plus ONE hard-edged shadow tone per garment, NO gradients, fabric texture, grain, gloss, photorealism or 3D. No person, mannequin, text or logo. No cast or ground shadows.",
         "edit_reference_job_id": "3c8d53c2-a958-476c-bff3-158784d9809b"
+      },
+      {
+        "job_id": "0cceca9f-53e8-4e1c-9ebc-4d2fd27deab1",
+        "edit_instruction": "2026-10-20 owner-approved '바' flat-lay layout (garments laid on the floor, top view, worn order, natural gaps and soft folds, ankle-length plain-hem trousers, one shoe flat and one tipped ~45 degrees). Redrawn from the earlier drawing with the layout reference, then edited for proportions (inner jackets and knits realistically sized, padding thicker and masculine for men, knit hem covering the waistband), the floor-laid feel of the approved female reference 72bcc0fb, straight trouser legs, hidden inner cuffs, no coat lining or tights (all-076), and solid-colour highlights so the hue mask covers every garment. Source PNG passes through scripts/prepare_flatlay_sources.py before mask building.",
+        "edit_reference_job_id": "d0b41fcc-fe7b-4835-a141-e918a068b60b"
+      },
+      {
+        "job_id": "66b5ac84-57c3-4b7c-9d69-f7c16d69f241",
+        "edit_instruction": "Edit this flat-lay clothing illustration. Keep everything exactly the same (style, line work, background, layout, colors, the green shearling jacket, the pink knit sweater, the brown chelsea boots). Only change the blue jeans: make them a classic straight-leg cut, each leg the same width from the knee down to the hem with no flare and no widening toward the bottom, ankle length, hem not rolled up; keep the same denim stitching details and the same blue color. No text, no people, no extra items.",
+        "edit_reference_media": "all-068 as shipped (imported from dalha.kr)"
+      },
+      {
+        "job_id": "2a356f8e-d454-459b-b0a2-b1e414d3dded",
+        "edit_instruction": "widen jeans (first try; measured hem/waist 0.50, too narrow)"
       }
     ]
   },
@@ -2960,5 +2977,222 @@
       "53bf18f9"
     ],
     "source_preparation": "scripts/prepare_flatlay_sources.py"
+  },
+  {
+    "index": 77,
+    "id": "all-077",
+    "status": "pending",
+    "shape": {
+      "gender": "male",
+      "top": "니트",
+      "bottom": "데님 바지",
+      "dress": "",
+      "outer": "퀼팅 재킷",
+      "shoe": "부츠",
+      "bag": "",
+      "accessories": [],
+      "outerOpen": true,
+      "outerMode": "wear",
+      "tuck": "out"
+    },
+    "slots": [
+      {
+        "field": "outerColor",
+        "source": "green"
+      },
+      {
+        "field": "topColor",
+        "source": "rose"
+      },
+      {
+        "field": "bottomColor",
+        "source": "blue"
+      },
+      {
+        "field": "shoeColor",
+        "source": "brown"
+      }
+    ],
+    "prompt": "Edit the FIRST image, a flat-lay clothing illustration. Keep everything in the FIRST image exactly the same (style, line work, background, layout, the pink knit sweater, the blue jeans with their exact width and shape, the brown chelsea boots). Only replace the green shearling jacket with the green diamond-quilted jacket from the SECOND image (stand collar, snap buttons, open front, welt pockets, no shearling trim), same size, same position and the same green. No text, no people, no extra items.",
+    "job_id": "e4aa9777-ff93-46e7-8c02-79ad18fa0eba",
+    "source_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JA8zURyEfnFTV7wDtL1dscTGxg/hf_20261218_034014_e4aa9777-ff93-46e7-8c02-79ad18fa0eba.8ece14562050705f23eeb56a020459cf4928568f3cd266993aaf3b7a1da26553.png",
+    "original_sha256": "33c078947073f58f59770d1bfabd0f2eb9a2df7ebec6bb177089577cc5e31f9b",
+    "edit_base_illustration": "all-068",
+    "edit_instruction": "Quilted-jacket version of all-068 (2026-12-18): jacket from job dfdd4331 placed on the widened all-068 source d07d0bfe. Measured at 768px: waist 157px, leg 87-91px (hem/waist about 0.57); the owner could not see a difference from all-068 and the gap is about 4px. Original PNG received from the owner's download in chat; original_sha256 is of that file. Source PNG passes through scripts/prepare_flatlay_sources.py before mask building.",
+    "edit_history": [
+      {
+        "job_id": "b7c9e30e-d763-4b9a-ba9a-bbf84f3649ff",
+        "edit_instruction": "Edit this flat-lay clothing illustration. Keep everything exactly the same: same drawing style, line work, paper background, top-down flat-lay layout, the pink crew-neck knit sweater, the blue jeans, the brown chelsea boots, their positions, sizes and colors. Only change the green shearling jacket: replace it with a green diamond-quilted jacket of the same size and hip length (lightly padded, diamond stitch pattern across body and sleeves, small stand collar, snap-button front left open, two welt pockets, no fleece or shearling trim). Keep it the same green as the original jacket. No text, no people, no extra items."
+      },
+      {
+        "job_id": "8619a94f-bc5e-4703-9bad-0640a9de62e6",
+        "edit_instruction": "Edit this flat-lay clothing illustration. Keep everything exactly the same (style, line work, background, layout, colors, the green quilted jacket, the pink knit sweater, the brown chelsea boots). Only change the blue jeans: make them a classic straight-leg cut, each leg the same width from the knee down to the hem with no flare and no widening toward the bottom, ankle length, hem not rolled up; keep the same denim stitching details and the same blue color. No text, no people, no extra items."
+      },
+      {
+        "job_id": "41489d83-703e-4394-bd38-b3dd03971b28",
+        "edit_instruction": "widen jeans (hem/waist 0.53)"
+      },
+      {
+        "job_id": "dfdd4331-ee96-460d-aeed-4bf1217cb2eb",
+        "edit_instruction": "Edit this flat-lay clothing illustration. Keep everything exactly the same (style, line work, background, layout, colors, the green quilted jacket, the pink knit sweater, the brown chelsea boots, their positions and sizes). Only change the blue jeans: redraw them as roomy wide straight-leg jeans laid flat. Each leg must be clearly wider than now, about one third wider at the thigh, knee and hem alike, so the leg width stays the same from thigh to hem (no taper, no flare). Keep ankle length, plain unrolled hem, the same waistband position, the same denim stitching and the same blue. The two legs may sit slightly closer together so they fit in the frame. No text, no people, no extra items. (hem/waist 0.57)"
+      }
+    ],
+    "redraw_chain_job_prefixes": [
+      "b7c9e30e",
+      "8619a94f",
+      "41489d83",
+      "dfdd4331",
+      "e4aa9777"
+    ],
+    "layout": "flatlay_v2",
+    "source_preparation": "scripts/prepare_flatlay_sources.py",
+    "research_basis": "docs/codi-knowledge/cases/pool-gap-r3.md (퀼팅 재킷)",
+    "edit_reference_job_id": "d07d0bfe-cd72-4337-9d0a-3a1c2994e718"
+  },
+  {
+    "index": 78,
+    "id": "all-078",
+    "status": "pending",
+    "shape": {
+      "gender": "male",
+      "top": "니트 베스트",
+      "bottom": "슬랙스",
+      "dress": "",
+      "outer": "코트",
+      "shoe": "로퍼",
+      "bag": "",
+      "accessories": [],
+      "outerOpen": true,
+      "outerMode": "wear",
+      "tuck": "out"
+    },
+    "slots": [
+      {
+        "field": "outerColor",
+        "source": "green"
+      },
+      {
+        "field": "topColor",
+        "source": "rose"
+      },
+      {
+        "field": "bottomColor",
+        "source": "blue"
+      },
+      {
+        "field": "shoeColor",
+        "source": "brown"
+      }
+    ],
+    "prompt": "Edit this flat-lay clothing illustration. Keep everything exactly the same (style, layout, colors, the green coat, white shirt collar, pink V-neck knit vest, blue slacks, brown loafers). Only one change: remove the white shirt cuffs that stick out of the coat sleeve ends, so each coat sleeve ends cleanly with its own green hem and no inner sleeve is visible. No text, no people, no extra items.",
+    "job_id": "2404c91e-6d95-428f-b196-42b0024eedd2",
+    "source_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JA8zURyEfnFTV7wDtL1dscTGxg/hf_20261218_024542_2404c91e-6d95-428f-b196-42b0024eedd2.6e0341037f230f1b304db715edef75b541ad3b014113f910c7f970ab42b60a16.png",
+    "original_sha256": "eade35b8d739deafa44bc127b67497caece7941aec1e0b1b530f73d31d6333a5",
+    "edit_base_illustration": "all-070",
+    "edit_instruction": "Garment edit of all-070 (half-zip knit -> white dress shirt + pink V-neck knit vest), then inner shirt cuffs hidden (10/20 rule). The white shirt is drawn white on purpose and stays unrecoloured (slot 0). 2026-12-18 nano_banana_3 edit (Higgsfield, owner Starter plan). Original PNG received from the owner's download in chat (the workspace proxy blocks the CDN); original_sha256 is of that file. Source PNG passes through scripts/prepare_flatlay_sources.py before mask building.",
+    "edit_history": [
+      {
+        "job_id": "ba6c552b-02f8-4556-bf32-2d750fc1356e",
+        "edit_instruction": "Edit this flat-lay clothing illustration. Keep everything else exactly the same: same drawing style, line work, paper background, top-down flat-lay layout, the green wool coat, the blue slacks, the brown loafers, their positions, sizes and colors. Only change the pink half-zip knit sweater: replace it with a white dress shirt (pointed shirt collar visible at the neck, white cuffs peeking at the sleeve ends) worn under a pink sleeveless V-neck knit vest (ribbed V-neckline, ribbed armholes and ribbed hem, fine knit texture). The vest stays the same pink as the original sweater. No text, no people, no extra items."
+      }
+    ],
+    "redraw_chain_job_prefixes": [
+      "ba6c552b",
+      "2404c91e"
+    ],
+    "layout": "flatlay_v2",
+    "source_preparation": "scripts/prepare_flatlay_sources.py",
+    "research_basis": "docs/codi-knowledge/cases/pool-gap-r3.md (니트 베스트)"
+  },
+  {
+    "index": 79,
+    "id": "all-079",
+    "status": "pending",
+    "shape": {
+      "gender": "female",
+      "top": "셔링 블라우스",
+      "bottom": "슬랙스",
+      "dress": "",
+      "outer": "",
+      "shoe": "앵클부츠",
+      "bag": "",
+      "accessories": [],
+      "outerOpen": true,
+      "outerMode": "wear",
+      "tuck": "out"
+    },
+    "slots": [
+      {
+        "field": "topColor",
+        "source": "rose"
+      },
+      {
+        "field": "bottomColor",
+        "source": "blue"
+      },
+      {
+        "field": "shoeColor",
+        "source": "brown"
+      }
+    ],
+    "prompt": "Edit this flat-lay clothing illustration. Keep the same drawing style, line work, paper background and top-down flat-lay layout, and keep the blue wide slacks and the brown ankle boots exactly as they are. Make two changes: 1) remove the green quilted jacket completely; 2) replace the pink knit sweater with a pink long-sleeve blouse in a soft drapey fabric: round neckline with soft gathers below it, slightly full sleeves gathered into buttoned cuffs, hip-length hem laid over the waistband of the slacks. The blouse is the same pink as the original sweater and sized to fill the top half of the picture like the original outfit. No text, no people, no extra items.",
+    "job_id": "42400641-8103-4fa6-9ad0-c4c7990da591",
+    "source_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JA8zURyEfnFTV7wDtL1dscTGxg/hf_20261218_020333_42400641-8103-4fa6-9ad0-c4c7990da591.62786ceb4525c647a6c0883a701cd113d22794a2a7504b81fa61719153cd2dc1.png",
+    "original_sha256": "b2f1cb40b70671acea5e554d5c94bae75073f98f63c68f39db3bfbc0973e33e5",
+    "edit_base_illustration": "all-075",
+    "edit_instruction": "Garment edit of all-075 (quilted jacket removed, knit -> round-neck gathered blouse). The slacks keep their centre crease. 2026-12-18 nano_banana_3 edit (Higgsfield, owner Starter plan). Original PNG received from the owner's download in chat (the workspace proxy blocks the CDN); original_sha256 is of that file. Source PNG passes through scripts/prepare_flatlay_sources.py before mask building.",
+    "edit_history": [],
+    "redraw_chain_job_prefixes": [
+      "42400641"
+    ],
+    "layout": "flatlay_v2",
+    "source_preparation": "scripts/prepare_flatlay_sources.py",
+    "research_basis": "docs/codi-knowledge/cases/pool-gap-r3.md (블라우스)"
+  },
+  {
+    "index": 80,
+    "id": "all-080",
+    "status": "pending",
+    "shape": {
+      "gender": "female",
+      "top": "칼라 블라우스",
+      "bottom": "슬랙스",
+      "dress": "",
+      "outer": "",
+      "shoe": "앵클부츠",
+      "bag": "",
+      "accessories": [],
+      "outerOpen": true,
+      "outerMode": "wear",
+      "tuck": "out"
+    },
+    "slots": [
+      {
+        "field": "topColor",
+        "source": "rose"
+      },
+      {
+        "field": "bottomColor",
+        "source": "blue"
+      },
+      {
+        "field": "shoeColor",
+        "source": "brown"
+      }
+    ],
+    "prompt": "Edit this flat-lay clothing illustration. Keep everything exactly the same (style, line work, background, layout, colors, the blue slacks with center crease, the brown ankle boots, the blouse body, sleeves and cuffs). Only change the neckline of the pink blouse: replace the round gathered neckline with a soft shirt collar (small pointed collar, a short button placket with 3-4 small buttons down the front, top button open). Keep the blouse the same pink and the same soft drapey fabric. No text, no people, no extra items.",
+    "job_id": "02cecbbb-ccb9-43c7-ba8d-e71e45f5d136",
+    "source_url": "https://d8j0ntlcm91z4.cloudfront.net/user_3JA8zURyEfnFTV7wDtL1dscTGxg/hf_20261218_025052_02cecbbb-ccb9-43c7-ba8d-e71e45f5d136.d847c9b19041e975b5af93cb78857ce717dedbe4c0bde89cb7bb288b8215398b.png",
+    "original_sha256": "595152d3a842bd8f5ba6dbefcfdb2630dceda05591f62741a2ae2f218511d081",
+    "edit_base_illustration": "all-079",
+    "edit_instruction": "Collar variant of all-079 (owner 2026-12-18: keep both collarless and collared blouses). 2026-12-18 nano_banana_3 edit (Higgsfield, owner Starter plan). Original PNG received from the owner's download in chat (the workspace proxy blocks the CDN); original_sha256 is of that file. Source PNG passes through scripts/prepare_flatlay_sources.py before mask building.",
+    "edit_history": [],
+    "redraw_chain_job_prefixes": [
+      "42400641",
+      "02cecbbb"
+    ],
+    "layout": "flatlay_v2",
+    "source_preparation": "scripts/prepare_flatlay_sources.py",
+    "research_basis": "docs/codi-knowledge/cases/pool-gap-r3.md (블라우스)"
   }
 ]

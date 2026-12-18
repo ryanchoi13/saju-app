@@ -108,6 +108,37 @@ REVIEW_PENDING = (
         "reached_by": ("review_preference fifties-winter-red-blue in the trendy slot of "
                        "male-winter-casual-trend; red+sky is still live-possible"),
     },
+    # 2026-12-18: drawn from the 3차 조사 옷 모양 풀 점검 (docs/codi-knowledge/cases/pool-gap-r3.md),
+    # owner-approved pictures in chat. Stored only (illustration_assets.PENDING_FILES): no template
+    # uses these garments yet, so no path can reach them.
+    {
+        "candidate_id": "pending-male-autumn-casual-quilted",
+        "illustration_id": "all-077", "gender": "male", "tpo": "casual", "scope": "autumn",
+        "role_draft": "basic", "role_basis": "owner_scope_2026-12-18",
+        "observed_shape": "퀼팅 재킷 / 크루넥 니트 / 일자 청바지 / 첼시 부츠",
+        "reached_by": "nothing (stored-only drawing)",
+    },
+    {
+        "candidate_id": "pending-male-winter-business_casual-knit-vest",
+        "illustration_id": "all-078", "gender": "male", "tpo": "business_casual", "scope": "winter",
+        "role_draft": "trendy", "role_basis": "owner_scope_2026-12-18",
+        "observed_shape": "울 코트 / 흰 셔츠 + V넥 니트 베스트 / 슬랙스 / 로퍼",
+        "reached_by": "nothing (stored-only drawing)",
+    },
+    {
+        "candidate_id": "pending-female-autumn-business_casual-shirred-blouse",
+        "illustration_id": "all-079", "gender": "female", "tpo": "business_casual", "scope": "autumn",
+        "role_draft": "basic", "role_basis": "owner_scope_2026-12-18",
+        "observed_shape": "겉옷 없음 / 라운드넥 셔링 블라우스 / 슬랙스 / 앵클부츠",
+        "reached_by": "nothing (stored-only drawing)",
+    },
+    {
+        "candidate_id": "pending-female-autumn-business_casual-collar-blouse",
+        "illustration_id": "all-080", "gender": "female", "tpo": "business_casual", "scope": "autumn",
+        "role_draft": "trendy", "role_basis": "owner_scope_2026-12-18",
+        "observed_shape": "겉옷 없음 / 칼라 블라우스 / 슬랙스 / 앵클부츠",
+        "reached_by": "nothing (stored-only drawing)",
+    },
 )
 PENDING_BLOCKERS = ("temperature_material_review", "per_colour_qa", "template_items_undefined")
 

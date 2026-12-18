@@ -32,8 +32,15 @@ CONDITIONAL_VARIANTS = {
 
 
 # Drawings stored for review but NOT registered in catalog-data.js. The #188 fleece pilot
-# moved all-064/all-065 into the registry in PR-4A after review, so none remain pending.
-PENDING_FILES = {}
+# moved all-064/all-065 into the registry in PR-4A after review.
+# 2026-12-18 (3차 조사 옷 모양 풀, docs/codi-knowledge/cases/pool-gap-r3.md): four new garment
+# drawings stored for review. They have no template yet, so nothing can select them.
+PENDING_FILES = {
+    "all-077": "pending-male-autumn-casual-quilted",
+    "all-078": "pending-male-winter-business_casual-knit-vest",
+    "all-079": "pending-female-autumn-business_casual-shirred-blouse",
+    "all-080": "pending-female-autumn-business_casual-collar-blouse",
+}
 
 
 def load_registry(path: Path = REGISTRY_FILE) -> list[dict]:

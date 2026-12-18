@@ -77,7 +77,8 @@ def test_component_references_are_explicit_but_unmapped():
 def test_pending_candidates_stay_inactive_and_point_at_drawn_assets():
     # Records for already registered drawings (stage 1). The #188 fleece pilot records point at
     # stored-only drawings and are checked in test_fashion_pending_assets.py.
-    pending = [c for c in reg.CANDIDATES if c["status"] == "review_pending" and c["source"] == "existing_illustration"]
+    pending = [c for c in reg.CANDIDATES if c["status"] == "review_pending" and c["source"] == "existing_illustration"
+               and c["illustration_id"] not in PENDING_FILES]  # stored-only: test_fashion_pending_assets.py
     assert {c["illustration_id"] for c in pending} == {"all-054", "all-055", "all-056"}
     registry_ids = {e["id"] for e in load_registry()}
     for record in pending:
