@@ -13,6 +13,8 @@ docs/codi-knowledge/cases/<나라>-<집단>-<스타일>-<시즌>.md 의 카드 �
 - 시험용 빼고 세기: python3 scripts/codi_point_color_stats.py --exclude-test
 - 연령 미표기 집단(2026-12-10 PR #437 리뷰): 2차 파일 첫 줄 집단을 f-na / m-na(성별만 확인)로 적으면
   '20대 여성'·'40대 남성' 누적 줄에 넣지 않고, 칸별·상황별 줄에만 따로 나온다.
+- 혼합 연령 집단(2026-12-19 PR #493 리뷰): 대상이 20대와 30대에 걸친 브랜드(2535·2030 등)는 f20-30 / m20-30으로 적는다.
+  누적 줄에는 넣지 않고 칸별 줄에만 나온다.
   (README "시험용 떼어 두기": 5의 배수 카드는 공식 근거 수에서 뺀다. 2026-12-08 PR #431 리뷰로 추가.
    옵션 없이 돌리면 예전과 같이 시험용을 포함해 센다 — 앞 기록과 비교할 때 쓴다.)
 """
@@ -111,7 +113,7 @@ def parse_file(path):
         # 2차 조사 파일(r2-<번호>-<이름>.md)은 첫 줄 <!-- stats: <나라> <집단> <시즌> --> 으로 읽는다(2026-11-25).
         # 3차 조사 파일(r3-<번호>-<이름>.md)도 같은 방식으로 읽는다. 3차에서 연 40대 여성 집단 f40을 더함(2026-12-17).
         m2 = re.match(r"(r[234])-(\d+)-[a-z0-9-]+\.md", path.name)  # r4 = 4차 나이 차이 조사(12/18)
-        meta = re.search(r"<!--\s*stats:\s*(kr|us|eu|jp)\s+(f20|f30|f40|f50|m20|m30|m40|m50|f-na|m-na)\s+(fw|ss)\s*-->", path.read_text(encoding="utf-8")) if m2 else None
+        meta = re.search(r"<!--\s*stats:\s*(kr|us|eu|jp)\s+(f20-30|m20-30|f20|f30|f40|f50|m20|m30|m40|m50|f-na|m-na)\s+(fw|ss)\s*-->", path.read_text(encoding="utf-8")) if m2 else None
         if not meta:
             return []
         country, group, season = meta.groups()

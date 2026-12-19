@@ -1,0 +1,25 @@
+name: Codi study stats check
+on:
+  pull_request:
+    paths:
+      - 'docs/codi-knowledge/cases/**'
+      - 'scripts/codi_point_color_stats.py'
+      - 'scripts/test_codi_point_color_stats.py'
+      - '.github/workflows/codi-stats-regression.yml'
+permissions:
+  contents: read
+jobs:
+  codi-stats:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Mixed-age samples stay out of group totals
+        run: python scripts/test_codi_point_color_stats.py
+      - name: Stats script reads every case file
+        run: python scripts/codi_point_color_stats.py --exclude-test
