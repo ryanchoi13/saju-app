@@ -1,0 +1,294 @@
+"""코디 추천 새 엔진(겨울). 조사 규칙과 2026-12-20 정오님 검토 기준을 코드로 옮긴 것.
+
+기본은 꺼져 있다(DALHA_CODI_LOOKS=off). 켜도 기존 fashion_v2 응답은 바꾸지 않고 daily_fortune.codi_looks 로만 나간다.
+
+규칙
+1. 행운 색은 옷에 그대로 칠하지 않는다. wear_colors.json 의 옷 색으로 바꾸고, 표에 없는 옷에는 쓰지 않는다.
+2. 색 있는 색은 큰 자리(상의·카디건·겉옷·바지) 한 곳에만. 둘째는 가방·넥타이 같은 작은 자리거나 생략.
+3. 겉옷·바지·정장은 무채색이나 가라앉은 색만(표가 막는다). 구두·부츠에는 행운 색을 넣지 않는다.
+4. 튀는 색은 남성 35세 이상·누구나 50세 이상이면 겉옷 안 상의까지만.
+5. 남성 넥타이에 녹색 계열을 쓰지 않는다(표에 값이 없다).
+6. 같은 날 같은 사람은 늘 같은 결과, 이틀 연속 같은 옷은 피한다.
+7. 평일은 캐주얼·오피스 캐주얼·정장, 주말·공휴일은 캐주얼 하나.
+"""
+from __future__ import annotations
+
+from datetime import date
+import hashlib
+import json
+import os
+from pathlib import Path
+
+from fashion_v2.look_catalog import TPOS, age_band, outfits_for
+
+VERSION = "codi-looks-winter-1"
+WEAR = {k: v for k, v in json.loads(Path(__file__).with_name("wear_colors.json").read_text(encoding="utf-8")).items()
+        if not k.startswith("_")}
+TPO_LABELS = {"casual": "캐주얼", "business_casual": "오피스 캐주얼", "business_formal": "정장"}
+DEFAULT_WEEKDAY_TPO = "business_casual"
+BIG = {"over", "outer", "top", "bottom", "suit"}
+WINTER_MAX_C = 12   # 낮 최고 체감온도가 이보다 높으면 겨울 묶음을 쓰지 않는다
+
+# 우주항공청 월력요항(2026, 2027)의 공휴일과 대체공휴일. 임시공휴일이 정해지면 여기에 더한다.
+HOLIDAYS = {
+    "2026-12-25",
+    "2027-01-01", "2027-02-06", "2027-02-07", "2027-02-08", "2027-02-09", "2027-03-01", "2027-05-01", "2027-05-03",
+    "2027-05-05", "2027-05-13", "2027-06-06", "2027-07-17", "2027-07-19", "2027-08-15", "2027-08-16",
+    "2027-09-14", "2027-09-15", "2027-09-16", "2027-10-03", "2027-10-04", "2027-10-09", "2027-10-11",
+    "2027-12-25", "2027-12-27",
+}
+
+# 행운 색이 아닌 자리의 바탕색. 앞에 있을수록 먼저 쓴다. (옷 색 표의 색 이름)
+BASES = {
+    "coat": ("charcoal", "black", "navy", "gray"), "puffer": ("black", "charcoal", "navy"), "shearling": ("brown",),
+    "quilted": ("charcoal", "navy", "black"), "jacket": ("charcoal", "navy"), "suit": ("charcoal", "navy", "gray"),
+    "cardigan": ("charcoal", "gray", "navy"), "dress": ("charcoal", "black"),
+    "knit": ("white", "ivory", "light_gray"), "turtleneck": ("ivory", "light_gray", "charcoal"), "hood": ("light_gray", "white"),
+    "vest": ("gray", "navy", "charcoal"), "shirt": ("white",), "blouse": ("white", "ivory"),
+    "slacks": ("charcoal", "black", "gray"), "cotton": ("charcoal", "black"), "denim": ("denim", "navy"),
+    "tie": ("navy", "burgundy", "charcoal"), "bag": ("black",), "leather": ("black",), "sneaker": ("white", "black", "gray"),
+}
+# 자리 선호(공식집 2절: 상의 → 아우터 → 작은 자리)
+PREFER = {
+    "color": {"top": 34, "outer": 26, "tie": 24, "bag": 16},
+    "muted": {"outer": 32, "over": 32, "bottom": 30, "top": 16, "tie": 18, "bag": 14},
+    "base": {"over": 26, "outer": 24, "suit": 28, "top": 22, "bottom": 16, "tie": 12, "bag": 8, "shoes": 8},
+}
+LIGHT = {"white", "ivory", "light_gray", "beige"}
+
+
+def _seed(*parts) -> int:
+    return int(hashlib.sha256("|".join(map(str, parts)).encode()).hexdigest()[:12], 16)
+
+
+def _rgb(hex_):
+    return [int(hex_[i:i + 2], 16) for i in (1, 3, 5)]
+
+
+def _lum(hex_):
+    r, g, b = _rgb(hex_)
+    return .2126 * r + .7152 * g + .0722 * b
+
+
+def _far(a, b):
+    return sum((x - y) ** 2 for x, y in zip(_rgb(a), _rgb(b))) ** .5
+
+
+def wear_color(key: str, kind: str, gender: str, age: int | None):
+    """행운 색 key 를 kind 옷에 쓸 때의 (이름, 색). 쓰면 안 되면 None."""
+    table = WEAR.get(key)
+    if not table or kind == "leather":
+        return None
+    older = age is not None and age >= 40
+    if kind == "turtleneck":
+        value = table.get("turtleneck") or table.get("knit_m") or table.get("knit")
+    elif kind == "knit":
+        value = (table.get("knit_m") if gender == "male" else None) or table.get("knit")
+    elif kind == "denim":
+        value = table.get("denim_dark") if gender == "male" and not older or "denim" not in table else table.get("denim")
+    else:
+        value = table.get(kind)
+    if kind == "bag" and gender == "male":
+        return None
+    return tuple(value) if value else None
+
+
+def _loud_blocked(key, slot, gender, age):
+    if not WEAR[key].get("loud") or age is None:
+        return False
+    if not ((gender == "male" and age >= 35) or age >= 50):
+        return False
+    return slot not in {"top", "tie", "bag"}
+
+
+def _seats(outfit):
+    """색을 넣을 자리. 정장 재킷과 바지는 한 자리다."""
+    seats = {}
+    for part in outfit["parts"]:
+        slot = "suit" if part["kind"] == "suit" else part["slot"]
+        seats.setdefault(slot, part["kind"])
+    return seats
+
+
+def _choices(key, seats, gender, age):
+    result = [None]
+    for slot, kind in seats.items():
+        value = wear_color(key, kind, gender, age)
+        if value and not _loud_blocked(key, slot, gender, age):
+            result.append((slot, kind, value))
+    return result
+
+
+def _base_options(kind, gender, age, seed):
+    result = []
+    for order, key in enumerate(BASES[kind]):
+        if kind == "leather":
+            value = ("블랙", "#22252B")
+        else:
+            value = wear_color(key, kind, gender, age)
+        if value:
+            result.append((order, key, value))
+    if kind == "sneaker":   # 가을·겨울 사례 160켤레: 흰 38, 검정 33, 회색 19%
+        roll = seed % 90
+        first = "white" if roll < 38 else "black" if roll < 71 else "gray"
+        result = [(0 if k == first else 2, k, v) for _, k, v in result]
+    return result
+
+
+def _adjacent(colors):
+    """겹쳐 보이는 옷끼리 구분되는지, 어울리지 않는 짝인지."""
+    score = 0
+    pairs = (("over", "suit"), ("over", "outer"), ("outer", "top"), ("suit", "top"), ("over", "top"), ("tie", "top"), ("tie", "suit"))
+    for a, b in pairs:
+        if a in colors and b in colors:
+            gap = _far(colors[a][1], colors[b][1])
+            if gap < 14:
+                score -= 40 if "top" in (a, b) or "tie" in (a, b) else 14
+            elif gap < 30:
+                score -= 10
+    lower = colors.get("bottom") or colors.get("suit")
+    outer = colors.get("over") or colors.get("outer")
+    if lower and outer and _far(lower[1], outer[1]) < 10 and "suit" not in colors:
+        score -= 8   # 위아래가 똑같은 색이면 밋밋하다
+    keys = {slot: value[0] for slot, value in colors.items()}
+    big = {keys.get(s) for s in ("over", "outer", "top", "bottom", "suit")}
+    if {"brown", "black"} <= big or {"navy", "black"} <= big or {"camel", "gray"} <= big:
+        score -= 5
+    if {"olive", "pink"} <= big or {"olive", "coral"} <= big or {"olive", "red"} <= big:
+        score -= 16
+    top = colors.get("top")
+    if top and outer and _lum(outer[1]) < 110 and _lum(top[1]) < 70:
+        score -= 6   # 어두운 겉옷 안 상의는 조금 밝은 편이 낫다
+    return score
+
+
+def compose(outfit, key_a, key_b, gender, age, seed):
+    """한 벌에 두 색을 놓는다. 점수가 가장 높은 배치 하나를 돌려준다."""
+    seats = _seats(outfit)
+    best = None
+    for ca in _choices(key_a, seats, gender, age):
+        for cb in _choices(key_b, seats, gender, age):
+            if ca and cb and ca[0] == cb[0]:
+                continue
+            placed = {}
+            score = 0
+            chromatic_big = 0
+            for role, key, choice in (("A", key_a, ca), ("B", key_b, cb)):
+                if not choice:
+                    continue
+                slot, kind, value = choice
+                group = WEAR[key]["group"]
+                score += (100 if role == "A" else 62) + PREFER[group].get(slot, 0)
+                if group == "base" and key in LIGHT and slot == "top":
+                    score += 10
+                if kind.startswith("denim") and key == "denim":
+                    score += 16
+                if group == "color" and slot in BIG:
+                    chromatic_big += 1
+                if gender == "male" and age is not None and age >= 40 and group == "color" and slot == "top" \
+                        and _lum(value[1]) > 160 and kind not in {"shirt"}:
+                    score -= 14   # 40대 이상 남성의 파스텔 니트는 뒤로
+                placed[slot] = (key, value[1], value[0], role)
+            if chromatic_big > 1:
+                continue
+            colors = {slot: (v[0], v[1]) for slot, v in placed.items()}
+            names = {slot: v[2] for slot, v in placed.items()}
+            # 남은 자리는 바탕색. 겉에서 안으로, 앞에서 정한 색과 맞춰 고른다.
+            # 정장 색은 네이비·차콜·그레이가 고르게 나오도록 먼저 정하고 코트를 맞춘다.
+            for slot, kind in sorted(seats.items(), key=lambda s: s[0] != "suit"):
+                if slot in colors:
+                    continue
+                pick = None
+                for order, key, value in _base_options(kind, gender, age, seed):
+                    trial = {**colors, slot: (key, value[1])}
+                    spread = _seed(seed, slot, key) % (30 if kind == "suit" else 7)
+                    value_score = _adjacent(trial) - (0 if kind == "suit" else order * 4) - spread
+                    if pick is None or value_score > pick[0]:
+                        pick = (value_score, key, value)
+                colors[slot] = (pick[1], pick[2][1])
+                names[slot] = pick[2][0]
+            score += _adjacent(colors)
+            score -= max(0, len({v[0] for s, v in colors.items() if s not in {"shoes", "bag"}}) - 4) * 10
+            if best is None or score > best[0]:
+                best = (score, colors, names, {slot: v[3] for slot, v in placed.items()})
+    return best
+
+
+def _pool(outfits, apparent_c, wet, day, user_seed):
+    """(입을 수 있는 옷 전체, 오늘 차례인 옷)"""
+    def allowed(o):
+        low, high = o["temp"]
+        return apparent_c is None or ((low is None or apparent_c >= low) and (high is None or apparent_c < high))
+    pool = [o for o in outfits if allowed(o)]
+    if not pool:   # 정책 온도에 맞는 옷이 없으면(9~12도 정장 등) 가장 얇은 겉옷을 쓴다
+        top = max((o["temp"][1] for o in outfits), default=None)
+        pool = [o for o in outfits if o["temp"][1] == top]
+    if wet:
+        pool = [o for o in pool if o["wet_ok"]] or pool
+    pool = sorted(pool, key=lambda o: _seed(user_seed, o["id"]))
+    if len(pool) < 2:
+        return pool, pool
+    turns = 2 if len(pool) >= 4 else len(pool)   # 날마다 후보를 나눠 이틀 연속 같은 옷을 막는다
+    return pool, [o for n, o in enumerate(pool) if n % turns == day.toordinal() % turns]
+
+
+def is_day_off(day: date) -> bool:
+    return day.weekday() >= 5 or day.isoformat() in HOLIDAYS
+
+
+def _best(outfits, key_a, key_b, gender, age, tpo, day, user_seed):
+    best = None
+    for outfit in outfits:
+        seed = _seed(user_seed, day.isoformat(), tpo, outfit["id"])
+        made = compose(outfit, key_a, key_b, gender, age, seed)
+        if made and (best is None or made[0] + seed % 5 > best[0]):
+            best = (made[0] + seed % 5, outfit, made)
+    return best
+
+
+def build_look(gender, age, tpo, key_a, key_b, day, user_seed, apparent_c=None, wet=False):
+    every, today = _pool(outfits_for(gender, tpo, age), apparent_c, wet, day, f"{user_seed}|{tpo}")
+    best = _best(today, key_a, key_b, gender, age, tpo, day, user_seed)
+    if best and not best[2][3]:   # 오늘 차례인 옷에 두 색 모두 자리가 없으면 다른 옷까지 본다
+        best = _best(every, key_a, key_b, gender, age, tpo, day, user_seed)
+    if best is None:
+        return None
+    _, outfit, (_, colors, names, roles) = best
+    items = []
+    for part in outfit["parts"]:
+        seat = "suit" if part["kind"] == "suit" else part["slot"]
+        items.append(dict(slot=part["slot"], label=part["label"], color=names[seat], hex=colors[seat][1],
+                          lucky=roles.get(seat)))
+    used = set(roles.values())
+    return dict(id=outfit["id"], drawing=outfit["drawing"], tpo=tpo, tpo_label=TPO_LABELS[tpo], items=items,
+                colors={i["slot"]: i["hex"] for i in items}, omitted=[r for r in "AB" if r not in used])
+
+
+def build_codi_looks(gender, age, tone_a, tone_b, day, user_seed, weather=None):
+    """화면에 줄 값. 겨울 날씨가 아니거나 모르는 색이면 None."""
+    weather = weather or {}
+    apparent = weather.get("daytime_apparent_high")
+    if apparent is None and day.month not in (12, 1, 2):
+        return None
+    if apparent is not None and apparent >= WINTER_MAX_C:
+        return None
+    if tone_a["id"] not in WEAR or tone_b["id"] not in WEAR:
+        return None
+    off = is_day_off(day)
+    tpos = ("casual",) if off else TPOS
+    wet = bool(weather.get("rainy") or weather.get("snowy"))
+    looks = {t: build_look(gender, age, t, tone_a["id"], tone_b["id"], day, user_seed, apparent, wet) for t in tpos}
+    return dict(version=VERSION, day_kind="day_off" if off else "weekday", options=list(tpos),
+                default="casual" if off else DEFAULT_WEEKDAY_TPO, age_band=age_band(age),
+                lucky=[dict(role=r, id=t["id"], name=t["name"], hex=t["hex"]) for r, t in (("A", tone_a), ("B", tone_b))],
+                looks=looks)
+
+
+def enabled(account_id: str | None) -> bool:
+    """DALHA_CODI_LOOKS = off(기본) | allowlist | all. allowlist 는 DALHA_CODI_LOOKS_ACCOUNTS 의 계정만."""
+    mode = os.getenv("DALHA_CODI_LOOKS", "off").strip().lower()
+    if mode == "all":
+        return bool(account_id)
+    if mode != "allowlist" or not account_id:
+        return False
+    return account_id in {v.strip() for v in os.getenv("DALHA_CODI_LOOKS_ACCOUNTS", "").split(",") if v.strip()}

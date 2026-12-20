@@ -35,6 +35,7 @@ from style_context import build_style_contexts
 from fashion_v2.daily_colors import continuation_caption, outfit_color, palette_color, todays_lucky_tones
 from app.engine.services.element_balance import tongguan_day
 from fashion_v2.svg_recommendation import build_svg_catalog_contexts
+from fashion_v2 import look_engine
 from fashion_v2.live_selector import (
     connect_selector,
     initialize_storage as initialize_outfit_storage,
@@ -635,6 +636,15 @@ def get_saju_pillars_and_analysis(name: str, gender: str, y: int, m: int, d: int
         if guidance is not None:
             result["daily_fortune"]["weather_outfit"]["guidance"] = guidance
         result["daily_fortune"]["weather_outfit"]["selector_applied"] = True
+    if look_engine.enabled(menu_account_id):   # 새 코디 엔진(겨울). 기본 꺼짐. 화면은 아직 이 값을 쓰지 않는다.
+        try:
+            codi_looks = look_engine.build_codi_looks(
+                gender, style_age, tone_a, tone_b, today_date, f"{y}-{m}-{d}-{gender}", selected_weather)
+        except Exception:
+            logging.getLogger(__name__).exception("codi looks failed")
+            codi_looks = None
+        if codi_looks:
+            result["daily_fortune"]["codi_looks"] = codi_looks
     result["daily_fortune"]["fashion_color_basis"] = fashion_color_basis
     result["daily_fortune"]["outfit"] = _outfit_tracks_from_look(
         result["daily_fortune"]["fashion_v2"], result["daily_fortune"]["outfit"])

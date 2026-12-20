@@ -7,9 +7,11 @@ on:
       - 'fashion_v2/**'
       - 'assets/dalha-garments/**'
       - 'assets/dalha-illustrations/**'
+      - 'assets/dalha-looks/**'
       - 'backend/tests/test_fashion*'
       - 'scripts/*fashion*'
       - 'scripts/*svg*'
+      - 'scripts/*codi_looks*'
       - '.github/workflows/fashion-regression.yml'
 permissions:
   contents: read
@@ -37,6 +39,7 @@ jobs:
         run: |
           python scripts/build_fashion_regression.py
           node scripts/test_fashion_garments.mjs
+          node scripts/test_codi_looks.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: fashion-regression-results
