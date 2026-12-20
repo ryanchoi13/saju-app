@@ -1,0 +1,96 @@
+"""겨울 코디 묶음(나이·성별·차림별). 2026-12-20 정오님 그림 검토와 조사 표(dalha-research v3-1)를 따른다.
+
+한 줄이 한 벌이다. 옷을 무작위로 섞지 않는다. 나이대가 다르면 나오는 옷이 달라진다.
+온도는 낮 최고 체감온도 기준이고 기존 정책과 같다: 롱패딩 0도 미만, 패딩·무스탕 5도 미만, 울 코트 9도 미만, 퀼팅 5~11도.
+"""
+from __future__ import annotations
+
+TPOS = ("casual", "business_casual", "business_formal")
+LONG, PUFFER, COAT, QUILTED, JACKET = (None, 0), (None, 5), (None, 9), (5, 12), (5, 12)
+
+
+def _look(drawing, temp, gender, uses, parts, wet_ok=True):
+    return dict(id=drawing, drawing=drawing, temp=temp, gender=gender, uses=uses, wet_ok=wet_ok,
+                parts=[dict(slot=s, label=n, kind=k) for s, n, k in parts])
+
+
+# uses: 차림 -> 나이대. parts: (칸, 화면에 쓰는 이름, 옷 색 표의 옷 종류)
+OUTFITS = (
+    # 여성 캐주얼 — 20·30대는 청바지와 운동화, 40대부터는 코트·미들 패딩과 긴 바지
+    _look("f-shearling-denim", PUFFER, "female", {"casual": (20, 30)},
+          [("outer", "무스탕", "shearling"), ("top", "니트", "knit"), ("bottom", "청바지", "denim"), ("shoes", "운동화", "sneaker")], wet_ok=False),
+    _look("f-shortpuffer-denim", PUFFER, "female", {"casual": (20, 30)},
+          [("outer", "숏패딩", "puffer"), ("top", "니트", "knit"), ("bottom", "청바지", "denim"), ("shoes", "운동화", "sneaker")]),
+    _look("f-shortpuffer-cotton", PUFFER, "female", {"casual": (20, 30, 40)},
+          [("outer", "숏패딩", "puffer"), ("top", "니트", "knit"), ("bottom", "면바지", "cotton"), ("shoes", "운동화", "sneaker")]),
+    _look("f-midpuffer-cotton", PUFFER, "female", {"casual": (40, 50)},
+          [("outer", "미들 패딩", "puffer"), ("top", "니트", "knit"), ("bottom", "면바지", "cotton"), ("shoes", "운동화", "sneaker")]),
+    _look("f-longpuffer-cotton", LONG, "female", {"casual": (20, 30, 40, 50)},
+          [("outer", "롱패딩", "puffer"), ("top", "니트", "knit"), ("bottom", "면바지", "cotton"), ("shoes", "운동화", "sneaker")]),
+    _look("f-coat-cotton", COAT, "female", {"casual": (20, 30, 40, 50)},
+          [("outer", "코트", "coat"), ("top", "니트", "knit"), ("bottom", "면바지", "cotton"), ("shoes", "운동화", "sneaker")]),
+    # 여성 오피스 캐주얼
+    _look("f-quilted-slacks", QUILTED, "female", {"casual": (20, 30, 40, 50), "business_casual": (20, 30, 40, 50)},
+          [("outer", "퀼팅 재킷", "quilted"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "앵클부츠", "leather")]),
+    _look("f-coat-slacks", COAT, "female", {"business_casual": (20, 30, 40, 50)},
+          [("outer", "코트", "coat"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "로퍼", "leather")], wet_ok=False),
+    _look("f-puffer-cardigan", PUFFER, "female", {"business_casual": (30, 40, 50), "casual": (50,)},
+          [("over", "숏패딩", "puffer"), ("outer", "카디건", "cardigan"), ("top", "니트", "knit"), ("bottom", "바지", "slacks"), ("shoes", "앵클부츠", "leather")]),
+    _look("f-coat-dress", COAT, "female", {"business_casual": (20, 30)},
+          [("outer", "코트", "coat"), ("top", "니트 원피스", "dress"), ("shoes", "앵클부츠", "leather"), ("bag", "크로스백", "bag")]),
+    # 여성 정장
+    _look("f-suit-longcoat", COAT, "female", {"business_formal": (20, 30)},
+          [("over", "롱코트", "coat"), ("outer", "정장 재킷", "suit"), ("top", "니트", "knit"), ("bottom", "정장 바지", "suit"), ("shoes", "구두", "leather"), ("bag", "가방", "bag")], wet_ok=False),
+    _look("f-suit-coat-loafer", COAT, "female", {"business_formal": (20, 30, 40, 50)},
+          [("over", "코트", "coat"), ("outer", "정장 재킷", "suit"), ("top", "블라우스", "blouse"), ("bottom", "정장 바지", "suit"), ("shoes", "로퍼", "leather"), ("bag", "가방", "bag")]),
+    _look("f-suit-coat-pumps", COAT, "female", {"business_formal": (40, 50)},
+          [("over", "코트", "coat"), ("outer", "정장 재킷", "suit"), ("top", "블라우스", "blouse"), ("bottom", "정장 바지", "suit"), ("shoes", "구두", "leather"), ("bag", "가방", "bag")], wet_ok=False),
+    _look("f-dress-jacket", JACKET, "female", {"business_formal": (40, 50)},
+          [("outer", "재킷", "jacket"), ("top", "원피스", "dress"), ("shoes", "플랫슈즈", "leather"), ("bag", "가방", "bag")], wet_ok=False),
+    # 남성 캐주얼
+    _look("m-shortpuffer-hood", PUFFER, "male", {"casual": (20, 30)},
+          [("outer", "숏패딩", "puffer"), ("top", "후드티", "hood"), ("bottom", "면바지", "cotton"), ("shoes", "운동화", "sneaker")]),
+    _look("m-longpuffer-hood", LONG, "male", {"casual": (20, 30)},
+          [("outer", "롱패딩", "puffer"), ("top", "후드티", "hood"), ("bottom", "면바지", "cotton"), ("shoes", "운동화", "sneaker")]),
+    _look("m-shearling-denim", PUFFER, "male", {"casual": (20, 30, 40)},
+          [("outer", "무스탕", "shearling"), ("top", "니트", "knit"), ("bottom", "청바지", "denim"), ("shoes", "첼시부츠", "leather")], wet_ok=False),
+    _look("m-puffer-cardigan-denim", PUFFER, "male", {"casual": (40, 50)},
+          [("over", "숏패딩", "puffer"), ("outer", "카디건", "cardigan"), ("top", "셔츠", "shirt"), ("bottom", "청바지", "denim"), ("shoes", "운동화", "sneaker")]),
+    _look("m-puffer-cardigan-cotton", PUFFER, "male", {"casual": (40, 50)},
+          [("over", "숏패딩", "puffer"), ("outer", "카디건", "cardigan"), ("top", "셔츠", "shirt"), ("bottom", "면바지", "cotton"), ("shoes", "운동화", "sneaker")]),
+    _look("m-quilted-denim", QUILTED, "male", {"casual": (20, 30, 40, 50)},
+          [("outer", "퀼팅 재킷", "quilted"), ("top", "니트", "knit"), ("bottom", "청바지", "denim"), ("shoes", "첼시부츠", "leather")]),
+    _look("m-coat-denim", COAT, "male", {"casual": (30, 40, 50)},
+          [("outer", "코트", "coat"), ("top", "니트", "knit"), ("bottom", "청바지", "denim"), ("shoes", "운동화", "sneaker")]),
+    _look("m-coat-turtleneck", COAT, "male", {"casual": (20,)},
+          [("outer", "코트", "coat"), ("top", "터틀넥 니트", "turtleneck"), ("bottom", "면바지", "cotton"), ("shoes", "운동화", "sneaker")]),
+    # 남성 오피스 캐주얼
+    _look("m-coat-halfzip", COAT, "male", {"business_casual": (20, 30)},
+          [("outer", "코트", "coat"), ("top", "하프집업 니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "로퍼", "leather")], wet_ok=False),
+    _look("m-coat-slacks", COAT, "male", {"business_casual": (20, 30, 40, 50)},
+          [("outer", "코트", "coat"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "더비 구두", "leather")]),
+    _look("m-coat-blazer", COAT, "male", {"business_casual": (30, 40)},
+          [("over", "코트", "coat"), ("outer", "블레이저", "jacket"), ("top", "터틀넥 니트", "turtleneck"), ("bottom", "슬랙스", "slacks"), ("shoes", "구두", "leather")]),
+    _look("m-coat-vest", COAT, "male", {"business_casual": (40, 50)},
+          [("outer", "코트", "coat"), ("top", "니트 베스트", "vest"), ("bottom", "슬랙스", "slacks"), ("shoes", "로퍼", "leather")], wet_ok=False),
+    _look("m-puffer-cardigan-slacks", PUFFER, "male", {"business_casual": (30, 40, 50)},
+          [("over", "숏패딩", "puffer"), ("outer", "카디건", "cardigan"), ("top", "셔츠", "shirt"), ("bottom", "슬랙스", "slacks"), ("shoes", "로퍼", "leather")], wet_ok=False),
+    # 남성 정장
+    _look("m-suit-coat", COAT, "male", {"business_formal": (20, 30, 40, 50)},
+          [("over", "코트", "coat"), ("outer", "정장 재킷", "suit"), ("top", "셔츠", "shirt"), ("tie", "넥타이", "tie"), ("bottom", "정장 바지", "suit"), ("shoes", "구두", "leather")]),
+    _look("m-suit-coat-derby", COAT, "male", {"business_formal": (20, 30, 40, 50)},
+          [("over", "코트", "coat"), ("outer", "정장 재킷", "suit"), ("top", "셔츠", "shirt"), ("tie", "넥타이", "tie"), ("bottom", "정장 바지", "suit"), ("shoes", "구두", "leather")]),
+    _look("m-suit-longpuffer", LONG, "male", {"business_formal": (20, 30, 40)},
+          [("over", "롱패딩", "puffer"), ("outer", "정장 재킷", "suit"), ("top", "셔츠", "shirt"), ("tie", "넥타이", "tie"), ("bottom", "정장 바지", "suit"), ("shoes", "구두", "leather")]),
+)
+
+
+def age_band(age: int | None) -> int:
+    if age is None:
+        return 30
+    return 20 if age < 30 else 30 if age < 40 else 40 if age < 50 else 50
+
+
+def outfits_for(gender: str, tpo: str, age: int | None) -> list[dict]:
+    band = age_band(age)
+    return [o for o in OUTFITS if o["gender"] == gender and band in o["uses"].get(tpo, ())]

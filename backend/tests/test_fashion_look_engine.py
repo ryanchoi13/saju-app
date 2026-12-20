@@ -1,0 +1,167 @@
+"""새 코디 엔진(겨울): 2026-12-20 정오님 그림 검토 기준이 지켜지는지."""
+import json
+from datetime import date, timedelta
+from pathlib import Path
+
+import pytest
+
+from fashion_v2 import look_engine as engine
+from fashion_v2.daily_colors import ELEMENT_WEAR_TONES, all_daily_pairs
+from fashion_v2.illustration_assets import png_size, webp_size
+from fashion_v2.look_catalog import OUTFITS, TPOS
+from fashion_v2.svg_recommendation import PALETTE
+
+ASSETS = Path(__file__).resolve().parents[2] / "assets" / "dalha-looks"
+REGISTRY = {e["id"]: e for e in json.loads((ASSETS / "looks.json").read_text(encoding="utf-8"))}
+MONDAY = date(2026, 12, 21)
+PEOPLE = [(g, a) for g in ("female", "male") for a in (25, 35, 45, 55)]
+
+
+def _all(temps=(-3, 3, 7)):
+    pairs = all_daily_pairs()
+    for gender, age in PEOPLE:
+        for tpo in TPOS:
+            for n, (a, b) in enumerate(pairs):
+                temp = temps[n % len(temps)]
+                yield gender, age, tpo, a["id"], b["id"], temp, engine.build_look(
+                    gender, age, tpo, a["id"], b["id"], MONDAY + timedelta(n % 45), "u", temp)
+
+
+LOOKS = list(_all())
+
+
+def test_every_daily_colour_has_a_wear_table():
+    for tones in ELEMENT_WEAR_TONES.values():
+        for key in tones:
+            assert engine.WEAR[key]["group"] in {"base", "muted", "color"}
+
+
+def test_every_outfit_has_a_drawing_with_the_same_slots():
+    assert {o["drawing"] for o in OUTFITS} == set(REGISTRY)
+    for outfit in OUTFITS:
+        assert set(REGISTRY[outfit["drawing"]]["slots"]) == {p["slot"] for p in outfit["parts"]}, outfit["id"]
+        art, mask = ASSETS / f"{outfit['drawing']}.webp", ASSETS / f"{outfit['drawing']}-layers.png"
+        assert webp_size(art) == png_size(mask) == (768, 768)
+
+
+def test_masks_only_use_known_codes():
+    image = pytest.importorskip("PIL.Image")
+    for entry in REGISTRY.values():
+        codes = {c for _, c in image.open(ASSETS / f"{entry['id']}-layers.png").getchannel("R").getcolors()}
+        slots = range(1, len(entry["slots"]) + 1)
+        assert codes <= {0, 99} | {base + n for base in (0, 100, 200) for n in slots}, entry["id"]
+        assert set(slots) <= codes, entry["id"]
+
+
+def test_always_returns_a_look_and_places_a_colour_for_casual_and_office():
+    for gender, age, tpo, a, b, temp, look in LOOKS:
+        assert look, (gender, age, tpo, a, b, temp)
+        if tpo != "business_formal":
+            assert len(look["omitted"]) < 2, (gender, age, tpo, a, b, temp)
+
+
+def test_only_one_large_seat_has_a_chromatic_colour():
+    for *_, a, b, _, look in LOOKS:
+        keys = {"A": a, "B": b}
+        big = {i["lucky"] for i in look["items"] if i["lucky"] and i["slot"] in {"over", "outer", "top", "bottom"}}
+        assert sum(engine.WEAR[keys[r]]["group"] == "color" for r in big) <= 1
+
+
+def test_outer_bottom_and_suit_never_take_a_chromatic_colour():
+    for *_, a, b, _, look in LOOKS:
+        keys = {"A": a, "B": b}
+        for item in look["items"]:
+            if item["lucky"] and (item["slot"] in {"over", "bottom"} or item["label"] in {"코트", "숏패딩", "롱패딩", "미들 패딩", "무스탕", "정장 재킷"}):
+                assert engine.WEAR[keys[item["lucky"]]]["group"] != "color", item
+
+
+def test_leather_shoes_stay_black_and_male_ties_are_never_green():
+    for gender, *_, a, b, _, look in LOOKS:
+        keys = {"A": a, "B": b}
+        for item in look["items"]:
+            if item["slot"] == "shoes" and item["label"] != "운동화":
+                assert item["hex"] == "#22252B" and not item["lucky"]
+            if item["slot"] == "tie" and item["lucky"]:
+                assert keys[item["lucky"]] not in {"olive", "sage", "forest", "teal", "khaki"}
+
+
+def test_sneakers_are_not_all_white():
+    colors = [i["color"] for *_, look in LOOKS for i in look["items"] if i["label"] == "운동화"]
+    share = {c: colors.count(c) / len(colors) for c in ("화이트", "블랙", "그레이")}
+    assert share["화이트"] < .5 and share["블랙"] > .2 and share["그레이"] > .1
+
+
+def test_suits_are_not_all_one_colour():
+    suits = [i["color"] for *_, look in LOOKS for i in look["items"] if i["label"] == "정장 바지"]
+    assert all(suits.count(c) / len(suits) > .15 for c in ("네이비", "차콜", "그레이"))
+
+
+def test_fifties_men_casual_follows_the_review():
+    looks = [look for g, age, tpo, *_, look in LOOKS if (g, age, tpo) == ("male", 55, "casual")]
+    labels = {i["label"] for look in looks for i in look["items"]}
+    assert {"청바지", "면바지", "운동화"} <= labels
+    assert not any("코트" in {i["label"] for i in l["items"]} and "면바지" in {i["label"] for i in l["items"]} for l in looks)
+
+
+def test_ages_get_different_clothes():
+    def ids(gender, age, tpo):
+        return {look["id"] for g, a, t, *_, look in LOOKS if (g, a, t) == (gender, age, tpo)}
+    for gender in ("female", "male"):
+        assert not ids(gender, 25, "casual") <= ids(gender, 55, "casual")
+        assert ids(gender, 55, "casual") - ids(gender, 25, "casual")
+
+
+def test_temperature_policy():
+    temps = {o["id"]: o["temp"] for o in OUTFITS}
+    for *_, temp, look in LOOKS:
+        low, high = temps[look["id"]]
+        assert (low is None or temp >= low) and temp < high
+
+
+def test_same_day_is_stable_and_next_day_changes():
+    for gender, age in PEOPLE:
+        for tpo in TPOS:
+            args = (gender, age, tpo, "olive", "navy")
+            today = engine.build_look(*args, MONDAY, "u", 3)
+            assert today == engine.build_look(*args, MONDAY, "u", 3)
+            assert today["id"] != engine.build_look(*args, MONDAY + timedelta(1), "u", 3)["id"]
+
+
+def _build(day, weather=None, a="olive", b="navy"):
+    return engine.build_codi_looks("female", 30, PALETTE[a], PALETTE[b], day, "u", weather)
+
+
+def test_weekday_offers_three_and_days_off_only_casual():
+    weekday = _build(MONDAY, {"daytime_apparent_high": 3})
+    assert weekday["options"] == list(TPOS) and weekday["default"] == "business_casual"
+    for day in (date(2026, 12, 25), date(2026, 12, 26), date(2027, 2, 9), date(2027, 3, 1)):
+        off = _build(day, {"daytime_apparent_high": 3})
+        assert off["options"] == ["casual"] == list(off["looks"]) and off["day_kind"] == "day_off"
+
+
+def test_not_used_outside_winter_weather():
+    assert _build(MONDAY, {"daytime_apparent_high": 14}) is None
+    assert _build(date(2027, 5, 10)) is None
+    assert _build(MONDAY) is not None
+
+
+def test_off_by_default(monkeypatch):
+    for name in ("DALHA_CODI_LOOKS", "DALHA_CODI_LOOKS_ACCOUNTS"):
+        monkeypatch.delenv(name, raising=False)
+    assert not engine.enabled("me")
+    monkeypatch.setenv("DALHA_CODI_LOOKS", "allowlist")
+    monkeypatch.setenv("DALHA_CODI_LOOKS_ACCOUNTS", "me, you")
+    assert engine.enabled("me") and not engine.enabled("other") and not engine.enabled(None)
+
+
+def test_api_payload_only_changes_when_enabled(monkeypatch):
+    import main
+    args = ("표본", "female", 1991, 9, 3, "양력", 5)
+    monkeypatch.delenv("DALHA_CODI_LOOKS", raising=False)
+    plain = main.get_saju_pillars_and_analysis(*args, menu_account_id="me")["daily_fortune"]
+    assert "codi_looks" not in plain
+    called = {}
+    monkeypatch.setenv("DALHA_CODI_LOOKS", "all")
+    monkeypatch.setattr(engine, "build_codi_looks", lambda *a, **k: called.setdefault("looks", {"version": "x"}))
+    on = main.get_saju_pillars_and_analysis(*args, menu_account_id="me")["daily_fortune"]
+    assert on["codi_looks"] == {"version": "x"} and on["fashion_v2"] == plain["fashion_v2"]

@@ -1,0 +1,319 @@
+[
+ {
+  "id": "f-shearling-denim",
+  "source": "all-066+snk",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-shortpuffer-denim",
+  "source": "all-054",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-shortpuffer-cotton",
+  "source": "all-045",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-midpuffer-cotton",
+  "source": "all-073+mid",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-longpuffer-cotton",
+  "source": "all-073",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-coat-cotton",
+  "source": "all-046+snk",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-coat-slacks",
+  "source": "all-047",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-puffer-cardigan",
+  "source": "all-048",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes",
+   "over"
+  ]
+ },
+ {
+  "id": "f-quilted-slacks",
+  "source": "all-075",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-coat-dress",
+  "source": "all-076",
+  "slots": [
+   "outer",
+   "top",
+   "shoes",
+   "bag"
+  ]
+ },
+ {
+  "id": "f-suit-longcoat",
+  "source": "all-074",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes",
+   "bag",
+   "over"
+  ]
+ },
+ {
+  "id": "f-suit-coat-pumps",
+  "source": "all-049",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes",
+   "bag",
+   "over"
+  ]
+ },
+ {
+  "id": "f-suit-coat-loafer",
+  "source": "all-050",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes",
+   "bag",
+   "over"
+  ]
+ },
+ {
+  "id": "f-dress-jacket",
+  "source": "f-formal-b",
+  "slots": [
+   "outer",
+   "top",
+   "shoes",
+   "bag"
+  ]
+ },
+ {
+  "id": "m-shortpuffer-hood",
+  "source": "all-018",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-longpuffer-hood",
+  "source": "all-067",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-puffer-cardigan-denim",
+  "source": "all-021+jean",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes",
+   "over"
+  ]
+ },
+ {
+  "id": "m-puffer-cardigan-cotton",
+  "source": "all-021+snk",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes",
+   "over"
+  ]
+ },
+ {
+  "id": "m-puffer-cardigan-slacks",
+  "source": "all-021",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes",
+   "over"
+  ]
+ },
+ {
+  "id": "m-shearling-denim",
+  "source": "all-068",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-quilted-denim",
+  "source": "all-077",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-coat-denim",
+  "source": "all-019+snk",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-coat-turtleneck",
+  "source": "all-056",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-coat-halfzip",
+  "source": "all-070",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-coat-slacks",
+  "source": "all-020",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-coat-blazer",
+  "source": "all-069",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes",
+   "over"
+  ]
+ },
+ {
+  "id": "m-coat-vest",
+  "source": "all-078",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-suit-coat",
+  "source": "all-022",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes",
+   "over",
+   "tie"
+  ]
+ },
+ {
+  "id": "m-suit-coat-derby",
+  "source": "all-072",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes",
+   "over",
+   "tie"
+  ]
+ },
+ {
+  "id": "m-suit-longpuffer",
+  "source": "all-071",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes",
+   "over",
+   "tie"
+  ]
+ }
+]
