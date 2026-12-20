@@ -2,6 +2,8 @@
 <html lang="ko" data-brand="journal">
 <head>
     <script type="module" src="/assets/dalha-garments/integration.js?v=20261014-1"></script>
+    <script type="module" src="/assets/dalha-looks/screen.js?v=20261220-2"></script>
+    <link rel="stylesheet" href="/assets/dalha-looks/screen.css?v=20261220-1">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -776,9 +778,11 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                 <!-- 1. 오늘 뭐 입을까? (Daily Style Nav) -->
                 <div id="dailyStyleCard" class="card dh-card journal-style colors-only">
                     <div class="dh-head">
-                        <h4>오늘의 행운 색</h4>
-                        <p>오늘의 기운을 채우는 두 가지 색</p>
+                        <h4 id="dailyStyleTitle">오늘의 행운 색</h4>
+                        <p id="dailyStyleLead">오늘의 기운을 채우는 두 가지 색</p>
                     </div>
+                    <!-- 오늘의 코디(겨울, 2026-12-20): daily_fortune.codi_looks 가 있을 때만. 없으면 아래 행운 색 두 개 -->
+                    <div id="codiRoot" class="codi-root" hidden></div>
 
                     <div id="styleTpoControls">
                         <label for="styleTpoSelect" class="form-label">오늘의 옷차림</label>
@@ -2932,10 +2936,23 @@ function renderScoreBasis(fortune) {
             '카키':'#4B4E3C', '올리브 그린':'#4B4E3C', '청록':'#2A9D8F', '소프트 코랄':'#F4978E', '레드':'#D64545', '베이지':'#D9C3A5',
             '브라운':'#8B5A2B', '화이트':'#F8FAFC', '실버':'#C0C7D0', '네이비':'#1E3A8A', '블랙':'#1E293B'
         };
+        // 코디 값이 있으면 카드를 '오늘의 코디'로 바꾼다. 없으면 false → 행운 색 두 개.
+        function renderCodi(payload, lucky) {
+            const root = document.getElementById('codiRoot');
+            const on = Boolean(root && payload?.options?.length && payload.options.every(t => payload.looks?.[t]));
+            document.getElementById('dailyStyleTitle').textContent = on ? '오늘의 코디' : '오늘의 행운 색';
+            document.getElementById('dailyStyleLead').hidden = on;   // 코디일 때는 제목만 둔다
+            if (!root) return false;
+            const args = [root, on ? payload : null, {owner: currentUserId, reasons: (lucky?.colors || []).map(c => c.text)}];
+            if (window.DalhaCodi) window.DalhaCodi.mount(...args);
+            else { window.dalhaCodiPending = args; root.hidden = !on; }
+            return on;
+        }
         function renderOutfitTrack(fortune) {
             const box = document.getElementById('outfitTrack');
             if (!box) return;
             const lucky = fortune?.lucky_color_cards;
+            if (renderCodi(fortune?.codi_looks, lucky)) { box.hidden = true; return; }
             if (document.getElementById('dailyStyleCard')?.classList.contains('colors-only') && lucky?.colors?.length === 2) {
                 box.hidden = false;
                 document.getElementById('outfitCaption').textContent = lucky.caption || '';

@@ -280,6 +280,7 @@ def build_codi_looks(gender, age, tone_a, tone_b, day, user_seed, weather=None):
     looks = {t: build_look(gender, age, t, tone_a["id"], tone_b["id"], day, user_seed, apparent, wet) for t in tpos}
     return dict(version=VERSION, day_kind="day_off" if off else "weekday", options=list(tpos),
                 default="casual" if off else DEFAULT_WEEKDAY_TPO, age_band=age_band(age),
+                apparent_high=apparent,
                 lucky=[dict(role=r, id=t["id"], name=t["name"], hex=t["hex"]) for r, t in (("A", tone_a), ("B", tone_b))],
                 looks=looks)
 
