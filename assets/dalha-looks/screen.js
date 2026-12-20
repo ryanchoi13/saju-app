@@ -1,0 +1,72 @@
+/** 오늘의 코디 화면(2026-12-20). daily_fortune.codi_looks 를 받아 카드 안을 그린다.
+ * 평일: 캐주얼·오피스 캐주얼·정장 중 선택(처음 오피스 캐주얼, 마지막 선택 기억). 주말·공휴일: 캐주얼 하나.
+ * 값이 없으면 화면은 예전처럼 행운 색 두 개만 보여 준다(index.html renderOutfitTrack). */
+import {paint,coloursFor} from './renderer.js?v=20261220-1';
+const VERSION='20261220-1';
+const DEFAULT_BASE=new URL('./',import.meta.url).href;
+const pictures=new Map();let registry=null;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hex=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v:'#D9D5CB';
+const memory=new Map();
+export const storageKey=owner=>'dalha_codi_tpo:'+(owner||'guest');
+export function savedChoice(payload,owner){
+ let value=memory.get(storageKey(owner));
+ try{value=localStorage.getItem(storageKey(owner))||value;}catch(_){}
+ return payload.options.includes(value)?value:payload.default;
+}
+function remember(owner,value){memory.set(storageKey(owner),value);try{localStorage.setItem(storageKey(owner),value);}catch(_){}}
+async function getRegistry(base){
+ if(!registry)registry=fetch(base+'looks.json?v='+VERSION).then(r=>{if(!r.ok)throw new Error('looks.json '+r.status);return r.json();}).catch(e=>{registry=null;throw e;});
+ return registry;
+}
+function pixels(src){
+ if(!pictures.has(src))pictures.set(src,new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);ok(x.getImageData(0,0,c.width,c.height));};im.onerror=()=>{pictures.delete(src);no(new Error('image '+src));};im.src=src;}));
+ return pictures.get(src);
+}
+export async function draw(canvas,look,base=DEFAULT_BASE){
+ const [list,art,mask]=await Promise.all([getRegistry(base),pixels(base+look.drawing+'.webp?v='+VERSION),pixels(base+look.drawing+'-layers.png?v='+VERSION)]);
+ const out=paint(art.data,mask.data,coloursFor(look,list));
+ canvas.width=art.width;canvas.height=art.height;canvas.getContext('2d').putImageData(new ImageData(out,art.width,art.height),0,0);
+}
+/** 행운 색이 들어간 옷 이름. 정장 재킷·바지는 '정장'으로 묶는다. */
+export function usedIn(look,role){
+ const labels=look.items.filter(i=>i.lucky===role).map(i=>i.label.replace(/^정장 (재킷|바지)$/,'정장'));
+ return [...new Set(labels)].join(', ');
+}
+export function describe(look){return look.items.map(i=>`${i.color} ${i.label}`).join(', ');}
+function lookHtml(payload,look,reasons=[]){
+ const colours=payload.lucky.map((c,n)=>{const where=usedIn(look,c.role);
+  return `<li><i style="background:${hex(c.hex)}"></i><span><strong>${esc(c.name)}</strong>${reasons[n]?`<small>${esc(reasons[n])}</small>`:''}<small>${where?`${esc(where)}에 썼어요`:'이 차림에는 쓰지 않았어요'}</small></span></li>`;}).join('');
+ const items=look.items.map(i=>`<li><i style="background:${hex(i.hex)}"></i><span>${esc(i.label)}</span><b>${esc(i.color)}</b></li>`).join('');
+ return `<figure class="codi-figure"><canvas role="img" aria-label="${esc(look.tpo_label)} 코디. ${esc(describe(look))}" width="768" height="768"></canvas><p class="codi-status" role="status">그림을 불러오고 있어요</p></figure>
+ <ul class="codi-lucky" aria-label="오늘의 행운 색">${colours}</ul>
+ <details class="codi-items"><summary><span>옷과 색 자세히 보기</span><i class="fold-caret" aria-hidden="true"></i></summary><ul>${items}</ul></details>`;
+}
+export function mount(root,payload,{owner=null,reasons=[],base=DEFAULT_BASE}={}){
+ if(!root)return;
+ const usable=payload&&payload.options?.length&&payload.options.every(t=>payload.looks?.[t]);
+ root.hidden=!usable;if(!usable){root.replaceChildren();return;}
+ const off=payload.day_kind==='day_off';let choice=off?payload.options[0]:savedChoice(payload,owner),turn=0;
+ const temp=Number.isFinite(payload.apparent_high)?`경주 기준 낮 체감 ${Math.round(payload.apparent_high)}도에 맞춘 옷이에요`:'겨울 날씨에 맞춘 옷이에요';
+ root.innerHTML=`<p class="codi-note">${off?'쉬는 날 코디예요. ':''}${temp}</p>${off?'':`<div class="codi-tabs" role="radiogroup" aria-label="오늘의 차림">${payload.options.map(t=>`<button type="button" role="radio" data-tpo="${esc(t)}">${esc(payload.looks[t].tpo_label)}</button>`).join('')}</div>`}<div class="codi-body"></div>`;
+ const body=root.querySelector('.codi-body'),tabs=[...root.querySelectorAll('[data-tpo]')];
+ async function picture(look,mine){
+  const canvas=body.querySelector('canvas'),status=body.querySelector('.codi-status');
+  status.hidden=false;status.textContent='그림을 불러오고 있어요';
+  try{await draw(canvas,look,base);if(mine!==turn)return;canvas.classList.add('ready');status.hidden=true;}
+  catch(error){if(mine!==turn)return;console.warn('DALHA codi:',error.message);status.textContent='그림을 불러오지 못했어요. ';const again=document.createElement('button');again.type='button';again.textContent='다시 불러오기';again.onclick=()=>picture(look,mine);status.appendChild(again);}
+ }
+ function show(){
+  const open=body.querySelector('details')?.open,look=payload.looks[choice];
+  tabs.forEach(b=>{const on=b.dataset.tpo===choice;b.setAttribute('aria-checked',String(on));b.tabIndex=on?0:-1;});
+  body.innerHTML=lookHtml(payload,look,reasons);if(open)body.querySelector('details').open=true;
+  picture(look,++turn);
+ }
+ function pick(value,focus){choice=value;remember(owner,value);show();if(focus)tabs.find(b=>b.dataset.tpo===value)?.focus();}
+ tabs.forEach((b,i)=>{b.onclick=()=>pick(b.dataset.tpo);b.onkeydown=e=>{const step={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(!step)return;e.preventDefault();pick(tabs[(i+step+tabs.length)%tabs.length].dataset.tpo,true);};});
+ show();
+}
+if(typeof window!=='undefined'){
+ window.DalhaCodi={mount};
+ const wait=window.dalhaCodiPending;if(wait){window.dalhaCodiPending=null;mount(...wait);}
+}

@@ -1,6 +1,6 @@
 # 새 코디 엔진 (겨울, 2026-12-20)
 
-기본은 꺼져 있다. 켜도 기존 `fashion_v2` 값은 바뀌지 않고 `daily_fortune.codi_looks`가 하나 더 나간다. 화면은 아직 이 값을 쓰지 않는다.
+기본은 꺼져 있다. 켜도 기존 `fashion_v2` 값은 바뀌지 않고 `daily_fortune.codi_looks`가 하나 더 나간다. 값이 있으면 오늘 탭의 '오늘의 행운 색' 카드가 '오늘의 코디'로 바뀌고, 없으면 예전 그대로다(`index.html` renderCodi, `assets/dalha-looks/screen.js`).
 
 - `DALHA_CODI_LOOKS=off`(기본) | `allowlist` | `all`, 계정 목록은 `DALHA_CODI_LOOKS_ACCOUNTS`
 - `fashion_v2/look_catalog.py`: 나이·성별·차림별 한 벌 목록(30벌)과 온도 범위

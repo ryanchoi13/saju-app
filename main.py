@@ -67,7 +67,7 @@ async def revalidate_client_code(request: Request, call_next):
     path = request.url.path
     if path == "/" or path.startswith("/design/") or (path.startswith("/assets/") and path.endswith((".html", ".js", ".css"))):
         response.headers["Cache-Control"] = "no-store, max-age=0"
-    elif path.startswith("/assets/dalha-illustrations/") and path.endswith((".webp", ".png")):
+    elif path.startswith(("/assets/dalha-illustrations/", "/assets/dalha-looks/")) and path.endswith((".webp", ".png", ".json")):
         # A picture and its colour-layer map must come from the same deploy. Without a header the
         # browser guesses a lifetime and may pair yesterday's picture with today's map (2026-10-14:
         # old low-top sneakers painted with the new running-shoe region). Revalidate every time;
@@ -636,7 +636,7 @@ def get_saju_pillars_and_analysis(name: str, gender: str, y: int, m: int, d: int
         if guidance is not None:
             result["daily_fortune"]["weather_outfit"]["guidance"] = guidance
         result["daily_fortune"]["weather_outfit"]["selector_applied"] = True
-    if look_engine.enabled(menu_account_id):   # 새 코디 엔진(겨울). 기본 꺼짐. 화면은 아직 이 값을 쓰지 않는다.
+    if look_engine.enabled(menu_account_id):   # 새 코디 엔진(겨울). 기본 꺼짐. 값이 있으면 오늘 탭 카드가 '오늘의 코디'로 바뀐다.
         try:
             codi_looks = look_engine.build_codi_looks(
                 gender, style_age, tone_a, tone_b, today_date, f"{y}-{m}-{d}-{gender}", selected_weather)
