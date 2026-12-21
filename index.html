@@ -1137,7 +1137,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                 <section id="saju-year" class="saju-section hidden" role="tabpanel" aria-labelledby="saju-tab-year">
                     <div class="card reading-lead">
                         <span id="annualYearLabel" class="reading-eyebrow">올해·월별</span>
-                        <h3>올해의 큰 그림,<br>한 달씩 나의 속도로</h3>
+                        <h3><span id="annualBigPictureYear">올해의</span> 큰 그림,<br>한 달씩 나의 속도로</h3>
                         <div class="report-facts"><span>올해 총운 + 5개 분야 + 12개월</span><strong data-report-price="sinnian">590 복채</strong></div>
                         <div id="sinnianTeaserBox" class="report-preview">
                             <span class="preview-label">한 해를 이렇게 읽어요</span>
@@ -1148,8 +1148,8 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                             <div id="annualMonthChoices" class="period-choices" role="group" aria-label="월별 풀이 선택"></div>
                             <div id="annualMonthReading" class="period-reading" aria-live="polite"></div>
                         </div>
-                        <button id="btnSinnian" class="reading-primary" onclick="handleUnlockReportOnServer('sinnian', 590)">590 복채로 올해운세 읽기</button>
-                        <button id="btnSinnianFreeYear" type="button" class="reading-secondary hidden" onclick="openFreeYearReading()">올해 운세 무료로 보기</button>
+                        <button id="btnSinnian" class="reading-primary" onclick="handleUnlockReportOnServer('sinnian', 590)">올해 흐름 (590 복채)</button>
+                        <button id="btnSinnianFreeYear" type="button" class="reading-secondary hidden" onclick="openFreeYearReading()">올해 흐름 (무료)</button>
                     </div>
                 </section>
             </div>
@@ -4191,6 +4191,8 @@ function renderScoreBasis(fortune) {
             ['lifeCycleChoices','lifeCycleReading','annualMonthChoices','annualMonthReading'].forEach(id => document.getElementById(id).replaceChildren());
             const saleYear = annualSaleYear(), nextYearOnSale = saleYear !== koreaYearMonth().year;
             document.getElementById('annualYearLabel').textContent = nextYearOnSale ? `${saleYear}년 운세` : `${saleYear}년 올해운세`;
+            // 12/20 정오님(문구 수정 1): '올해의 큰 그림'도 연도를 적는다. 산 풀이를 보면 그 해로 아래에서 다시 맞춘다.
+            document.getElementById('annualBigPictureYear').textContent = `${saleYear}년의`;
             Object.entries(configs).forEach(([key, [slotId, buttonId, teaserId]]) => {
                 const index = latestOwnedReportIndex(key);
                 if (key === 'daewoon') {
@@ -4214,13 +4216,14 @@ function renderScoreBasis(fortune) {
                 if (key === 'sinnian') {
                     // 12월: 올해 풀이를 읽는 사람에게도 다음 해 풀이 결제 버튼을 아래에 함께 보여 준다.
                     const ownsSaleYear = ownedAnnualIndex('sale') >= 0;
-                    button.textContent = nextYearOnSale ? `590 ${COIN_UNIT}로 ${saleYear}년 운세 보기` : `590 ${COIN_UNIT}로 올해운세 읽기`;
+                    // 12/20 정오님(문구 수정 1): 연도를 적고 '흐름'으로 부른다. 무료인 해는 '(무료)'를 붙인다.
+                    button.textContent = `${saleYear}년 흐름 (590 ${COIN_UNIT})`;
                     // 12/10 정오님: 12월에는 끝나 가는 올해 풀이(총운·월별 전부)를 무료로. 올해 것을 이미 산 사람은 원래 '풀이 보기'로 연다.
                     const freeBtn = document.getElementById('btnSinnianFreeYear');
                     if (freeBtn) {
                         const thisYear = koreaYearMonth().year;
                         const ownsThisYear = serverUnlockedReports.some(r => r.report_key === 'sinnian' && Number(r.report_year) === thisYear);
-                        freeBtn.textContent = `${thisYear}년 운세 무료로 보기`;
+                        freeBtn.textContent = `${thisYear}년 흐름 (무료)`;
                         freeBtn.classList.toggle('hidden', !nextYearOnSale || ownsThisYear);
                     }
                     button.classList.toggle('hidden', ownsSaleYear);
@@ -4244,6 +4247,7 @@ function renderScoreBasis(fortune) {
                     const doc = reportDocument(item);
                     const year = item.report_year || doc.querySelector('[data-report-year]')?.dataset.reportYear || item.report_title?.match(/\b(\d{4})년?/)?.[1];
                     document.getElementById('annualYearLabel').textContent = !year ? '올해운세' : Number(year) === koreaYearMonth().year ? `${year}년 올해운세` : `${year}년 운세`;
+                    if (year) document.getElementById('annualBigPictureYear').textContent = `${year}년의`;
                     document.getElementById('annualMonthChoices').replaceChildren();
                     document.getElementById('annualMonthReading').replaceChildren();
                     if (doc.querySelector('.annual-reading [data-report-month]')) {
@@ -4258,7 +4262,7 @@ function renderScoreBasis(fortune) {
                     if (saleIndex >= 0 && saleIndex !== index) {
                         const next = document.createElement('button');
                         next.className = 'reading-secondary';
-                        next.textContent = `${serverUnlockedReports[saleIndex].report_year || saleYear}년 운세 보기`;
+                        next.textContent = `${serverUnlockedReports[saleIndex].report_year || saleYear}년 흐름 보기`;
                         next.onclick = () => openReadingReport(saleIndex);
                         slot.append(next);
                     }
@@ -4729,9 +4733,9 @@ function renderScoreBasis(fortune) {
                 const next = annualSaleYear();
                 const box = document.createElement('div');
                 box.className = 'd-gate free-year-next';
-                const head = document.createElement('p'); head.className = 'd-gate-head'; head.textContent = `${next}년 운세도 이어서 볼까요?`;
+                const head = document.createElement('p'); head.className = 'd-gate-head'; head.textContent = `${next}년 흐름도 이어서 볼까요?`;
                 const cta = document.createElement('button'); cta.type = 'button'; cta.className = 'reading-primary d-gate-cta';
-                const l = document.createElement('span'); l.className = 'd-cta-label'; l.textContent = `${next}년 운세 보기`;
+                const l = document.createElement('span'); l.className = 'd-cta-label'; l.textContent = `${next}년 흐름 보기`;
                 const pr = document.createElement('span'); pr.className = 'd-cta-price'; pr.textContent = `590 ${COIN_UNIT}`;
                 cta.append(l, pr);
                 cta.onclick = () => { dismissReadingReport(); handleUnlockReportOnServer('sinnian', 590); };
