@@ -1148,7 +1148,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                             <div id="annualMonthChoices" class="period-choices" role="group" aria-label="월별 풀이 선택"></div>
                             <div id="annualMonthReading" class="period-reading" aria-live="polite"></div>
                         </div>
-                        <button id="btnSinnian" class="reading-primary" onclick="handleUnlockReportOnServer('sinnian', 590)">590 복채로 올해 흐름 보기</button>
+                        <button id="btnSinnian" class="reading-primary" onclick="handleUnlockReportOnServer('sinnian', 590)">올해 흐름 (590 복채)</button>
                         <button id="btnSinnianFreeYear" type="button" class="reading-secondary hidden" onclick="openFreeYearReading()">올해 흐름 (무료)</button>
                     </div>
                 </section>
@@ -4217,7 +4217,7 @@ function renderScoreBasis(fortune) {
                     // 12월: 올해 풀이를 읽는 사람에게도 다음 해 풀이 결제 버튼을 아래에 함께 보여 준다.
                     const ownsSaleYear = ownedAnnualIndex('sale') >= 0;
                     // 12/20 정오님(문구 수정 1): 연도를 적고 '흐름'으로 부른다. 무료인 해는 '(무료)'를 붙인다.
-                    button.textContent = `590 ${COIN_UNIT}로 ${saleYear}년 흐름 보기`;
+                    button.textContent = `${saleYear}년 흐름 (590 ${COIN_UNIT})`;
                     // 12/10 정오님: 12월에는 끝나 가는 올해 풀이(총운·월별 전부)를 무료로. 올해 것을 이미 산 사람은 원래 '풀이 보기'로 연다.
                     const freeBtn = document.getElementById('btnSinnianFreeYear');
                     if (freeBtn) {
