@@ -69,7 +69,7 @@ LA갈비|korean|火|fire_grill|meat_grill|D|3|
 오리주물럭|korean|火|fire_grill|meat_stirfry|D|2|
 해물파전|korean|水|water_global|seafood_meal|LD|3|
 김치전|korean|火|fire_red_meal|vegetable_meal|LD|3|
-감자전|korean|土|earth_root|vegetable_meal|L|2|
+감자전|korean|土|earth_root|vegetable_meal|D|2|저녁 전용(정오님 12/21)
 녹두빈대떡|korean|土|earth_root|vegetable_meal|LD|2|
 비빔냉면|korean|木|wood_noodle|noodles|L|4|여름에 강함
 회냉면|korean|水|water_cool_light|noodles|L|2|
