@@ -39,7 +39,7 @@ def test_every_daily_colour_has_a_wear_table():
 def test_every_outfit_has_a_drawing_with_the_same_slots():
     assert {o["drawing"] for o in OUTFITS} == set(REGISTRY)
     for outfit in OUTFITS:
-        assert set(REGISTRY[outfit["drawing"]]["slots"]) == {p["slot"] for p in outfit["parts"]}, outfit["id"]
+        assert set(REGISTRY[outfit["drawing"]]["slots"]) - {"cap_crown"} == {p["slot"] for p in outfit["parts"]}, outfit["id"]
         art, mask = ASSETS / f"{outfit['drawing']}.webp", ASSETS / f"{outfit['drawing']}-layers.png"
         assert webp_size(art) == png_size(mask) == (768, 768)
 
@@ -49,7 +49,7 @@ def test_masks_only_use_known_codes():
     for entry in REGISTRY.values():
         codes = {c for _, c in image.open(ASSETS / f"{entry['id']}-layers.png").getchannel("R").getcolors()}
         slots = range(1, len(entry["slots"]) + 1)
-        assert codes <= {0, 99} | {base + n for base in (0, 100, 200) for n in slots}, entry["id"]
+        assert codes <= {0, 98, 99} | {base + n for base in (0, 100, 200, 230) for n in slots}, entry["id"]
         assert set(slots) <= codes, entry["id"]
 
 
@@ -193,3 +193,21 @@ def test_no_boots_for_men_50_casual():
     from fashion_v2.look_catalog import outfits_for
     for outfit in outfits_for("male", "casual", 55):
         assert not any("부츠" in p["label"] for p in outfit["parts"]), outfit["id"]
+
+
+def test_two_tone_cap_crown():
+    """색 있는 캡은 앞판 크림 + 챙 색, 무채색 캡은 한 색(12/22)."""
+    plain = {engine.wear_color(k, "cap", "male", 24)[1] for k in engine.BASES["cap"]}
+    seen = set()
+    for key in ("coral", "red", "sage", "navy", "black"):
+        for seed in range(60):
+            look = engine.build_look("male", 24, "casual", key, "charcoal", date(2026, 12, 22), f"u{seed}", apparent_c=3)
+            if not look or look["drawing"] != "m-shortpuffer-cap":
+                continue
+            cap, crown = look["colors"]["cap"], look["colors"]["cap_crown"]
+            if cap in plain:
+                assert crown == cap
+            else:
+                assert crown == engine.CAP_CROWN
+            seen.add(crown == cap)
+    assert seen == {True, False}

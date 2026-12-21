@@ -185,7 +185,7 @@
  },
  {
   "id": "n06",
-  "desc": "남성 숏패딩+후드티+면바지+운동화+캡",
+  "desc": "남성 숏패딩+후드티+면바지+운동화+투톤 캡(앞판·챙 따로 칠함)",
   "shape": {
    "gender": "male",
    "outer": "패딩",
@@ -200,6 +200,10 @@
    {
     "field": "capColor",
     "source": "violet"
+   },
+   {
+    "field": "capCrown",
+    "source": "cyan"
    },
    {
     "field": "outerColor",
@@ -222,7 +226,8 @@
   "model": "nano_banana_3 (Higgsfield)",
   "job_id": "a9289fc6-b37a-4ca2-bb50-55d29db6a291",
   "date": "2026-12-21",
-  "original_sha256": "efae9d0c2cd0a2dcf6ec943514b75310f8e24eaad399d28abae3283488bdceea"
+  "original_sha256": "869724343389eb445411d8b654665aa8a354f12639f7ad5393b498bc5b8ea656",
+  "job_id_cap_two_tone": "a461bf5e-1bba-4977-9542-f61ee177be41"
  },
  {
   "id": "n07",

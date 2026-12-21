@@ -72,7 +72,26 @@ def lining(i,s,m):
         # 그림자 띠와 그 바깥 선: 옷 쪽보다 띠에 가까우면 지운다
         z=(m[...,0]>0)&(m[...,0]!=LIN)&(nd.distance_transform_edt(~rm)+1.5<nd.distance_transform_edt(~mn)); z|=rm; z&=~((m0[...,0]==4)&(np.arange(768)[:,None]<408)); s[z]=bgcol(s); m[z]=0
     if i=='all-022': z=np.zeros(m.shape[:2],bool); z[236:290,392:420]=1; z&=m[...,0]!=5; m[z]=(5,0,90)
-    return s,rim(m,r)
+    m=rim(m,r)
+    if i=='f-formal-b': m=flat_insole(m,r)
+    return s,m
+INSOLE=98   # 칸 지도: 구두 안쪽 바닥(연한 베이지)
+def flat_insole(m,r):
+    """12/21 정오님: 플랫 안쪽에 겉 색 띠(검정 선)가 끼지 않게. 안쪽 전체를 묶어 가장자리 띠는 안쪽 가죽(99), 바닥은 연한 베이지(98)"""
+    from scipy.spatial import ConvexHull
+    shoe=np.isin(m[...,0],[r,LIN]); sil=nd.binary_fill_holes(nd.binary_closing(shoe,iterations=3))
+    seed=(m[...,0]==LIN)|((m[...,0]==0)&sil); lab,n=nd.label(nd.binary_closing(seed,iterations=2)); m=m.copy(); H=m.shape[0]
+    din=nd.distance_transform_edt(sil); yy,xx=np.mgrid[0:H,0:H]
+    for k in range(1,n+1):
+        ys,xs=np.where(lab==k)
+        if len(ys)<400: continue
+        pts=np.c_[xs,ys]; hull=pts[ConvexHull(pts).vertices]; o=np.zeros((H,H),'uint8'); cv2.fillPoly(o,[hull.astype('int32')],1)
+        o=(o>0)&(din>3.2)&sil
+        side=o&(nd.distance_transform_edt(o)<=7); bot=o&~side
+        m[...,0][side]=LIN; m[...,0][bot]=INSOLE; m[...,1][o]=0; m[...,2][o]=0
+        e=o&~nd.binary_erosion(o,iterations=1); m[...,1][e]=150   # 안쪽 입구 테두리 선 한 줄만
+        m[...,0][e]=r
+    return m
 def rim(m,r,w=3.2):
     """12/21 정오님: 구두 안쪽 색이 바깥 선을 덮지 않게. 구두 밖에서 w픽셀 안쪽과 선이 그어진 곳은 구두 칸으로 되돌린다"""
     L=m[...,0]==LIN
@@ -93,10 +112,13 @@ def alpha(s,m,box):
     a=(m[y0:y1,x0:x1,0]>0)|(d>14); a=nd.binary_fill_holes(nd.binary_closing(a,iterations=2)); l,n=nd.label(a)
     if n: z=np.bincount(l.ravel()); a=a&(z[l]>150)
     return a
-def paste(s,m,s2,m2,box,at,f=1,rmap=None,only=None):
+def paste(s,m,s2,m2,box,at,f=1,rmap=None,only=None,tight=False):
     if only:
         k=~np.isin(m2[...,0],[0]+only+[100+r for r in only]); k=nd.binary_dilation(k,iterations=2); s2=s2.copy();m2=m2.copy(); s2[k]=bgcol(s2); m2[k]=0
-    x0,y0,x1,y1=box; a=alpha(s2,m2,box).astype('uint8'); w,h=round((x1-x0)*f),round((y1-y0)*f); R=lambda z,i:cv2.resize(z,(w,h),interpolation=i)
+    x0,y0,x1,y1=box; a=alpha(s2,m2,box)
+    if tight:   # 옷 칸과 진한 선만(원래 배경·그림자의 밝은 테두리는 뺀다)
+        q=m2[y0:y1,x0:x1,0]>0; lum=s2[y0:y1,x0:x1]@np.array([.2126,.7152,.0722]); a=a&(nd.binary_dilation(q,iterations=1)&(q|(lum<175)))
+    a=a.astype('uint8'); w,h=round((x1-x0)*f),round((y1-y0)*f); R=lambda z,i:cv2.resize(z,(w,h),interpolation=i)
     A=cv2.GaussianBlur(R(a.astype('float32'),cv2.INTER_LINEAR),(0,0),2.2)>.5 if f>1.05 else R(a,cv2.INTER_NEAREST)>0; S=R(s2[y0:y1,x0:x1],cv2.INTER_AREA); q=m2[y0:y1,x0:x1]
     M=np.dstack([R(q[...,0],cv2.INTER_NEAREST),R(q[...,1],cv2.INTER_LINEAR),R(q[...,2],cv2.INTER_NEAREST)])
     if rmap: M[...,0]=np.vectorize(lambda v:rmap.get(v,v))(M[...,0])
@@ -122,10 +144,10 @@ def sid(i,n): return c.slots(i).index(n)+1
 def shoe_from(s,m,i,j,f=1.0,dx=0,dy=0):
     """신발만 다른 승인 그림(j, 구두 안쪽 칠한 것)에서 가져온다. 옛 가을 그림의 구두 안쪽을 맞추려고 쓴다."""
     r=sid(i,'shoeColor'); b0=bb(m,[r],9); s,m=over_erase(s,m,r)
-    s2,m2=map(np.array,load(j)); s2,m2=lining(j,s2,m2); r2=sid(j,'shoeColor'); b2=bb(m2,[r2,LIN],22)
+    s2,m2=map(np.array,load(j)); s2,m2=lining(j,s2,m2); r2=sid(j,'shoeColor'); b2=bb(m2,[r2,LIN,INSOLE],22)
     k=f*min((b0[2]-b0[0]+26)/(b2[2]-b2[0]),(b0[3]-b0[1]+26)/(b2[3]-b2[1]))   # 원래 신발 자리 크기에 맞춤
     w,h=(b2[2]-b2[0])*k,(b2[3]-b2[1])*k; cx,cy=(b0[0]+b0[2])/2,(b0[1]+b0[3])/2
-    return paste(s,m,s2,m2,b2,(int(cx-w/2+dx),int(cy-h/2+dy)),k,{r2:r},[r2,LIN])
+    return paste(s,m,s2,m2,b2,(int(cx-w/2+dx),int(cy-h/2+dy)),k,{r2:r},[r2,LIN,INSOLE])
 def fill_left(s,m,B,oth):
     """다른 옷에 가려져 이가 빠진 바지 왼쪽 가장자리를 위아래 선으로 이어 채운다"""
     P=np.isin(m[...,0],[B,100+B]); ys=np.where(P.any(1))[0]; L=np.array([np.where(P[y])[0].min() for y in ys])
@@ -140,14 +162,15 @@ def fill_left(s,m,B,oth):
 def side(s,m,i,j):
     """12/21 정오님: 겉옷 왼쪽 위 · 바지 오른쪽 · 신발 왼쪽 아래(다른 그림과 같은 배치)로 다시 놓는다.
     세로로 놓인 원본은 바지 허리가 니트에 가려져 있어, 바지는 옆 배치 승인 그림 j의 것을 같은 자리에 쓴다"""
-    H=768; B=sid(i,'bottomColor'); S=[sid(i,'shoeColor'),LIN]
+    H=768; B=sid(i,'bottomColor'); S=[sid(i,'shoeColor'),LIN,INSOLE]
     sh,r=iso(s,m,S); _,top=split(i,*r,[B,100+B,200+B]); bg=bgcol(s).astype('uint8')
     s2,m2=map(np.array,load(j)); B2=sid(j,'bottomColor'); oth=nd.binary_dilation((m2[...,0]>0)&~np.isin(m2[...,0],[B2,100+B2]),iterations=4)
     pants,_=split(j,s2,m2,[B2,100+B2]); pants=fill_left(*pants,B2,oth)
     pants=(pants[0],pants[1].copy()); q=pants[1][...,0]; q[q==B2]=B; q[q==100+B2]=100+B
-    o=(np.full_like(s,bg),np.zeros_like(m)); o=over(o,pants)
-    bt=bb(top[1],[v for v in np.unique(top[1][...,0]) if v],10); ft=min(470/(bt[2]-bt[0]),380/(bt[3]-bt[1]))
-    o=paste(*o,*top,bt,(22,26),ft)
+    o=(np.full_like(s,bg),np.zeros_like(m)); bp=bb(pants[1],[B,100+B],4); dx=min(60,H-24-bp[2])   # 바지를 오른쪽으로 붙인다
+    o=paste(*o,*pants,bp,(bp[0]+dx,bp[1]),1.0)
+    bt=bb(top[1],[v for v in np.unique(top[1][...,0]) if v],10); ft=min(450/(bt[2]-bt[0]),380/(bt[3]-bt[1]))
+    o=paste(*o,*top,bt,(22,26),ft,tight=True)   # 12/21 정오님: 겹친 곳에 밝은 테두리가 떠 보이지 않게
     bs=bb(sh[1],S,14); fs=min(1.7,260/(bs[2]-bs[0]),265/(bs[3]-bs[1])); th=(bt[3]-bt[1])*ft   # 다른 그림 신발과 비슷한 크기
     o=paste(*o,*sh,bs,(44,int(max(26+th+24,H-30-(bs[3]-bs[1])*fs))),fs)
     return o
@@ -252,6 +275,7 @@ def mid(s,m,i,cut=100,y0=352):
     return s1,m1
 
 BG=np.array([249,247,231.])
+SOLE_NOW=False   # 지금 만드는 그림의 신발이 운동화인지(밑창 칸을 만들지)
 SNK_NOW=False   # 지금 만드는 그림이 운동화로 바꾼 판인지(원본 모양표는 구두라도)
 def sil(s,m,i):
     """옷 모양만 남긴다(원래 배경·그림자 제외)"""
@@ -264,11 +288,21 @@ def sil(s,m,i):
         if i=='all-078': e&=yy>150
         H|=e
     A=~(out|H); A=nd.binary_opening(A)|(A&~z)
-    sn='운동화' in str((c.cat.get(i) or c.new.get(i) or {}).get('shape',{}).get('shoe')) or i in('all-066','all-046','all-056','all-021','all-019') or SNK_NOW
+    sn=sneaker(i)
     if sn:
         q=box&((m[...,0]==r)|(z&(dif>(14 if i!='all-073' else 14)))); q&=nd.binary_dilation(m[...,0]==r,iterations=16); q=nd.binary_fill_holes(nd.binary_closing(q,nd.generate_binary_structure(2,2),iterations=9 if i in('all-066','all-073') else 2)); q&=box; L,n=nd.label(q); k=np.bincount(L.ravel()); k[0]=0; A|=q&(k[L]>200)
     L,n=nd.label(A); k=np.bincount(L.ravel()); k[0]=0; return A&(k[L]>250)
 
+def sneaker(i): return '운동화' in str((c.cat.get(i) or c.new.get(i) or {}).get('shape',{}).get('shoe')) or i in('all-066','all-046','all-056','all-021','all-019') or SNK_NOW
+SOLE=230   # 칸 지도: 230+n = n번 칸(운동화)의 고무 밑창. 운동화가 검정이면 밑창도 검정(12/21 정오님)
+def mark_sole(s,m,r):
+    lum=s@np.array([.2126,.7152,.0722]); sat=s.max(-1)-s.min(-1)
+    l0,n0=nd.label(m[...,0]==r); k0=np.bincount(l0.ravel()); k0[0]=0; body=np.isin(l0,np.argsort(k0)[-2:])&(l0>0)   # 신발 두 짝(가장 큰 두 덩어리)
+    near=nd.binary_dilation(body,iterations=12); z=(m[...,0]==0)&near&(lum>150)&(sat<60)
+    l,n=nd.label(z); k=np.bincount(l.ravel()); k[0]=0; z&=k[l]>25
+    for _ in range(2): z|=(m[...,0]==0)&near&nd.binary_dilation(z,iterations=2)&(lum>60)   # 밑창 바깥 선·사이에 남은 점
+    z|=nd.binary_fill_holes(z|body)&(m[...,0]==0)&near
+    m=m.copy(); m[...,0][z]=SOLE+r; m[...,1][z]=np.clip((205-lum[z])/110,0,1)*255; m[...,2][z]=0; return m
 def smooth_edges(m):
     """칸 경계의 선 픽셀이 두 칸에 번갈아 붙어 점선처럼 보이는 것을 고른다"""
     r=m[...,0]; ids=[v for v in np.unique(r) if v]; near=np.zeros(r.shape,bool)
@@ -281,6 +315,10 @@ def finish(s,m,i):
     S=cv2.GaussianBlur(cv2.warpAffine(F,np.float32([[1,0,5],[0,1,7]]),(H,H)),(0,0),4.5)[...,None]*.17
     b=BG*(1-S)+np.array([92,80,52.])*S; a=cv2.GaussianBlur(F,(0,0),.7)[...,None]; a=np.where((m[...,0:1]>0)&A[...,None],1,a); o=s.astype(float)*a+b*(1-a)
     m=smooth_edges(m); m[...,0][~A]=0
+    r=sid(i,'shoeColor'); l0,n0=nd.label(m[...,0]==r); k0=np.bincount(l0.ravel()); k0[0]=0
+    stray=(m[...,0]==r)&~nd.binary_dilation(np.isin(l0,np.argsort(k0)[-2:])&(l0>0),iterations=40)
+    if stray.any(): m[...,0][stray]=sid(i,'outerColor')   # 신발과 떨어진 신발 칸 조각(무스탕 가장자리 등)은 겉옷 칸으로
+    if SOLE_NOW: m=mark_sole(np.clip(np.round(o),0,255),m,sid(i,'shoeColor'))
     return np.clip(np.round(o),0,255).astype('uint8'),m
 def mark_denim(s0,s,m,r):
     lum=s0@np.array([.2126,.7152,.0722]); k=m[...,0]==r; base=np.median(lum[k&(m[...,1]<26)]); inner=~nd.binary_dilation(m[...,0]==0,iterations=2)
@@ -301,13 +339,13 @@ LOOKS={
  'f-blouson-knit':('all-059',0),'f-blouson-denim':('all-059+pants=all-025',1),
  'f-blazer-slacks':('f-business-a+shoe=all-047',0),'f-cardigan-skirt':('n07+shoe=f-formal-b',0),   # 12/21 새로 그린 카디건(원래 all-026)
  # 1차(12/21): 새로 그린 6장(assets/dalha-looks/sources). 구두는 안쪽을 칠한 원래 승인 그림의 것을 쓴다
- 'm-shortpuffer-wide':('n01',0),'m-coat-wideslacks':('n02+shoe=all-020',0),'m-longcoat-slacks':('n03+shoe=all-020',0),
+ 'm-shortpuffer-wide':('n01',0),'m-coat-wideslacks':('n02+shoe=all-020:0.9:-42:10',0),'m-longcoat-slacks':('n03+shoe=all-020',0),
  'm-coat-muffler':('n04+shoe=all-020',0),'f-coat-muffler':('n05+shoe=all-047',0),'m-shortpuffer-cap':('n06',0),
 'm-suit-coat-derby':('all-072',0),'m-suit-longpuffer':('all-071',0),
 }
 def main(only=None):
     """only: 만들 그림 id 목록. 없으면 전부. 일부만 만들 때 looks.json 의 다른 줄은 그대로 둔다."""
-    global SNK_NOW
+    global SNK_NOW,SOLE_NOW
     OUT.mkdir(exist_ok=True); old={}
     if only and (OUT/'looks.json').exists(): old={x['id']:x for x in json.loads((OUT/'looks.json').read_text())}
     reg=[]
@@ -317,11 +355,13 @@ def main(only=None):
             if k in old: reg.append(old[k])
             continue
         SNK_NOW='snk' in v.split('+')[1:]
+        ops=v.split('+')[1:]; shape=(c.cat.get(i) or c.new.get(i) or {}).get('shape',{})
+        SOLE_NOW=SNK_NOW or 'jean' in ops or i=='all-056' or ('운동화' in str(shape.get('shoe')) and not any(o.startswith('shoe=') for o in ops))
         s,m=build(v); s,m=s.copy(),m.copy(); s1,m1=finish(s,m,i)
         if dn: s1,m1=mark_denim(s,s1,m1,sid(i,'bottomColor'))
         Image.fromarray(s1).save(OUT/f'{k}.webp',quality=92,method=6); Image.fromarray(m1).save(OUT/f'{k}-layers.png')
         reg.append(dict(id=k,source=v,slots=[KEY[q] for q in c.slots(i)]))
     (OUT/'looks.json').write_text(json.dumps(reg,ensure_ascii=False,indent=1)+'\n')
-KEY={'scarfColor':'scarf','capColor':'cap','outerColor':'outer','topColor':'top','bottomColor':'bottom','shoeColor':'shoes','bagColor':'bag','overOuter.color':'over','tie.body':'tie'}
+KEY={'scarfColor':'scarf','capColor':'cap','capCrown':'cap_crown','outerColor':'outer','topColor':'top','bottomColor':'bottom','shoeColor':'shoes','bagColor':'bag','overOuter.color':'over','tie.body':'tie'}
 if __name__=='__main__':
     import sys; main(sys.argv[1:] or None)

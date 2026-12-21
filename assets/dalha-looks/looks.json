@@ -394,7 +394,7 @@
  },
  {
   "id": "m-coat-wideslacks",
-  "source": "n02+shoe=all-020",
+  "source": "n02+shoe=all-020:0.9:-42:10",
   "slots": [
    "outer",
    "top",
@@ -439,6 +439,7 @@
   "source": "n06",
   "slots": [
    "cap",
+   "cap_crown",
    "outer",
    "top",
    "bottom",

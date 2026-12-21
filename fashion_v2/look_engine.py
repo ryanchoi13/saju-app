@@ -59,7 +59,8 @@ PREFER = {
     "muted": {"outer": 32, "over": 32, "bottom": 30, "top": 16, "tie": 18, "bag": 14, "scarf": 10, "cap": 8},
     "base": {"over": 26, "outer": 24, "suit": 28, "top": 22, "bottom": 16, "tie": 12, "scarf": 10, "bag": 8, "shoes": 8, "cap": 6},
 }
-LOUD_TO_SMALL = 30     # 튀는 색은 머플러·캡에 먼저(큰 옷보다 앞서게)
+LOUD_TO_SMALL = 30
+CAP_CROWN = "#EAE3D3"   # 투톤 캡 앞판 크림(12/22 정오님 검토: 챙만 색, 앞판 크림이 요즘 유행)     # 튀는 색은 머플러·캡에 먼저(큰 옷보다 앞서게)
 LIGHT = {"white", "ivory", "light_gray", "beige"}
 
 
@@ -273,8 +274,11 @@ def build_look(gender, age, tpo, key_a, key_b, day, user_seed, apparent_c=None, 
         items.append(dict(slot=part["slot"], label=part["label"], color=names[seat], hex=colors[seat][1],
                           lucky=roles.get(seat)))
     used = set(roles.values())
+    paint = {i["slot"]: i["hex"] for i in items}
+    if "cap" in colors:   # 투톤 캡: 색 있는 캡은 앞판을 크림으로(요즘 유행), 무채색 캡은 한 색
+        paint["cap_crown"] = CAP_CROWN if WEAR[colors["cap"][0]]["group"] != "base" else colors["cap"][1]
     return dict(id=outfit["id"], drawing=outfit["drawing"], tpo=tpo, tpo_label=TPO_LABELS[tpo], items=items,
-                colors={i["slot"]: i["hex"] for i in items}, omitted=[r for r in "AB" if r not in used])
+                colors=paint, omitted=[r for r in "AB" if r not in used])
 
 
 def build_codi_looks(gender, age, tone_a, tone_b, day, user_seed, weather=None):
