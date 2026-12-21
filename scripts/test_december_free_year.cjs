@@ -1,4 +1,4 @@
-// 12/10 정오님: 12월에는 다음 해 올해운세만 팔고(300 복채로 2027년 운세 보기), 끝나 가는 올해는 '2026년 운세 무료로 보기'.
+// 12/10 정오님: 12월에는 다음 해 올해운세만 팔고(590 복채로 2027년 흐름 보기), 끝나 가는 올해는 '2026년 흐름 (무료)'. 12/20 문구 수정 1로 '운세'→'흐름', 연도 명시.
 const {JSDOM, ResourceLoader, VirtualConsole} = require('jsdom');
 const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
 const root = path.join(__dirname, '..');
@@ -18,16 +18,17 @@ const FREE = {status:'free', report_key:'sinnian', report_year:2026, report_titl
     await new Promise(r => w.addEventListener('load', r));
     w.eval(`koreaYearMonth = () => ({year:2026, month:12}); currentUserId='u1'; serverUnlockedReports=[]; refreshReportEntrypoints();`);
     const buy = doc.getElementById('btnSinnian'), free = doc.getElementById('btnSinnianFreeYear');
-    assert.equal(buy.textContent, '590 복채로 2027년 운세 보기');
+    assert.equal(buy.textContent, '590 복채로 2027년 흐름 보기');
+    assert.equal(doc.getElementById('annualBigPictureYear').textContent, '2027년의');
     assert.ok(!free.classList.contains('hidden'));
-    assert.equal(free.textContent, '2026년 운세 무료로 보기');
+    assert.equal(free.textContent, '2026년 흐름 (무료)');
     await w.openFreeYearReading();
     assert.ok(calls.some(u => u.includes('/api/reports/annual-free')));
     assert.ok(!doc.getElementById('archiveDetailModal').classList.contains('hidden'));
     assert.match(doc.getElementById('archiveModalBody').textContent, /총운/);
     const next = doc.querySelector('#archiveModalBody .free-year-next .d-gate-cta');
     assert.ok(next, '무료 풀이 끝에 다음 해 버튼');
-    assert.equal(next.querySelector('.d-cta-label').textContent, '2027년 운세 보기');
+    assert.equal(next.querySelector('.d-cta-label').textContent, '2027년 흐름 보기');
     assert.equal(next.querySelector('.d-cta-price').textContent, '590 복채');
     w.dismissReadingReport();
     // 올해 것을 이미 산 사람: 무료 버튼 대신 원래 '풀이 보기'
@@ -36,7 +37,8 @@ const FREE = {status:'free', report_key:'sinnian', report_year:2026, report_titl
     // 12월이 아니면 무료 버튼 없음
     w.eval(`koreaYearMonth = () => ({year:2027, month:3}); serverUnlockedReports=[]; refreshReportEntrypoints();`);
     assert.ok(free.classList.contains('hidden'));
-    assert.equal(buy.textContent, '590 복채로 올해운세 읽기');
+    assert.equal(buy.textContent, '590 복채로 2027년 흐름 보기');
+    assert.equal(doc.getElementById('annualBigPictureYear').textContent, '2027년의');
     console.log('PASS: december free year — 2027 buy + 2026 free, owner keeps 풀이 보기, hidden outside December');
     w.close();
 })().catch(e => { console.error(e); process.exit(1); });
