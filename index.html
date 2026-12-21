@@ -734,7 +734,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                     </div>
                     <p id="birthTimeLegacyNote" class="reading-caption" hidden></p>
                 </div>
-                <button id="btnSajuSubmit" onclick="submitSajuRegistration()" class="btn-primary">정밀 감명서 발행하기</button>
+                <button id="btnSajuSubmit" onclick="submitSajuRegistration()" class="btn-primary">내 사주 보러 가기</button>
             </div>
 
             <!-- 탭 1: 오늘운세 -->
@@ -1232,7 +1232,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                     <h3 id="myInfoHeading" class="my-box-title">내 정보</h3>
                     <ul class="my-rows">
                         <li><button type="button" class="my-row" onclick="reopenSajuEditForm()"><span class="my-row-main"><b>사주 정보 수정</b><small id="mypageProfileDesc">-</small></span><i class="my-chevron" aria-hidden="true"></i></button></li>
-                        <li><button type="button" id="reportArchiveToggle" class="my-row" onclick="openArchiveListModal()"><span class="my-row-main"><b>감명서 보관함</b></span><span id="archiveCountBadge" class="my-row-meta">0건</span><i class="my-chevron" aria-hidden="true"></i></button></li>
+                        <li><button type="button" id="reportArchiveToggle" class="my-row" onclick="openArchiveListModal()"><span class="my-row-main"><b>내 풀이 보관함</b></span><span id="archiveCountBadge" class="my-row-meta">0건</span><i class="my-chevron" aria-hidden="true"></i></button></li>
                     </ul>
                 </section>
 
@@ -1545,7 +1545,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
     </div>
     <div id="archiveListModal" class="modal-bg d-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="archiveListTitle" onclick="if(event.target===this)closeArchiveListModal()">
         <div class="modal-content archive-list-modal" style="text-align: left; gap: 12px;">
-            <h3 id="archiveListTitle" style="font-size: 17px; font-weight: 800; font-family: 'Noto Serif KR', serif; color: var(--c-ink,#1D2129);">감명서 보관함</h3>
+            <h3 id="archiveListTitle" style="font-size: 17px; font-weight: 800; font-family: 'Noto Serif KR', serif; color: var(--c-ink,#1D2129);">내 풀이 보관함</h3>
             <div id="unlockedArchiveList"></div>
             <div class="d-sheet-actions" style="display: flex; justify-content: flex-end;"><button type="button" class="dh-btn-quiet" onclick="closeArchiveListModal()">닫기</button></div>
         </div>
@@ -2438,7 +2438,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
             document.getElementById('withdrawAgree').checked = false;
             if (mode === 'pending') {
                 title.textContent = '탈퇴를 신청한 계정이에요';
-                body.textContent = `${withdrawDateText(info.delete_at)}에 모든 정보가 삭제돼요. 지금 취소하면 계정과 복채, 감명서를 그대로 쓸 수 있어요.`;
+                body.textContent = `${withdrawDateText(info.delete_at)}에 모든 정보가 삭제돼요. 지금 취소하면 계정과 복채, 풀이를 그대로 쓸 수 있어요.`;
                 agreeRow.classList.add('hidden');
                 confirm.textContent = '탈퇴 취소';
                 keep.textContent = '그대로 둘게요';
@@ -2448,7 +2448,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                 title.textContent = '처음으로 만들기';
                 body.replaceChildren();
                 [
-                    `지워지는 것: 사주 정보, 남은 복채 ${currentCoin}, 구매한 감명서 ${reports}건, 보관함·메뉴·코디·타로 기록`,
+                    `지워지는 것: 사주 정보, 남은 복채 ${currentCoin}, 구매한 풀이 ${reports}건, 보관함·메뉴·코디·타로 기록`,
                     '지금 바로 지워지고 되돌릴 수 없어요.',
                     '다시 카카오로 로그인하면 첫 화면부터 새 계정처럼 시작하고, 가입 선물 복채를 다시 받아요.'
                 ].forEach(text => { const line = document.createElement('p'); line.style.margin = '0 0 6px'; line.textContent = text; body.append(line); });
@@ -2460,7 +2460,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                 title.textContent = '회원 탈퇴';
                 body.replaceChildren();
                 [
-                    `사라지는 것: 사주 정보, 남은 복채 ${currentCoin}, 구매한 감명서 ${reports}건, 보관함 기록`,
+                    `사라지는 것: 사주 정보, 남은 복채 ${currentCoin}, 구매한 풀이 ${reports}건, 보관함 기록`,
                     '탈퇴를 신청하면 로그아웃되고, 7일 뒤에 삭제돼요. 삭제 후에는 되돌릴 수 없어요.',
                     '7일 안에 다시 로그인해서 탈퇴를 취소할 수 있어요.',
                     '남은 복채는 탈퇴하면 사라져요. 환불이 필요하면 탈퇴 전에 문의해 주세요.',
@@ -2677,7 +2677,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
         function resetSajuFormMode() {
             document.getElementById('onboardingInputView').classList.remove('is-edit');
             document.getElementById('sajuFormTitle').textContent = '사주 명식 입력';
-            document.getElementById('btnSajuSubmit').textContent = '정밀 감명서 발행하기';
+            document.getElementById('btnSajuSubmit').textContent = '내 사주 보러 가기';
         }
         function reopenSajuEditForm() {
             sajuEditReturnTab = ['today', 'saju', 'theme', 'mypage'].find(t => !document.getElementById(`view-${t}`).classList.contains('hidden')) || 'saju';
@@ -3681,7 +3681,7 @@ function renderScoreBasis(fortune) {
             if (serverUnlockedReports.length === 0) {
                 const empty = document.createElement('p');
                 empty.className = 'archive-empty';
-                empty.textContent = '아직 보관된 감명서가 없어요.';
+                empty.textContent = '아직 보관된 풀이가 없어요.';
                 container.append(empty);
                 return;
             }
