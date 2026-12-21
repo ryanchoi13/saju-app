@@ -249,7 +249,7 @@
         opts = opts || {};
         var width = opts.width || 168, height = Math.round(width * VB_H / VB_W), id = opts.id ? ' id="' + opts.id + '"' : '';
         return '<svg' + id + ' xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + VB_W + ' ' + VB_H + '" width="' + width + '" height="' + height +
-            '" role="img" aria-label="오늘의 부적"><rect width="' + VB_W + '" height="' + VB_H + '" fill="' + PAPER + '"/><g fill="' + INK + '">' + paint(spec) + '</g></svg>';
+            '" role="img" aria-label="오늘의 맞춤 부적"><rect width="' + VB_W + '" height="' + VB_H + '" fill="' + PAPER + '"/><g fill="' + INK + '">' + paint(spec) + '</g></svg>';
     }
 
     var api = { compose: compose, PARTS: PARTS, PAPER: PAPER, INK: INK, VIEWBOX: [VB_W, VB_H], clean: clean };
