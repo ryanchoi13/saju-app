@@ -584,7 +584,7 @@ def build_compatibility_report(left: MyeongriCoreResult, right: MyeongriCoreResu
                                              _cc.FR_AFTER[variant][gods["l_sees_r"]].format(**fmt)])
     carry = any({r["L"], r["R"]} == {"good", "hard"} for r in sig["years"])
     body += sec("decade", titles["decade"][0 if carry else 1], _decade(sig, a, b))
-    name_title = f"{escape(a)}님 & {escape(b)}님 정통 사주 궁합 감명서"
+    name_title = f"{escape(a)}님 & {escape(b)}님 정통 사주 궁합"
     uncertainty = (
         '<p class="reading-caption" data-compat-uncertainty="true">출생 시간을 모르는 쪽은 연·월·일 여섯 글자만으로 봤어요. '
         '시간이 확인되면 풀이가 더 정확해질 수 있어요.</p>' if unknown else "")

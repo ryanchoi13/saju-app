@@ -14,11 +14,11 @@ const $=id=>w.document.getElementById(id);
     const infoBox=$('myInfoHeading').closest('.my-box');
     assert.ok(!infoBox.textContent.includes('로그아웃'));
 
-    // 신청 화면: 잔여 복채·감명서 건수 표시, 확인 체크 전에는 신청 불가.
+    // 신청 화면: 잔여 복채·풀이 건수 표시, 확인 체크 전에는 신청 불가.
     w.openWithdrawDialog();
     assert.ok(!$('withdrawModal').classList.contains('hidden'));
     assert.match($('withdrawBody').textContent,/남은 복채 550/);
-    assert.match($('withdrawBody').textContent,/감명서 1건/);
+    assert.match($('withdrawBody').textContent,/풀이 1건/);
     assert.equal($('withdrawConfirm').disabled,true);
     let requests=[];
     w.fetch=async(url,opts)=>{requests.push([url,JSON.parse(opts.body)]);return {ok:true,json:async()=>({})};};
