@@ -10,9 +10,10 @@
 5. 남성 넥타이에 녹색 계열을 쓰지 않는다(표에 값이 없다).
 6. 같은 날 같은 사람은 늘 같은 결과, 이틀 연속 같은 옷은 피한다.
 7. 평일은 캐주얼·오피스 캐주얼·정장, 주말·공휴일은 캐주얼 하나.
-8. 머플러·캡(12/21): 작은 자리라 둘째 색 자리로 쓴다. 50세 이상은 머플러가 첫 자리(얼굴 가까이 한 점).
-   근거: 사진 자료에서 머플러·스카프 17개 중 색 있는 것 4, 캡 42개 중 7(대부분 무채색) / 색·핏 표 v3-2(유튜브 두 채널:
-   50대 이상은 머플러를 얼굴 가까이 포인트로) / 남성 50대 이상 조언 글 14건 중 "색은 소품·포인트로" 3건(`r4-06`).
+8. 머플러·캡(12/21): 색의 화려함을 먼저 본다(10/11 결정, 12/21 정오님 재확인).
+   무난한 색(바탕·가라앉은 색·차분한 색)은 큰 옷이 먼저고 머플러·캡은 둘째 색 자리다.
+   튀는 색(옷 색 표 loud: 레드·코랄·핑크)은 머플러·캡이 있으면 그쪽이 먼저다.
+   근거: 사진 자료에서 머플러·스카프 17개 중 색 있는 것 4, 캡 42개 중 7(대부분 무채색이라 소품은 기본이 무채색).
 """
 from __future__ import annotations
 
@@ -54,11 +55,11 @@ BASES = {
 }
 # 자리 선호(공식집 2절: 상의 → 아우터 → 작은 자리)
 PREFER = {
-    "color": {"top": 34, "outer": 26, "scarf": 28, "tie": 24, "cap": 18, "bag": 16},
-    "muted": {"outer": 32, "over": 32, "bottom": 30, "scarf": 20, "top": 16, "tie": 18, "bag": 14, "cap": 12},
+    "color": {"top": 34, "outer": 26, "tie": 24, "bag": 16, "scarf": 14, "cap": 12},
+    "muted": {"outer": 32, "over": 32, "bottom": 30, "top": 16, "tie": 18, "bag": 14, "scarf": 10, "cap": 8},
     "base": {"over": 26, "outer": 24, "suit": 28, "top": 22, "bottom": 16, "tie": 12, "scarf": 10, "bag": 8, "shoes": 8, "cap": 6},
 }
-SCARF_FIRST_AGE = 50   # 이 나이부터 색 있는 행운 색은 머플러가 첫 자리
+LOUD_TO_SMALL = 30     # 튀는 색은 머플러·캡에 먼저(큰 옷보다 앞서게)
 LIGHT = {"white", "ivory", "light_gray", "beige"}
 
 
@@ -93,8 +94,8 @@ def wear_color(key: str, kind: str, gender: str, age: int | None):
         value = table.get("denim_dark") if gender == "male" and not older or "denim" not in table else table.get("denim")
     elif kind == "scarf":   # 머플러: 따로 정한 값이 없으면 니트 색을 쓴다
         value = table.get("scarf") or table.get("knit")
-    elif kind == "cap":     # 캡: 따로 정한 값이 없으면 후드티 색을 쓴다
-        value = table.get("cap") or table.get("hood")
+    elif kind == "cap":     # 캡: 따로 정한 값이 없으면 후드티·니트 색을 쓴다
+        value = table.get("cap") or table.get("hood") or table.get("knit")
     else:
         value = table.get(kind)
     if kind == "bag" and gender == "male":
@@ -189,8 +190,8 @@ def compose(outfit, key_a, key_b, gender, age, seed):
                 slot, kind, value = choice
                 group = WEAR[key]["group"]
                 score += (100 if role == "A" else 62) + PREFER[group].get(slot, 0)
-                if slot == "scarf" and group == "color" and age is not None and age >= SCARF_FIRST_AGE:
-                    score += 12   # 50세 이상: 색은 얼굴 가까운 머플러 한 점
+                if slot in {"scarf", "cap"} and WEAR[key].get("loud"):
+                    score += LOUD_TO_SMALL   # 튀는 색은 소품 한 점으로
                 if group == "base" and key in LIGHT and slot == "top":
                     score += 10
                 if kind.startswith("denim") and key == "denim":

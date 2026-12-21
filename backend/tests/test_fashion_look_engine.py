@@ -167,22 +167,25 @@ def test_api_payload_only_changes_when_enabled(monkeypatch):
     assert on["codi_looks"] == {"version": "x"} and on["fashion_v2"] == plain["fashion_v2"]
 
 
-def test_scarf_and_cap_seats_follow_case_counts():
-    """12/21: 머플러·캡은 둘째 색 자리, 50세 이상은 색 있는 행운 색이 머플러 먼저(사진 자료 대부분 무채색, 표 v3-2)."""
+def test_scarf_and_cap_seats_follow_color_loudness():
+    """12/21: 무난한 색은 큰 옷 먼저, 머플러·캡은 둘째 자리. 튀는 색(레드·코랄·핑크)은 머플러·캡 먼저(10/11 결정)."""
     from fashion_v2.look_catalog import _look, COAT
     from fashion_v2.look_engine import compose
     muffler = _look("t-muffler", COAT, "male", {"casual": (40, 50)},
                     [("outer", "코트", "coat"), ("top", "니트", "knit"), ("scarf", "머플러", "scarf"),
                      ("bottom", "슬랙스", "slacks"), ("shoes", "더비 구두", "leather")])
-    _, _, names, roles = compose(muffler, "burgundy", "navy", "male", 30, 7)
-    assert roles.get("top") == "A" and roles.get("scarf") is None
-    _, _, names, roles = compose(muffler, "burgundy", "navy", "male", 55, 7)
-    assert roles.get("scarf") == "A" and roles.get("top") is None
+    for age in (30, 55):
+        _, _, _, roles = compose(muffler, "burgundy", "navy", "male", age, 7)
+        assert roles.get("top") == "A" and roles.get("scarf") is None, age
+        _, _, _, roles = compose(muffler, "red", "navy", "male", age, 7)
+        assert roles.get("scarf") == "A", age
     cap = _look("t-cap", COAT, "male", {"casual": (20,)},
                 [("outer", "숏패딩", "puffer"), ("top", "후드티", "hood"), ("cap", "캡", "cap"),
                  ("bottom", "면바지", "cotton"), ("shoes", "운동화", "sneaker")])
-    _, _, names, roles = compose(cap, "red", "sage", "male", 25, 7)
-    assert roles.get("top") == "A" and roles.get("cap") == "B"
+    _, _, _, roles = compose(cap, "sage", "navy", "male", 25, 7)
+    assert roles.get("top") == "A" and roles.get("cap") != "A"
+    _, _, _, roles = compose(cap, "coral", "navy", "male", 25, 7)
+    assert roles.get("cap") == "A"
 
 
 def test_no_boots_for_men_50_casual():

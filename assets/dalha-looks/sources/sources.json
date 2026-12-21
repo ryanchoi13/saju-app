@@ -1,0 +1,261 @@
+[
+ {
+  "id": "n01",
+  "desc": "남성 숏패딩+후드티+와이드 면바지+운동화",
+  "shape": {
+   "gender": "male",
+   "outer": "패딩",
+   "top": "후드티",
+   "bottom": "와이드 면바지",
+   "shoe": "운동화"
+  },
+  "slots": [
+   {
+    "field": "outerColor",
+    "source": "green"
+   },
+   {
+    "field": "topColor",
+    "source": "rose"
+   },
+   {
+    "field": "bottomColor",
+    "source": "blue"
+   },
+   {
+    "field": "shoeColor",
+    "source": "brown"
+   }
+  ],
+  "edit_base": "all-018",
+  "model": "nano_banana_3 (Higgsfield)",
+  "job_id": "439fb75b-1113-41b3-838a-877e1305a513",
+  "date": "2026-12-21",
+  "original_sha256": "2f12eebf5118c192144ec73f22611fdf7fb8eba43d71e208151578ce36016e44"
+ },
+ {
+  "id": "n02",
+  "desc": "남성 코트+니트+와이드 슬랙스+더비",
+  "shape": {
+   "gender": "male",
+   "outer": "코트",
+   "top": "니트",
+   "bottom": "와이드 슬랙스",
+   "shoe": "더비 구두"
+  },
+  "slots": [
+   {
+    "field": "outerColor",
+    "source": "green"
+   },
+   {
+    "field": "topColor",
+    "source": "rose"
+   },
+   {
+    "field": "bottomColor",
+    "source": "blue"
+   },
+   {
+    "field": "shoeColor",
+    "source": "brown"
+   }
+  ],
+  "edit_base": "all-020",
+  "model": "nano_banana_3 (Higgsfield)",
+  "job_id": "25750ebc-1883-467a-84bc-de963db518dd",
+  "date": "2026-12-21",
+  "original_sha256": "0ce2651f20bc8daaaefbdd50ad95a12cf70f542f1eafc7c35f108d9139aa2f98"
+ },
+ {
+  "id": "n03",
+  "desc": "남성 롱코트+니트+슬랙스+더비",
+  "shape": {
+   "gender": "male",
+   "outer": "롱코트",
+   "top": "니트",
+   "bottom": "슬랙스",
+   "shoe": "더비 구두"
+  },
+  "slots": [
+   {
+    "field": "outerColor",
+    "source": "green"
+   },
+   {
+    "field": "topColor",
+    "source": "rose"
+   },
+   {
+    "field": "bottomColor",
+    "source": "blue"
+   },
+   {
+    "field": "shoeColor",
+    "source": "brown"
+   }
+  ],
+  "edit_base": "all-020",
+  "model": "nano_banana_3 (Higgsfield)",
+  "job_id": "67f6036b-95d4-46ff-9a48-274b852674f1",
+  "date": "2026-12-21",
+  "original_sha256": "9f712d95cae74f817ceaf57019d6148819f5f2e04021fde9c7a2ee38280d9df3"
+ },
+ {
+  "id": "n04",
+  "desc": "남성 코트+니트+슬랙스+더비+머플러",
+  "shape": {
+   "gender": "male",
+   "outer": "코트",
+   "top": "니트",
+   "bottom": "슬랙스",
+   "shoe": "더비 구두",
+   "accessories": [
+    "머플러"
+   ]
+  },
+  "slots": [
+   {
+    "field": "scarfColor",
+    "source": "yellow"
+   },
+   {
+    "field": "outerColor",
+    "source": "green"
+   },
+   {
+    "field": "topColor",
+    "source": "rose"
+   },
+   {
+    "field": "bottomColor",
+    "source": "blue"
+   },
+   {
+    "field": "shoeColor",
+    "source": "brown"
+   }
+  ],
+  "edit_base": "all-020",
+  "model": "nano_banana_3 (Higgsfield)",
+  "job_id": "df97a40a-eb00-4d7f-9340-8ead5f70233f",
+  "date": "2026-12-21",
+  "original_sha256": "d06737cc53af5638164b9dba61e7d59750c4e24144babed547c6be0375a7d32c"
+ },
+ {
+  "id": "n05",
+  "desc": "여성 코트+니트+슬랙스+로퍼+머플러",
+  "shape": {
+   "gender": "female",
+   "outer": "코트",
+   "top": "니트",
+   "bottom": "슬랙스",
+   "shoe": "로퍼",
+   "accessories": [
+    "머플러"
+   ]
+  },
+  "slots": [
+   {
+    "field": "scarfColor",
+    "source": "yellow"
+   },
+   {
+    "field": "outerColor",
+    "source": "green"
+   },
+   {
+    "field": "topColor",
+    "source": "rose"
+   },
+   {
+    "field": "bottomColor",
+    "source": "blue"
+   },
+   {
+    "field": "shoeColor",
+    "source": "brown"
+   }
+  ],
+  "edit_base": "all-047",
+  "model": "nano_banana_3 (Higgsfield)",
+  "job_id": "c01a5331-2646-4018-a906-a632a0966ca0",
+  "date": "2026-12-21",
+  "original_sha256": "dda71288c7c6a75a069ed50184670c5819324f8535e093a6211d9178c099b136"
+ },
+ {
+  "id": "n06",
+  "desc": "남성 숏패딩+후드티+면바지+운동화+캡",
+  "shape": {
+   "gender": "male",
+   "outer": "패딩",
+   "top": "후드티",
+   "bottom": "면바지",
+   "shoe": "운동화",
+   "accessories": [
+    "캡"
+   ]
+  },
+  "slots": [
+   {
+    "field": "capColor",
+    "source": "violet"
+   },
+   {
+    "field": "outerColor",
+    "source": "green"
+   },
+   {
+    "field": "topColor",
+    "source": "rose"
+   },
+   {
+    "field": "bottomColor",
+    "source": "blue"
+   },
+   {
+    "field": "shoeColor",
+    "source": "brown"
+   }
+  ],
+  "edit_base": "all-018",
+  "model": "nano_banana_3 (Higgsfield)",
+  "job_id": "a9289fc6-b37a-4ca2-bb50-55d29db6a291",
+  "date": "2026-12-21",
+  "original_sha256": "efae9d0c2cd0a2dcf6ec943514b75310f8e24eaad399d28abae3283488bdceea"
+ },
+ {
+  "id": "n07",
+  "desc": "여성 V넥 카디건+니트+미디 스커트+플랫 (12/21 정오님: 카디건 세련되게, 안 니트 짧지 않게)",
+  "shape": {
+   "gender": "female",
+   "outer": "카디건",
+   "top": "니트",
+   "bottom": "미디 스커트",
+   "shoe": "플랫슈즈"
+  },
+  "slots": [
+   {
+    "field": "outerColor",
+    "source": "green"
+   },
+   {
+    "field": "topColor",
+    "source": "rose"
+   },
+   {
+    "field": "bottomColor",
+    "source": "blue"
+   },
+   {
+    "field": "shoeColor",
+    "source": "brown"
+   }
+  ],
+  "edit_base": "all-026",
+  "model": "nano_banana_3 (Higgsfield)",
+  "job_id": "70fda646-7be5-47ab-8f24-0b6804218e09",
+  "date": "2026-12-21",
+  "original_sha256": "1b64691b778128d31e92b2f7afde14276cd7e187c90105e71c1b3c9c208092c2"
+ }
+]

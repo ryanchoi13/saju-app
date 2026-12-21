@@ -82,7 +82,7 @@
  },
  {
   "id": "f-quilted-slacks",
-  "source": "all-075",
+  "source": "all-075+side=all-047",
   "slots": [
    "outer",
    "top",
@@ -211,7 +211,7 @@
  },
  {
   "id": "m-quilted-denim",
-  "source": "all-077",
+  "source": "all-077+side=all-019",
   "slots": [
    "outer",
    "top",
@@ -221,7 +221,7 @@
  },
  {
   "id": "m-quilted-denim-snk",
-  "source": "all-077+snk",
+  "source": "all-077+snk+side=all-019",
   "slots": [
    "outer",
    "top",
@@ -354,7 +354,7 @@
  },
  {
   "id": "f-blouson-denim",
-  "source": "all-025",
+  "source": "all-059+pants=all-025",
   "slots": [
    "outer",
    "top",
@@ -374,8 +374,71 @@
  },
  {
   "id": "f-cardigan-skirt",
-  "source": "all-026+shoe=f-formal-b",
+  "source": "n07+shoe=f-formal-b",
   "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-shortpuffer-wide",
+  "source": "n01",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-coat-wideslacks",
+  "source": "n02+shoe=all-020",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-longcoat-slacks",
+  "source": "n03+shoe=all-020",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-coat-muffler",
+  "source": "n04+shoe=all-020",
+  "slots": [
+   "scarf",
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-coat-muffler",
+  "source": "n05+shoe=all-047",
+  "slots": [
+   "scarf",
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-shortpuffer-cap",
+  "source": "n06",
+  "slots": [
+   "cap",
    "outer",
    "top",
    "bottom",

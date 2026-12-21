@@ -99,11 +99,24 @@ OUTFITS = (
     _look("f-blouson-knit", LIGHT, "female", {"casual": (20, 30, 40, 50)},
           [("outer", "블루종", "quilted"), ("top", "니트", "knit"), ("bottom", "면바지", "cotton"), ("shoes", "운동화", "sneaker")]),
     _look("f-blouson-denim", LIGHT, "female", {"casual": (20, 30)},
-          [("outer", "블루종", "quilted"), ("top", "티셔츠", "knit"), ("bottom", "청바지", "denim"), ("shoes", "운동화", "sneaker")]),
+          [("outer", "블루종", "quilted"), ("top", "니트", "knit"), ("bottom", "청바지", "denim"), ("shoes", "운동화", "sneaker")]),
     _look("f-blazer-slacks", LIGHT, "female", {"business_casual": (20, 30, 40, 50)},
           [("outer", "블레이저", "jacket"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "로퍼", "leather")]),
     _look("f-cardigan-skirt", LIGHT, "female", {"business_casual": (30, 40, 50), "casual": (40, 50)},
-          [("outer", "카디건", "cardigan"), ("top", "니트", "knit"), ("bottom", "미디 스커트", "slacks"), ("shoes", "플랫슈즈", "leather")]),)
+          [("outer", "카디건", "cardigan"), ("top", "니트", "knit"), ("bottom", "미디 스커트", "slacks"), ("shoes", "플랫슈즈", "leather")]),
+    # 1차(12/21): 새로 그린 6장. 와이드(M1, 20·30대) · 롱코트 · 머플러(40·50대, 색 자리 규칙은 look_engine 8) · 캡(20대)
+    _look("m-shortpuffer-wide", PUFFER, "male", {"casual": (20, 30)},
+          [("outer", "숏패딩", "puffer"), ("top", "후드티", "hood"), ("bottom", "와이드 팬츠", "cotton"), ("shoes", "운동화", "sneaker")]),
+    _look("m-shortpuffer-cap", PUFFER, "male", {"casual": (20,)},
+          [("cap", "캡", "cap"), ("outer", "숏패딩", "puffer"), ("top", "후드티", "hood"), ("bottom", "면바지", "cotton"), ("shoes", "운동화", "sneaker")]),
+    _look("m-coat-wideslacks", COAT, "male", {"business_casual": (20, 30)},
+          [("outer", "코트", "coat"), ("top", "니트", "knit"), ("bottom", "와이드 슬랙스", "slacks"), ("shoes", "더비 구두", "leather")]),
+    _look("m-longcoat-slacks", COAT, "male", {"business_casual": (30, 40, 50)},
+          [("outer", "롱코트", "coat"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "더비 구두", "leather")]),
+    _look("m-coat-muffler", COAT, "male", {"casual": (40, 50), "business_casual": (40, 50)},
+          [("scarf", "머플러", "scarf"), ("outer", "코트", "coat"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "더비 구두", "leather")]),
+    _look("f-coat-muffler", COAT, "female", {"casual": (40, 50), "business_casual": (40, 50)},
+          [("scarf", "머플러", "scarf"), ("outer", "코트", "coat"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "로퍼", "leather")]),)
 
 
 def age_band(age: int | None) -> int:
