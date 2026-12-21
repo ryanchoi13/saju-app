@@ -918,7 +918,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                         </div>
                         <div class="drawer-body hidden" id="drawerBodyTalisman">
                             <div class="talisman-banner">
-                                <h3 id="talismanBannerHeader" class="dh-talisman-title">오늘의 부적</h3>
+                                <h3 id="talismanBannerHeader" class="dh-talisman-title">오늘의 맞춤 부적</h3>
                                 <div class="talisman-art"><div id="talismanBannerPreview" style="width: 84px; height: 140px; filter: drop-shadow(0 5px 7px rgba(67,50,30,0.14));"></div></div>
                                 <p class="dh-talisman-note">오늘 지키고 싶은 뜻을 새겨 보세요.</p>
                                 <button type="button" class="dh-btn" onclick="openTalismanModal()">부적 크게 보기</button>
@@ -1219,7 +1219,8 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
 
             <!-- 탭 4: 나의 달하 (12/20 문구 수정 2) -->
             <div id="view-mypage" class="tab-view hidden">
-                <header class="page-intro"><div><h2>나의 달하</h2><p>내 정보와 복채를 관리해요.</p></div></header>
+                <!-- 12/20 정오님(문구 수정 4): 제목만으로 충분해 설명 줄은 뺀다 -->
+                <header class="page-intro"><div><h2>나의 달하</h2></div></header>
                 <div class="card" style="text-align: left;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                         <span style="font-size: 14px; color: #59636D;">현재 보유 복채</span>
@@ -1481,7 +1482,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
     <div id="talismanModal" class="modal-bg hidden">
         <div class="modal-content" style="max-width: 340px; padding: 18px; border-radius: 24px;">
             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #F3F0E8; padding-bottom: 8px;">
-                <h3 style="font-size: 14px; font-weight: 800; color: var(--c-ink,#1D2129); font-family: 'Noto Serif KR', serif;">오늘의 부적</h3>
+                <h3 style="font-size: 14px; font-weight: 800; color: var(--c-ink,#1D2129); font-family: 'Noto Serif KR', serif;">오늘의 맞춤 부적</h3>
                 <button onclick="closeTalismanModal()" style="background: none; border: none; font-size: 20px; color: #59636D; cursor: pointer;">&times;</button>
             </div>
             <div id="talismanRealBox" style="display: flex; justify-content: center; align-items: center; padding: 4px 0;"></div>
