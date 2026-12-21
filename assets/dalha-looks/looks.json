@@ -220,6 +220,16 @@
   ]
  },
  {
+  "id": "m-quilted-denim-snk",
+  "source": "all-077+snk",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
   "id": "m-coat-denim",
   "source": "all-019+snk",
   "slots": [
@@ -290,6 +300,86 @@
    "shoes",
    "over",
    "tie"
+  ]
+ },
+ {
+  "id": "m-blouson-knit",
+  "source": "all-002",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-blouson-hood",
+  "source": "all-062",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-blazer-slacks",
+  "source": "m-business-a+shoe=all-070",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-blouson-shirt-slacks",
+  "source": "all-003+shoe=all-070",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-blouson-knit",
+  "source": "all-059",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-blouson-denim",
+  "source": "all-025",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-blazer-slacks",
+  "source": "f-business-a+shoe=all-047",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-cardigan-skirt",
+  "source": "all-026+shoe=f-formal-b",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
   ]
  },
  {

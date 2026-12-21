@@ -106,8 +106,19 @@ def iso(s,m,rids):
 def put(base,sp,rids,dx,dy):
     b=bb(sp[1],rids,14); return paste(*base,*sp,b,(b[0]+dx,b[1]+dy))
 def sid(i,n): return c.slots(i).index(n)+1
+def shoe_from(s,m,i,j,f=1.0,dx=0,dy=0):
+    """신발만 다른 승인 그림(j, 구두 안쪽 칠한 것)에서 가져온다. 옛 가을 그림의 구두 안쪽을 맞추려고 쓴다."""
+    r=sid(i,'shoeColor'); b0=bb(m,[r],9); s,m=over_erase(s,m,r)
+    s2,m2=map(np.array,load(j)); s2,m2=lining(j,s2,m2); r2=sid(j,'shoeColor'); b2=bb(m2,[r2,LIN],22)
+    k=f*min((b0[2]-b0[0]+26)/(b2[2]-b2[0]),(b0[3]-b0[1]+26)/(b2[3]-b2[1]))   # 원래 신발 자리 크기에 맞춤
+    w,h=(b2[2]-b2[0])*k,(b2[3]-b2[1])*k; cx,cy=(b0[0]+b0[2])/2,(b0[1]+b0[3])/2
+    return paste(s,m,s2,m2,b2,(int(cx-w/2+dx),int(cy-h/2+dy)),k,{r2:r},[r2,LIN])
 def build(v):
     i,*op=v.split('+'); s,m=map(np.array,load(i)); H=768
+    sh=[o for o in op if o.startswith('shoe=')]
+    if sh:
+        j,*a=sh[0][5:].split(':'); a=[float(x) for x in a]+[1,0,0][len(a):]
+        return shoe_from(s,m,i,j,a[0],int(a[1]),int(a[2]))
     if not {'snk','jean'}&set(op): s,m=lining(i,s,m)   # 운동화로 바꿀 그림은 구두 안쪽을 칠하지 않는다
     if i=='all-074':   # 재킷 소매 숨기기 → 상체 늘리고 바지 줄이기
         o,ov=sid(i,'outerColor'),sid(i,'overOuter.color'); L=lambda y:np.interp(y,[60,95,165,200,240,300],[330,322,331,325,314,303]); R=lambda y:np.interp(y,[60,95,165,200,240,300],[412,428,430,437,448,466])
@@ -126,6 +137,9 @@ def build(v):
         o=over(pants,rest); l,n=nd.label(o[1][...,0]==0); z=np.bincount(l.ravel()); q=(o[1][...,0]==0)&(z[l]<900)&(xx>=E2)&nd.binary_dilation(o[1][...,0]==b,iterations=12)&(xx>300); o[0][q]=np.median(s[P],0); o[1][q]=(b,0,0)
         C=nd.binary_dilation(np.isin(o[1][...,0],[sid(i,'overOuter.color')]),np.ones((1,19))); D=nd.binary_dilation(o[1][...,0]==b,np.ones((1,19))); q=(o[1][...,0]==0)&C&D&(yy>160)&(yy<545)&(xx>=E2); q=nd.binary_dilation(q,iterations=1)&(o[1][...,0]==0); o[0][q]=np.median(s[P],0); o[1][q]=(b,0,0)
         return put(put(o,bag,B,-6,36),sh,S,0,30)
+    if i=='all-077' and 'snk' in op:   # 12/20 정오님 기준 8: 50대 남성 캐주얼은 부츠 대신 운동화
+        s,m=build('all-077'); r=sid(i,'shoeColor'); b0=bb(m,[r],9); s,m=over_erase(s,m,r); j='all-018'
+        s2,m2=load(j); r2=sid(j,'shoeColor'); b2=bb(m2,[r2],22); return paste(s,m,s2,m2,b2,(max(8,b0[0]-128),b0[1]-6),.86,{r2:r},[r2])   # 운동화가 부츠보다 넓어 왼쪽으로 옮긴다
     if i=='all-077':
         # 재킷은 늘린 길이 그대로, 니트 밑단은 재킷 밑단에 맞추고, 바지는 원래 길이. 긴 종이에 놓고 전체를 줄인다
         O,T,B,S=[sid(i,n) for n in('outerColor','topColor','bottomColor','shoeColor')]; HH=820; bg=bgcol(s).astype('uint8')
@@ -189,6 +203,7 @@ def mid(s,m,i,cut=100,y0=352):
     return s1,m1
 
 BG=np.array([249,247,231.])
+SNK_NOW=False   # 지금 만드는 그림이 운동화로 바꾼 판인지(원본 모양표는 구두라도)
 def sil(s,m,i):
     """옷 모양만 남긴다(원래 배경·그림자 제외)"""
     bg=bgcol(s); lum=s@np.array([.2126,.7152,.0722]); z=m[...,0]==0; dif=np.abs(s.astype(int)-bg).max(-1); r=sid(i,'shoeColor'); fur=i in('all-066','all-068'); yy=np.mgrid[0:768,0:768][0]
@@ -200,7 +215,7 @@ def sil(s,m,i):
         if i=='all-078': e&=yy>150
         H|=e
     A=~(out|H); A=nd.binary_opening(A)|(A&~z)
-    sn='운동화' in str(c.cat.get(i,{}).get('shape',{}).get('shoe')) or i in('all-066','all-046','all-056','all-021','all-019')
+    sn='운동화' in str(c.cat.get(i,{}).get('shape',{}).get('shoe')) or i in('all-066','all-046','all-056','all-021','all-019') or SNK_NOW
     if sn:
         q=box&((m[...,0]==r)|(z&(dif>(14 if i!='all-073' else 14)))); q&=nd.binary_dilation(m[...,0]==r,iterations=16); q=nd.binary_fill_holes(nd.binary_closing(q,nd.generate_binary_structure(2,2),iterations=9 if i in('all-066','all-073') else 2)); q&=box; L,n=nd.label(q); k=np.bincount(L.ravel()); k[0]=0; A|=q&(k[L]>200)
     L,n=nd.label(A); k=np.bincount(L.ravel()); k[0]=0; return A&(k[L]>250)
@@ -229,16 +244,32 @@ LOOKS={
  'f-coat-cotton':('all-046+snk',0),'f-coat-slacks':('all-047',0),'f-puffer-cardigan':('all-048',0),'f-quilted-slacks':('all-075',0),'f-coat-dress':('all-076',0),
  'f-suit-longcoat':('all-074',0),'f-suit-coat-pumps':('all-049',0),'f-suit-coat-loafer':('all-050',0),'f-dress-jacket':('f-formal-b',0),
  'm-shortpuffer-hood':('all-018',0),'m-longpuffer-hood':('all-067',0),'m-puffer-cardigan-denim':('all-021+jean',1),'m-puffer-cardigan-cotton':('all-021+snk',0),'m-puffer-cardigan-slacks':('all-021',0),'m-shearling-denim':('all-068',1),
- 'm-quilted-denim':('all-077',1),'m-coat-denim':('all-019+snk',1),'m-coat-turtleneck':('all-056',0),'m-coat-halfzip':('all-070',0),'m-coat-slacks':('all-020',0),'m-coat-blazer':('all-069',0),'m-coat-vest':('all-078',0),
- 'm-suit-coat':('all-022',0),'m-suit-coat-derby':('all-072',0),'m-suit-longpuffer':('all-071',0),
+ 'm-quilted-denim':('all-077',1),'m-quilted-denim-snk':('all-077+snk',1),'m-coat-denim':('all-019+snk',1),'m-coat-turtleneck':('all-056',0),'m-coat-halfzip':('all-070',0),'m-coat-slacks':('all-020',0),'m-coat-blazer':('all-069',0),'m-coat-vest':('all-078',0),
+ 'm-suit-coat':('all-022',0),
+ # 0차(12/21): 옛 가을 그림을 8~12도 칸에 옮김. 구두는 안쪽을 칠한 승인 그림에서 가져온다
+ 'm-blouson-knit':('all-002',0),'m-blouson-hood':('all-062',0),
+ 'm-blazer-slacks':('m-business-a+shoe=all-070',0),'m-blouson-shirt-slacks':('all-003+shoe=all-070',0),
+ 'f-blouson-knit':('all-059',0),'f-blouson-denim':('all-025',1),
+ 'f-blazer-slacks':('f-business-a+shoe=all-047',0),'f-cardigan-skirt':('all-026+shoe=f-formal-b',0),
+'m-suit-coat-derby':('all-072',0),'m-suit-longpuffer':('all-071',0),
 }
-def main():
-    OUT.mkdir(exist_ok=True); reg=[]
+def main(only=None):
+    """only: 만들 그림 id 목록. 없으면 전부. 일부만 만들 때 looks.json 의 다른 줄은 그대로 둔다."""
+    global SNK_NOW
+    OUT.mkdir(exist_ok=True); old={}
+    if only and (OUT/'looks.json').exists(): old={x['id']:x for x in json.loads((OUT/'looks.json').read_text())}
+    reg=[]
     for k,(v,dn) in LOOKS.items():
-        i=v.split('+')[0]; s,m=build(v); s,m=s.copy(),m.copy(); s1,m1=finish(s,m,i)
+        i=v.split('+')[0]
+        if only and k not in only:
+            if k in old: reg.append(old[k])
+            continue
+        SNK_NOW='snk' in v.split('+')[1:]
+        s,m=build(v); s,m=s.copy(),m.copy(); s1,m1=finish(s,m,i)
         if dn: s1,m1=mark_denim(s,s1,m1,sid(i,'bottomColor'))
         Image.fromarray(s1).save(OUT/f'{k}.webp',quality=92,method=6); Image.fromarray(m1).save(OUT/f'{k}-layers.png')
         reg.append(dict(id=k,source=v,slots=[KEY[q] for q in c.slots(i)]))
     (OUT/'looks.json').write_text(json.dumps(reg,ensure_ascii=False,indent=1)+'\n')
 KEY={'outerColor':'outer','topColor':'top','bottomColor':'bottom','shoeColor':'shoes','bagColor':'bag','overOuter.color':'over','tie.body':'tie'}
-if __name__=='__main__': main()
+if __name__=='__main__':
+    import sys; main(sys.argv[1:] or None)

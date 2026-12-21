@@ -10,6 +10,9 @@
 5. 남성 넥타이에 녹색 계열을 쓰지 않는다(표에 값이 없다).
 6. 같은 날 같은 사람은 늘 같은 결과, 이틀 연속 같은 옷은 피한다.
 7. 평일은 캐주얼·오피스 캐주얼·정장, 주말·공휴일은 캐주얼 하나.
+8. 머플러·캡(12/21): 작은 자리라 둘째 색 자리로 쓴다. 50세 이상은 머플러가 첫 자리(얼굴 가까이 한 점).
+   근거: 사진 자료에서 머플러·스카프 17개 중 색 있는 것 4, 캡 42개 중 7(대부분 무채색) / 색·핏 표 v3-2(유튜브 두 채널:
+   50대 이상은 머플러를 얼굴 가까이 포인트로) / 남성 50대 이상 조언 글 14건 중 "색은 소품·포인트로" 3건(`r4-06`).
 """
 from __future__ import annotations
 
@@ -47,13 +50,15 @@ BASES = {
     "vest": ("gray", "navy", "charcoal"), "shirt": ("white",), "blouse": ("white", "ivory"),
     "slacks": ("charcoal", "black", "gray"), "cotton": ("charcoal", "black"), "denim": ("denim", "navy"),
     "tie": ("navy", "burgundy", "charcoal"), "bag": ("black",), "leather": ("black",), "sneaker": ("white", "black", "gray"),
+    "scarf": ("charcoal", "gray", "ivory"), "cap": ("black", "navy", "beige"),
 }
 # 자리 선호(공식집 2절: 상의 → 아우터 → 작은 자리)
 PREFER = {
-    "color": {"top": 34, "outer": 26, "tie": 24, "bag": 16},
-    "muted": {"outer": 32, "over": 32, "bottom": 30, "top": 16, "tie": 18, "bag": 14},
-    "base": {"over": 26, "outer": 24, "suit": 28, "top": 22, "bottom": 16, "tie": 12, "bag": 8, "shoes": 8},
+    "color": {"top": 34, "outer": 26, "scarf": 28, "tie": 24, "cap": 18, "bag": 16},
+    "muted": {"outer": 32, "over": 32, "bottom": 30, "scarf": 20, "top": 16, "tie": 18, "bag": 14, "cap": 12},
+    "base": {"over": 26, "outer": 24, "suit": 28, "top": 22, "bottom": 16, "tie": 12, "scarf": 10, "bag": 8, "shoes": 8, "cap": 6},
 }
+SCARF_FIRST_AGE = 50   # 이 나이부터 색 있는 행운 색은 머플러가 첫 자리
 LIGHT = {"white", "ivory", "light_gray", "beige"}
 
 
@@ -86,6 +91,10 @@ def wear_color(key: str, kind: str, gender: str, age: int | None):
         value = (table.get("knit_m") if gender == "male" else None) or table.get("knit")
     elif kind == "denim":
         value = table.get("denim_dark") if gender == "male" and not older or "denim" not in table else table.get("denim")
+    elif kind == "scarf":   # 머플러: 따로 정한 값이 없으면 니트 색을 쓴다
+        value = table.get("scarf") or table.get("knit")
+    elif kind == "cap":     # 캡: 따로 정한 값이 없으면 후드티 색을 쓴다
+        value = table.get("cap") or table.get("hood")
     else:
         value = table.get(kind)
     if kind == "bag" and gender == "male":
@@ -98,7 +107,7 @@ def _loud_blocked(key, slot, gender, age):
         return False
     if not ((gender == "male" and age >= 35) or age >= 50):
         return False
-    return slot not in {"top", "tie", "bag"}
+    return slot not in {"top", "tie", "bag", "scarf", "cap"}
 
 
 def _seats(outfit):
@@ -138,7 +147,8 @@ def _base_options(kind, gender, age, seed):
 def _adjacent(colors):
     """겹쳐 보이는 옷끼리 구분되는지, 어울리지 않는 짝인지."""
     score = 0
-    pairs = (("over", "suit"), ("over", "outer"), ("outer", "top"), ("suit", "top"), ("over", "top"), ("tie", "top"), ("tie", "suit"))
+    pairs = (("over", "suit"), ("over", "outer"), ("outer", "top"), ("suit", "top"), ("over", "top"), ("tie", "top"), ("tie", "suit"),
+             ("scarf", "outer"), ("scarf", "over"), ("scarf", "top"), ("cap", "outer"), ("cap", "top"))
     for a, b in pairs:
         if a in colors and b in colors:
             gap = _far(colors[a][1], colors[b][1])
@@ -179,6 +189,8 @@ def compose(outfit, key_a, key_b, gender, age, seed):
                 slot, kind, value = choice
                 group = WEAR[key]["group"]
                 score += (100 if role == "A" else 62) + PREFER[group].get(slot, 0)
+                if slot == "scarf" and group == "color" and age is not None and age >= SCARF_FIRST_AGE:
+                    score += 12   # 50세 이상: 색은 얼굴 가까운 머플러 한 점
                 if group == "base" and key in LIGHT and slot == "top":
                     score += 10
                 if kind.startswith("denim") and key == "denim":
