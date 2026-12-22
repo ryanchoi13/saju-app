@@ -1,0 +1,482 @@
+들기름 막국수|light|·/3/1
+메밀 비빔국수|light|·/3/1
+양지 소고기 쌀국수|warm,new|0/2/1
+잔치국수|warm|·/2/1
+해물칼국수|warm|·/2/1
+비빔국수|light|·/3/1
+분짜|warm,new|·/2/1
+짜장라면|warm,heavy|·/3/1
+김치말이국수|light|·/3/1
+초계국수|light|·/3/1
+매운 소고기 쌀국수|warm,heavy,new|0/2/1
+돈코츠라멘|warm|·/2/1
+유부우동|warm|0/2/1
+라면|warm,heavy|·/3/1
+감자옹심이|warm|·/2/1
+감자수제비|warm|·/2/1
+들깨수제비|warm|·/2/1
+닭칼국수|warm|·/2/1
+백김치국수|light|·/3/1
+닭고기쌀국수|warm,new|0/2/1
+바지락칼국수|warm|·/2/1
+온메밀소바|warm|·/2/1
+검은콩국수|gentle,light|·/3/1
+물냉면|light|·/3/1
+서리태콩국수|gentle,light|·/3/1
+냉우동|light|·/3/1
+나박김치국수|light|·/3/1
+냉모밀|light|·/3/1
+새우팟타이|warm,new|·/2/1
+해물볶음우동|warm|·/2/1
+메밀국수|light|·/2/1
+비빔냉면|light|·/3/1
+회냉면|light|·/3/1
+밀면|light|·/3/1
+쫄면|heavy|·/3/1
+열무국수|light|·/3/1
+장칼국수|warm|·/2/1
+들깨칼국수|warm|·/2/1
+칼제비|warm|·/2/1
+김치수제비|warm|·/2/1
+튀김우동|warm,heavy|·/2/2
+카레우동|warm|·/2/1
+야끼소바|warm|·/2/1
+쇼유라멘|warm|·/2/1
+미소라멘|warm|·/2/1
+탄탄멘|warm|·/2/1
+미고렝|warm,new|·/2/1
+비빔막국수|light|·/3/1
+팟씨유|warm,new|·/2/1
+오이냉국|gentle,light|·/2/1
+육개장|warm|·/1/1
+마라탕|warm,heavy|·/1/2
+매운 닭개장|warm,heavy|·/1/1
+알탕|warm|·/1/1
+매운탕|warm,heavy|·/1/1
+어묵탕|warm|·/1/1
+삼계탕|hearty,warm|·/1/1
+토란국|gentle,warm,familiar|1/1/1
+감자탕|warm,familiar|1/1/1
+떡국|gentle,warm,familiar|1/1/1
+만둣국|gentle,warm,familiar|1/1/1
+북엇국|gentle,warm,familiar|1/1/1
+오징어뭇국|gentle,warm,familiar|1/1/1
+맑은 순두부국|gentle,warm,familiar|1/1/1
+콩나물국|gentle,warm,familiar|1/1/1
+김치국|warm,familiar|1/1/1
+된장국|gentle,warm,familiar|1/1/1
+시래기국|gentle,warm,familiar|1/1/1
+동태국|gentle,warm,familiar|1/1/1
+소고기무국|gentle,warm,familiar|1/1/1
+소고기미역국|gentle,warm,familiar|1/1/1
+해물탕|warm|·/1/1
+매생이국|gentle,warm,familiar|1/1/1
+대구탕|gentle,warm,familiar|1/1/1
+복국|gentle,warm,familiar|1/1/1
+재첩국|gentle,warm,familiar|1/1/1
+홍합탕|gentle,warm|·/1/1
+들깨미역국|warm,familiar|1/1/1
+김국|gentle,warm,familiar|1/1/1
+연두부국|gentle,warm,familiar|1/1/1
+똠얌꿍|warm,new|·/1/1
+달걀국|gentle,warm,familiar|1/1/1
+감자국|gentle,warm,familiar|1/1/1
+아욱국|gentle,warm,familiar|1/1/1
+배추된장국|gentle,warm,familiar|1/1/1
+시금치된장국|gentle,warm,familiar|1/1/1
+냉이된장국|gentle,warm,familiar|1/1/1
+우거지된장국|gentle,warm,familiar|1/1/1
+어묵국|warm,familiar|1/1/1
+떡만둣국|gentle,warm,familiar|1/1/1
+갈비탕|hearty,warm,familiar|1/1/1
+도가니탕|hearty,warm,familiar|1/1/1
+추어탕|warm,familiar|1/1/1
+꽃게탕|warm|·/·/1
+연포탕|gentle,warm|·/·/1
+도다리쑥국|gentle,warm,familiar|1/1/1
+버섯들깨탕|warm,familiar|1/1/1
+영양솥밥|hearty,familiar|1/2/1
+버섯솥밥|hearty,familiar|1/2/1
+곤드레밥|familiar|1/2/1
+전복솥밥|hearty,familiar|1/2/1
+오곡밥 정식|hearty,familiar|1/2/1
+현미밥 정식|hearty,familiar|1/2/1
+콩밥|familiar|1/2/1
+콩나물밥|familiar|1/2/1
+시래기밥|familiar|1/2/1
+밤밥|familiar|1/2/1
+연근밥|familiar|1/2/1
+보리밥 정식|hearty,familiar|1/2/1
+무밥|familiar|1/2/1
+도토리묵밥|familiar|·/2/1
+메밀묵밥|familiar|·/2/1
+검은콩밥|familiar|1/2/1
+흑미밥|familiar|1/2/1
+김밥|light,familiar|2/3/·
+톳밥|familiar|1/2/1
+참치김밥|light,familiar|2/3/·
+충무김밥|light,familiar|2/3/·
+주먹밥|light,familiar|2/3/·
+장조림 버터밥|hearty,familiar|1/2/1
+제육쌈밥|hearty,familiar|·/2/1
+우렁쌈밥|hearty,familiar|·/2/1
+취나물밥|familiar|1/2/1
+낫토밥|light,new|2/·/·
+버섯덮밥||0/2/1
+가지덮밥||·/2/1
+유산슬덮밥||·/2/1
+연어덮밥||·/2/1
+참치회덮밥|light|·/2/2
+장어덮밥|hearty|·/2/1
+연어 오차즈케|gentle,warm,light|2/1/·
+오야코동|hearty|·/2/1
+제육덮밥|hearty|·/2/1
+오징어덮밥||·/2/1
+불고기덮밥|hearty|0/2/1
+참치마요덮밥||0/2/1
+스팸마요덮밥|hearty|0/2/1
+규동|hearty|·/2/1
+가츠동|hearty|·/2/1
+텐동||·/2/1
+카이센동||·/2/1
+스테이크 덮밥|hearty|·/2/2
+마파두부밥||·/2/1
+잡탕밥||·/2/1
+짜장덮밥||·/2/1
+알밥||·/2/1
+연어장 덮밥||·/2/1
+차슈덮밥|hearty|·/2/1
+치킨마요덮밥|hearty|·/2/1
+바질페스토 파스타|new|·/2/2
+루꼴라 파스타|new|·/2/2
+버섯리조또|new|·/2/2
+시금치라자냐|new|·/2/2
+토마토파스타|new|·/2/2
+알리오 올리오|new|·/2/2
+로제파스타|new|·/2/2
+감자뇨키|new|·/2/2
+버섯크림리조또|heavy,new|·/2/2
+봉골레파스타|new|·/2/2
+버섯크림파스타|heavy,new|·/2/2
+치킨크림리조또|heavy,new|·/2/2
+해산물파스타|new|·/2/2
+해산물리조또|new|·/2/2
+까르보나라|new|·/2/2
+미트소스 스파게티|new|·/2/2
+투움바 파스타|new|·/2/2
+아라비아따|new|·/2/2
+명란 파스타|new|·/2/2
+미트 라자냐|new|·/2/2
+먹물 리조또|new|·/2/2
+맥앤치즈|new|·/2/2
+고추장삼겹살|hearty,heavy|·/·/2
+돼지고기수육|hearty|·/·/3
+보쌈 정식|hearty|·/·/3
+두부스테이크||·/0/3
+소고기편채|light|·/·/2
+삼겹살구이|hearty,heavy|·/·/3
+갈비찜|hearty|·/·/3
+매운 등갈비찜|hearty,heavy|·/·/3
+돼지갈비|hearty|·/·/2
+LA갈비|hearty|·/·/2
+스테이크|hearty|·/·/3
+족발|hearty,heavy|·/·/3
+함박스테이크|hearty|·/0/3
+치킨스테이크|hearty|·/0/3
+바비큐 폭립|hearty|·/·/2
+동파육|hearty|·/·/2
+미나리 삼겹살|hearty,heavy|·/·/2
+육전|hearty|·/·/2
+막창구이|hearty,heavy|·/·/3
+주꾸미볶음|hearty,heavy|·/·/2
+오징어볶음|hearty,heavy|·/·/2
+조개구이||·/·/3
+새우소금구이||·/·/3
+채소 듬뿍 아귀찜|hearty,heavy|·/0/3
+문어숙회|light|·/·/2
+해파리냉채|light|·/1/2
+해물찜|hearty,heavy|·/·/3
+조개찜||·/·/3
+간장게장 정식||·/0/2
+낙지볶음|hearty,heavy|·/0/2
+해물파전||·/0/2
+대하구이||·/·/2
+감바스 알 아히요|heavy,new|·/1/2
+골뱅이무침과 소면||·/·/2
+바지락 술찜||·/·/3
+흰살생선구이||1/1/2
+고등어구이||1/1/2
+갈치조림||1/1/1
+꽁치김치조림||1/1/1
+연어스테이크||1/1/2
+조기구이||1/1/2
+가자미구이||1/1/2
+삼치구이||1/1/2
+고등어조림||1/1/1
+코다리조림||1/1/1
+갈치구이||1/1/2
+보리굴비 정식||1/1/1
+장어구이||·/1/2
+전어구이||·/1/2
+황태구이 정식||1/1/2
+잡채||1/1/1
+고구마그라탱||1/1/1
+우엉잡채||1/1/1
+연근조림|gentle,light|1/1/1
+배추전||1/1/1
+양배추롤|gentle,light|1/1/1
+어향가지||·/1/1
+도토리묵사발|light|·/1/1
+어향가지튀김|heavy|·/1/2
+김치전||·/1/1
+감자전|heavy|·/·/2
+녹두빈대떡||·/1/1
+부추전||·/1/1
+탕평채|light|·/1/1
+순두부찌개|warm,familiar|1/1/2
+김치찌개|warm,familiar|·/1/2
+부대찌개|hearty,warm,heavy,familiar|·/1/2
+고추장찌개|warm,heavy,familiar|·/1/2
+된장찌개|warm,familiar|1/1/2
+청국장|warm,familiar|1/1/2
+콩비지찌개|warm,familiar|1/1/2
+해물순두부찌개|warm,familiar|1/1/2
+동태찌개|warm,familiar|1/1/2
+참치김치찌개|warm,familiar|1/1/2
+차돌된장찌개|hearty,warm,familiar|1/1/2
+짜글이|hearty,warm,heavy,familiar|1/1/2
+김치찜|hearty,warm,heavy,familiar|1/1/3
+닭볶음탕|hearty,warm,familiar|·/0/2
+야채비빔밥|familiar|1/2/1
+돌솥비빔밥|hearty,familiar|1/2/1
+육회비빔밥|hearty,familiar|·/2/1
+봄나물 비빔밥|familiar|1/2/1
+새싹채소 비빔밥|familiar|1/2/1
+열무비빔밥|familiar|1/2/1
+강된장비빔밥|familiar|1/2/1
+무생채비빔밥|familiar|1/2/1
+꼬막비빔밥|familiar|·/2/1
+해초비빔밥|familiar|1/2/1
+산채비빔밥|familiar|1/2/1
+콩나물비빔밥|familiar|1/2/1
+멍게비빔밥|familiar|·/2/1
+채소볶음밥||·/2/1
+김치볶음밥||·/2/1
+낙지볶음밥|hearty|·/2/1
+해산물 빠에야||·/2/1
+오므라이스||0/2/1
+새우필라프||·/2/1
+중화잡채밥||·/2/1
+차돌숙주볶음밥|hearty|·/2/1
+새우볶음밥||·/2/1
+계란볶음밥||·/2/1
+해물볶음밥||·/2/1
+햄볶음밥|hearty|·/2/1
+나시고렝|new|·/2/1
+아보카도 샌드위치|light,new|2/·/·
+BLT 샌드위치|light,new|2/1/·
+루꼴라 샌드위치|light,new|2/1/·
+햄에그 샌드위치|light,new|2/1/·
+감자샐러드 샌드위치|light,new|2/1/·
+단호박샌드위치|light,new|2/1/·
+햄치즈 샌드위치|light,new|2/1/·
+달걀샌드위치|light,new|2/1/·
+클럽샌드위치|light,new|2/1/·
+참치샌드위치|light,new|2/1/·
+크로크무슈|light,new|2/1/·
+반미|light,new|2/1/·
+닭가슴살 샌드위치|light,new|2/1/·
+누룽지·달걀찜·김|gentle,warm,light|2/·/·
+단호박죽|gentle,warm,light|2/1/-2
+팥죽|gentle,warm,light|2/1/-2
+닭죽|gentle,warm,light|2/1/-2
+소고기죽|gentle,warm,light|2/1/-2
+야채죽|gentle,warm,light|2/1/-2
+오트밀죽|gentle,warm,light|3/1/-2
+검은깨죽|gentle,warm,light|2/1/-2
+전복죽|gentle,warm,light|2/1/-2
+잣죽|gentle,warm,light|2/1/-2
+참치야채죽|gentle,warm,light|2/1/-2
+녹두죽|gentle,warm,light|2/1/-2
+황태죽|gentle,warm,light|2/1/-2
+뼈해장국|hearty,warm,familiar|3/1/1
+돼지국밥|hearty,warm,familiar|2/1/1
+순대국밥|hearty,warm,heavy,familiar|2/1/2
+설렁탕|hearty,warm,familiar|2/1/1
+소고기곰탕|hearty,warm,familiar|2/1/1
+닭곰탕|hearty,warm,familiar|2/1/1
+콩나물국밥|hearty,warm,familiar|2/1/1
+황태해장국|hearty,warm,familiar|3/1/1
+굴국밥|hearty,warm,familiar|2/1/1
+해장국|hearty,warm,familiar|3/1/1
+꼬리곰탕|hearty,warm,familiar|2/1/1
+소머리국밥|hearty,warm,familiar|2/1/1
+선지해장국|hearty,warm,familiar|3/1/1
+쑥떡과 차|light|1/1/·
+떡볶이|heavy|·/2/1
+닭꼬치|light|·/1/1
+핫도그||1/1/·
+생강차와 구운 떡|light|1/·/·
+홍차와 에그타르트|light|1/·/·
+배도라지차와 쌀과자|light|1/·/·
+유자차와 백설기|light|1/·/·
+메밀전병|light|·/1/1
+과일화채|light|1/·/·
+오코노미야키||·/1/1
+라볶이|heavy|·/1/1
+바질 토마토 파니니|light|2/0/·
+계피차와 호두빵|light|2/·/·
+통밀베이글|light|2/·/·
+버터 크루아상|light|2/·/·
+바나나 팬케이크|light|2/·/·
+소금빵|light|2/·/·
+단팥빵과 우유|light|2/·/·
+에그 머핀|light|2/·/·
+와플|light|2/·/·
+크림치즈 베이글|heavy|2/·/·
+연어 베이글|light|2/0/·
+햄치즈 크루아상|light|2/·/·
+닭가슴살 그린샐러드|gentle,light|2/1/·
+연두부 채소샐러드|gentle,light|2/1/·
+아보카도 샐러드|gentle,light,new|2/1/·
+시저샐러드|gentle,light,new|2/1/·
+그릭샐러드|gentle,light,new|2/1/·
+카프레제 샐러드|gentle,light,new|2/1/·
+오리훈제샐러드||2/1/·
+치킨텐더 샐러드||·/1/-1
+콥샐러드|light,new|2/1/·
+리코타 샐러드|gentle,light,new|2/1/·
+퀴노아 샐러드|gentle,light,new|2/1/·
+소고기불고기|hearty|0/1/2
+닭갈비|hearty,heavy|·/·/3
+제육볶음|hearty,heavy|·/1/2
+오징어제육볶음|hearty,heavy|·/1/2
+오삼불고기|hearty,heavy|·/1/2
+돼지불고기|hearty|0/1/2
+뚝배기불고기|hearty|0/1/2
+콩나물불고기|hearty|·/1/2
+오리주물럭|hearty|·/·/2
+순대볶음|hearty,heavy|·/·/3
+두루치기|hearty,heavy|·/1/2
+소고기 샤브샤브|hearty,warm|·/·/3
+스키야키|hearty,warm|·/·/2
+버섯전골|warm|·/·/3
+오뎅나베|warm|·/·/2
+편백찜|hearty,warm|·/·/3
+곱창전골|hearty,warm,heavy|·/·/3
+만두전골|hearty,warm|·/0/3
+불고기전골|hearty,warm|·/0/3
+밀푀유나베|hearty,warm|·/0/2
+훠궈|hearty,warm|·/·/2
+해물짬뽕|heavy|·/2/1
+짜장면||·/3/1
+백짬뽕|heavy|·/2/1
+우육면||·/2/1
+볶음짬뽕|heavy|·/2/1
+나가사키 짬뽕|heavy|·/2/1
+짬뽕밥|warm,heavy|·/2/1
+간짜장||·/3/1
+울면||·/2/1
+콤비네이션피자|heavy,new|·/1/2
+페퍼로니피자|heavy,new|·/1/2
+고구마피자|heavy,new|·/1/2
+파인애플피자|heavy,new|·/1/2
+시푸드피자|heavy,new|·/1/2
+불고기피자|heavy,new|·/1/2
+마르게리타 피자|heavy,new|·/1/2
+포테이토피자|heavy,new|·/1/2
+고르곤졸라 피자|heavy,new|·/1/2
+햄치즈 토스트|light|2/·/·
+햄에그 토스트|light|2/·/·
+햄치즈양배추 토스트|light|2/·/·
+길거리 토스트|light|2/·/·
+삶은 계란과 토스트|light|2/·/·
+계란프라이와 토스트|light|2/·/·
+딸기잼 토스트|light|2/·/·
+프렌치토스트|light|2/·/·
+땅콩버터 바나나 토스트|light|2/·/·
+콘수프와 모닝빵|gentle,warm,light,new|2/·/·
+양송이스프|gentle,warm,light,new|2/1/·
+야채수프|gentle,warm,light,new|2/1/·
+감자수프|gentle,warm,light,new|2/1/·
+양파수프|gentle,warm,light,new|2/1/·
+클램차우더|gentle,warm,light,new|2/1/·
+비프스튜|warm,new|·/·/0
+브로콜리 수프|gentle,warm,light,new|2/1/·
+토마토 수프|gentle,warm,light,new|2/1/·
+탕수육|heavy|·/-2/3
+깐풍기|heavy|·/-1/2
+꿔바로우|heavy|·/-1/2
+유린기|heavy|·/-1/2
+깐쇼새우|heavy|·/-1/2
+고추잡채와 꽃빵|heavy|·/-1/2
+양장피|heavy|·/-1/2
+마라샹궈|heavy|·/-1/3
+누룽지탕|heavy|·/-1/2
+시금치오믈렛|gentle,light|2/1/·
+토마토 에그스크램블|gentle,light|2/·/·
+간장계란밥|gentle,light|2/1/·
+계란찜과 밥·채소 반찬|gentle,light|2/1/1
+삶은 달걀과 바나나|gentle,light|2/·/·
+에그베네딕트||2/·/·
+아메리칸 브렉퍼스트||2/·/·
+치즈오믈렛|gentle,light|2/·/·
+키위 요거트|gentle,light|3/·/·
+말차 오트밀|gentle,light|3/·/·
+과일 그래놀라 볼|gentle,light|2/·/·
+그래놀라 요거트|gentle,light|3/·/·
+플레인요거트|gentle,light|3/·/·
+군고구마와 우유|gentle,light|2/·/·
+시리얼과 우유|gentle,light|2/·/·
+베리 그릭요거트|gentle,light|3/·/·
+오븐구이 치킨|hearty,heavy|·/-1/3
+탄두리치킨|hearty,heavy|·/-1/2
+후라이드치킨|hearty,heavy|·/-1/2
+양념치킨|hearty,heavy|·/-1/2
+간장치킨|hearty,heavy|·/-1/2
+안동찜닭|hearty,heavy|·/-1/3
+가라아게 정식|hearty,heavy|·/-1/2
+닭강정|hearty,heavy|·/-1/2
+소고기카레|hearty|1/2/1
+치킨카레|hearty|1/2/1
+야채카레||1/2/1
+카레라이스||1/2/1
+하이라이스||1/2/1
+버터치킨 커리|hearty,new|1/2/1
+경양식 돈가스|hearty,heavy|·/2/1
+일본식 돈카츠|hearty,heavy|·/2/1
+생선가스|hearty,heavy|·/2/1
+치킨가스|hearty,heavy|·/2/1
+피시앤칩스|hearty,heavy|·/2/1
+규카츠|hearty,heavy|·/2/1
+참치회|light|·/·/3
+생선회|light|·/·/3
+물회|light|·/2/2
+방어회|light|·/·/3
+과메기|light|·/·/2
+육회||·/·/2
+월남쌈|light,new|·/2/1
+치킨 또띠아 랩|light,new|1/2/1
+부리또|light,new|·/2/1
+퀘사디아|light,new|·/2/1
+타코|light,new|·/2/1
+청경채볶음과 두부구이|gentle,light,familiar|1/1/2
+두부채소볶음|gentle,light,familiar|1/1/1
+두부김치|heavy,familiar|·/·/2
+두부조림 정식|gentle,light,familiar|1/1/1
+두부 스크램블|gentle,light,familiar|1/·/·
+유부초밥|light|2/2/0
+모둠초밥|light,new|·/3/1
+연어초밥|light,new|·/3/1
+초새우초밥|light,new|·/3/1
+연어 포케|light,new|1/3/1
+닭가슴살 포케|light,new|1/3/1
+소고기 포케|light,new|1/3/1
+치킨버거|hearty,heavy,new|·/2/1
+햄버거|hearty,heavy,new|·/2/1
+새우버거|hearty,heavy,new|·/2/1
+그린 스무디|gentle,light|3/·/·
+블루베리 검은콩 스무디|gentle,light|3/·/·
+사과 셀러리 주스|gentle,light|2/·/·
+흰콩두유|gentle,light|2/·/·
+샤오롱바오||·/1/1

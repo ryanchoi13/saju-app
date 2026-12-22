@@ -14,6 +14,7 @@ from app.engine.services.simple_menu import daily_choices
 from app.engine.services.daily_menu import BREAKFAST_BAPSANG, BREAKFAST_SIMPLE, BREAKFAST_WIDENED, MENU_POOL, NOT_A_MEAL, _SIMILAR, recommend_daily_menus
 from app.engine.services.menu_categories import menu_category
 from app.engine.services.daily_guidance import build_daily_guidance
+from app.engine.services import menu_state
 from app.engine.services import daily_copy, daily_menu_copy, daily_sections, daily_rx, daily_score, daily_shinsal, daily_story, daily_talisman, lucky_items
 from app.engine.services.annual_copy import seed_from
 from app.engine.services.daily_scenarios import select_daily_scenario
@@ -346,6 +347,18 @@ def _menu_curation_uncached(core, target_date, account_key, lucky_element, opera
             return tongguan["element"]
         return daily_blend(balance, _wx(GAN_WUXING[ganji[0]]), ganji[1])["element"]
 
+    states: dict[date, str | None] = {}
+
+    def state_for(day: date, ganji: str) -> str | None:
+        # 12/22 메뉴 '그날 상태'(menu_state). 판정이 실패해도 메뉴는 지금처럼 나온다.
+        if day not in states:
+            try:
+                states[day] = menu_state.decide(core, ganji, day, base_tags)
+            except Exception:   # noqa: BLE001
+                logger.exception("메뉴 상태 판정 실패 %s", day)
+                states[day] = None
+        return states[day]
+
     def pick(meal: str, hour: int, day: date, avoid: frozenset[str], used: frozenset[str]) -> list[str]:
         if meal == "breakfast":
             # 11/10 정오님: 아침은 밥상형 하나 + 간단식형 하나
@@ -361,6 +374,7 @@ def _menu_curation_uncached(core, target_date, account_key, lucky_element, opera
     def pick_one(meal: str, hour: int, day: date, avoid: frozenset[str], used: frozenset[str],
                  count: int, extra_excluded: frozenset[str]) -> list[str]:
         ganji = ganji_han if day == target_date else _day_ganji(day)
+        state = state_for(day, ganji)
         return recommend_daily_menus(
             target_date=day, current_hour=hour, count=count,
             day_master=account_key or core.input.birth_date.isoformat(),
@@ -371,6 +385,7 @@ def _menu_curation_uncached(core, target_date, account_key, lucky_element, opera
             blocked_menus=avoid,                  # 그제·어제 같은 끼니에 나온 메뉴는 뺀다
             used_menus=used,                      # 같은 날 앞 끼니에 나온 메뉴도 뺀다
             excluded_menus=_MEAL_EXCLUDED[meal] | extra_excluded,   # 점심엔 저녁 전용, 저녁엔 점심 전용을 뺀다
+            menu_state=state, apply_menu_state=True,
         )["menus"]
 
     def meals_for(day: date, before: dict[str, frozenset[str]]) -> dict[str, list[str]]:
@@ -406,8 +421,13 @@ def _menu_curation_uncached(core, target_date, account_key, lucky_element, opera
     for back in range(_MENU_LOOKBACK_DAYS, -1, -1):
         before = {m: frozenset(x for d in days[-2:] for x in d[m]) for m in daily_menu_copy.MEAL_KEYS}
         days.append(meals_for(target_date - timedelta(days=back), before))
-    return [daily_menu_copy.compose_meal_card(meal, lucky_element, days[-1][meal], seed)
-            for meal in daily_menu_copy.MEAL_KEYS]
+    today = states.get(target_date)
+    cards = [daily_menu_copy.compose_meal_card(meal, lucky_element, days[-1][meal], seed)
+             for meal in daily_menu_copy.MEAL_KEYS]
+    for card in cards:   # 화면에는 아직 내지 않는다(문구는 정오님 확인 뒤). 기록·시험용.
+        card["menu_state"] = today
+        card["menu_state_label"] = menu_state.LABELS.get(today) if today else None
+    return cards
 
 
 _MEAL_EXCLUDED = {

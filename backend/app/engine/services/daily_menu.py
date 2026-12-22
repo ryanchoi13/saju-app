@@ -498,6 +498,7 @@ from .menu_catalog_expansion import apply_expansion
 MENU_POOL = apply_expansion(MENU_POOL, _group, menu_category)
 # 12/22 정오님: 끼니를 메뉴마다 다시 정한 표가 최종값(아침에 파스타 같은 것이 나오던 문제)
 from .menu_meal_review import apply_meal_review, DINNER_LIGHT, DINNER_LIGHT_PENALTY
+from .menu_state import bonus as _state_bonus
 MENU_POOL = apply_meal_review(MENU_POOL)
 
 
@@ -833,6 +834,8 @@ def recommend_daily_menus(
     finalize_macros: bool = False,
     blocked_menus: frozenset[str] = frozenset(),
     category_counts: dict[str, int] | None = None,
+    menu_state: str | None = None,
+    apply_menu_state: bool = False,
 ) -> dict:
     """Choose diverse real dishes; the element is guidance, not a health claim."""
 
@@ -860,6 +863,7 @@ def recommend_daily_menus(
         score += 3 if operation_tag in candidate.tags else 0                  # 코어가 확정한 처방(보류면 0)
         score += candidate.popularity - 3                                     # 인기(검수 등급) −2~+2
         score -= DINNER_LIGHT_PENALTY if period == "dinner" and candidate.name in DINNER_LIGHT else 0   # 12/22: 죽은 저녁에 덜
+        score += _state_bonus(candidate.name, period, menu_state) if apply_menu_state else 0   # 12/22: 그날 상태 + 끼니 선호(작게)
         score += demographic_evidence(candidate.name, demographic_age, gender)["bonus"]   # 나이 정보가 올 때만
         score += preference_bonus(candidate, preferences)                     # 사용자 피드백이 있을 때만
         score -= _macro_penalty(candidate, macro_totals)
