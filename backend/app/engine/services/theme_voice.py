@@ -52,6 +52,10 @@ def month_text(reason: str, advice: str, month: int, grade: str) -> str:
     return f'{reason} {"이럴 땐" if grade == "caution" else "그러니"} {advice}'
 
 
+def strip_notes(text: str) -> str:
+    return _NOTE.sub("", text)
+
+
 def lift_notes(content: str, show: bool = True) -> str:
     """⟦근거⟧를 본문에서 빼 칸(section) 끝에 모은다. show=False(결제 전 미리보기)면 근거를 싣지 않는다(12/10 결정)."""
     def section(m: re.Match) -> str:

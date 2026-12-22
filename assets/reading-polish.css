@@ -77,6 +77,8 @@ html[data-brand] .reading-view .card.reading-lead { background-image:url('/asset
 /* 12/22 테마운 칸 끝 풀이 근거: 평생운세와 같은 작은 글씨(읽기 화면의 #archiveModalBody p 1rem 규칙보다 우선) */
 .theme-reading .lifetime-why { margin:10px 0 0; }
 .theme-reading .lifetime-why p, html[data-brand] #archiveModalBody .theme-reading[data-theme] > section .lifetime-why p { font-size:12px!important; line-height:1.6!important; margin:0!important; color:#6B737B!important; }
+/* 12/22 올해 운세 분야 칸 끝 풀이 근거 */
+html[data-brand] :is(#archiveModalBody,.period-reading) .annual-reading .annual-domain > .lifetime-why > p, .annual-domain > .lifetime-why > p { font-size:12px!important; line-height:1.6!important; margin:0!important; color:#6B737B!important; }
 .lifetime-why-label { font-weight:700; color:var(--c-ink,#1D2129); margin-right:2px; }
 .lifetime-closing { font-size:16px; color:var(--c-ink,#1D2129); }
 /* 평생운세 제목 위계 (11/02): 브랜드 규칙(#archiveModalBody :is(h3,h4) 명조 21px)이 소제목 h4 를 큰 제목보다 크게 만들던 것.

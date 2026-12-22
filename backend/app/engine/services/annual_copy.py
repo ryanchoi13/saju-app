@@ -535,7 +535,7 @@ _PHRASE_STOP = frozenset("올해 이달 이번 달 있습니다 됩니다 합니
 
 def phrases(text: str) -> set[str]:
     """12/13 겹침 검사용 두 어절 구절('결정은 직접', '계획을 그대로'). 흔한 말과 짧은 조합은 뺀다."""
-    w = re.findall(r"[가-힣]+", text or "")
+    w = re.findall(r"[가-힣]+", re.sub(r"⟦[^⟦⟧]*⟧", "", text or ""))      # 칸 끝으로 빠지는 근거는 견주지 않는다
     return {f"{a} {b}" for a, b in zip(w, w[1:]) if a not in _PHRASE_STOP and b not in _PHRASE_STOP and len(a) + len(b) >= 5}
 
 
