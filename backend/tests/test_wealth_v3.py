@@ -43,7 +43,7 @@ class WealthV3Tests(unittest.TestCase):
             self.assertIn(f'data-wealth-section="{key}"', c)
         self.assertGreaterEqual(len(_text(c).replace("\n", "")), 2900)
         self.assertEqual(len(re.findall(r'data-wealth-month="\d{4}-\d{2}"', c)), 12)
-        self.assertIn("수익이나 손실을 보장하지 않습니다", c)
+        self.assertIn("수익이나 손실을 보장하지 않아요", c)
 
     def test_free_part_and_locked_body(self):
         c = self.free["content"]

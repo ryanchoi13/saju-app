@@ -37,12 +37,12 @@ def test_three_synthetic_profiles_keep_calculated_reading_for_five_themes():
             assert all(p in content for _, ps in CHAPTERS[kind] for p in ps)
             if kind != 'health':
                 lens = theme_lens(query, kind).replace('관계에서는 눈여겨볼 부분은', '관계에서 눈여겨볼 부분은').replace('일에서는 눈여겨볼 부분은', '일에서 눈여겨볼 부분은')
-                lens = lens.replace('재성이 적다고 돈을 벌지 못한다는 뜻은 아닙니다.', '이 설명만으로 재산의 규모를 판단하지는 않습니다.')
+                lens = lens.replace('재성이 적다고 돈을 벌지 못한다는 뜻은 아니에요.', '이 설명만으로 재산의 규모를 판단하지는 않아요.')
                 assert lens in text
             without_current = deepcopy(query)
             without_current['timing']['luck_cycles']['current'] = None
             fallback = ''.join(VisibleText(build_theme_content(without_current, '합성 검증', kind, '')).text)
-            assert '현재 대운 구간을 확인하지 못했습니다' in fallback
+            assert '현재 대운 구간을 확인하지 못했어요' in fallback
             assert '약 10년의 흐름' not in fallback
     assert all(len(variants) > 1 for variants in observed.values())
 

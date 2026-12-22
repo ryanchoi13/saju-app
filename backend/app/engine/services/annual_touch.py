@@ -49,43 +49,43 @@ WEIGHT = {"stem_clash": 5, "triple_punish": 4.5, "clash": 4, "triple": 3.5, "pun
 
 ATTITUDE = {
     "clash": dict(
-        year="윗사람·집안과 부딪히는 일은 한 박자 늦춰 대응하세요.",
-        month="일터의 변화에 휩쓸리기보다 일의 순서를 먼저 정하세요.",
-        day="가까운 사람과 나누는 말은 평소보다 한 번 더 고르세요.",
-        hour="세워 둔 계획은 고집하기보다 고쳐 쓸 여지를 두세요."),
+        year="윗사람·집안과 부딪히는 일은 한 박자 늦춰 대응하는 게 좋아요.",
+        month="일터의 변화에 휩쓸리기보다 일의 순서를 먼저 정하는 게 좋아요.",
+        day="가까운 사람과 나누는 말은 평소보다 한 번 더 고르는 게 좋아요.",
+        hour="세워 둔 계획은 고집하기보다 고쳐 쓸 여지를 두는 편이 나아요."),
     "six": dict(
-        year="윗사람·집안과 이어진 인연을 가볍게 넘기지 마세요.",
-        month="일터에서 함께할 사람을 고르는 눈을 믿으세요.",
-        day="가까운 관계에 마음을 쓰는 만큼 생활이 단단해집니다.",
+        year="윗사람·집안과 이어진 인연을 가볍게 넘기지 않는 게 좋아요.",
+        month="일터에서 함께할 사람을 고르는 눈을 믿으면 좋아요.",
+        day="가까운 관계에 마음을 쓰는 만큼 생활이 단단해져요.",
         hour="미뤄 둔 계획을 다른 사람과 함께 다시 꺼내 보세요."),
     "half": dict(
         year="윗사람에게서 받은 것을 내 방식으로 다시 써 보세요.",
         month="일터에서 맡은 일의 방향을 한쪽으로 모아 보세요.",
-        day="가까운 사람과 함께하는 시간에서 힘을 얻는 해입니다.",
+        day="가까운 사람과 함께하는 시간에서 힘을 얻는 해예요.",
         hour="멀리 둔 계획 하나를 골라 구체적으로 적어 보세요."),
     "punish": dict(
-        year="윗사람과 얽힌 일은 서로의 기준부터 확인하세요.",
-        month="일터의 규칙과 약속을 평소보다 꼼꼼히 챙기세요.",
-        day="가까운 사이일수록 서운함을 쌓아 두지 마세요.",
-        hour="계획을 몰아서 처리하지 말고 나눠서 진행하세요."),
+        year="윗사람과 얽힌 일은 서로의 기준부터 확인하는 게 좋아요.",
+        month="일터의 규칙과 약속을 평소보다 꼼꼼히 챙기는 게 좋아요.",
+        day="가까운 사이일수록 서운함을 쌓아 두지 않는 편이 나아요.",
+        hour="계획을 몰아서 처리하지 말고 나눠서 진행하는 게 좋아요."),
     "self": dict(
-        year="익숙한 방식을 되풀이하며 스스로를 몰아붙이지 마세요.",
-        month="같은 일을 되풀이하다 지치지 않게 속도를 조절하세요.",
-        day="가까운 사이에서도 혼자 쉬는 시간을 지켜 두세요.",
-        hour="욕심을 겹쳐 세우지 말고 계획을 하나씩 끝내세요."),
+        year="익숙한 방식을 되풀이하며 스스로를 몰아붙이지 않는 편이 나아요.",
+        month="같은 일을 되풀이하다 지치지 않게 속도를 조절하는 게 좋아요.",
+        day="가까운 사이에서도 혼자 쉬는 시간을 지켜 두면 좋아요.",
+        hour="욕심을 겹쳐 세우지 말고 계획을 하나씩 끝내는 게 좋아요."),
 }
 TRIPLE_ATTITUDE = {
-    "木": "새로 시작하고 키워 가는 일에 힘을 모으세요.",
-    "火": "드러내고 표현하는 일에 힘을 모으세요.",
-    "土": "벌여 둔 일을 묶고 다지는 데 힘을 모으세요.",
-    "金": "기준을 세우고 정리하는 일에 힘을 모으세요.",
-    "水": "배우고 살피며 흐름을 읽는 데 힘을 모으세요.",
+    "木": "새로 시작하고 키워 가는 일에 힘을 모으는 게 좋아요.",
+    "火": "드러내고 표현하는 일에 힘을 모으면 좋아요.",
+    "土": "벌여 둔 일을 묶고 다지는 데 힘을 모으면 좋아요.",
+    "金": "기준을 세우고 정리하는 일에 힘을 모으면 좋아요.",
+    "水": "배우고 살피며 흐름을 읽는 데 힘을 모으면 좋아요.",
 }
-STEM_CLASH_ATTITUDE = "나를 흔드는 요구에는 기준부터 세우고 답하세요."
+STEM_CLASH_ATTITUDE = "나를 흔드는 요구에는 기준부터 세우고 답하는 게 좋아요."
 STEM_COMBINE_ATTITUDE = "끌리는 제안일수록 원래 목표와 맞는지 따져 보세요."
-TRIPLE_PUNISH_ATTITUDE = "무리한 약속을 피하고 규칙을 평소보다 엄격히 지키세요."
-NO_TOUCH = ("올해 글자는 원국과 부딪히거나 묶이는 자리가 없습니다.",
-            "큰 흔들림 없이 타고난 결이 그대로 드러나는 해입니다.")
+TRIPLE_PUNISH_ATTITUDE = "무리한 약속을 피하고 규칙을 평소보다 엄격히 지키는 편이 나아요."
+NO_TOUCH = ("올해 글자는 원국과 부딪히거나 묶이는 자리가 없어요.",
+            "큰 흔들림 없이 타고난 결이 그대로 드러나는 해예요.")
 
 
 def _triple_element(a: str, b: str) -> str | None:
@@ -146,20 +146,20 @@ def touch_fact(t: dict, year_stem: str, year_branch: str, day_stem: str) -> str:
     """근거 상자용 — 무엇이 닿는지 쉬운 말로(괄호에 용어). 읽는 법을 함께 적는다."""
     k, Y = t["kind"], _lab(year_branch)
     if k == "stem_clash":
-        return f"일간 {_j(_lab(day_stem), '과와')} 올해 천간 {_j(_lab(year_stem), '이가')} 정면으로 부딪힙니다(천간충)."
+        return f"일간 {_j(_lab(day_stem), '과와')} 올해 천간 {_j(_lab(year_stem), '이가')} 정면으로 부딪혀요(천간충)."
     if k == "stem_combine":
-        return f"일간 {_j(_lab(day_stem), '과와')} 올해 천간 {_j(_lab(year_stem), '이가')} 서로 끌어당깁니다(천간합)."
+        return f"일간 {_j(_lab(day_stem), '과와')} 올해 천간 {_j(_lab(year_stem), '이가')} 서로 끌어당겨요(천간합)."
     if k == "triple_punish":
-        return f"올해 {_j(Y, '이가')} 원국의 두 글자와 만나 세 글자가 서로 긁습니다(삼형)."
+        return f"올해 {_j(Y, '이가')} 원국의 두 글자와 만나 세 글자가 서로 긁어요(삼형)."
     if k == "triple":
-        return f"올해 {_j(Y, '이가')} 원국의 두 글자와 모여 {EL_LABEL[t['element']]} 기운이 크게 모입니다(삼합)."
+        return f"올해 {_j(Y, '이가')} 원국의 두 글자와 모여 {EL_LABEL[t['element']]} 기운이 크게 모여요(삼합)."
     where = f"{POS_PLAIN[t['pos']]}의 {_j(_lab(t['branch']), '과와')}"
     return {
-        "clash": f"{where} 올해 {_j(Y, '이가')} 정면으로 부딪힙니다(충).",
-        "six": f"{where} 올해 {_j(Y, '이가')} 서로 끌어당겨 묶입니다(육합).",
-        "half": f"{where} 올해 {_j(Y, '이가')} 반쯤 합쳐져 {EL_LABEL.get(t.get('element'), '')} 기운이 커집니다(반합).",
-        "punish": f"{where} 올해 {_j(Y, '이가')} 서로 긁는 관계입니다(형).",
-        "self": f"{where} 올해의 같은 글자가 겹쳐 스스로를 조입니다(자형).",
+        "clash": f"{where} 올해 {_j(Y, '이가')} 정면으로 부딪혀요(충).",
+        "six": f"{where} 올해 {_j(Y, '이가')} 서로 끌어당겨 묶여요(육합).",
+        "half": f"{where} 올해 {_j(Y, '이가')} 반쯤 합쳐져 {EL_LABEL.get(t.get('element'), '')} 기운이 커져요(반합).",
+        "punish": f"{where} 올해 {_j(Y, '이가')} 서로 긁는 관계예요(형).",
+        "self": f"{where} 올해의 같은 글자가 겹쳐 스스로를 조여요(자형).",
     }[k]
 
 
@@ -180,9 +180,9 @@ def touch_attitude(t: dict) -> str:
 # B. 보완 기운
 # ---------------------------------------------------------------------------
 REASON = {
-    "strong": "넘치는 힘을 덜어 주는 기운이 한 해 내내 흐릅니다.",
-    "weak": "모자란 힘을 보태 주는 기운이 한 해 내내 흐릅니다.",
-    "johu": "태어난 계절의 치우침을 바로잡는 기운이 들어옵니다.",
+    "strong": "넘치는 힘을 덜어 주는 기운이 한 해 내내 흘러요.",
+    "weak": "모자란 힘을 보태 주는 기운이 한 해 내내 흘러요.",
+    "johu": "태어난 계절의 치우침을 바로잡는 기운이 들어와요.",
 }
 
 
@@ -194,24 +194,24 @@ def balance_sentences(year_stem: str, year_branch: str, balance: dict, strength:
     for rank, label in ((0, "보완 기운"), (1, "두 번째 보완 기운")):
         if ranking[rank] in year_els:
             el = EL_LABEL[ranking[rank]]
-            return ("support", [f"올해 {ganji}에는 {label} {_j(el, '이가')} 들어 있습니다.", REASON[side]])
+            return ("support", [f"올해 {ganji}에는 {label} {_j(el, '이가')} 들어 있어요.", REASON[side]])
     overflow = [e for e in year_els if e in (balance.get("overflow") or [])]
     if overflow:
         el = EL_LABEL[overflow[0]]
-        return ("overflow", [f"올해 {ganji}의 {_j(el, '은는')} 원국에 이미 넉넉한 기운입니다.",
+        return ("overflow", [f"올해 {ganji}의 {_j(el, '은는')} 원국에 이미 넉넉한 기운이에요.",
                              "같은 기운이 더해지니 하던 방식을 덜어내 보세요."])
     avoid = [e for e in year_els if e in (balance.get("eokbu_avoid") or [])]
     if avoid and side == "strong":
         el = EL_LABEL[avoid[0]]
-        return ("avoid", [f"올해 {ganji}의 {_j(el, '은는')} 강한 일간을 더 키우는 기운입니다.",
-                          "힘이 넘칠수록 혼자 끌고 가지 말고 나누세요."])
+        return ("avoid", [f"올해 {ganji}의 {_j(el, '은는')} 강한 일간을 더 키우는 기운이에요.",
+                          "힘이 넘칠수록 혼자 끌고 가지 말고 나누면 좋아요."])
     if avoid and side == "weak":
         el = EL_LABEL[avoid[0]]
-        return ("avoid", [f"올해 {ganji}의 {_j(el, '은는')} 약한 일간의 힘을 빼는 기운입니다.",
-                          "일을 늘리기보다 체력과 기반을 먼저 챙기세요."])
+        return ("avoid", [f"올해 {ganji}의 {_j(el, '은는')} 약한 일간의 힘을 빼는 기운이에요.",
+                          "일을 늘리기보다 체력과 기반을 먼저 챙기는 편이 나아요."])
     el = EL_LABEL[ranking[0]]
-    return ("neutral", [f"올해 {ganji}의 기운은 보완 기운 {_j(el, '과와')} 겹치지 않습니다.",
-                        "보완 기운은 생활 속 색과 습관으로 채워 가세요."])
+    return ("neutral", [f"올해 {ganji}의 기운은 보완 기운 {_j(el, '과와')} 겹치지 않아요.",
+                        "보완 기운은 생활 속 색과 습관으로 채워 가면 좋아요."])
 
 
 # ---------------------------------------------------------------------------
@@ -224,16 +224,16 @@ GROUP_DESC = {
 }
 ORDINAL = ("첫", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열")
 LINK = {
-    "same": ("올해도 같은 결이 겹쳐 대운의 색이 더 짙어집니다.",
-             "한쪽으로 쏠리지 않게 다른 생활도 함께 챙기세요."),
-    "year_feeds": ("올해의 {Y}{Yj} 대운의 {C}{Cj2} 키워 줍니다.",
-                   "올해 들인 노력이 대운의 큰 흐름에 보탬이 됩니다."),
-    "cycle_feeds": ("대운의 {C}{Cj} 올해의 {Y}{Yj2} 받쳐 줍니다.",
-                    "큰 흐름이 받쳐 주니 올해 일에 힘을 아끼지 마세요."),
-    "year_controls": ("올해의 {Y}{Yj} 대운의 {C}{Cj2} 다스립니다.",
-                      "대운이 주는 무게를 올해의 힘으로 풀어내세요."),
-    "cycle_controls": ("대운의 {C}{Cj} 올해의 {Y}{Yj2} 누릅니다.",
-                       "올해 하고 싶은 일은 대운의 과제와 맞춰 고르세요."),
+    "same": ("올해도 같은 결이 겹쳐 대운의 색이 더 짙어져요.",
+             "한쪽으로 쏠리지 않게 다른 생활도 함께 챙기는 게 좋아요."),
+    "year_feeds": ("올해의 {Y}{Yj} 대운의 {C}{Cj2} 키워 줘요.",
+                   "올해 들인 노력이 대운의 큰 흐름에 보탬이 돼요."),
+    "cycle_feeds": ("대운의 {C}{Cj} 올해의 {Y}{Yj2} 받쳐 줘요.",
+                    "큰 흐름이 받쳐 주니 올해 일에 힘을 아끼지 않는 게 좋아요."),
+    "year_controls": ("올해의 {Y}{Yj} 대운의 {C}{Cj2} 다스려요.",
+                      "대운이 주는 무게를 올해의 힘으로 풀어내는 게 좋아요."),
+    "cycle_controls": ("대운의 {C}{Cj} 올해의 {Y}{Yj2} 눌러요.",
+                       "올해 하고 싶은 일은 대운의 과제와 맞춰 고르는 게 좋아요."),
 }
 ROLE = {
     "peer": "비견", "rob_wealth": "겁재", "eating_god": "식신", "hurting_officer": "상관",
@@ -265,18 +265,18 @@ def cycle_sentences(cycle: dict | None, year: int, year_god: str | None,
     if not cgroup:
         return None, []
     ganji = pillar["ganji"]
-    out = [f"대운 {ganji}{_jp(ganji[-1], '은는')} {GROUP_DESC[cgroup]} {ROLE.get(cgod, cgroup)}의 10년입니다."]
+    out = [f"대운 {ganji}{_jp(ganji[-1], '은는')} {GROUP_DESC[cgroup]} {ROLE.get(cgod, cgroup)}의 10년이에요."]
     start, end = cycle.get("start_year"), cycle.get("end_year")
     if isinstance(start, int) and 0 <= year - start < 10:
-        out.append(f"올해는 그 {ORDINAL[year - start]} 번째 해입니다." if year != start else
-                   "올해는 대운이 바뀌는 첫해라 생활의 틀을 새로 잡는 해입니다.")
+        out.append(f"올해는 그 {ORDINAL[year - start]} 번째 해예요." if year != start else
+                   "올해는 대운이 바뀌는 첫해라 생활의 틀을 새로 잡는 해예요.")
         if isinstance(end, int) and year == end and year != start:
-            out.append("대운의 마지막 해라 10년의 일을 매듭짓는 해입니다.")
+            out.append("대운의 마지막 해라 10년의 일을 매듭짓는 해예요.")
     if not ygroup:
         return None, out
     kind = _link(ygroup, cgroup)
     if kind == "year_controls" and year_god == "eating_god" and cgod == "seven_killings":
-        out.append("올해 식신이 대운의 편관을 다스리는 식신제살(食神制殺)입니다.")
+        out.append("올해 식신이 대운의 편관을 다스리는 식신제살(食神制殺)이에요.")
     else:
         first, _ = LINK[kind]
         out.append(first.format(Y=ygroup, C=cgroup, Yj=_jp(ygroup, "이가"), Cj=_jp(cgroup, "이가"),
@@ -284,7 +284,7 @@ def cycle_sentences(cycle: dict | None, year: int, year_god: str | None,
     out.append(LINK[kind][1])
     cs, cb = pillar.get("stem"), pillar.get("branch")
     if (cs and frozenset((cs, year_stem)) in STEM_CLASH) or (cb and frozenset((cb, year_branch)) in BRANCH_CLASH):
-        out.append("대운과 올해 글자가 부딪혀 흐름이 출렁이는 해입니다.")
+        out.append("대운과 올해 글자가 부딪혀 흐름이 출렁이는 해예요.")
     return kind, out
 
 
@@ -300,37 +300,37 @@ from app.engine.services.element_balance import CONTROLLED_BY, CONTROLS, GENERAT
 AREA_STAR = {"wealth": "재성", "work": "관성", "study": "인성"}
 STAR_STATE = {
     "재성": dict(
-        none="원국에 재성이 드러나지 않아 돈은 규칙으로 관리할수록 남습니다.",
-        few="원국의 재성이 가벼워 큰돈보다 꾸준히 쌓는 방식이 맞습니다.",
-        normal="원국에 재성이 고르게 있어 벌고 쓰는 균형을 잡기 좋습니다.",
-        many="원국에 재성이 많아 기회가 많은 만큼 고르는 기준이 중요합니다."),
+        none="원국에 재성이 드러나지 않아 돈은 규칙으로 관리할수록 남아요.",
+        few="원국의 재성이 가벼워 큰돈보다 꾸준히 쌓는 방식이 맞아요.",
+        normal="원국에 재성이 고르게 있어 벌고 쓰는 균형을 잡기 좋아요.",
+        many="원국에 재성이 많아 기회가 많은 만큼 고르는 기준이 중요해요."),
     "관성": dict(
-        none="원국에 관성이 드러나지 않아 스스로 정한 규칙이 일의 틀이 됩니다.",
-        few="원국의 관성이 가벼워 맡는 책임을 하나씩 늘려 가는 편이 맞습니다.",
-        normal="원국에 관성이 고르게 있어 조직의 틀 안에서 힘을 잘 냅니다.",
-        many="원국에 관성이 많아 책임을 다 끌어안지 말고 덜어내야 합니다."),
+        none="원국에 관성이 드러나지 않아 스스로 정한 규칙이 일의 틀이 돼요.",
+        few="원국의 관성이 가벼워 맡는 책임을 하나씩 늘려 가는 편이 맞아요.",
+        normal="원국에 관성이 고르게 있어 조직의 틀 안에서 힘을 잘 내요.",
+        many="원국에 관성이 많아 책임을 다 끌어안지 말고 덜어내야 해요."),
     "인성": dict(
-        none="원국에 인성이 드러나지 않아 직접 해 보며 익히는 배움이 맞습니다.",
-        few="원국의 인성이 가벼워 짧게 자주 배우는 방식이 오래갑니다.",
-        normal="원국에 인성이 고르게 있어 배운 것을 내 것으로 소화하기 좋습니다.",
-        many="원국에 인성이 많아 배우기만 하지 말고 꺼내 쓰는 연습이 필요합니다."),
+        none="원국에 인성이 드러나지 않아 직접 해 보며 익히는 배움이 맞아요.",
+        few="원국의 인성이 가벼워 짧게 자주 배우는 방식이 오래가요.",
+        normal="원국에 인성이 고르게 있어 배운 것을 내 것으로 소화하기 좋아요.",
+        many="원국에 인성이 많아 배우기만 하지 말고 꺼내 쓰는 연습이 필요해요."),
 }
 LOVE_SEAT = {
-    "비겁": "배우자 자리(일지)에 비겁이 있어 대등하게 마주 서는 관계가 편합니다.",
-    "식상": "배우자 자리(일지)에 식상이 있어 표현하고 챙기는 방식으로 마음을 전합니다.",
-    "재성": "배우자 자리(일지)에 재성이 있어 생활을 함께 꾸리는 관계에서 안정됩니다.",
-    "관성": "배우자 자리(일지)에 관성이 있어 약속과 책임을 지키는 관계를 중히 여깁니다.",
-    "인성": "배우자 자리(일지)에 인성이 있어 서로 기대고 돌보는 관계에서 편안해집니다.",
+    "비겁": "배우자 자리(일지)에 비겁이 있어 대등하게 마주 서는 관계가 편해요.",
+    "식상": "배우자 자리(일지)에 식상이 있어 표현하고 챙기는 방식으로 마음을 전해요.",
+    "재성": "배우자 자리(일지)에 재성이 있어 생활을 함께 꾸리는 관계에서 안정돼요.",
+    "관성": "배우자 자리(일지)에 관성이 있어 약속과 책임을 지키는 관계를 중히 여겨요.",
+    "인성": "배우자 자리(일지)에 인성이 있어 서로 기대고 돌보는 관계에서 편안해져요.",
 }
 HEALTH_STRENGTH = {
-    "strong": "일간의 힘이 강해 몸을 움직여 기운을 풀어야 가벼워집니다.",
-    "weak": "일간의 힘이 약한 편이라 쉬는 시간을 먼저 확보해야 오래갑니다.",
-    "even": "기운이 한쪽으로 쏠리지 않아 생활 리듬을 지키는 것이 먼저입니다.",
+    "strong": "일간의 힘이 강해 몸을 움직여 기운을 풀어야 가벼워져요.",
+    "weak": "일간의 힘이 약한 편이라 쉬는 시간을 먼저 확보해야 오래가요.",
+    "even": "기운이 한쪽으로 쏠리지 않아 생활 리듬을 지키는 것이 먼저예요.",
 }
 YEAR_STAR = {
-    "wealth": ("재성", "올해 들어오는 재성이 돈의 흐름을 직접 움직입니다."),
-    "work": ("관성", "올해 들어오는 관성이 맡은 일의 무게를 키웁니다."),
-    "study": ("인성", "올해 들어오는 인성이 배우고 싶은 마음을 키웁니다."),
+    "wealth": ("재성", "올해 들어오는 재성이 돈의 흐름을 직접 움직여요."),
+    "work": ("관성", "올해 들어오는 관성이 맡은 일의 무게를 키워요."),
+    "study": ("인성", "올해 들어오는 인성이 배우고 싶은 마음을 키워요."),
 }
 CYCLE_AREA = {"비겁": "wealth", "식상": "health", "재성": "wealth", "관성": "work", "인성": "study"}
 AREA_KO = {"wealth": "재물", "love": "애정", "work": "일", "health": "건강", "study": "학업"}
@@ -378,7 +378,7 @@ def cycle_area_sentence(cycle: dict | None) -> tuple[str | None, str | None]:
     if not group:
         return None, None
     ganji = cycle["pillar"]["ganji"]
-    return CYCLE_AREA[group], f"대운 {ganji}의 {group} 기운이 이 분야에 10년의 무게를 싣습니다."
+    return CYCLE_AREA[group], f"대운 {ganji}의 {group} 기운이 이 분야에 10년의 무게를 실어요."
 
 
 # ---------------------------------------------------------------------------
@@ -400,7 +400,7 @@ def compose_basis(*, year: int, year_stem: str, year_branch: str, natal: dict[st
         area = POS_AREA.get(t.get("pos"))
         if area:
             area_extra[area].append(touch_attitude(t))
-            natal_lines += [fact, f"이 관계는 {AREA_KO[area]} 풀이에 반영했습니다."]
+            natal_lines += [fact, f"이 관계는 {AREA_KO[area]} 풀이에 반영했어요."]
         else:
             natal_lines += [fact, touch_attitude(t)]
     if not touches:
@@ -411,7 +411,7 @@ def compose_basis(*, year: int, year_stem: str, year_branch: str, natal: dict[st
     b_kind, b_sent = balance_sentences(year_stem, year_branch, balance, strength)
     c_kind, c_sent = cycle_sentences(cycle, year, year_god, year_stem, year_branch)
     if c_area and c_sent:
-        c_sent = c_sent + [f"대운의 흐름은 {AREA_KO[c_area]} 풀이에 더했습니다."]
+        c_sent = c_sent + [f"대운의 흐름은 {AREA_KO[c_area]} 풀이에 더했어요."]
     items = [dict(key="natal", label=f"올해 {year_stem}{year_branch}{_jp(year_branch, '과와')} 내 사주", sentences=natal_lines,
                   kinds=[t["kind"] + (":" + t["pos"] if t.get("pos") else "") for t in touches]),
              dict(key="balance", label="보완 기운", sentences=b_sent, kinds=[b_kind])]

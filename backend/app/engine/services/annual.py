@@ -288,7 +288,7 @@ def build_annual_overall_report(core: MyeongriCoreResult, user_name: str, year: 
     birth_date = to_solar(core.input.birth_date, core.input.calendar_type, core.input.is_leap_month)
     representative = max(date(year, 7, 1), birth_date)
     if representative.year != year:
-        raise ValueError("출생 전 연도의 운세는 생성할 수 없습니다.")
+        raise ValueError("출생 전 연도의 운세는 생성할 수 없어요.")
     timing, _, _ = calculate_timing(core.input, core.natal_facts.pillars, target_date=representative)
     selection = select_overall_domains(core, "annual", timing=timing)
     natal = select_overall_domains(core, "natal")
@@ -334,11 +334,11 @@ def build_annual_overall_report(core: MyeongriCoreResult, user_name: str, year: 
         f'{_render_year(reading)}'
         f'{_render_basis_box(reading)}'
         '<h3>12개월 흐름</h3>'
-        '<p class="annual-note" data-period-basis="monthly">각 달 15일의 절기 월주를 대표값으로 사용했습니다. '
-        '출생한 달의 15일이 출생 전이면 출생일을 사용하며, 출생 전 달은 제외합니다. '
-        '달마다 그달의 십성과 엔진이 짚은 분야를 바탕으로 취할 태도와 할 일을 안내합니다. '
-        '좋음·보통·주의는 그달 월주가 타고난 사주와 맺는 관계(충·형·합, 필요한 기운 등)를 오늘의 운세와 같은 산식으로 매긴 것입니다. '
-        '달력의 1일을 운의 전환일로 보거나 월 전체의 변화, 특정 사건의 날짜를 예측한 것은 아닙니다.</p>'
+        '<p class="annual-note" data-period-basis="monthly">각 달 15일의 절기 월주를 대표값으로 사용했어요. '
+        '출생한 달의 15일이 출생 전이면 출생일을 사용하며, 출생 전 달은 제외해요. '
+        '달마다 그달의 십성과 엔진이 짚은 분야를 바탕으로 취할 태도와 할 일을 안내해요. '
+        '좋음·보통·주의는 그달 월주가 타고난 사주와 맺는 관계(충·형·합, 필요한 기운 등)를 오늘의 운세와 같은 산식으로 매긴 것이에요. '
+        '달력의 1일을 운의 전환일로 보거나 월 전체의 변화, 특정 사건의 날짜를 예측한 것은 아니에요.</p>'
         + "".join(cards) + '</div>')
     return dict(
         title=f"{year}년 {escape(name)}님의 올해·월별 운세",

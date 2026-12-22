@@ -35,8 +35,8 @@ class LifetimeStudyReportTests(unittest.TestCase):
 
     def test_report_does_not_claim_score_or_pass_result(self):
         report = build_lifetime_study_report(self.core, "최정오", is_unlocked=True)
-        self.assertIn("합격이나 점수를 보장하지 않습니다", report["content"])
-        self.assertIn("지능이나 합격 점수가 아닙니다", report["content"])
+        self.assertIn("합격이나 점수를 보장하지 않아요", report["content"])
+        self.assertIn("지능이나 합격 점수가 아니에요", report["content"])
 
     def test_main_report_generator_is_connected(self):
         from main import generate_detailed_report

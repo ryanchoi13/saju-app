@@ -84,7 +84,7 @@ FIT_TEXT = {
 GOOD_RULES = {"need_good", "natal_rich", "cycle_same", "element_good", "partner_help", "capital_light"}
 FIT_GRADE_NAME = {"good": "잘 맞음", "ok": "무난", "hard": "걸림"}
 LIMIT_NOTE = ("사주로는 사람과 시기의 흐름만 봐요. 시장 크기·경쟁·수익은 판정하지 않았으니, "
-              "작은 비용으로 실제 반응을 먼저 재 보고 정하세요.")
+              "작은 비용으로 실제 반응을 먼저 재 보고 정하는 게 좋아요.")
 MULTI_NOTE = ("일에서 빠지기 쉬운 함정이 '여러 기회에 손대다 힘이 흩어지는 것'이에요. "
               "한 가지를 주력으로 정하고, 나머지는 주력이 자리 잡은 뒤에 여세요.")
 

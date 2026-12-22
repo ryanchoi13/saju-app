@@ -88,7 +88,7 @@ def _uncertainty(core: MyeongriCoreResult) -> str:
     return """
     <div style="background:#FFF7ED;border:1px solid #FED7AA;padding:12px 14px;border-radius:12px;margin-top:12px;">
       <div style="font-size:13px;font-weight:800;color:#9A3412;">생시 미상 안내</div>
-      <p style="font-size:12.5px;color:#7C2D12;margin:5px 0 0;line-height:1.65;">시주에 따라 일부 십성과 관계 구조가 달라질 수 있어, 여러 시주에서 공통으로 유지되는 원국과 흐름을 중심으로 설명했습니다.</p>
+      <p style="font-size:12.5px;color:#7C2D12;margin:5px 0 0;line-height:1.65;">시주에 따라 일부 십성과 관계 구조가 달라질 수 있어, 여러 시주에서 공통으로 유지되는 원국과 흐름을 중심으로 설명했어요.</p>
     </div>"""
 
 
@@ -424,7 +424,7 @@ def build_lifetime_career_report(
         + _tier1_html(t1, stem_text) + _tier2_html(t2)
         + _boundary_html() + gated
         + evidence + _uncertainty(core) +
-        '<p class="reading-caption">원국과 흐름을 바탕으로 한 해석이며 결과를 보장하지 않습니다. '
+        '<p class="reading-caption">원국과 흐름을 바탕으로 한 해석이며 결과를 보장하지 않아요. '
         '중요한 결정은 현실의 조건과 전문가의 판단도 함께 확인해 주세요.</p></div>')
     content = with_hashtags(content, core)
     return {

@@ -43,7 +43,7 @@ class StudyV3Tests(unittest.TestCase):
             self.assertIn(f'data-study-section="{key}"', c)
         self.assertGreaterEqual(len(_text(c).replace("\n", "")), 2400)
         self.assertEqual(len(re.findall(r'data-study-month="\d{4}-\d{2}"', c)), 12)
-        self.assertIn("합격이나 점수를 보장하지 않습니다", c)
+        self.assertIn("합격이나 점수를 보장하지 않아요", c)
 
     def test_free_part_and_locked_body(self):
         c = self.free["content"]

@@ -87,13 +87,13 @@ def _natal_relationship_summary(relationships: list[dict]) -> str:
     ]
     labels = list(dict.fromkeys(_RELATION_LABEL.get(item.get("type"), item.get("type")) for item in day_related))
     day_text = (
-        f"그중 일주와 직접 연결된 후보는 {', '.join(labels)}이며, 관계의 실제 작용 상태를 따로 판정했습니다."
+        f"그중 일주와 직접 연결된 후보는 {', '.join(labels)}이며, 관계의 실제 작용 상태를 따로 판정했어요."
         if labels else
-        "일주와 직접 연결된 관계 후보가 없더라도, 이것만으로 인연의 유무나 관계의 좋고 나쁨을 판단하지 않습니다."
+        "일주와 직접 연결된 관계 후보가 없더라도, 이것만으로 인연의 유무나 관계의 좋고 나쁨을 판단하지 않아요."
     )
     return (
         f"원국에서 관계 후보 {len(relationships)}건을 확인했고, 현재 규칙상 작용 또는 해소된 관계는 {len(active)}건, "
-        f"조건·경쟁·차단을 함께 봐야 하는 관계는 {len(conditional)}건입니다. {day_text}"
+        f"조건·경쟁·차단을 함께 봐야 하는 관계는 {len(conditional)}건이에요. {day_text}"
     )
 
 
@@ -103,7 +103,7 @@ def _uncertainty(core: MyeongriCoreResult) -> str:
     return """
     <div style="background:#FFF7ED;border:1px solid #FED7AA;padding:12px 14px;border-radius:12px;margin-top:12px;">
       <div style="font-size:13px;font-weight:800;color:#9A3412;">생시 미상 안내</div>
-      <p style="font-size:12.5px;color:#7C2D12;margin:5px 0 0;line-height:1.65;">시주에 따라 일부 십성과 관계 후보가 달라질 수 있어, 여러 시주에서 공통으로 유지되는 원국과 흐름을 중심으로 설명했습니다.</p>
+      <p style="font-size:12.5px;color:#7C2D12;margin:5px 0 0;line-height:1.65;">시주에 따라 일부 십성과 관계 후보가 달라질 수 있어, 여러 시주에서 공통으로 유지되는 원국과 흐름을 중심으로 설명했어요.</p>
     </div>"""
 
 
@@ -677,7 +677,7 @@ def build_lifetime_love_report(
         f'data-copy-version="{copy.COPY_VERSION}" data-unlocked="{str(unlocked).lower()}">'
         + _tier1_html(t1, stem_text) + _tier2_html(t2) + _boundary_html() + gated
         + evidence + _uncertainty(core) +
-        '<p class="reading-caption">원국과 흐름을 바탕으로 한 해석이며 상대의 마음이나 관계의 결과를 단정하지 않습니다. '
+        '<p class="reading-caption">원국과 흐름을 바탕으로 한 해석이며 상대의 마음이나 관계의 결과를 단정하지 않아요. '
         '중요한 결정은 현실의 상황과 서로의 대화도 함께 살펴 주세요.</p></div>')
     content = with_hashtags(content, core)
     return {

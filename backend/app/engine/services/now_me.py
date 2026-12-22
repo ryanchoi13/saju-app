@@ -7,6 +7,7 @@
 """
 
 from __future__ import annotations
+from app.engine.korean import ida_end
 
 from collections import Counter
 from datetime import datetime
@@ -298,14 +299,14 @@ def build_now_me(core: MyeongriCoreResult, user_name: str) -> dict:
     name = escape(user_name or "회원")
     ordered = select_rows(profile)
     if not ordered:
-        raise ValueError("now_me: 해당하는 사전 행이 없습니다")
+        raise ValueError("now_me: 해당하는 사전 행이 없어요")
     sections: list[dict] = []
     used_keys: set[str] = set()
 
     # 0. 머리말 — 표 D 는 여기서만
     day_row = copy.DAY_MASTER_ROWS[profile["day_master"]]
     pillars_text = " ".join(profile["pillars"].values())
-    lead = (f'<p class="now-me-lead">{name}님은 <strong>{escape(day_row["label"])}</strong>입니다. '
+    lead = (f'<p class="now-me-lead">{name}님은 <strong>{escape(day_row["label"])}</strong>{ida_end(day_row["label"])}. '
             f'<span class="now-me-pillars">{escape(pillars_text)}</span></p>')
     sections.append({"id": "lead", "row": day_row["key"]})
 

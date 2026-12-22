@@ -93,16 +93,16 @@ def build_daily_guidance(query: dict, daily_god: str, relations: list[dict], *, 
     # The natal direction is context, not a fresh daily event. Use today's
     # subject for the action without cycling unrelated topics or synonym lists.
     daily_actions = {
-        'peer': '원치 않는 부탁에는 짧고 분명하게 의사를 전하세요.',
-        'rob_wealth': '함께 쓰는 비용이나 역할 중 애매한 부분 하나를 정하세요.',
+        'peer': '원치 않는 부탁에는 짧고 분명하게 의사를 전하는 게 좋아요.',
+        'rob_wealth': '함께 쓰는 비용이나 역할 중 애매한 부분 하나를 정하면 좋아요.',
         'eating_god': '미뤄둔 취미에 오늘 20분만 써보세요.',
-        'hurting_officer': '돌려 말하지 말고 원하는 것을 한 문장으로 전하세요.',
-        'direct_wealth': '쓰지 않는 정기결제 하나가 있는지 확인하세요.',
-        'indirect_wealth': '마음이 끌리는 선택의 장점과 부담을 하나씩 적으세요.',
-        'direct_officer': '미뤄둔 답장 하나를 오늘 보내세요.',
-        'seven_killings': '오늘 하지 않아도 되는 일정 하나를 덜어내세요.',
+        'hurting_officer': '돌려 말하지 말고 원하는 것을 한 문장으로 전하는 게 좋아요.',
+        'direct_wealth': '쓰지 않는 정기결제 하나가 있는지 확인하면 좋아요.',
+        'indirect_wealth': '마음이 끌리는 선택의 장점과 부담을 하나씩 적는 게 좋아요.',
+        'direct_officer': '미뤄둔 답장 하나를 오늘 보내는 게 좋아요.',
+        'seven_killings': '오늘 하지 않아도 되는 일정 하나를 덜어내면 좋아요.',
         'direct_resource': '배운 내용 하나를 내 말로 짧게 설명해 보세요.',
-        'indirect_resource': '걱정 하나를 적고 사실인지 추측인지 구분하세요.',
+        'indirect_resource': '걱정 하나를 적고 사실인지 추측인지 구분하는 게 좋아요.',
     }
     unified = ('성급하게 결론 내리지 말고 확인하지 못한 조건 하나를 살펴보세요.'
                if fallback else daily_actions.get(daily_god, _UNIFIED[operation]))
