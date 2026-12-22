@@ -331,6 +331,7 @@ def finish(s,m,i):
     S=cv2.GaussianBlur(cv2.warpAffine(F,np.float32([[1,0,5],[0,1,7]]),(H,H)),(0,0),4.5)[...,None]*.17
     b=BG*(1-S)+np.array([92,80,52.])*S; a=cv2.GaussianBlur(F,(0,0),.7)[...,None]; a=np.where((m[...,0:1]>0)&A[...,None],1,a); o=s.astype(float)*a+b*(1-a)
     m=smooth_edges(m); m[...,0][~A]=0
+    m=fill_seams(np.clip(np.round(o),0,255),m)
     r=sid(i,'shoeColor'); l0,n0=nd.label(m[...,0]==r); k0=np.bincount(l0.ravel()); k0[0]=0
     stray=(m[...,0]==r)&~nd.binary_dilation(np.isin(l0,np.argsort(k0)[-2:])&(l0>0),iterations=40)
     if stray.any(): m[...,0][stray]=sid(i,'outerColor')   # 신발과 떨어진 신발 칸 조각(무스탕 가장자리 등)은 겉옷 칸으로
@@ -339,6 +340,20 @@ def finish(s,m,i):
         k=(m[...,0]==SOLE+r); l1,_=nd.label(k|(m[...,0]==r)); k1=np.bincount(l1.ravel()); k1[0]=0
         far=k&~nd.binary_dilation(np.isin(l1,np.argsort(k1)[-2:])&(l1>0),iterations=15); m[...,0][far]=0; m[...,1][far]=0   # 신발에서 떨어진 밑창 조각은 버린다
     return np.clip(np.round(o),0,255).astype('uint8'),m
+def fill_seams(s,m):
+    """12/22 정오님(선이 우둘투둘): 두 옷 사이 경계선에 칸 없는(0) 점이 섞여 있으면 원래 그림 색(초록·분홍 등)이
+    그대로 남아 점선처럼 보인다. 둘레 8칸 중 5칸 이상이 옷 칸이거나 옷 칸에 둘러싸인 0 점은 가장 가까운 칸에 넣고,
+    어두우면 선으로 칠한다."""
+    r=m[...,0]; z=r==0; k=(r>0).astype('uint8')
+    cnt=cv2.filter2D(k,-1,np.ones((3,3),'float32'),borderType=cv2.BORDER_CONSTANT)
+    bgl=np.abs(s-BG).max(-1)<=18   # 배경(팔과 몸 사이 빈틈 등)은 그대로
+    q=z&~bgl&((cnt>=5)|(nd.binary_fill_holes(r>0)&z))
+    if not q.any(): return m
+    _,(iy,ix)=nd.distance_transform_edt(z,return_indices=True)
+    lum=s@np.array([.2126,.7152,.0722]); m=m.copy()
+    near=r[iy,ix]
+    m[...,0][q]=near[q]; m[...,1][q]=(np.clip((175-lum[q])/95,0,1)*255).astype('uint8'); m[...,2][q]=0
+    return m
 def mark_denim(s0,s,m,r):
     lum=s0@np.array([.2126,.7152,.0722]); k=m[...,0]==r; base=np.median(lum[k&(m[...,1]<26)]); inner=~nd.binary_dilation(m[...,0]==0,iterations=2)
     st=k&inner&(lum-base-18>28); e=m[...,2]>=128; sh=(m[...,2]%128*.55).astype('uint8'); m[...,2][k]=(sh+e*128)[k]; m[...,0][st]=200+r; m[...,1][st]=0; return s,m
