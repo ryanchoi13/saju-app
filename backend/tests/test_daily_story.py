@@ -315,7 +315,7 @@ class FortuneWiringTests(unittest.TestCase):
         self.assertEqual(story["title"], story["headline"])
         self.assertEqual([s["title"] for s in story["sections"]], ["금전", "애정·관계", "일", "건강"])
         self.assertTrue(all(s["body"] == s["text"] for s in story["sections"]))
-        self.assertEqual(story["closing"], "이런 날은 힘과 시간을 아끼지 말고 쓰면 좋아요.")
+        self.assertEqual(story["closing"], "이런 날은 힘과 시간을 아끼지 않고 써도 돼요.")
         self.assertNotIn("한 가지 더", story["body"])
 
     def test_falls_back_to_the_old_story_when_v2_fails(self):

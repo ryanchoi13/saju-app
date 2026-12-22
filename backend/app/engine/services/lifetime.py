@@ -286,7 +286,7 @@ def build_lifetime_overall_report(
         f'<p>일간 {day.stem}({day.element}) · {structure} · {strength} · {climate}. 대운은 {ida(direction)}.</p>'
         f'<p>종합 판단의 보완 방향: {_operation_text(query)}</p></details>'
         + _uncertainty_html(core) +
-        '<p class="reading-caption">원국과 대운을 바탕으로 한 해석이에요. 중요한 결정은 현실의 정보도 함께 확인해 주세요.</p></div>')
+        '<p class="reading-caption">원국과 대운을 바탕으로 한 해석입니다. 중요한 결정은 현실의 정보도 함께 확인해 주세요.</p></div>')
     return {"analysis_basis": state_basis(query["applied_state"]), "title": f"{name}님 정통 명리 평생운세 · 성향과 흐름",
             "content": content, "engine_version": OVERALL_VERSION, "narrative_version": LIFETIME_NARRATIVE_VERSION,
             "copy_version": v3["copy_version"], "now_me_version": None,
@@ -356,7 +356,7 @@ def _build_v4(
         '분야별 설명에서는 계산으로 확인한 주제와 일상에서 활용할 조언을 함께 다뤄요.</p>'
         f'<p>종합 판단의 보완 방향: {_operation_text(query)}</p></details>'
         + _uncertainty_html(core) +
-        '<p class="reading-caption">원국과 현재 대운을 바탕으로 한 해석이에요. 실제 건강과 중요한 결정은 현실의 정보도 함께 확인해 주세요.</p></div>')
+        '<p class="reading-caption">원국과 현재 대운을 바탕으로 한 해석입니다. 실제 건강과 중요한 결정은 현실의 정보도 함께 확인해 주세요.</p></div>')
     return {"analysis_basis": state_basis(query["applied_state"]), "title": title, "content": content,
             "engine_version": OVERALL_VERSION, "narrative_version": LEGACY_V4_VERSION,
             "copy_version": copy.COPY_VERSION, "now_me_version": now_me_version,
