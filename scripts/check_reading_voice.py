@@ -61,7 +61,11 @@ def strings(path):
     return out
 
 
+NOTE = re.compile(r"⟦[^⟦⟧]*⟧")      # 칸 끝 '풀이 근거'로 옮겨지는 말(theme_voice.lift_notes) — 본문이 아니다
+
+
 def sentences(s):
+    s = NOTE.sub("", s)
     if not HANGUL.search(s) or "<" in s and ">" in s:
         return []
     out = []

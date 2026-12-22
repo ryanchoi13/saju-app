@@ -440,6 +440,28 @@ def _settle_area(lead: list[str], do: list[str], watch: list[str]):
     return kept, [s for s in moved + do if fresh(s)], [s for s in watch if fresh(s)]
 
 
+# 12/22 문장 연결: 상황 문장 바로 뒤에 할 일이 오면 이어 주는 말을 붙인다. 은행이 아니라 조립에서 붙이는 까닭은
+# _settle_area 가 할 일 문장을 '이렇게 해 보세요'로 옮기면 접속어로 시작하는 외톨이 문장이 되기 때문이다.
+_ADVICE_END = re.compile(r"(좋아요|나아요|든든해요|세요)\.$")
+_SITUATION_END = re.compile(r"(늘어나요|서운해져요|흔들려요|식어요|거칠어져요|미뤄요|깨져요|줄어들어요|흐려져요|"
+                            r"이어져요|흩어져요|향해요|기울어요|멈춰요|놓아요|보이기도 해요|지쳐요)\.$")
+
+
+def _connect_advice(lead: list[str], short: str, deep: str | None) -> list[str]:
+    """붙어 있는 [상황 → 할 일] 두 문장을 잇는다. 첫 짝은 '그러니', 깊은 짝(걸리는 상황)은 '그럴 땐'."""
+    out = list(lead)
+    for text, word in ((short, "그러니"), (deep, "그럴 땐")):
+        pair = split_sentences(text or "")
+        if len(pair) < 2 or _ADVICE_END.search(pair[0]) or not _ADVICE_END.search(pair[1]):
+            continue
+        if word == "그럴 땐" and not _SITUATION_END.search(pair[0]):
+            continue
+        for i in range(1, len(out)):
+            if out[i - 1] == pair[0] and out[i] == pair[1] and len(pair[1]) + len(word) + 1 <= SENTENCE_MAX:
+                out[i] = f"{word} {pair[1]}"
+    return out
+
+
 def compose_year(selection: dict) -> dict:
     """올해 총운 · 세 가지 · 분야 5칸. 같은 입력이면 항상 같은 결과."""
     god = selection.get("focal_god")
@@ -468,6 +490,7 @@ def compose_year(selection: dict) -> dict:
             lead = head + scene + lead[len(head):]
             do, watch = do[:2], watch[:2]
         lead, do, watch = _settle_area(lead, do, watch)
+        lead = _connect_advice(lead, short, deep)
         sentences = lead + do + watch
         return dict(area=area, label=AREA_LABEL[area], central=central,
                     mode=mode_of.get(area, "base"), sentences=sentences,
@@ -555,27 +578,27 @@ LINK = {   # 12/08 정오님: '올해의 ○○이 △△을 다잡는' 식은 �
     "same": [
         "올해의 중심인 {Y}이 이번 달에 한층 짙어져요. 잘되는 방식이라도 속도는 한 번씩 조절하면 좋아요.",
         "이번 달은 올해 해 온 흐름이 그대로 이어져요. 잘되는 방식일수록 한 번 더 점검하고 가면 좋아요.",
-        "올해 해 온 방식을 밀고 가기 좋은 달이에요. 같은 실수도 커지니 중간중간 돌아보며 가면 좋아요.",
+        "올해 해 온 방식을 밀고 가기 좋은 달이에요. 다만 같은 실수도 커지니 중간중간 돌아보며 가면 좋아요.",
     ],
     "feeds": [
         "올해 힘을 쏟아 온 {Y}이 이번 달에는 {M}로 이어져요. 해 온 것을 실제로 써먹을 곳을 찾아보세요.",
         "올해 쌓은 힘을 밖으로 꺼내 쓰는 달이에요. {M}에 마음을 두면 올해 해 온 일이 열매를 맺어요.",
-        "올해의 흐름이 이번 달에는 {M}로 번져요. 새로 벌이기보다 해 온 것을 거두는 데 쓰는 편이 나아요.",
+        "올해의 흐름이 이번 달에는 {M}로 번져요. 그러니 새로 벌이기보다 해 온 것을 거두는 데 쓰는 편이 나아요.",
     ],
     "fed": [
         "이번 달의 {M}이 올해의 중심인 {Y}을 뒤에서 받쳐 줘요. 여기에 쓴 시간이 올해의 흐름을 든든하게 해요.",
-        "이번 달은 {M}이 올해의 흐름을 뒤에서 밀어줘요. 서두르지 말고 채우는 데 집중하는 게 좋아요.",
+        "이번 달은 {M}이 올해의 흐름을 뒤에서 밀어줘요. 그러니 서두르지 말고 채우는 데 집중하는 게 좋아요.",
         "숨을 고르며 올해 쓸 힘을 보충하는 달이에요. {M}에 마음을 두면 다음 걸음이 가벼워져요.",
     ],
     "controls": [
         "올해는 {Y}이 중심인 해이고, 이번 달에는 {M}이 함께 들어와요. 새로 늘리기보다 있는 것을 정리하는 데 쓰는 편이 나아요.",
-        "올해의 흐름이 이번 달을 이끌어 가요. {M}에서 얻을 것은 내 기준 안에서만 받아들이면 좋아요.",
+        "올해의 흐름이 이번 달을 이끌어 가요. 다만 {M}에서 얻을 것은 내 기준 안에서만 받아들이면 좋아요.",
         "올해 해 온 방식이 이번 달의 {M}까지 이끌어요. 욕심을 덜어내면 오히려 남는 것이 많아요.",
     ],
     "controlled": [
-        "이번 달은 {M}이 올해의 흐름에 잠시 제동을 거예요. 속도를 늦추고 점검할 기회로 쓰는 게 좋아요.",
+        "이번 달은 {M}이 올해의 흐름에 잠시 제동을 거예요. 이럴 땐 속도를 늦추고 점검할 기회로 쓰는 게 좋아요.",
         "올해의 중심인 {Y}이 이번 달에는 잠시 주춤해요. 버티기보다 방향을 다듬는 시간으로 삼는 편이 나아요.",
-        "이번 달은 {M}이 올해의 계획을 한 번 시험해요. 무리하게 밀기보다 꼭 필요한 것만 남기는 편이 나아요.",
+        "이번 달은 {M}이 올해의 계획을 한 번 시험해요. 그러니 무리하게 밀기보다 꼭 필요한 것만 남기는 편이 나아요.",
     ],
 }
 

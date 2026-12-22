@@ -23,8 +23,8 @@ def test_reference_person():
     core = _core(dt.date(1978, 3, 13))
     assert _good(core) == ["金", "火"]
     text = need_reason(core, ["金", "火"])
-    assert text == ("목(木) 기운이 단단한 편이라 금(金)은 눌러 주고 화(火)는 풀어 줘서 균형이 맞아요. "
-                    "수(水)는 모자라지만 목(木)을 더 키우는 쪽이라 우선하지 않아요.")
+    assert text == ("⟦목(木) 기운이 단단한 편이라 금(金)은 눌러 주고 화(火)는 풀어 줘서 균형이 맞아요, "
+                    "수(水)는 모자라지만 목(木)을 더 키우는 쪽이라 우선하지 않아요⟧")
 
 
 def test_empty_and_undetermined_give_nothing():
@@ -36,4 +36,4 @@ def test_empty_and_undetermined_give_nothing():
         if str(c.synthesis.strength_state) not in {"strong", "extremely_strong", "weak", "extremely_weak"}:
             assert text == ""
         else:
-            assert text.endswith("요.")
+            assert text.endswith("요⟧")

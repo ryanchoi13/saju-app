@@ -16,7 +16,7 @@
 
 from __future__ import annotations
 
-from app.engine.services.theme_voice import with_hashtags
+from app.engine.services.theme_voice import month_text, with_hashtags
 
 from collections import Counter
 from datetime import date
@@ -366,8 +366,7 @@ def _months(core: MyeongriCoreResult, seed: int, start: tuple[int, int] | None =
             picked.append(r)
     picked.sort(key=lambda r: (r["y"], r["m"]))
     keys = [dict(y=r["y"], m=r["m"], display=f'{r["y"]}년 {r["m"]}월', label=r["label"], basis=r["reason"],
-                 text=" ".join(t for t in (sec.LOVE_REASON.get(r["reason"], ""),
-                                           sec.LOVE_ADVICE.get(r["reason"], "")) if t))
+                 text=month_text(sec.LOVE_REASON.get(r["reason"], ""), sec.LOVE_ADVICE.get(r["reason"], ""), r["m"], r["grade"]))
             for r in picked]
     count = Counter(r["year_ganji"] for r in rows)
     order = [r["year_ganji"] for r in rows]
@@ -446,7 +445,8 @@ def _depth(core: MyeongriCoreResult, query: dict, name: str) -> dict:
                 t = sec.PAST_PERIOD.format(span=span)
             years = list(range(per["start"], per["end"] + 1))
             if per.get("shake"):
-                t += " " + sec.PAST_SHAKE.format(age=per["shake"] - birth_year + 1, year=per["shake"])
+                same = per["shake"] == per["end"]      # 인연이 닿은 바로 그해면 나이·연도를 되풀이하지 않는다(12/22)
+                t += " " + (sec.PAST_SHAKE_SAME if same else sec.PAST_SHAKE).format(age=per["shake"] - birth_year + 1, year=per["shake"])
                 years.append(per["shake"])
             dated.append((per["start"], t, years))
         # 풀이 문장은 처음 한 번만, 다음부터는 짧게(같은 문장 되풀이 금지)
@@ -626,7 +626,7 @@ def build_lifetime_love_report(
     tb = copy.TIER1.get(t1.get("group", group), copy.TIER1["balanced"])
     t1 = dict(t1, body=" ".join((tb["A"], tb["D"])))
     # 일간 문단은 앞 두 문장만 — 셋째 문장(주의점)은 바로 아래 '관계 습관'과 겹친다(11/13 정오님 중복 지적)
-    stem_text = " ".join(split_sentences(sec.STEM_LOVE.get(core.natal_facts.pillars["day"].stem, ""))[:2])
+    stem_text = f"{user_name or '회원'}님은 " + " ".join(split_sentences(sec.STEM_LOVE.get(core.natal_facts.pillars["day"].stem, ""))[:2])
     pool = copy.TRAPS[group if group in copy.TRAPS else "balanced"]
     first = seed % len(pool)
     t2 = [dict(title=pool[(first + i) % len(pool)][0], text=pool[(first + i) % len(pool)][1],

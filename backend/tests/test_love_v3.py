@@ -46,7 +46,7 @@ class LoveV3Tests(unittest.TestCase):
         self.assertIn(love_copy.BRANCH_PERSON["辰"], t)
         self.assertIn(love_copy.MEET_PATH["관성"], t)
         self.assertIn(love_copy.MEET_PATH["식상"], t)
-        self.assertIn("2027년 3월은 도화가 들고", t)
+        self.assertIn("2027년 3월은 새로운 사람을 만나기 가장 좋은 달", t)
         self.assertIn("2027년 4월은 사소한 일로", t)
 
     def test_locked_does_not_leak_new_sections(self):
