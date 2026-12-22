@@ -64,7 +64,7 @@ class MenuExpansionTests(unittest.TestCase):
                       "떡볶이", "마라탕", "닭갈비", "경양식 돈가스",
                       "까르보나라", "버섯크림파스타", "제육볶음", "짜장면", "김치볶음밥"):   # 12/22
             self.assertNotIn(heavy, names, heavy)
-        for light in ("갈비탕", "해장국", "콩나물국밥", "김치찌개", "참치김밥", "오므라이스", "유부우동", "전복죽"):
+        for light in ("갈비탕", "해장국", "콩나물국밥", "김치국", "참치김밥", "오므라이스", "유부우동", "전복죽"):
             self.assertIn(light, names, light)
 
     def test_breakfast_bapsang_takes_korean_side_dish_meals(self):

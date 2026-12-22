@@ -21,7 +21,7 @@ class DietRevisionTests(TestCase):
         self.assertTrue(all(m.cuisine == 'western' for m in DIET_MENU_POOL if '스무디' in m.name))
         root = Path(__file__).resolve().parents[2]
         manifest = json.loads((root/'assets/food-thumbnails-v1/manifest.json').read_text())
-        names = [n for s in manifest['sheets'] for n in s['menus']]
+        names = [n for s in manifest['sheets'] for n in s['menus'] if n]   # 빈 칸(null) = 그림은 남았지만 뺀 메뉴(12/17 낯선 메뉴, 12/22 4개)
         self.assertEqual(len(names), len(set(names)))
         self.assertEqual(set(names), {m.name for m in (*MENU_POOL, *DIET_MENU_POOL)})
         from PIL import Image
@@ -32,6 +32,7 @@ class DietRevisionTests(TestCase):
             self.assertLessEqual(file.stat().st_size, 80*1024)
             self.assertEqual(len(s['menus']), len(s['crop_rects']))
             # Crops cannot overlap a neighboring menu's crop in either atlas size.
-            for i, (x, y, w, h) in enumerate(s['crop_rects']):
-                for xx, yy, ww, hh in s['crop_rects'][i+1:]:
+            used = [r for n, r in zip(s['menus'], s['crop_rects']) if n]   # 빈 칸은 화면에 안 나온다
+            for i, (x, y, w, h) in enumerate(used):
+                for xx, yy, ww, hh in used[i+1:]:
                     self.assertFalse(x < xx+ww and xx < x+w and y < yy+hh and yy < y+h)

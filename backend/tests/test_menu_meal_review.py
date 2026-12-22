@@ -30,7 +30,7 @@ class MealReviewTests(unittest.TestCase):
         self.assertEqual(morning, {"양지 소고기 쌀국수", "유부우동", "닭고기쌀국수", "매운 소고기 쌀국수"})
 
     def test_named_decisions(self):
-        cases = {"선지해장국": {B, L, D}, "감자탕": {B, L, D}, "김치찌개": {B, L, D}, "부대찌개": {L, D},
+        cases = {"선지해장국": {B, L, D}, "감자탕": {B, L, D}, "김치찌개": {L, D}, "김치국": {B, L, D}, "부대찌개": {L, D},
                  "닭볶음탕": {L, D}, "닭갈비": {D}, "김밥": {B, L, "snack"}, "주먹밥": {B, L},
                  "낫토밥": {B}, "콘수프와 모닝빵": {B}, "비프스튜": {D}, "유부초밥": {B, L, D},
                  "연어 포케": {B, L, D}, "잡채": {B, L, D}, "두부김치": {D}, "간장계란밥": {B, L},
