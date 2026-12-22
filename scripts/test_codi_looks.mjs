@@ -19,11 +19,14 @@ assert.throws(()=>coloursFor({drawing:'none',colors:{}},registry),/Unknown drawi
 const store={};globalThis.localStorage={getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=v;}};
 const url='data:text/javascript;base64,'+Buffer.from(code).toString('base64');
 const screenCode=fs.readFileSync(new URL('screen.js',dir),'utf8').replace(/from '\.\/renderer\.js[^']*'/,`from '${url}'`).replace("new URL('./',import.meta.url).href","'/'");
-const {savedChoice,storageKey,usedIn,describe}=await import('data:text/javascript;base64,'+Buffer.from(screenCode).toString('base64'));
+const {savedChoice,storageKey,usedIn,describe,colourNote}=await import('data:text/javascript;base64,'+Buffer.from(screenCode).toString('base64'));
 const payload={options:['casual','business_casual','business_formal'],default:'business_casual'};
 assert.equal(savedChoice(payload,'me'),'business_casual');store[storageKey('me')]='business_formal';
 assert.equal(savedChoice(payload,'me'),'business_formal');assert.equal(savedChoice(payload,'other'),'business_casual');
 store[storageKey('me')]='swim';assert.equal(savedChoice(payload,'me'),'business_casual');
 const look={items:[{label:'정장 재킷',color:'그레이',lucky:'B'},{label:'정장 바지',color:'그레이',lucky:'B'},{label:'셔츠',color:'화이트',lucky:null}]};
 assert.equal(usedIn(look,'B'),'정장');assert.equal(usedIn(look,'A'),'');assert.equal(describe(look),'그레이 정장 재킷, 그레이 정장 바지, 화이트 셔츠');
+// 12/22 패널 설명: 색을 어디에 썼는지
+const lucky={lucky:[{name:'그레이',role:'B'},{name:'네이비',role:'A'}]};
+assert.equal(colourNote(lucky,look),'그레이는 정장에 넣었어요. 네이비는 이 차림에는 넣지 않았어요.');
 console.log('codi looks renderer ok',registry.length);

@@ -41,13 +41,27 @@ export function usedIn(look,role){
  return [...new Set(labels)].join(', ');
 }
 export function describe(look){return look.items.map(i=>`${i.color} ${i.label}`).join(', ');}
+/** 받침 따라 은/는 */
+const eunNeun=w=>{const c=String(w||'').trim().slice(-1).charCodeAt(0)-0xAC00;return w+(c>=0&&c<11172&&c%28?'은':'는');};
+/** 패널 설명(2026-12-22 레이아웃 기준): 행운 색을 어디에 썼는지 한두 문장 */
+export function colourNote(payload,look){
+ const used=[],unused=[];
+ payload.lucky.forEach(c=>{const where=usedIn(look,c.role);if(where)used.push(`${eunNeun(c.name)} ${where}에`);else unused.push(c.name);});
+ const out=[];
+ if(used.length)out.push(used.join(', ')+' 넣었어요.');
+ if(unused.length)out.push(eunNeun(unused.join('·'))+' 이 차림에는 넣지 않았어요.');
+ return out.join(' ');
+}
 function lookHtml(payload,look,reasons=[]){
- const colours=payload.lucky.map((c,n)=>{const where=usedIn(look,c.role);
-  return `<li><i style="background:${hex(c.hex)}"></i><span><strong>${esc(c.name)}</strong>${reasons[n]?`<small>${esc(reasons[n])}</small>`:''}<small>${where?`${esc(where)}에 썼어요`:'이 차림에는 쓰지 않았어요'}</small></span></li>`;}).join('');
+ const colours=payload.lucky.map(c=>`<li><i style="background:${hex(c.hex)}"></i><strong>${esc(c.name)}</strong></li>`).join('');
  const items=look.items.map(i=>`<li><i style="background:${hex(i.hex)}"></i><span>${esc(i.label)}</span><b>${esc(i.color)}</b></li>`).join('');
- return `<figure class="codi-figure"><canvas role="img" aria-label="${esc(look.tpo_label)} 코디. ${esc(describe(look))}" width="768" height="768"></canvas><p class="codi-status" role="status">그림을 불러오고 있어요</p></figure>
- <ul class="codi-lucky" aria-label="오늘의 행운 색">${colours}</ul>
- <details class="codi-items"><summary><span>옷과 색 자세히 보기</span><i class="fold-caret" aria-hidden="true"></i></summary><ul>${items}</ul></details>`;
+ const why=reasons.filter(Boolean).map(r=>`<li class="codi-why">${esc(r)}</li>`).join('');
+ // 12/22 정오님 레이아웃 기준(dalha-research outbox/2026-12-22-13): 그림 왼쪽 약 55%, 오른쪽 패널(제목·행운 색·설명)
+ return `<div class="codi-card"><figure class="codi-figure"><canvas role="img" aria-label="${esc(look.tpo_label)} 코디. ${esc(describe(look))}" width="768" height="768"></canvas><p class="codi-status" role="status">그림을 불러오고 있어요</p></figure>
+ <div class="codi-panel"><h4 class="codi-title">오늘의 추천 코디<small>${esc(look.tpo_label)}</small></h4>
+ <p class="codi-label">오늘의 행운 색상</p><ul class="codi-lucky" aria-label="오늘의 행운 색">${colours}</ul>
+ <p class="codi-desc">${esc(colourNote(payload,look))}</p></div></div>
+ <details class="codi-items"><summary><span>옷과 색 자세히 보기</span><i class="fold-caret" aria-hidden="true"></i></summary><ul>${items}${why}</ul></details>`;
 }
 export function mount(root,payload,{owner=null,reasons=[],base=DEFAULT_BASE}={}){
  if(!root)return;
