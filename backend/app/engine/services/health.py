@@ -16,7 +16,7 @@
 
 from __future__ import annotations
 
-from app.engine.services.theme_voice import with_hashtags
+from app.engine.services.theme_voice import month_text, with_hashtags
 
 from html import escape
 
@@ -284,6 +284,7 @@ def _compose_v3(core: MyeongriCoreResult, name: str, climate: str, strength: str
             continue
         stem, branch = c["pillar"]["stem"], c["pillar"]["branch"]
         se, be = GAN_WUXING[stem], GAN_WUXING[get_hidden_stems(branch).stems[0].stem]
+        gz = GAN_KO.get(stem, "") + ZHI_KO.get(branch, "")
         why = None
         if tiers[se] == "avoid":
             why = sec.AGE_WHY["avoid"]
@@ -293,10 +294,9 @@ def _compose_v3(core: MyeongriCoreResult, name: str, climate: str, strength: str
         else:
             hit = next((k for k in ("day", "month") if p.get(k) is not None and CLASH[p[k].branch] == branch), None)
             if hit:
-                why = sec.AGE_WHY["clash"].format(pos=sec.POS_NAME[hit])
+                why = sec.AGE_WHY["clash"].format(pos=sec.POS_NAME[hit], ganji=gz)
         recover = why is None and tiers[se] == "good" and tiers[be] != "avoid"
         span = f'{c["start_age"]}~{c["end_age"]}세'
-        gz = GAN_KO.get(stem, "") + ZHI_KO.get(branch, "")
         state = "caution" if why else ("recover" if recover else "plain")
         if why:
             first = not any(x.startswith("caution:") for x in age_kinds)
@@ -352,7 +352,7 @@ def _compose_v3(core: MyeongriCoreResult, name: str, climate: str, strength: str
             picked.append(r)
     picked.sort(key=lambda r: (r["y"], r["m"]))
     keys = [dict(y=r["y"], m=r["m"], display=f'{r["y"]}년 {r["m"]}월', label=r["label"],
-                 text=" ".join(t for t in (sec.HEALTH_REASON.get(r["reason"], ""), sec.HEALTH_ADVICE.get(r["reason"], "")) if t))
+                 text=month_text(sec.HEALTH_REASON.get(r["reason"], ""), sec.HEALTH_ADVICE.get(r["reason"], ""), r["m"], r["grade"]))
             for r in picked if sec.HEALTH_REASON.get(r["reason"])]
 
     # 10 개운

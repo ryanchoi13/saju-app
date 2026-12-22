@@ -181,7 +181,7 @@ class LifetimeVoiceV2Tests(unittest.TestCase):
             past = "".join(re.findall(r'data-cycle-state="past">.*?</article>', html, flags=re.S))
             now = re.search(r'data-current-cycle="true".*?</article>', html, flags=re.S)
             for name in ("목(木)", "화(火)", "토(土)", "금(金)", "수(水)"):
-                first = f"원국에 없던 {name} 기운이 처음으로 들어왔어요."
+                first = f"그동안 없던 {name} 기운이 처음으로 들어왔어요."
                 if now and first in now.group(0):
                     checked += 1
                     self.assertNotIn(f"{name} 기운이 처음으로", past, i)

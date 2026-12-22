@@ -3,7 +3,7 @@
 from __future__ import annotations
 from app.engine.korean import ida
 
-from app.engine.services.theme_voice import with_hashtags
+from app.engine.services.theme_voice import month_text, with_hashtags
 
 from collections import Counter
 from html import escape
@@ -387,7 +387,7 @@ def _compose_paid(core: MyeongriCoreResult, query: dict, name: str, a: dict, see
             picked.append(r)
     picked.sort(key=lambda r: (r["y"], r["m"]))
     keys = [dict(y=r["y"], m=r["m"], display=f'{r["y"]}년 {r["m"]}월', label=r["label"],
-                 text=" ".join(t for t in (sec.MONEY_REASON.get(r["reason"], ""), sec.MONEY_ADVICE.get(r["reason"], "")) if t))
+                 text=month_text(sec.MONEY_REASON.get(r["reason"], ""), sec.MONEY_ADVICE.get(r["reason"], ""), r["m"], r["grade"]))
             for r in picked if sec.MONEY_REASON.get(r["reason"])]
 
     # 9 개운

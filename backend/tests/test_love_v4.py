@@ -7,6 +7,7 @@ import unittest
 
 from app.engine.core.models import BirthInput
 from app.engine.orchestrator import calculate_myeongri_core
+from app.engine.services import theme_voice
 from app.engine.services import love_copy, love_sections as sec
 from app.engine.services.love import build_lifetime_love_report
 
@@ -67,9 +68,9 @@ class LoveV4Tests(unittest.TestCase):
     def test_natal_peach_blossom_and_red_flower(self):
         # 정오님: 연지 午·일지 戌 → 도화 卯가 월지에(두 쪽이 같은 도화), 일간 甲의 홍염 午가 연지에
         t = _text(self.paid["content"])
-        self.assertIn(sec.PEACH_PLACE["month"], t)
-        self.assertIn(sec.PEACH_DOUBLE, t)
-        self.assertIn(sec.REDFLOWER, t)
+        for line in (sec.PEACH_PLACE["month"], sec.PEACH_DOUBLE, sec.REDFLOWER):      # 본문에는 모습, 칸 끝에는 근거
+            self.assertIn(theme_voice.lift_notes(line), t)
+        self.assertIn("도화가 월지에 있어요.", t)
         ev = self.paid["evidence_summary"]["v4"]["charm"]
         self.assertEqual(ev["peach_positions"], ["month"])
         self.assertEqual(ev["redflower"], ["year"])
@@ -90,7 +91,7 @@ class LoveV4Tests(unittest.TestCase):
     def test_chart_without_peach_gets_the_year_it_arrives(self):
         line = sec.charm_text("민지", [], False, False, sec.PEACH_YEAR_NONE.format(year=2029, ganji_ko="기유"))
         self.assertIn("도화가 드러나 있지 않아요", line)
-        self.assertIn("2029년(기유년)은 도화가 드는 해", line)
+        self.assertIn("2029년(기유년)이 도화가 드는 해", line)
 
     def test_depth_for_reference_person(self):
         # 11/13 정오님 결정: 남 = 재성이 인연의 별. 1998~99·2011·2023 인연의 해 → 2000·2012·2024 일지(戌) 충의 해
@@ -103,15 +104,15 @@ class LoveV4Tests(unittest.TestCase):
         self.assertIn("28~47세", t)                                     # 戊午·己未 대운(재성)을 하나로
         # 11/13 정오님 실제 연애사(1998 · 2005 · 2024~25)로 보정: 인연 대운에 들어선 해(2005)와 충 = '움직임'
         self.assertEqual(dep["cycle_entries"], [2005])
-        self.assertIn("28세(2005년)에는 인연의 별이 든 대운이 시작됐어요", t)
+        self.assertIn("28세(2005년)에 인연의 별이 든 대운이 시작됐어요", t)
         self.assertNotIn("흔들리는 해가 곧바로", t)
         # 11/13 정오님 상세 연애사: 2005 양다리 끝에 상대가 다른 남자에게(乙酉 겁재) · 2025 말 고백 뒤 밀당 끝에 무산(乙巳 겁재)
         #   — 쟁재는 겁재만(2024 甲辰 비견은 실제와 달랐다)
         #                         · 2011 인기는 많았지만 깊어지지 않음(辛卯: 인연의 별 없이 도화+육합)
         self.assertEqual(dep["rivals"], [2005, 2025])
-        self.assertIn("48세(2025년)에는 겁재가 들어", t)
+        self.assertIn("48세(2025년)에는 이어 오던 인연이 경쟁이나", t)
         self.assertEqual([p["kind"] for p in dep["periods"]], ["heart", "popular", "popular"])
-        self.assertIn("34세(2011년)에는 도화와 합이 겹쳐 사람들이 많이 따르고", t)
+        self.assertIn("34세(2011년)에는 사람들이 많이 따르고", t)
         self.assertIn("2028년(무신년), 2029년(기유년), 2035년(을묘년)", t)
         for banned in ("이별", "이혼", "결혼"):
             self.assertNotIn(banned, t)

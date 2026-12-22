@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from app.engine.services.theme_voice import with_hashtags
+from app.engine.services.theme_voice import month_text, with_hashtags
 
 from collections import Counter
 from html import escape
@@ -325,7 +325,7 @@ def _compose_paid(core: MyeongriCoreResult, name: str, a: dict, seed: int, fixed
             picked.append(r)
     picked.sort(key=lambda r: (r["y"], r["m"]))
     keys = [dict(y=r["y"], m=r["m"], display=f'{r["y"]}년 {r["m"]}월', label=r["label"],
-                 text=f'{sec.STUDY_REASON[r["reason"]]} {sec.STUDY_ADVICE[r["reason"]]}') for r in picked]
+                 text=month_text(sec.STUDY_REASON[r["reason"]], sec.STUDY_ADVICE[r["reason"]], r["m"], r["grade"])) for r in picked]
 
     # 9 개운
     ranking = natal_balance(core)["ranking"]

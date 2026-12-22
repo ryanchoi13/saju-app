@@ -12,7 +12,7 @@
 
 from __future__ import annotations
 
-from app.engine.services.theme_voice import with_hashtags
+from app.engine.services.theme_voice import month_text, with_hashtags
 
 from collections import Counter
 from datetime import date
@@ -276,7 +276,7 @@ def _months(core: MyeongriCoreResult, seed: int, start: tuple[int, int] | None =
         reason = sec.WORK_REASON.get(r["reason"], "")
         advice = sec.WORK_ADVICE.get(r["reason"], "")
         keys.append(dict(y=r["y"], m=r["m"], display=f'{r["y"]}년 {r["m"]}월', label=r["label"],
-                         text=" ".join(t for t in (reason, advice) if t), basis=r["reason"]))   # 달 한 줄은 위 목록에 있으니 되풀이하지 않는다
+                         text=month_text(reason, advice, r["m"], r["grade"]), basis=r["reason"]))   # 달 한 줄은 위 목록에 있으니 되풀이하지 않는다
 
     moves = [r for r in rows if r["move"]]
     count = Counter(r["year_ganji"] for r in rows)
@@ -383,7 +383,7 @@ def build_lifetime_career_report(
     seed = seed_from(birth.isoformat(), "career", safe_status, year)
 
     t1 = copy.compose_tier1(group, track, strength)
-    stem_text = sec.STEM_WORK.get(core.natal_facts.pillars["day"].stem, "")
+    stem_text = f"{user_name or '회원'}님은 " + sec.STEM_WORK.get(core.natal_facts.pillars["day"].stem, "")
     pool = copy.TRAPS[group if group in copy.TRAPS else "balanced"]
     first = seed % len(pool)
     t2 = [dict(title=pool[(first + i) % len(pool)][0], text=pool[(first + i) % len(pool)][1],
