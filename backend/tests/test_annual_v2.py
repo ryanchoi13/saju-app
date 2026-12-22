@@ -215,8 +215,8 @@ class MonthTests(TestCase):
             for god, text in bank.items():
                 sentences = split_sentences(text)
                 self.assertEqual(len(sentences), 3, text)
-                self.assertTrue(sentences[0].endswith("달이에요."), text)
-                self.assertRegex(sentences[2], r"(세요|좋아요|나아요|든든해요)\.$", text)   # 12/22 해요체: 팁은 제안형도 허용
+                self.assertTrue(sentences[0].endswith(("달입니다.", "달이에요.")), text)   # 12/22 결론 자리 ~입니다 허용
+                self.assertRegex(sentences[2], r"요\.$", text)   # 12/22 해요체: 팁은 제안형(~세요·~면 ~해요)도 허용
                 self.assertIsNone(pattern.search(text), text)
                 self.assertEqual(find_banned(text), [], text)
                 for sentence in sentences:

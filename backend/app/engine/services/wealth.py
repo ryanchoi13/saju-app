@@ -82,7 +82,7 @@ def _cycle_card(cycle: dict, current_index: int | None) -> str:
     caution = (
         "원국과의 충돌·조정 신호도 있어 큰 금액이나 장기 계약은 조건과 책임 범위를 한 번 더 확인하는 편이 좋아요."
         if caution_count else
-        "관계 변화만으로 길흉을 단정하지 말고 실제 수입·지출·계약 상태를 함께 확인하세요."
+        "관계 변화만으로 길흉을 단정하지 말고 실제 수입·지출·계약 상태를 함께 보면 돼요."
     )
     return f"""
     <div style="border:1px solid {'#6EE7B7' if active else '#E2E8F0'};background:{'#ECFDF5' if active else '#FFFFFF'};border-radius:10px;padding:10px;">

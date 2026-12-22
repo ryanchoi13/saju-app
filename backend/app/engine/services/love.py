@@ -93,7 +93,7 @@ def _natal_relationship_summary(relationships: list[dict]) -> str:
     )
     return (
         f"원국에서 관계 후보 {len(relationships)}건을 확인했고, 현재 규칙상 작용 또는 해소된 관계는 {len(active)}건, "
-        f"조건·경쟁·차단을 함께 봐야 하는 관계는 {len(conditional)}건이에요. {day_text}"
+        f"조건·경쟁·차단을 함께 봐야 하는 관계는 {len(conditional)}건입니다. {day_text}"
     )
 
 

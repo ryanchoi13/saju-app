@@ -140,6 +140,16 @@ def table():
     rows.append(["명리 용어"] + [pct(a, lambda s: bool(TERMS_RE.search(s))) for a in AREA])
     rows.append(["기운/흐름"] + [pct(a, lambda s: "기운" in s or "흐름" in s) for a in AREA])
     rows.append(["같은 어미 3연속(문단)"] + [str(triples(paras[a])[0]) for a in AREA])
+    # 12/22 말랑이 14번: 끝 낱말 상위 1개 비율(12% 이하), 이웃 문장 같은 끝 낱말(문단 수)
+    def word(x):
+        return x.rstrip(".?!…\"'”’)⟧ ").split(" ")[-1]
+    def top1(a):
+        c = collections.Counter(word(x) for _, x in data[a])
+        k, v = c.most_common(1)[0]
+        return f"{k} {100*v/max(1,len(data[a])):.1f}%"
+    rows.append(["끝 낱말 상위 1개"] + [top1(a) for a in AREA])
+    rows.append(["좋아요 끝"] + [pct(a, lambda s: word(s) == "좋아요") for a in AREA])
+    rows.append(["이웃 같은 끝 낱말(문단)"] + [str(sum(1 for _, ss in paras[a] if any(word(x) == word(y) for x, y in zip(ss, ss[1:])))) for a in AREA])
     w = [max(len(r[i]) for r in rows + [hdr]) for i in range(len(hdr))]
     print("| " + " | ".join(hdr) + " |")
     print("|" + "|".join("---" for _ in hdr) + "|")
