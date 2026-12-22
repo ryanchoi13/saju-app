@@ -1,8 +1,8 @@
 /** 오늘의 코디 화면(2026-12-20). daily_fortune.codi_looks 를 받아 카드 안을 그린다.
  * 평일: 캐주얼·오피스 캐주얼·정장 중 선택(처음 오피스 캐주얼, 마지막 선택 기억). 주말·공휴일: 캐주얼 하나.
  * 값이 없으면 화면은 예전처럼 행운 색 두 개만 보여 준다(index.html renderOutfitTrack). */
-import {paint,coloursFor} from './renderer.js?v=20261222-1';
-const VERSION='20261222-1';
+import {paint,coloursFor} from './renderer.js?v=20261222-2';
+const VERSION='20261222-2';
 const DEFAULT_BASE=new URL('./',import.meta.url).href;
 const pictures=new Map();let registry=null;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
