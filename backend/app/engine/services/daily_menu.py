@@ -434,7 +434,7 @@ MENU_POOL = tuple(
     )
     + _group(
         "土", "earth_root", "autumn winter", "lunch dinner", "warm hearty support",
-        "감자옹심이|감자수제비|고구마그라탱|단호박죽|팥죽|야채카레|우엉잡채|연근조림 정식|토란국|햄버거",
+        "감자옹심이|감자수제비|고구마그라탱|단호박죽|팥죽|야채카레|우엉잡채|연근조림|토란국|햄버거",
     )
     + _group(
         "土", "earth_comfort", "spring autumn winter", "lunch dinner", "balanced warm stabilize",
@@ -496,6 +496,9 @@ MENU_POOL = apply_catalog_revision(MENU_POOL, _group)
 # 2026-12-17 정오님: 294 → 500, 간식 전용을 끼니로, 아침 폭 넓히기
 from .menu_catalog_expansion import apply_expansion
 MENU_POOL = apply_expansion(MENU_POOL, _group, menu_category)
+# 12/22 정오님: 끼니를 메뉴마다 다시 정한 표가 최종값(아침에 파스타 같은 것이 나오던 문제)
+from .menu_meal_review import apply_meal_review, DINNER_LIGHT, DINNER_LIGHT_PENALTY
+MENU_POOL = apply_meal_review(MENU_POOL)
 
 
 # The diet pool is intentionally separate from the general pool.  These are
@@ -856,6 +859,7 @@ def recommend_daily_menus(
         score += min(2, len(climate_tags & candidate.tags))                   # 조후
         score += 3 if operation_tag in candidate.tags else 0                  # 코어가 확정한 처방(보류면 0)
         score += candidate.popularity - 3                                     # 인기(검수 등급) −2~+2
+        score -= DINNER_LIGHT_PENALTY if period == "dinner" and candidate.name in DINNER_LIGHT else 0   # 12/22: 죽은 저녁에 덜
         score += demographic_evidence(candidate.name, demographic_age, gender)["bonus"]   # 나이 정보가 올 때만
         score += preference_bonus(candidate, preferences)                     # 사용자 피드백이 있을 때만
         score -= _macro_penalty(candidate, macro_totals)
@@ -1256,7 +1260,10 @@ BREAKFAST_BAPSANG = frozenset(item.name for item in MENU_POOL
 # 12/17 정오님: 간단식 칸은 원래 아침 메뉴(빵·샌드위치·스무디 등)만. 아침으로 넓힌 점심 메뉴(중화잡채밥 등)는
 # 첫째 칸(든든한 한 끼)에서만 겨루고, 간단식 칸을 차지해 달걀샌드위치를 점심으로 밀어내지 않게 한다.
 from .menu_catalog_expansion import BREAKFAST_WIDENED as _WIDENED
-BREAKFAST_WIDENED = _WIDENED
+from .menu_meal_review import BREAKFAST_ADDED as _ADDED
+# 12/22: 끼니표에서 아침이 빠진 것은 빼고, 새로 아침에 들어간 원래 점심·저녁 메뉴(포케 등)는 더한다
+BREAKFAST_WIDENED = frozenset(item.name for item in MENU_POOL
+                              if "breakfast" in item.periods and (item.name in _WIDENED or item.name in _ADDED))
 BREAKFAST_SIMPLE = frozenset(item.name for item in MENU_POOL
                              if "breakfast" in item.periods and item.name not in BREAKFAST_BAPSANG
                              and item.name not in BREAKFAST_WIDENED)   # 12/17: 스무디도 아침 간단식

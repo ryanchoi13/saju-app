@@ -41,6 +41,8 @@ DINNER_ONLY = frozenset({
 from app.engine.services.menu_catalog_expansion import LUNCH_ONLY as _NEW_LUNCH, DINNER_ONLY as _NEW_DINNER  # noqa: E402
 LUNCH_ONLY = LUNCH_ONLY | _NEW_LUNCH
 DINNER_ONLY = DINNER_ONLY | _NEW_DINNER
+# 12/22 정오님: 끼니를 메뉴마다 다시 정한 표가 최종값. 위 목록 대신 그 표에서 만든다.
+from app.engine.services.menu_meal_review import LUNCH_ONLY, DINNER_ONLY  # noqa: E402,F811
 
 # 2026-11-04 정오님: "수 기운을 채워 보는 날, 촉촉하고 깊은 맛이 스며드는 한 끼" 같은 맛 묘사는 실제 메뉴와 안 맞고
 # (오코노미야키·김밥) 굳이 오행 이름을 말할 필요도 없다 → 오행과 상관없이 한 문장. 오행은 메뉴 고르기에만 쓴다.
