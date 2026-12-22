@@ -62,18 +62,22 @@ LINE['all-021']=LINE['all-020']
 def lining(i,s,m):
     r=c.slots(i).index('shoeColor')+1
     if i not in LINE: return s,m
-    b,f=shoe_tile(s,m,r); m=m.copy(); k=np.zeros(m.shape[:2],'uint8')
-    for p in LINE[i]: cv2.fillPoly(k,[np.array([[round(b[0]+x/f),round(b[1]+(y-18)/f)] for x,y in p],'int32')],1)
-    m[...,0][(k>0)&np.isin(m[...,0],[r,4] if i=='f-formal-b' else [r])]=LIN
-    if i=='f-formal-b': z=m[...,0]==4; l,n=nd.label(z); q=np.bincount(l.ravel()); q[0]=0; m[...,0][z&(l!=q.argmax())&(nd.binary_dilation(np.isin(m[...,0],[r,LIN]),iterations=8))]=LIN
+    drawn=(m[...,0]==LIN).any()   # 12/22 구두 안쪽을 다시 그린 원본(patch_shoe_interiors.py): 칸이 이미 정확하다
+    m=m.copy()
+    if not drawn:
+        b,f=shoe_tile(s,m,r); k=np.zeros(m.shape[:2],'uint8')
+        for p in LINE[i]: cv2.fillPoly(k,[np.array([[round(b[0]+x/f),round(b[1]+(y-18)/f)] for x,y in p],'int32')],1)
+        m[...,0][(k>0)&np.isin(m[...,0],[r,4] if i=='f-formal-b' else [r])]=LIN
+        if i=='f-formal-b': z=m[...,0]==4; l,n=nd.label(z); q=np.bincount(l.ravel()); q[0]=0; m[...,0][z&(l!=q.argmax())&(nd.binary_dilation(np.isin(m[...,0],[r,LIN]),iterations=8))]=LIN
     if i=='f-formal-b':
-        s=s.copy(); s0,m0=load(i); rm=np.zeros(m.shape[:2],bool); mn=rm.copy()
+        s=s.copy(); s0,m0=load(i,patched=False); rm=np.zeros(m.shape[:2],bool); mn=rm.copy()
         for r0,bad in((1,(84,195)),(2,(78,131)),(3,(4,65,79)),(4,(16,81))):
             l,ks=comps(m0,r0,thr=70,amin=60)
             for q in ks: (rm if q in bad else mn)[l==q]=True
         # 그림자 띠와 그 바깥 선: 옷 쪽보다 띠에 가까우면 지운다
-        z=(m[...,0]>0)&(m[...,0]!=LIN)&(nd.distance_transform_edt(~rm)+1.5<nd.distance_transform_edt(~mn)); z|=rm; z&=~((m0[...,0]==4)&(np.arange(768)[:,None]<408)); s[z]=bgcol(s); m[z]=0
+        z=(m[...,0]>0)&~np.isin(m[...,0],[LIN,INSOLE])&(nd.distance_transform_edt(~rm)+1.5<nd.distance_transform_edt(~mn)); z|=rm; z&=~((m0[...,0]==4)&(np.arange(768)[:,None]<408)); s[z]=bgcol(s); m[z]=0
     if i=='all-022': z=np.zeros(m.shape[:2],bool); z[236:290,392:420]=1; z&=m[...,0]!=5; m[z]=(5,0,90)
+    if drawn: return s,m
     m=rim(m,r)
     if i=='f-formal-b': m=flat_insole(m,r)
     return s,m
@@ -194,14 +198,15 @@ def build(v):
         j,*a=sh[0][5:].split(':'); a=[float(x) for x in a]+[1,0,0][len(a):]
         return shoe_from(s,m,i,j,a[0],int(a[1]),int(a[2]))
     if not {'snk','jean'}&set(op): s,m=lining(i,s,m)   # 운동화로 바꿀 그림은 구두 안쪽을 칠하지 않는다
+    else: m[...,0][np.isin(m[...,0],[LIN,INSOLE])]=sid(i,'shoeColor')   # 다시 그린 구두 안쪽 칸도 신발로 보고 같이 지운다
     if i=='all-074':   # 재킷 소매 숨기기 → 상체 늘리고 바지 줄이기
         o,ov=sid(i,'outerColor'),sid(i,'overOuter.color'); L=lambda y:np.interp(y,[60,95,165,200,240,300],[330,322,331,325,314,303]); R=lambda y:np.interp(y,[60,95,165,200,240,300],[412,428,430,437,448,466])
         yy,xx=np.mgrid[0:H,0:H]; k=(m[...,0]==o)&(yy>92)&((xx<L(yy)-1)|(xx>R(yy)+1)); m=m.copy(); m[...,0][k]=ov; m[...,2][k]=127; m[...,1][k]=0
         e=k&~nd.binary_erosion(k,iterations=1)&nd.binary_dilation(m[...,0]==o,iterations=2); m[...,1][e]=230
-        S=[sid(i,'shoeColor'),LIN]; B=[sid(i,'bagColor')]; sh,r=iso(s,m,S); bag,r=iso(*r,B)
+        S=[sid(i,'shoeColor'),LIN,INSOLE]; B=[sid(i,'bagColor')]; sh,r=iso(s,m,S); bag,r=iso(*r,B)
         w=warp(*r,[0,15,300,507,735,767],[0,15,352,556,700,767]); return put(put(w,bag,B,14,32),sh,S,-12,28)
     if i in('all-049','all-050'):
-        b=sid(i,'bottomColor'); S=[sid(i,'shoeColor'),LIN]; B=[sid(i,'bagColor')]; sh,r=iso(s,m,S); bag,r=iso(*r,B); pants,rest=split(i,*r,[b])
+        b=sid(i,'bottomColor'); S=[sid(i,'shoeColor'),LIN,INSOLE]; B=[sid(i,'bagColor')]; sh,r=iso(s,m,S); bag,r=iso(*r,B); pants,rest=split(i,*r,[b])
         # 코트 소매 뒤에 가려진 바지 왼쪽을 채운다
         P=pants[1][...,0]==b; yy,xx=np.mgrid[0:H,0:H]; ys,xs=np.where(P); t=ys<ys.min()+30; p0=(xs[t].min(),ys[t][xs[t].argmin()]); p1=(xs.min(),ys[xs.argmin()]); ln=p0[0]+(yy-p0[1])*(p1[0]-p0[0])/(p1[1]-p0[1])
         rw=np.arange(p0[1]+8,p0[1]+45); ft=np.polyfit(rw,[np.where(P[y])[0].min() for y in rw],1); E=np.maximum(np.polyval(ft,np.arange(H)),ln[:,0]-9); ln=np.repeat(E[:,None],H,1); E2=np.interp(np.interp(np.arange(H),[0,150,715,767],[0,130,745,767]),np.arange(H),E)[:,None]
