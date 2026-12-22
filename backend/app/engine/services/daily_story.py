@@ -106,6 +106,63 @@ def _flow(top: str | None, sec: str | None, opp: str | None, body: str | None) -
     return out
 
 
+# 12/22 문장 연결: 조언이 장면 바로 뒤에 올 때만 '그러니'로 잇는다. 사이에 다른 이야기(순접·역접 조각)가 끼면
+# 앞말의 결론이 아니게 되므로 붙이지 않는다.
+_SELF_LINKED = re.compile(r"^(오늘 같은 날|이런 날|그러니|그래도|다만|그 기준|안 좋은 날|힘든 하루|평소 하던)")
+_NO_SO = re.compile(r"(면 돼요|안전해요|아니에요)\.$")
+_ATT_SO = ("오늘은 조심스럽게", "급한 것 하나만")       # 하루 전체를 두고 하는 말이라 사이에 흉 조각이 있어도 이어진다
+
+
+def _link_tail(scene: str, mid: list[str], kind: str, tail: str, top: str | None) -> str:
+    if _SELF_LINKED.match(tail):
+        return tail
+    if kind == "advice":
+        ok = not mid and not _NO_SO.search(scene)
+    else:
+        ok = top == "흉" and tail.startswith(_ATT_SO) and not any(m.startswith("그래도 ") for m in mid)
+    return "그러니 " + tail if ok else tail
+
+
+# 하루 풀이에서 같은 연결어가 몰리지 않게: 문단에 한 번, 하루에 두 번까지. 넘치면 연결어만 뗀다(문장은 그대로).
+_LINK = re.compile(r"^(그러니|그럴 땐|특히|이참에) ")
+_LINKED = re.compile(r"^(그럴 땐|이때|이럴 때) ")
+LINK_DAY_MAX = 2
+
+
+def _thin_links(text: str, seen: dict[str, int]) -> str:
+    out, here = [], set()
+    for x in sents(text):
+        m = _LINK.match(x)
+        if m:
+            w = m.group(1)
+            if w in here or seen.get(w, 0) >= LINK_DAY_MAX:
+                x = x[m.end():]
+            else:
+                here.add(w)
+                seen[w] = seen.get(w, 0) + 1
+        out.append(x)
+    return " ".join(out)
+
+
+# 같은 뜻을 되풀이하는 조각: 둘 다 같은 주제에 걸리면 한 번만 말한다
+_SAME_POINT = tuple(re.compile(x) for x in (
+    r"부딪|마찰|날이 서|말이 어긋", r"손발이|뜻이 (잘 )?맞|마음이 (잘 )?맞|말까지 잘 통|호흡이 잘", r"신경 쓰이|신경이 쓰이",
+    r"조언을|도와주는|도움을 주는", r"돈|재물|주머니|금전", r"사이가 좋|마음이 잘 통|대인 관계|사람 사이|마음이 어긋|말끝이 날카|짜증",
+    r"변수|계획이 틀어", r"무겁게 느껴|금방 지쳐"))
+_PAIR_POINT = {"애정·관계": re.compile(r"마음이 잘|인연|부딪|엇나|맞서|상처|사이가 좋|대인 관계|사람 사이|마음이 어긋|말끝이 날카|짜증")}
+
+
+def _repeats(a: str, b: str) -> bool:
+    return any(r.search(a) and r.search(b) for r in _SAME_POINT)
+
+
+def _drop_echo(dom: str, lead_line: str, seq: list[str]) -> list[str]:
+    """이유 문장("하루 전체로는 좋아도 돈 문제가 …") 바로 뒤에서 같은 말을 다시 하는 첫 문장은 뺀다."""
+    r = _PAIR_POINT.get(dom)
+    same = (r.search(lead_line) and r.search(seq[0])) if r else _repeats(lead_line, seq[0])
+    return seq[1:] if same and len(seq) >= 3 and len(seq[0]) <= 26 else seq
+
+
 def _adjacent_ok(ss: list[str]) -> bool:
     return all(ending(a) != ending(b) or any((a + " " + b) in g for g in B.GOLD) for a, b in zip(ss, ss[1:]))
 
@@ -333,7 +390,10 @@ def _build_general(day: dict, recent) -> tuple[str, int, dict, list]:
                 for opp in opps:
                     for body in body_list:
                         for kind, ti, tail in tails:
-                            segs = [lead["scene"]] + _flow(top, sec, opp, body) + [tail]
+                            mid = _flow(top, sec, opp, body)
+                            segs = [lead["scene"]] + mid + [_link_tail(lead["scene"], mid, kind, tail, top)]
+                            if relax < 3 and any(_repeats(a, b) for k, a in enumerate(segs[:-1]) for b in segs[k + 1:-1]):
+                                continue                 # 장면이 한 말을 둘째 문장이 되풀이("부딪힐 수 있고 … 사소하게 부딪히는 일이")
                             par = " ".join(segs)
                             ss = sents(par)
                             if not _adjacent_ok(ss) or not _today_ok(par):
@@ -402,10 +462,18 @@ def _build_domain(day: dict, dom: str, recent) -> tuple[str, dict, list]:
                 cols = cols + [None]
         else:
             cols = [None]
+        if pool_key == "보통아래":            # 아래로 기운 문단 뒤에 좋은 이야기를 덧붙일 때는 '특히'가 아니라 '대신'
+            cols = [c and re.sub(r"^특히 ", "대신 ", c) for c in cols]
+        if love == "도화" and "조용히" in p["text"]:
+            love_opts = [None]               # "조용히 보내기 좋은 날" 바로 뒤에 "사람들 눈에 잘 띄는 편"이 오지 않게
         for lv in love_opts:
             for ei, ex in extra_opts:
                 for col in cols:
-                    seq = [ss[0]] + ([lv] if lv else []) + ss[1:] + ([ex] if ex else []) + ([col] if col else [])
+                    at = 2 if len(ss) > 1 and _LINKED.match(ss[1]) else 1      # '그럴 땐 …'은 앞 문장의 상황을 받으므로 붙여 둔다
+                    rest = list(ss[at:])
+                    if lv and rest and re.search(r"(면 돼요|안전해요)\.$", lv):
+                        rest[0] = _LINK.sub("", rest[0])                       # 조언 뒤의 조언은 '그러니'로 잇지 않는다
+                    seq = ss[:at] + ([lv] if lv else []) + rest + ([ex] if ex else []) + ([col] if col else [])
                     par = " ".join(seq)
                     if not _adjacent_ok(seq) or not _today_ok(par):
                         continue
@@ -417,6 +485,8 @@ def _build_domain(day: dict, dom: str, recent) -> tuple[str, dict, list]:
                         continue
                     if ex and any(_similar(ex, s) for s in ss):
                         continue
+                    if ex and lv and _similar(ex, lv):
+                        continue
                     if any(k in par and k in day["_general"] for k in CROSS):
                         continue
                     if len(cn & card_nouns(par)) >= 2:                      # 카드 분야 문장과 명사 2개+ 겹침 금지
@@ -426,6 +496,8 @@ def _build_domain(day: dict, dom: str, recent) -> tuple[str, dict, list]:
                     day["_myeon"] += len(MYEON.findall(par))
                     lead_line = _conflict_line(day, dom, g)
                     if lead_line:
+                        seq = _drop_echo(dom, lead_line, seq)
+                        par = " ".join(seq)
                         if ending(lead_line) == ending(seq[0]):
                             lead_line = _haeyo(lead_line)
                         if ending(lead_line) == ending(seq[0]):
@@ -507,11 +579,14 @@ def build_story(core: MyeongriCoreResult, evaluation: dict, rx: dict, account_ke
     if PEOPLE_POS.search(rest) and day["domains"].get("애정·관계") == "보통" and not lean.get("애정·관계"):
         lean["애정·관계"] = "위"            # 총운이 사람 운을 좋게 말한 날, 애정 문단이 "특별한 신호 없음"으로 따로 놀지 않게
         day["lean"] = lean
+    links: dict[str, int] = {}
+    general = _thin_links(general, links)
     day["_general"] = general
     day["_myeon"] = len(MYEON.findall(general))
     sections, picks = [], {"general": dict(title=title, **ginfo)}
     for key, dom in SECTION_ORDER:
         text, info, u = _build_domain(day, dom, recent)
+        text = _thin_links(text, links)
         sections.append({"key": key, "title": dom, "text": text})
         picks[dom] = info
         uses.extend(u)
