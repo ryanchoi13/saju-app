@@ -18,6 +18,7 @@ from app.engine.core.models import MyeongriCoreResult
 from app.engine.timing import calculate_timing
 from app.engine.calendar import to_solar
 from app.engine.semantic.overall import select_overall_domains, OVERALL_VERSION
+from app.engine.services.theme_voice import lift_notes, strip_notes
 from app.engine.services import annual_voice
 from app.engine.services.annual_editorial import NARRATIVE_VERSION
 from app.engine.services.annual_copy import (
@@ -336,10 +337,15 @@ def build_annual_overall_report(core: MyeongriCoreResult, user_name: str, year: 
         '<h3>12개월 흐름</h3>'
         '<p class="annual-note" data-period-basis="monthly">각 달 15일의 절기 월주를 대표값으로 사용했어요. '
         '출생한 달의 15일이 출생 전이면 출생일을 사용하며, 출생 전 달은 제외해요. '
-        '달마다 그달의 십성과 엔진이 짚은 분야를 바탕으로 취할 태도와 할 일을 안내해요. '
+        '달마다 그달에 들어오는 기운과 두드러지는 분야를 바탕으로 취할 태도와 할 일을 안내해요. '
         '좋음·보통·주의는 그달 월주가 타고난 사주와 맺는 관계(충·형·합, 필요한 기운 등)를 오늘의 운세와 같은 산식으로 매긴 것입니다. '
         '달력의 1일을 운의 전환일로 보거나 월 전체의 변화, 특정 사건의 날짜를 예측한 것은 아니에요.</p>'
         + "".join(cards) + '</div>')
+    content = lift_notes(content)          # 원국·대운 근거는 칸 끝 '풀이 근거'로(12/22)
+    for area in reading["areas"]:
+        area["sentences"] = [strip_notes(s) for s in area["sentences"]]
+        area["text"] = " ".join(area["sentences"])
+        area["paragraphs"] = {k: [strip_notes(s) for s in v] for k, v in (area.get("paragraphs") or {}).items()}
     return dict(
         title=f"{year}년 {escape(name)}님의 올해·월별 운세",
         content=content, engine_version=OVERALL_VERSION,

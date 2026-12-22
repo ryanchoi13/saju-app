@@ -5,7 +5,7 @@ from datetime import date, time
 from app.engine.core.models import BirthInput
 from app.engine.orchestrator import calculate_myeongri_core
 from app.engine.services import annual_touch as T
-from app.engine.services import annual_v2
+from app.engine.services import annual_v2, theme_voice
 from app.engine.services.annual import build_annual_overall_report
 
 # 정오님 원국(재현용): 戊午 · 乙卯 · 甲戌 · 己巳
@@ -51,7 +51,7 @@ class CopyRulesTest(unittest.TestCase):
         bank += list(T.LOVE_SEAT.values()) + list(T.HEALTH_STRENGTH.values())
         self.assertEqual(len(bank), len(set(bank)))
         for s in bank:
-            self.assertLessEqual(len(s), annual_v2.SENTENCE_MAX, s)
+            self.assertLessEqual(len(theme_voice.strip_notes(s)), annual_v2.SENTENCE_MAX, s)   # 근거는 칸 끝으로 빠진다
             for w in annual_v2.HEDGES + annual_v2.TIME_WORDS:
                 self.assertNotIn(w, s)
 
@@ -105,7 +105,8 @@ class ReportTest(unittest.TestCase):
         love = next(a for a in r["areas"] if a["area"] == "love")["text"]
         self.assertIn("가까운 사람과 함께하는 시간에서 힘을 얻는 해예요.", love)
         work = next(a for a in r["areas"] if a["area"] == "work")["text"]
-        self.assertIn("대운 庚申의 관성 기운", work)
+        self.assertNotIn("대운", work)                                    # 12/22: 명리 근거는 칸 끝 '풀이 근거'로
+        self.assertIn("대운 庚申의 관성 기운", self.report["content"])
 
 
 if __name__ == "__main__":
