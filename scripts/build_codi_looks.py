@@ -377,6 +377,56 @@ LOOKS={
  'm-coat-muffler':('n04+shoe=all-020',0),'f-coat-muffler':('n05+shoe=all-047',0),'m-shortpuffer-cap':('n06',0),
 'm-suit-coat-derby':('all-072',0),'m-suit-longpuffer':('all-071',0),
 }
+# 12/22 정오님: 옷 모양이 바뀌면 사람 크기도 바뀌어 보인다 → 같은 사람이 갈아입은 것처럼 윗옷 크기를 맞춘다.
+# 값 = 그 그림의 윗옷(어깨선~가슴 아래 실루엣)을 기준 그림(남 m-blazer-slacks, 여 f-blazer-slacks)과 가장 잘 겹치게 하는 배율
+# (scripts/fit_codi_sizes.py, 겹침 0.85 이상만, 4% 넘게 다른 것만, 0.85~1.15로 자름). 코트가 재킷보다 작게 그려져 있던 것이 대부분.
+SIZE={'m-coat-denim':1.13,'m-coat-slacks':1.07,'m-coat-wideslacks':1.07,'m-longcoat-slacks':1.07,'m-coat-muffler':1.07,'m-coat-turtleneck':1.04,
+      'f-coat-cotton':1.13,'f-coat-slacks':1.13,'f-coat-muffler':1.13,'f-coat-dress':1.15,'f-suit-coat-pumps':1.10,'f-suit-coat-loafer':1.14,
+      'f-cardigan-skirt':1.09,'f-quilted-slacks':0.94}
+UPPER=('outerColor','overOuter.color','topColor','tie.body','scarfColor')
+def resize_upper(s,m,i,f):
+    """윗옷 무리만 어깨선 가운데를 기준으로 f배. 겹치는 바지·신발·가방은 오른쪽·아래로 비켜 놓는다."""
+    sl=c.slots(i); g=lambda names:[sid(i,n)+d for n in names if n in sl for d in (0,100,200)]
+    H=768; bg=bgcol(s)
+    def take(s,m,rids,reach):
+        k=np.isin(m[...,0],rids)
+        if not k.any(): return (np.full_like(s,np.round(bg).astype('uint8')),np.zeros_like(m)),(s,m)
+        near=nd.binary_dilation(k,iterations=reach)&(m[...,0]==0)&(np.abs(s.astype(int)-bg).max(-1)>14)
+        sel=k|near; a=(s.copy(),m.copy()); r=(s.copy(),m.copy()); a[0][~sel]=np.round(bg).astype('uint8'); a[1][~sel]=0; r[0][sel]=np.round(bg).astype('uint8'); r[1][sel]=0
+        return a,r
+    P,rest=take(s,m,g(['bottomColor']),9); S,rest=take(*rest,g(['shoeColor'])+[LIN,INSOLE],34); B,rest=take(*rest,g(['bagColor']),9); Up=rest   # 운동화 밑창(칸 없음)까지 같이 옮긴다
+    if 'bottomColor' in sl:   # 윗옷에 가려 있던 바지·치마: 왼쪽 가장자리를 위아래로 잇고, 그 안의 빈 곳을 바지 색으로
+        bc=sid(i,'bottomColor'); oth=nd.binary_dilation((m[...,0]>0)&~np.isin(m[...,0],[bc,100+bc,200+bc]),iterations=4); P=fill_left(*P,bc,oth)
+        K=np.isin(P[1][...,0],[bc,100+bc]); yk=np.where(K.any(1))[0]
+        hm=P[1][...,0]==100+bc
+        if hm.any(): bad=hm&(np.arange(768)[:,None]<yk.min()+(yk.max()-yk.min())*.5); P[1][...,0][bad]=bc; K|=bad   # 위쪽에 잘못 붙은 '접힌 밑단' 칸
+        holes=nd.binary_fill_holes(K)&~K&(P[1][...,0]==0)&(m[...,0]>0)
+        if holes.any() or 'bad' in dir():
+            col=np.median(P[0][K&(P[1][...,1]<40)],0).astype('uint8'); fix=holes|(locals().get('bad',np.zeros_like(K)))
+            P[0][fix]=col; P[1][...,0][fix]=bc; P[1][...,1][holes]=0; P[1][...,2][holes]=40
+    codes=g(UPPER); U=np.isin(Up[1][...,0],codes); w=U.sum(1); ya=int(np.argmax(w>=.6*w.max())); ys,xs=np.where(U)
+    cx=float(np.median(xs[(ys>ya)&(ys<ya+150)]))
+    def mv(part,M,interp=cv2.INTER_LANCZOS4):
+        a=cv2.warpAffine(part[0],M,(H,H),flags=interp,borderValue=tuple(int(v) for v in bg))
+        b=np.dstack([cv2.warpAffine(part[1][...,k],M,(H,H),flags=cv2.INTER_NEAREST,borderValue=0) for k in range(3)])
+        return a,b
+    up=mv(Up,np.float32([[f,0,cx-cx*f],[0,f,ya-ya*f]]))
+    taken=nd.binary_dilation(up[1][...,0]>0,iterations=10)
+    out=(np.full_like(s,np.round(bg).astype('uint8')),np.zeros_like(m)); out=over(out,up)
+    for part,moves in ((P,[(dx,0) for dx in range(0,161,4)]),(S,[(dx,dy) for dy in range(0,121,6) for dx in (0,-20,-40,20)]),(B,[(dx,dy) for dx in range(0,121,6) for dy in (0,30,60)])):
+        k=part[1][...,0]>0
+        if not k.any(): continue
+        best=None
+        for dx,dy in moves:
+            ys,xs=np.where(k); 
+            if xs.min()+dx<4 or xs.max()+dx>H-4 or ys.max()+dy>H-4: continue
+            hit=int(np.roll(np.roll(k,dy,0),dx,1)[taken].sum())
+            if best is None or hit<best[0]: best=(hit,dx,dy)
+            if hit==0: break
+        dx,dy=best[1],best[2]
+        moved=mv(part,np.float32([[1,0,dx],[0,1,dy]]),cv2.INTER_NEAREST); out=over(out,moved)
+        taken|=nd.binary_dilation(moved[1][...,0]>0,iterations=10)
+    return out
 def main(only=None):
     """only: 만들 그림 id 목록. 없으면 전부. 일부만 만들 때 looks.json 의 다른 줄은 그대로 둔다."""
     global SNK_NOW,SOLE_NOW
@@ -391,7 +441,9 @@ def main(only=None):
         SNK_NOW='snk' in v.split('+')[1:]
         ops=v.split('+')[1:]; shape=(c.cat.get(i) or c.new.get(i) or {}).get('shape',{})
         SOLE_NOW=SNK_NOW or 'jean' in ops or i=='all-056' or ('운동화' in str(shape.get('shoe')) and not any(o.startswith('shoe=') for o in ops))
-        s,m=build(v); s,m=s.copy(),m.copy(); s1,m1=finish(s,m,i)
+        s,m=build(v); s,m=s.copy(),m.copy()
+        if k in SIZE: s,m=resize_upper(s,m,i,SIZE[k])
+        s1,m1=finish(s,m,i)
         if dn: s1,m1=mark_denim(s,s1,m1,sid(i,'bottomColor'))
         Image.fromarray(s1).save(OUT/f'{k}.webp',quality=92,method=6); Image.fromarray(m1).save(OUT/f'{k}-layers.png')
         reg.append(dict(id=k,source=v,slots=[KEY[q] for q in c.slots(i)]))
