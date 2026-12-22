@@ -26,7 +26,9 @@ assert.equal(savedChoice(payload,'me'),'business_formal');assert.equal(savedChoi
 store[storageKey('me')]='swim';assert.equal(savedChoice(payload,'me'),'business_casual');
 const look={items:[{label:'정장 재킷',color:'그레이',lucky:'B'},{label:'정장 바지',color:'그레이',lucky:'B'},{label:'셔츠',color:'화이트',lucky:null}]};
 assert.equal(usedIn(look,'B'),'정장');assert.equal(usedIn(look,'A'),'');assert.equal(describe(look),'그레이 정장 재킷, 그레이 정장 바지, 화이트 셔츠');
-// 12/22 패널 설명: 색을 어디에 썼는지
-const lucky={lucky:[{name:'그레이',role:'B'},{name:'네이비',role:'A'}]};
-assert.equal(colourNote(lucky,look),'그레이는 정장에 넣었어요. 네이비는 이 차림에는 넣지 않았어요.');
+// 12/22 패널 설명: 날씨 → 행운 색 옷 → 바지·신발 → 차림 성격
+const pay={apparent_high:-1,lucky:[{name:'네이비',role:'A'},{name:'러스트',role:'B'}]};
+const lk={items:[{slot:'over',label:'숏패딩',color:'네이비',lucky:'A'},{slot:'top',label:'니트',color:'브릭 브라운',lucky:'B'},{slot:'bottom',label:'바지',color:'차콜',lucky:null},{slot:'shoes',label:'앵클부츠',color:'블랙',lucky:null}]};
+assert.equal(colourNote(pay,lk,'business_casual'),'오늘처럼 차가운 날에는 네이비 숏패딩으로 따뜻하게 감싸고, 러스트 니트를 안에 받쳐 입어 보세요. 차콜 바지에 블랙 앵클부츠를 맞추면 깔끔해요. 출근길에도 무난한 차림이에요.');
+assert.equal(colourNote({...pay,apparent_high:null},{items:lk.items.map(i=>i.lucky==='B'?{...i,lucky:null}:i)},'casual'),'이런 겨울에는 네이비 숏패딩으로 따뜻하게 감싸 보세요. 차콜 바지에 블랙 앵클부츠를 맞추면 깔끔해요. 러스트는 이 차림에는 넣지 않았어요. 편하게 움직이기 좋은 차림이에요.');
 console.log('codi looks renderer ok',registry.length);

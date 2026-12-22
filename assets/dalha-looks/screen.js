@@ -2,7 +2,7 @@
  * 평일: 캐주얼·오피스 캐주얼·정장 중 선택(처음 오피스 캐주얼, 마지막 선택 기억). 주말·공휴일: 캐주얼 하나.
  * 값이 없으면 화면은 예전처럼 행운 색 두 개만 보여 준다(index.html renderOutfitTrack). */
 import {paint,coloursFor} from './renderer.js?v=20261222-2';
-const VERSION='20261222-2';
+const VERSION='20261222-3';
 const DEFAULT_BASE=new URL('./',import.meta.url).href;
 const pictures=new Map();let registry=null;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -41,26 +41,53 @@ export function usedIn(look,role){
  return [...new Set(labels)].join(', ');
 }
 export function describe(look){return look.items.map(i=>`${i.color} ${i.label}`).join(', ');}
-/** 받침 따라 은/는 */
-const eunNeun=w=>{const c=String(w||'').trim().slice(-1).charCodeAt(0)-0xAC00;return w+(c>=0&&c<11172&&c%28?'은':'는');};
-/** 패널 설명(2026-12-22 레이아웃 기준): 행운 색을 어디에 썼는지 한두 문장 */
-export function colourNote(payload,look){
- const used=[],unused=[];
- payload.lucky.forEach(c=>{const where=usedIn(look,c.role);if(where)used.push(`${eunNeun(c.name)} ${where}에`);else unused.push(c.name);});
- const out=[];
- if(used.length)out.push(used.join(', ')+' 넣었어요.');
- if(unused.length)out.push(eunNeun(unused.join('·'))+' 이 차림에는 넣지 않았어요.');
+/** 받침 조사: pair = '은/는' | '을/를' | '으로/로' */
+const jo=(w,pair)=>{const c=String(w||'').trim().slice(-1).charCodeAt(0)-0xAC00,has=c>=0&&c<11172&&c%28,[x,y]=pair.split('/');
+ if(pair==='으로/로')return w+(has&&c%28!==8?x:y);return w+(has?x:y);};
+const eunNeun=w=>jo(w,'은/는');
+const TEMP=t=>t==null?'겨울 날':t<=-5?'아주 추운 날':t<=2?'차가운 날':t<=8?'쌀쌀한 날':'선선한 날';
+const TPO_END={casual:'편하게 움직이기 좋은 차림이에요.',business_casual:'출근길에도 무난한 차림이에요.',business_formal:'격식 있는 자리에도 단정한 차림이에요.'};
+// 행운 색을 넣은 옷: 이어 쓰는 꼴(~고) / 끝맺는 꼴(~보세요)
+const WEAR_AS={over:['으로/로','따뜻하게 감싸고','따뜻하게 감싸 보세요'],outer:['으로/로','따뜻하게 감싸고','따뜻하게 감싸 보세요'],
+ suit:['으로/로','갖춰 입고','갖춰 입어 보세요'],top:['을/를','안에 받쳐 입고','안에 받쳐 입어 보세요'],
+ bottom:['을/를','입고','입어 보세요'],scarf:['을/를','두르고','둘러 보세요'],cap:['을/를','쓰고','써 보세요'],
+ bag:['을/를','들고','들어 보세요'],shoes:['을/를','신고','신어 보세요'],tie:['을/를','매고','매 보세요']};
+const ORDER=['over','outer','suit','top','bottom','scarf','cap','tie','bag','shoes'];
+/** 패널 설명(12/22 정오님): 날씨 → 행운 색을 넣은 옷 → 나머지 바지·신발 → 차림의 성격, 서너 문장 */
+export function colourNote(payload,look,tpo){
+ const items=look.items||[];const suit=items.filter(i=>/^정장 (재킷|바지)$/.test(i.label));
+ const lucky=[];const seen=new Set();
+ for(const i of items){if(!i.lucky)continue;
+  let slot=i.slot,label=i.label;
+  if(suit.length===2&&suit.includes(i)&&suit.every(x=>x.lucky===i.lucky)){slot='suit';label='정장';}
+  const key=i.lucky+label;if(seen.has(key))continue;seen.add(key);
+  const name=(payload.lucky.find(c=>c.role===i.lucky)||{}).name||i.color;
+  lucky.push({slot:WEAR_AS[slot]?slot:'top',text:`${name} ${label}`});}
+ lucky.sort((a,b)=>ORDER.indexOf(a.slot)-ORDER.indexOf(b.slot));
+ const out=[];const lead=payload.apparent_high==null?'이런 겨울에는':`오늘처럼 ${TEMP(payload.apparent_high)}에는`;
+ if(lucky.length){
+  const parts=lucky.slice(0,2).map((x,n,arr)=>{const [p,mid,end]=WEAR_AS[x.slot];return `${jo(x.text,p)} ${n<arr.length-1?mid+',':end}`;});
+  out.push(`${lead} ${parts.join(' ')}.`);
+ }
+ const used=new Set(items.filter(i=>i.lucky).map(i=>i.slot));
+ const bottom=items.find(i=>i.slot==='bottom'&&!i.lucky),shoes=items.find(i=>i.slot==='shoes'&&!i.lucky);
+ if(bottom&&shoes)out.push(`${bottom.color} ${bottom.label}에 ${jo(shoes.color+' '+shoes.label,'을/를')} 맞추면 깔끔해요.`);
+ else if(shoes)out.push(`신발은 ${jo(shoes.color+' '+shoes.label,'으로/로')} 맞추면 깔끔해요.`);
+ else if(bottom)out.push(`${jo('아래는 '+bottom.color+' '+bottom.label,'으로/로')} 차분하게 맞추면 깔끔해요.`);
+ const unused=payload.lucky.filter(c=>!items.some(i=>i.lucky===c.role)).map(c=>c.name);
+ if(unused.length)out.push(`${eunNeun(unused.join('·'))} 이 차림에는 넣지 않았어요.`);
+ if(TPO_END[tpo])out.push(TPO_END[tpo]);
  return out.join(' ');
 }
-function lookHtml(payload,look,reasons=[]){
+function lookHtml(payload,look,reasons=[],tpo=''){
  const colours=payload.lucky.map(c=>`<li><i style="background:${hex(c.hex)}"></i><strong>${esc(c.name)}</strong></li>`).join('');
  const items=look.items.map(i=>`<li><i style="background:${hex(i.hex)}"></i><span>${esc(i.label)}</span><b>${esc(i.color)}</b></li>`).join('');
  const why=reasons.filter(Boolean).map(r=>`<li class="codi-why">${esc(r)}</li>`).join('');
- // 12/22 정오님 레이아웃 기준(dalha-research outbox/2026-12-22-13): 그림 왼쪽 약 55%, 오른쪽 패널(제목·행운 색·설명)
+ // 12/22 정오님 레이아웃 기준(dalha-research outbox/2026-12-22-13): 그림 왼쪽 약 55%, 오른쪽 패널(제목·행운 색). 설명은 길어서 그림 아래 전체 폭(정오님 12/22)
  return `<div class="codi-card"><figure class="codi-figure"><canvas role="img" aria-label="${esc(look.tpo_label)} 코디. ${esc(describe(look))}" width="768" height="768"></canvas><p class="codi-status" role="status">그림을 불러오고 있어요</p></figure>
  <div class="codi-panel"><h4 class="codi-title">오늘의 추천 코디<small>${esc(look.tpo_label)}</small></h4>
  <p class="codi-label">오늘의 행운 색상</p><ul class="codi-lucky" aria-label="오늘의 행운 색">${colours}</ul>
- <p class="codi-desc">${esc(colourNote(payload,look))}</p></div></div>
+</div><p class="codi-desc codi-desc-wide">${esc(colourNote(payload,look,tpo))}</p></div>
  <details class="codi-items"><summary><span>옷과 색 자세히 보기</span><i class="fold-caret" aria-hidden="true"></i></summary><ul>${items}${why}</ul></details>`;
 }
 export function mount(root,payload,{owner=null,reasons=[],base=DEFAULT_BASE}={}){
@@ -80,7 +107,7 @@ export function mount(root,payload,{owner=null,reasons=[],base=DEFAULT_BASE}={})
  function show(){
   const open=body.querySelector('details')?.open,look=payload.looks[choice];
   tabs.forEach(b=>{const on=b.dataset.tpo===choice;b.setAttribute('aria-checked',String(on));b.tabIndex=on?0:-1;});
-  body.innerHTML=lookHtml(payload,look,reasons);if(open)body.querySelector('details').open=true;
+  body.innerHTML=lookHtml(payload,look,reasons,choice);if(open)body.querySelector('details').open=true;
   picture(look,++turn);
  }
  function pick(value,focus){choice=value;remember(owner,value);show();if(focus)tabs.find(b=>b.dataset.tpo===value)?.focus();}
