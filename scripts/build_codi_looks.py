@@ -31,8 +31,10 @@ class c:   # 원본 그림의 칸 이름
     def slots(k,i): return k.cat[i]['slots'] if i in k.cat else [s['field'] for s in (k.new.get(i) or k.prov[i])['slots']]
 
 
-def load(i):
-    d=SRC2 if i in c.new else SRC
+SOLES=OUT/'sources'/'soles'   # 12/22 운동화 밑창을 다시 그린 원본(patch_sneaker_soles.py). 있으면 먼저 읽는다
+SOLE_RGB=np.array([233,229,221])
+def load(i,patched=True):
+    d=SOLES if patched and (SOLES/f'{i}.webp').exists() else SRC2 if i in c.new else SRC
     return np.asarray(Image.open(d/f'{i}.webp').convert('RGB')),np.asarray(Image.open(d/f'{i}-layers.png').convert('RGB'))
 def _load_old(i): return np.asarray(Image.open(SRC/f'{i}.webp').convert('RGB')),np.asarray(Image.open(SRC/f'{i}-layers.png').convert('RGB'))
 def comps(m,rid,thr=70,amin=45):
@@ -291,6 +293,7 @@ def sil(s,m,i):
     sn=sneaker(i)
     if sn:
         q=box&((m[...,0]==r)|(z&(dif>(14 if i!='all-073' else 14)))); q&=nd.binary_dilation(m[...,0]==r,iterations=16); q=nd.binary_fill_holes(nd.binary_closing(q,nd.generate_binary_structure(2,2),iterations=9 if i in('all-066','all-073') else 2)); q&=box; L,n=nd.label(q); k=np.bincount(L.ravel()); k[0]=0; A|=q&(k[L]>200)
+        A|=box&z&(np.abs(s.astype(int)-SOLE_RGB).max(-1)<=5)&nd.binary_dilation(m[...,0]==r,iterations=24)   # 12/22 다시 그린 밑창(고무색)은 배경으로 지우지 않는다
     L,n=nd.label(A); k=np.bincount(L.ravel()); k[0]=0; return A&(k[L]>250)
 
 def sneaker(i): return '운동화' in str((c.cat.get(i) or c.new.get(i) or {}).get('shape',{}).get('shoe')) or i in('all-066','all-046','all-056','all-021','all-019') or SNK_NOW
@@ -298,7 +301,15 @@ SOLE=230   # 칸 지도: 230+n = n번 칸(운동화)의 고무 밑창. 운동화
 def mark_sole(s,m,r):
     lum=s@np.array([.2126,.7152,.0722]); sat=s.max(-1)-s.min(-1)
     l0,n0=nd.label(m[...,0]==r); k0=np.bincount(l0.ravel()); k0[0]=0; body=np.isin(l0,np.argsort(k0)[-2:])&(l0>0)   # 신발 두 짝(가장 큰 두 덩어리)
-    near=nd.binary_dilation(body,iterations=12); z=(m[...,0]==0)&near&(lum>150)&(sat<60)
+    near=nd.binary_dilation(body,iterations=12)
+    exact=(m[...,0]==0)&near&(np.abs(s-SOLE_RGB).max(-1)<=5)   # 다시 그린 밑창(고무색 한 색)
+    if exact.sum()>400:
+        near=nd.binary_dilation(body,iterations=30)   # 다시 그린 밑창은 두꺼워 더 아래까지
+        exact=(m[...,0]==0)&near&(np.abs(s-SOLE_RGB).max(-1)<=5); l,n=nd.label(exact); k=np.bincount(l.ravel()); k[0]=0; exact&=k[l]>20
+        ink=(m[...,0]==0)&near&(((lum<215)&nd.binary_dilation(exact|body,iterations=6))|((lum<228)&nd.binary_dilation(exact,iterations=2)))   # 밑창 둘레 선과 번진 점
+        z=(nd.binary_fill_holes(body|exact|ink)|exact|(ink&nd.binary_dilation(exact,iterations=2)))&(m[...,0]==0)&near   # 선으로 닫힌 밑창 안쪽 전부
+        m=m.copy(); m[...,0][z]=SOLE+r; m[...,1][z]=np.clip((205-lum[z])/110,0,1)*255; m[...,2][z]=0; return m
+    z=(m[...,0]==0)&near&(lum>150)&(sat<60)
     l,n=nd.label(z); k=np.bincount(l.ravel()); k[0]=0; z&=k[l]>25
     for _ in range(2): z|=(m[...,0]==0)&near&nd.binary_dilation(z,iterations=2)&(lum>60)   # 밑창 바깥 선·사이에 남은 점
     z|=nd.binary_fill_holes(z|body)&(m[...,0]==0)&near
@@ -318,7 +329,10 @@ def finish(s,m,i):
     r=sid(i,'shoeColor'); l0,n0=nd.label(m[...,0]==r); k0=np.bincount(l0.ravel()); k0[0]=0
     stray=(m[...,0]==r)&~nd.binary_dilation(np.isin(l0,np.argsort(k0)[-2:])&(l0>0),iterations=40)
     if stray.any(): m[...,0][stray]=sid(i,'outerColor')   # 신발과 떨어진 신발 칸 조각(무스탕 가장자리 등)은 겉옷 칸으로
-    if SOLE_NOW: m=mark_sole(np.clip(np.round(o),0,255),m,sid(i,'shoeColor'))
+    if SOLE_NOW:
+        m=mark_sole(np.clip(np.round(o),0,255),m,sid(i,'shoeColor'))
+        k=(m[...,0]==SOLE+r); l1,_=nd.label(k|(m[...,0]==r)); k1=np.bincount(l1.ravel()); k1[0]=0
+        far=k&~nd.binary_dilation(np.isin(l1,np.argsort(k1)[-2:])&(l1>0),iterations=15); m[...,0][far]=0; m[...,1][far]=0   # 신발에서 떨어진 밑창 조각은 버린다
     return np.clip(np.round(o),0,255).astype('uint8'),m
 def mark_denim(s0,s,m,r):
     lum=s0@np.array([.2126,.7152,.0722]); k=m[...,0]==r; base=np.median(lum[k&(m[...,1]<26)]); inner=~nd.binary_dilation(m[...,0]==0,iterations=2)
