@@ -2,8 +2,8 @@
 <html lang="ko" data-brand="journal">
 <head>
     <script type="module" src="/assets/dalha-garments/integration.js?v=20261014-1"></script>
-    <script type="module" src="/assets/dalha-looks/screen.js?v=20261222-2"></script>
-    <link rel="stylesheet" href="/assets/dalha-looks/screen.css?v=20261220-1">
+    <script type="module" src="/assets/dalha-looks/screen.js?v=20261222-6"></script>
+    <link rel="stylesheet" href="/assets/dalha-looks/screen.css?v=20261222-6">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -2943,6 +2943,7 @@ function renderScoreBasis(fortune) {
             const on = Boolean(root && payload?.options?.length && payload.options.every(t => payload.looks?.[t]));
             document.getElementById('dailyStyleTitle').textContent = on ? '오늘의 코디' : '오늘의 행운 색';
             document.getElementById('dailyStyleLead').hidden = on;   // 코디일 때는 제목만 둔다
+            document.querySelector('#dailyStyleCard .dh-head').hidden = on;   // 12/22 레이아웃 기준: 제목은 그림 옆 패널에
             if (!root) return false;
             const args = [root, on ? payload : null, {owner: currentUserId, reasons: (lucky?.colors || []).map(c => c.text)}];
             if (window.DalhaCodi) window.DalhaCodi.mount(...args);
