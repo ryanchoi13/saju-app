@@ -31,7 +31,7 @@ def menu_category(name: str) -> str:
     if name in EXPANSION_CATEGORIES:
         return EXPANSION_CATEGORIES[name]
     overrides = {"육개장": "soup", "매운 닭개장": "soup", "감자옹심이": "noodles",
-                 "고구마그라탱": "vegetable_meal", "연근조림 정식": "vegetable_meal",
+                 "고구마그라탱": "vegetable_meal", "연근조림": "vegetable_meal",
                  "깐풍기": "chinese_dish", "탕수육": "chinese_dish", "유자차와 백설기": "snack",
                  "메밀전병": "snack", "도토리묵사발": "vegetable_meal",
                  "해파리냉채": "seafood_meal", "똠얌꿍": "soup",

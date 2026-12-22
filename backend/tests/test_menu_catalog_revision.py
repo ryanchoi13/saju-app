@@ -3,16 +3,18 @@ from app.engine.services.daily_menu import MENU_POOL
 from app.engine.services.simple_menu import eligible_menus
 from app.engine.services.menu_catalog_revision import RENAMES, MERGES, ADDITIONS
 from app.engine.services.menu_categories import menu_category
+from app.engine.services.menu_meal_review import DELETED
 
 class CatalogRevisionTests(unittest.TestCase):
     def test_all_edits_and_merges_have_unique_targets(self):
         lookup={m.name:m for m in MENU_POOL}
-        self.assertEqual(len(MENU_POOL),486)   # 12/17: 294 + 확장 193 − 그릴드 스테이크(스테이크로 합침)
-        self.assertEqual(len(lookup),486)
+        self.assertEqual(len(MENU_POOL),482)   # 12/17: 294 + 확장 193 − 그릴드 스테이크 = 486, 12/22: 치킨수프·계란초밥·그린커리·계란빵 뺌
+        self.assertEqual(len(lookup),482)
         self.assertEqual(set(lookup),{m.name for m in eligible_menus()})
         self.assertTrue(set(RENAMES).isdisjoint(lookup))
         self.assertTrue(set(MERGES).isdisjoint(lookup))
         for name,grade,_,ingredient,cuisine in ADDITIONS:
+            if name in DELETED: continue   # 12/22 정오님: 뺀 메뉴
             self.assertEqual(lookup[name].popularity,grade,name)
             self.assertEqual(lookup[name].ingredient,ingredient,name)
             self.assertEqual(lookup[name].cuisine,cuisine,name)

@@ -17,13 +17,13 @@ class FrequencyReviewTests(unittest.TestCase):
         self.assertNotIn('우엉잡채',REVIEWED_POPULARITY)
         self.assertEqual('콜슬로 샌드위치' in lookup,False)
         self.assertEqual(lookup['우엉잡채'].popularity,2)
-        self.assertEqual(len(MENU_POOL),486)   # 12/17: 294 + 확장 193 − 그릴드 스테이크(스테이크로 합침)
+        self.assertEqual(len(MENU_POOL),482)   # 12/17: 294 + 확장 193 − 그릴드 스테이크 = 486, 12/22: 치킨수프·계란초밥·그린커리·계란빵 뺌
 
     def test_all_general_foods_are_candidates_and_daily_repetition_still_works(self):
         candidates=eligible_menus()
         names={m.name for m in candidates}
         self.assertEqual(names,{m.name for m in MENU_POOL})
-        self.assertEqual(len(names),486)
+        self.assertEqual(len(names),482)
         self.assertTrue({'떡볶이','햄치즈 토스트','흰콩두유','소금빵',
                          '양송이스프','간장계란밥','탄두리치킨','생선회'} <= names)
         lookup={m.name:m for m in candidates}
