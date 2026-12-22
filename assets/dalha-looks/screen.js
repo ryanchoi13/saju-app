@@ -92,7 +92,7 @@ function lookHtml(payload,look,reasons=[],tpo=''){
  // 12/22 정오님 레이아웃 기준(dalha-research outbox/2026-12-22-13): 그림 왼쪽 약 55%, 오른쪽 패널(제목·행운 색). 설명은 길어서 그림 아래 전체 폭.
  // '옷과 색 자세히 보기'는 설명과 겹쳐 뺐다(12/22 정오님)
  return `<div class="codi-card"><figure class="codi-figure"><canvas role="img" aria-label="${esc(look.tpo_label)} 코디. ${esc(describe(look))}" width="768" height="768"></canvas><p class="codi-status" role="status">그림을 불러오고 있어요</p></figure>
- <div class="codi-panel"><h4 class="codi-title">오늘의 추천 코디<small>${esc(look.tpo_label)}</small></h4>
+ <div class="codi-panel"><h4 class="codi-label codi-title">오늘의 추천 코디</h4><p class="codi-value">${esc(look.tpo_label)}</p>
  <p class="codi-label">오늘의 행운 색상</p><ul class="codi-lucky" aria-label="오늘의 행운 색">${colours}</ul></div><p class="codi-desc codi-desc-wide">${esc(colourNote(payload,look,tpo,reasons))}</p></div>`;
 }
 export function mount(root,payload,{owner=null,reasons=[],base=DEFAULT_BASE}={}){
