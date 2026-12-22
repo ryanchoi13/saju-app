@@ -136,7 +136,7 @@ def month_label(year: int, month: int, prev_year: int | None) -> str:
 
 def period_caption(start: tuple[int, int]) -> str:
     y, m = start
-    return f"{y}년 {m}월부터 12개월, 각 달 15일의 월운을 그해 세운·대운과 함께 짚었습니다."
+    return f"{y}년 {m}월부터 12개월, 각 달 15일의 월운을 그해 세운·대운과 함께 짚었어요."
 
 
 # 세운 한 줄. 사건 단정 없이 '흐름'만. 테마별 · 모드별.

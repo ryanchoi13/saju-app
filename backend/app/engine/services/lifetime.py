@@ -10,6 +10,7 @@
 """
 
 from __future__ import annotations
+from app.engine.korean import ida
 
 import logging
 from html import escape
@@ -160,8 +161,8 @@ def _current_cycle_html(cycle: dict, selection: dict, past: list) -> tuple[str, 
     html = (
         '<section data-lifetime-section="current-cycle" data-paywall="free">'
         '<h2>지금의 대운</h2>'
-        '<p class="reading-caption">구매하거나 업데이트한 시점의 흐름을 담았습니다. '
-        '다시 열어도 이 내용은 유지됩니다.</p>'
+        '<p class="reading-caption">구매하거나 업데이트한 시점의 흐름을 담았어요. '
+        '다시 열어도 이 내용은 유지돼요.</p>'
         + _past_chip_html(past) +
         f'<article data-report-cycle="{cycle["index"]}" data-cycle-ages="{ages}" data-current-cycle="true" '
         'style="border:1px solid #A7F3D0;border-radius:12px;background:#ECFDF5;padding:14px;">'
@@ -178,7 +179,7 @@ def _current_cycle_html(cycle: dict, selection: dict, past: list) -> tuple[str, 
 def _no_current_html() -> str:
     return (
         '<section data-lifetime-section="current-cycle" data-paywall="free"><h2>지금의 대운</h2>'
-        '<p>현재에 해당하는 대운이 계산 범위에 없어 특정 시기의 흐름을 단정하지 않았습니다. '
+        '<p>현재에 해당하는 대운이 계산 범위에 없어 특정 시기의 흐름을 단정하지 않았어요. '
         '아래의 타고난 성향을 먼저 참고하고, 현실의 상황과 함께 살펴보세요.</p></section>'
     )
 
@@ -282,10 +283,10 @@ def build_lifetime_overall_report(
         f'data-narrative-version="{LIFETIME_NARRATIVE_VERSION}" data-copy-version="{v3["copy_version"]}">'
         + v3["html"] +
         '<details class="reading-evidence"><summary>이 풀이의 근거 · 명리 용어 포함</summary>'
-        f'<p>일간 {day.stem}({day.element}) · {structure} · {strength} · {climate}. 대운은 {direction}입니다.</p>'
+        f'<p>일간 {day.stem}({day.element}) · {structure} · {strength} · {climate}. 대운은 {ida(direction)}.</p>'
         f'<p>종합 판단의 보완 방향: {_operation_text(query)}</p></details>'
         + _uncertainty_html(core) +
-        '<p class="reading-caption">원국과 대운을 바탕으로 한 해석입니다. 중요한 결정은 현실의 정보도 함께 확인해 주세요.</p></div>')
+        '<p class="reading-caption">원국과 대운을 바탕으로 한 해석이에요. 중요한 결정은 현실의 정보도 함께 확인해 주세요.</p></div>')
     return {"analysis_basis": state_basis(query["applied_state"]), "title": f"{name}님 정통 명리 평생운세 · 성향과 흐름",
             "content": content, "engine_version": OVERALL_VERSION, "narrative_version": LIFETIME_NARRATIVE_VERSION,
             "copy_version": v3["copy_version"], "now_me_version": None,
@@ -350,12 +351,12 @@ def _build_v4(
         f'data-narrative-version="{LEGACY_V4_VERSION}" data-copy-version="{copy.COPY_VERSION}">'
         + current_html + nature_html + upcoming_html +
         '<details class="reading-evidence"><summary>이 풀이의 근거 · 명리 용어 포함</summary>'
-        f'<p>일간 {day.stem}({day.element}) · {structure} · {strength} · {climate}. 대운은 {direction}입니다.</p>'
-        f'<p>원국에서 {escape(" · ".join(c["label"] for c in selection["selected"]))}을 중심 주제로 살폈습니다. '
-        '분야별 설명에서는 계산으로 확인한 주제와 일상에서 활용할 조언을 함께 다룹니다.</p>'
+        f'<p>일간 {day.stem}({day.element}) · {structure} · {strength} · {climate}. 대운은 {ida(direction)}.</p>'
+        f'<p>원국에서 {escape(" · ".join(c["label"] for c in selection["selected"]))}을 중심 주제로 살폈어요. '
+        '분야별 설명에서는 계산으로 확인한 주제와 일상에서 활용할 조언을 함께 다뤄요.</p>'
         f'<p>종합 판단의 보완 방향: {_operation_text(query)}</p></details>'
         + _uncertainty_html(core) +
-        '<p class="reading-caption">원국과 현재 대운을 바탕으로 한 해석입니다. 실제 건강과 중요한 결정은 현실의 정보도 함께 확인해 주세요.</p></div>')
+        '<p class="reading-caption">원국과 현재 대운을 바탕으로 한 해석이에요. 실제 건강과 중요한 결정은 현실의 정보도 함께 확인해 주세요.</p></div>')
     return {"analysis_basis": state_basis(query["applied_state"]), "title": title, "content": content,
             "engine_version": OVERALL_VERSION, "narrative_version": LEGACY_V4_VERSION,
             "copy_version": copy.COPY_VERSION, "now_me_version": now_me_version,

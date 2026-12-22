@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from app.engine.korean import josa
+from app.engine.korean import ida, josa
 import copy
 import logging
 from datetime import date
@@ -103,12 +103,12 @@ _TALISMAN = {
 }
 
 _SHENSHA_KO = {
-    "travel_horse": ("역마살", "움직임과 이동을 활용하면 흐름을 살리기 좋습니다."),
+    "travel_horse": ("역마살", "움직임과 이동을 활용하면 흐름을 살리기 좋아요."),
     "peach_blossom": ("도화살", "사람의 시선이 모이기 쉬우니 만남과 표현을 자연스럽게 활용해 보세요."),
-    "flower_canopy": ("화개살", "혼자 집중해 생각을 정리하는 시간이 도움이 됩니다."),
-    "solitary_star": ("고신살", "혼자 판단을 끝내기보다 필요한 말은 짧게라도 확인하세요."),
-    "widow_star": ("과숙살", "감정을 안으로만 쌓지 말고 믿을 만한 사람과 나누는 편이 좋습니다."),
-    "literary_star": ("문창귀인", "읽고 쓰고 정리하는 일에서 도움을 받기 좋습니다."),
+    "flower_canopy": ("화개살", "혼자 집중해 생각을 정리하는 시간이 도움이 돼요."),
+    "solitary_star": ("고신살", "혼자 판단을 끝내기보다 필요한 말은 짧게라도 확인하는 편이 나아요."),
+    "widow_star": ("과숙살", "감정을 안으로만 쌓지 말고 믿을 만한 사람과 나누는 편이 좋아요."),
+    "literary_star": ("문창귀인", "읽고 쓰고 정리하는 일에서 도움을 받기 좋아요."),
     "heavenly_noble": ("천을귀인", "막힌 일은 혼자 붙들기보다 적절한 도움을 구해 보세요."),
 }
 
@@ -523,7 +523,7 @@ def build_daily_fortune(
     core_element_confirmed = bool(query["semantic_state"].get("favorable_elements"))
     recommendation_confirmed = core_operation_confirmed and core_element_confirmed
     # 화면에는 내지 않는다(11/12 정오님: 이유는 달지 않는다). 근거 기록용.
-    item_reason = f"{picked['day_phrase']}이라 고른 {element['ko']} 기운의 참고 아이템, {item}입니다."
+    item_reason = f"{picked['day_phrase']}이라 고른 {element['ko']} 기운의 참고 아이템, {ida(item)}."
     menu_selection = (daily_choices(core.input, target_date, timing_element_weights, account_key)
                       if include_menu else dict(menus=[], meals=[], pool_size=0, pool_version=None,
                                                 reason='', season=None, meal_period=None))
@@ -623,9 +623,9 @@ def build_daily_fortune(
             "title": talisman_title,
             "power": talisman_power,
             "desc": (
-                f"오늘의 보완 방향인 {element['ko']} 기운을 상징적으로 담은 일일 부적입니다."
+                f"오늘의 보완 방향인 {element['ko']} 기운을 상징적으로 담은 일일 부적이에요."
                 if recommendation_confirmed else
-                f"타고난 균형과 오늘의 기운을 함께 본 {element['ko']} 기운을 상징적으로 담은 일일 부적입니다."
+                f"타고난 균형과 오늘의 기운을 함께 본 {element['ko']} 기운을 상징적으로 담은 일일 부적이에요."
             ),
             "talisman_type": talisman_type,
             # 11/17 부적 v2: 화면은 이 명세만으로 그림을 그린다(제목·힘·설명은 더는 보이지 않는다)

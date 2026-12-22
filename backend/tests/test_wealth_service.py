@@ -32,7 +32,7 @@ class LifetimeWealthServiceTests(TestCase):
         self.assertNotIn("대박", report["content"])
         self.assertNotIn("수익 보장", report["content"])
         self.assertNotIn("점수", report["content"])
-        self.assertIn("수익이나 손실을 보장하지 않습니다", report["content"])
+        self.assertIn("수익이나 손실을 보장하지 않아요", report["content"])
 
     def test_main_report_generator_is_connected(self):
         from main import generate_detailed_report

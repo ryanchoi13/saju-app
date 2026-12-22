@@ -1,6 +1,7 @@
 """Lifetime wealth report backed by natal facts and every daeyun cycle."""
 
 from __future__ import annotations
+from app.engine.korean import ida
 
 from app.engine.services.theme_voice import with_hashtags
 
@@ -49,27 +50,27 @@ def _natal_style(counts: Counter) -> tuple[str, str]:
     indirect = counts["indirect_wealth"]
     output = counts["eating_god"] + counts["hurting_officer"]
     if direct > indirect:
-        style = "정재 쪽이 더 드러나므로 계획·예산·반복 가능한 수입 구조를 관리하는 방식이 기본축이 됩니다."
+        style = "정재 쪽이 더 드러나므로 계획·예산·반복 가능한 수입 구조를 관리하는 방식이 기본축이 돼요."
     elif indirect > direct:
-        style = "편재 쪽이 더 드러나므로 사람·거래·시장 변화에서 기회를 찾는 방식이 기본축이 됩니다."
+        style = "편재 쪽이 더 드러나므로 사람·거래·시장 변화에서 기회를 찾는 방식이 기본축이 돼요."
     elif direct or indirect:
-        style = "정재와 편재가 함께 보여 안정적인 관리와 새로운 기회 탐색을 병행하는 구조입니다."
+        style = "정재와 편재가 함께 보여 안정적인 관리와 새로운 기회 탐색을 병행하는 구조예요."
     else:
-        style = "재성이 겉으로 강하게 드러난 구조는 아니어서, 돈 자체보다 기술·관계·역할을 먼저 만들고 수입으로 연결하는 과정이 중요합니다."
+        style = "재성이 겉으로 강하게 드러난 구조는 아니에요. 그래서 돈 자체보다 기술·관계·역할을 먼저 만들고 수입으로 연결하는 과정이 중요해요."
     output_text = (
-        "식신·상관도 확인되어, 자신이 만든 상품·서비스·표현을 현실적인 결과로 연결하는 통로가 있습니다."
+        "식신·상관도 확인되어, 자신이 만든 상품·서비스·표현을 현실적인 결과로 연결하는 통로가 있어요."
         if output else
-        "생산과 표현의 통로가 자동으로 수익을 보장하지 않으므로, 결과물을 실제 거래와 반복 수입으로 연결하는 설계가 필요합니다."
+        "생산과 표현의 통로가 자동으로 수익을 보장하지 않으므로, 결과물을 실제 거래와 반복 수입으로 연결하는 설계가 필요해요."
     )
     return style, output_text
 
 
 def _balance_advice(strength: str | None) -> str:
     if strength in {"weak", "extremely_weak"}:
-        return "원국이 신약한 편에서는 기회 규모보다 감당할 체력·시간·현금흐름을 먼저 확인하는 것이 재물을 지키는 핵심입니다."
+        return "원국이 신약한 편에서는 기회 규모보다 감당할 체력·시간·현금흐름을 먼저 확인하는 것이 재물을 지키는 핵심이에요."
     if strength in {"strong", "extremely_strong"}:
-        return "원국이 신강한 편에서는 생각과 추진력을 실제 상품·계약·결과로 내보낼 때 재물 흐름이 구체화되기 쉽습니다. 다만 확장 속도와 회수 계획을 함께 봐야 합니다."
-    return "원국의 균형을 유지하려면 수입 확대와 안전장치를 함께 설계하고, 한쪽으로 지나치게 기울지 않도록 주기적으로 점검하는 편이 좋습니다."
+        return "원국이 신강한 편에서는 생각과 추진력을 실제 상품·계약·결과로 내보낼 때 재물 흐름이 구체화되기 쉬워요. 다만 확장 속도와 회수 계획을 함께 봐야 해요."
+    return "원국의 균형을 유지하려면 수입 확대와 안전장치를 함께 설계하고, 한쪽으로 지나치게 기울지 않도록 주기적으로 점검하는 편이 좋아요."
 
 
 def _cycle_card(cycle: dict, current_index: int | None) -> str:
@@ -79,14 +80,14 @@ def _cycle_card(cycle: dict, current_index: int | None) -> str:
     changes = cycle.get("relationship_changes", [])
     caution_count = sum(item.get("type") in _RELATION_CAUTION for item in changes)
     caution = (
-        "원국과의 충돌·조정 신호도 있어 큰 금액이나 장기 계약은 조건과 책임 범위를 한 번 더 확인하는 편이 좋습니다."
+        "원국과의 충돌·조정 신호도 있어 큰 금액이나 장기 계약은 조건과 책임 범위를 한 번 더 확인하는 편이 좋아요."
         if caution_count else
         "관계 변화만으로 길흉을 단정하지 말고 실제 수입·지출·계약 상태를 함께 확인하세요."
     )
     return f"""
     <div style="border:1px solid {'#6EE7B7' if active else '#E2E8F0'};background:{'#ECFDF5' if active else '#FFFFFF'};border-radius:10px;padding:10px;">
       <div style="font-size:13px;font-weight:800;color:#0F172A;">{cycle['start_age']}~{cycle['end_age']}세 · {cycle['pillar']['ganji']} · {_TEN_GOD.get(god, god)}{' · 현재' if active else ''}</div>
-      <p style="font-size:12.5px;color:#475569;margin:5px 0 0;line-height:1.68;">이 시기에는 <strong>{topic}</strong>이 재물 관리의 중심이 됩니다. {caution}</p>
+      <p style="font-size:12.5px;color:#475569;margin:5px 0 0;line-height:1.68;">이 시기에는 <strong>{topic}</strong>이 재물 관리의 중심이 돼요. {caution}</p>
     </div>"""
 
 
@@ -102,7 +103,7 @@ def _phases_html(cycles: list[dict], current_index: int | None) -> str:
         groups.append(f"""
         <details {'open' if active else ''} style="border:1px solid {'#FCD34D' if active else '#E2E8F0'};border-radius:13px;background:{'#FFFBEB' if active else '#F8FAFC'};padding:11px 12px;">
           <summary style="cursor:pointer;font-size:14px;font-weight:800;color:#0F172A;">{name} · {ages}{' · 현재 구간' if active else ''}</summary>
-          <p style="font-size:12.5px;color:#64748B;margin:7px 0 9px;">{description}입니다.</p>
+          <p style="font-size:12.5px;color:#64748B;margin:7px 0 9px;">{ida(description)}.</p>
           <div style="display:grid;gap:7px;">{cards}</div>
         </details>""")
     return "".join(groups)
@@ -114,7 +115,7 @@ def _uncertainty(core: MyeongriCoreResult) -> str:
     return """
     <div style="background:#FFF7ED;border:1px solid #FED7AA;padding:12px 14px;border-radius:12px;margin-top:12px;">
       <div style="font-size:13px;font-weight:800;color:#9A3412;">생시 미상 안내</div>
-      <p style="font-size:12.5px;color:#7C2D12;margin:5px 0 0;line-height:1.65;">시주에 들어올 재성·식상과 일부 관계는 달라질 수 있으므로, 공통으로 유지되는 원국과 대운 흐름만 확정적으로 설명했습니다.</p>
+      <p style="font-size:12.5px;color:#7C2D12;margin:5px 0 0;line-height:1.65;">시주에 들어올 재성·식상과 일부 관계는 달라질 수 있으므로, 공통으로 유지되는 원국과 대운 흐름만 확정적으로 설명했어요.</p>
     </div>"""
 
 
@@ -481,7 +482,7 @@ def build_lifetime_wealth_report(core: MyeongriCoreResult, user_name: str, *, is
                 f'<p>일간 {day["stem"]}({_ELEMENT[day["element"]]}) · 재성 {_ELEMENT[_CONTROLS[day["element"]]]}. '
                 f'원국 여덟 글자(천간 3 + 지지 본기 4) 기준 정재 {counts.get("direct_wealth", 0)}곳, 편재 {counts.get("indirect_wealth", 0)}곳, '
                 f'식상 {counts.get("eating_god", 0) + counts.get("hurting_officer", 0)}곳, 비겁 {counts.get("peer", 0) + counts.get("rob_wealth", 0)}곳. '
-                '이 개수는 재산의 크기가 아니라 재물 주제가 드러난 위치의 수입니다.</p>'
+                '이 개수는 재산의 크기가 아니라 재물 주제가 드러난 위치의 수예요.</p>'
                 f'<p>{escape(direction_advice(query["applied_state"], "wealth", _balance_advice(a["strength"])))}</p></details>')
     content = (f'<div class="theme-reading" data-theme="wealth" data-narrative-version="{WEALTH_NARRATIVE_VERSION}" '
                f'data-unlocked="{str(unlocked).lower()}">' + free + gated + evidence + _uncertainty(core)

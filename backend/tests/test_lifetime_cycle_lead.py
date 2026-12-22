@@ -27,14 +27,14 @@ def _html(birth, clock, gender="male"):
 
 def _leads(html):
     text = re.sub(r"<[^>]*>", "\n", html)
-    return [m.group(1) for m in re.finditer(r"([^\n.]*10년(?:입니다|이었습니다|으로 넘어갑니다))\.", text)]
+    return [m.group(1) for m in re.finditer(r"([^\n.]*10년(?:이에요|이었어요|으로 넘어가요))\.", text)]
 
 
 class CycleLeadTests(unittest.TestCase):
     def test_jungoh_now_cycle(self):
         html = _html(date(1978, 3, 13), time(11, 0))
         self.assertIn('<h5>48~57세 · 庚申 · <span class="lifetime-now-tag">지금</span></h5>', html)
-        self.assertIn("바깥의 기준과 부딪치는 일이 잦지만, 만만치 않은 일을 해내며 자리가 커지는 10년입니다.", html)
+        self.assertIn("바깥의 기준과 부딪치는 일이 잦지만, 만만치 않은 일을 해내며 자리가 커지는 10년이에요.", html)
         self.assertNotIn("만만찮은 숙제", html)
         self.assertNotIn("들어오는 기운", html)
 

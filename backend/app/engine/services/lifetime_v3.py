@@ -18,7 +18,7 @@ from html import escape
 from app.engine.constants import GAN_KO, GAN_WUXING, ZHI_KO
 from app.engine.core.models import MyeongriCoreResult
 from app.engine.facts.hidden_stems_display import display_hidden_stems
-from app.engine.korean import josa
+from app.engine.korean import ida, ida_end, josa
 from app.engine.services.annual_copy import seed_from, split_sentences
 from app.engine.services import lifetime_v3_copy as copy
 from app.engine.services import now_me_copy as bank
@@ -244,9 +244,9 @@ def _map(core, profile, hidden_counts, core_keys) -> tuple[str, dict]:
     p2 = _p(second, where="map.2")
     p3 = _p(third, where="map.3")
     counts = " ".join(f"{e}{els[e]['main']}" for e in ELEMENT_ORDER)
-    why = [f"천간·지지 {_glyphs(profile)}를 오행으로 세면 {counts}입니다."]
+    why = [f"천간·지지 {_glyphs(profile)}를 오행으로 세면 {ida(counts)}."]
     if missing:
-        why.append("지장간까지 보면 " + " · ".join(f"{e} {hidden_counts[e]}" for e in missing) + "입니다.")
+        why.append("지장간까지 보면 " + ida(" · ".join(f"{e} {hidden_counts[e]}" for e in missing)) + ".")
     html = f"<p>{escape(p1)}</p><p>{escape(p2)}</p><p>{escape(p3)}</p>" + _why(*why)
     return html, {"missing": missing, "present": present}
 
@@ -265,10 +265,10 @@ def _harmony(present: list[str]) -> str:
 # 2·3. 성격 행 → 문단
 # ---------------------------------------------------------------------------
 LABEL_LINES = (   # 소단락마다 같은 문장이 반복되지 않게 순서대로 돌려 쓴다(11/01)
-    "이러한 결을 '{label}'에 빗댑니다.",
+    "이러한 결을 '{label}'에 빗대요.",
     "'{label}'{i}라는 이름은 이 모습에서 왔어요.",
     "그래서 '{label}'{i}라고 불러요.",
-    "이 결에 붙인 이름이 '{label}'입니다.",
+    "'{label}', 이 결에 붙인 이름이에요.",
 )
 
 
@@ -281,8 +281,8 @@ def _meaning(row, profile, style: int = 0) -> list[str]:
     key = row["key"]
     if key == "B11":
         el = copy.ELEMENT[profile["day_element"]]["name"]
-        lines = (["태어난 달에 나와 같은 기운이 가장 날카롭게 섭니다."] if profile["yangin"]["month"]
-                 else ["나와 같은 기운이면서 결이 다른 글자(겁재)가 곁에 여럿 섭니다."])
+        lines = (["태어난 달에 나와 같은 기운이 가장 날카롭게 서요."] if profile["yangin"]["month"]
+                 else ["나와 같은 기운이면서 결이 다른 글자(겁재)가 곁에 여럿 서요."])
         lines.append(f"같은 {el} 기운이 빽빽이 어깨를 맞댄 모양이에요.")
     elif key in copy.MEANING:
         lines = list(copy.MEANING[key])
@@ -291,22 +291,22 @@ def _meaning(row, profile, style: int = 0) -> list[str]:
         n = profile["elements"][row["element"]]["main"]
         name = info["name"]
         if row["state"] == "many":
-            lines = [f"{_glyphs(profile)} 가운데 {_jo(name, '이/가')} {copy.COUNT_THING.get(n, f'{n}개')}로 두텁습니다.",
+            lines = [f"{_glyphs(profile)} 가운데 {_jo(name, '이/가')} {copy.COUNT_THING.get(n, f'{n}개')}로 두터워요.",
                      f"{_jo(info['plain'], '이/가')} 바탕에 깔린 사람이에요."]
         elif row["state"] == "few":
-            lines = [f"{_jo(name, '은/는')} {_glyphs(profile)}에 하나뿐입니다.",
+            lines = [f"{_jo(name, '은/는')} {_glyphs(profile)}에 하나뿐이에요.",
                      f"{_jo(info['plain'], '을/를')} 아껴 쓰는 사람이에요."]
         else:
-            lines = [f"겉면 {_glyphs(profile)}에 {_jo(name, '이/가')} 한 글자도 없습니다.",
+            lines = [f"겉면 {_glyphs(profile)}에 {_jo(name, '이/가')} 한 글자도 없어요.",
                      f"{_jo(info['plain'], '은/는')} 밖에서 빌려 오는 사람이에요."]
     else:
         g = copy.GROUP[row["group"]]
         n = profile["groups"][row["group"]]["main"]
         if row["state"] == "many":
-            lines = [f"{_jo(g['what'], '이/가')} {_glyphs(profile)}에 {copy.COUNT_THING.get(n, f'{n}개')} 있습니다.",
+            lines = [f"{_jo(g['what'], '이/가')} {_glyphs(profile)}에 {copy.COUNT_THING.get(n, f'{n}개')} 있어요.",
                      f"사주는 이를 {_jo(g['plain'], '으로/로')} 읽어요."]
         else:
-            lines = [f"{_jo(g['what'], '이/가')} 겉면에 보이지 않습니다.",
+            lines = [f"{_jo(g['what'], '이/가')} 겉면에 보이지 않아요.",
                      f"{_jo(g['plain'], '은/는')} 밖에서 채우는 편이에요."]
     return lines
 
@@ -322,10 +322,10 @@ def _why_row(row, profile) -> list[str]:
         first = copy.WHY[key]
     elif "element" in row:
         nm = copy.ELEMENT[row["element"]]["name"]
-        first = f"천간·지지를 오행으로 세면 {_jo(nm, '이/가')} 정기 {profile['elements'][row['element']]['main']}개입니다."
+        first = f"천간·지지를 오행으로 세면 {_jo(nm, '이/가')} 정기 {profile['elements'][row['element']]['main']}개예요."
     else:
         g = copy.GROUP[row["group"]]
-        first = f"십성으로 보면 {row['group']}({g['members']})이 정기 {profile['groups'][row['group']]['main']}개입니다."
+        first = f"십성으로 보면 {row['group']}({g['members']})이 정기 {profile['groups'][row['group']]['main']}개예요."
     return [first, "원국 · " + _evidence_text(row, profile)]
 
 
@@ -564,11 +564,13 @@ YEAR_PAIR = "{age1}세 무렵에는 {event1}, {age2}세 무렵에는 {event2}." 
 
 
 def _join_year_pair(out: list[str], pairs: list[tuple]) -> list[str]:
-    """앞의 두 해를 한 문장으로 잇는다. 어미가 '습니다'가 아니거나 80자를 넘으면 그대로 둔다."""
-    if len(pairs) < 2 or not pairs[0][1].endswith(("습니다", "을 겁니다")):
+    """앞의 두 해를 한 문장으로 잇는다. 어미가 '~었어요·~을 거예요'가 아니거나 80자를 넘으면 그대로 둔다."""
+    e0 = pairs[0][1] if len(pairs) >= 2 else ""
+    past = len(e0) >= 3 and e0.endswith("어요") and "가" <= e0[-3] <= "힣" and (ord(e0[-3]) - 0xAC00) % 28 == 20   # ~었어요·했어요(ㅆ 받침)
+    if len(pairs) < 2 or not (past or e0.endswith("을 거예요")):
         return out
     (a1, e1), (a2, e2) = pairs[0], pairs[1]
-    linked = e1[:-3] + ("테고" if e1.endswith("을 겁니다") else "고")   # ~했을 겁니다 → ~했을 테고
+    linked = e1[:-3] + "테고" if e1.endswith("을 거예요") else e1[:-2] + "고"   # ~했을 거예요 → ~했을 테고, ~했어요 → ~했고
     joined = YEAR_PAIR.format(age1=a1, event1=linked, age2=a2, event2=e2)
     if len(joined) > SENTENCE_LIMIT:
         return out
@@ -804,7 +806,7 @@ def _relation_text(info) -> str:
         parts.append(f"{info['branch']}–{pos_ko[pos]} " + {"clash": "충", "six": "육합", "punish": "형"}[kind])
     if info["triples"]:
         parts.append("·".join(info["triples"]) + " 삼합 완성")
-    return ("원국과의 관계: " + ", ".join(parts) + ".") if parts else "원국 글자와 걸리는 충·합이 없습니다."
+    return ("원국과의 관계: " + ", ".join(parts) + ".") if parts else "원국 글자와 걸리는 충·합이 없어요."
 
 
 def _now_article(now, info, profile, missing, day_stem: str, seen=None) -> tuple[str, str]:
@@ -949,7 +951,7 @@ def build_lifetime_v3(core: MyeongriCoreResult, user_name: str, *, past, now, fu
     _READER_NAME.set(name)
     ordered = select_rows(profile)
     if not ordered:
-        raise ValueError("lifetime_v3: 해당하는 사전 행이 없습니다")
+        raise ValueError("lifetime_v3: 해당하는 사전 행이 없어요")
     hidden_counts = _hidden_counts(core)
     core_picks, used = _core_rows(ordered)
 
@@ -974,7 +976,7 @@ def build_lifetime_v3(core: MyeongriCoreResult, user_name: str, *, past, now, fu
     # 해시태그 셋: 일간 그림 + 가장 센 성격 둘(문장 규칙 v2, 11/22)
     tags = [day_row["label"]] + [copy.ROW_HEAD[r["key"]] for r, _ in core_picks[:2]]
     head = (f'<section class="lifetime-v3-head" data-lifetime-section="head">'
-            f'<p class="now-me-lead">{escape(name)}님은 <strong>{escape(day_row["label"])}</strong>입니다.</p>'
+            f'<p class="now-me-lead">{escape(name)}님은 <strong>{escape(day_row["label"])}</strong>{ida_end(day_row["label"])}.</p>'
             f'<p class="lifetime-tags">{escape(" ".join("#" + t.replace(" ", "") for t in tags))}</p>'
             + _chart_html(core, profile, hidden_counts) + '</section>')
 

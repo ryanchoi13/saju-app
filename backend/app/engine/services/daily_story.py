@@ -53,7 +53,7 @@ CALM = ["평소대로", "평소와 비슷", "평소와 같은", "특별한 신�
 BODY_WORDS = re.compile("넘치|에너지|힘이 나|가볍|체력")
 DAY = re.compile(B.DAY_END_RE)
 BAN = re.compile(B.BANNED_RE)
-MYEON = re.compile(r"면 됩니다")
+MYEON = re.compile(r"면 돼요")
 MYEON_MAX = 3
 GYEOL = re.compile(r"쪽|(?<!해)결(?!정|과|론|제|단|국|핍)")
 CARD_STOP = {"오늘", "오늘은", "하루", "사람", "것", "때", "하나"}
@@ -72,8 +72,9 @@ def sents(s: str) -> list[str]:
 
 
 def ending(s: str) -> str:
+    """이웃 문장 어미 비교용. 12/22 해요체 통일 뒤로는 '요'만 보면 모든 문장이 같아지므로 끝 두세 글자로 가른다."""
     last = s.rstrip(". ").split(" ")[-1]
-    for e in ("겁니다", "입니다", "습니다", "됩니다", "네요", "니다", "죠", "요"):
+    for e in ("거예요", "이에요", "예요", "네요", "죠", "좋아요", "나아요", "든든해요"):
         if last.endswith(e):
             return e
     return last[-2:]
@@ -459,11 +460,11 @@ def _conflict_line(day: dict, dom: str, g: str) -> str | None:
     return None
 
 
-_HAEYO = (("쉽습니다", "쉬워요"), ("해야 합니다", "해야 해요"), ("있습니다", "있어요"), ("편입니다", "편이에요"),
-          ("됩니다", "돼요"), ("맞습니다", "맞아요"), ("보태집니다", "보태져요"), ("움직입니다", "움직여요"),
-          ("들어옵니다", "들어와요"), ("따뜻합니다", "따뜻해요"), ("생깁니다", "생겨요"),
-          ("뻐근합니다", "뻐근해요"), ("지칩니다", "지쳐요"), ("빠릅니다", "빨라요"),
-          ("됩니다", "돼요"), ("합니다", "해요"))
+_HAEYO = (("쉬워요", "쉬워요"), ("해야 해요", "해야 해요"), ("있어요", "있어요"), ("편이에요", "편이에요"),
+          ("돼요", "돼요"), ("맞아요", "맞아요"), ("보태져요", "보태져요"), ("움직여요", "움직여요"),
+          ("들어와요", "들어와요"), ("따뜻해요", "따뜻해요"), ("생겨요", "생겨요"),
+          ("뻐근해요", "뻐근해요"), ("지쳐요", "지쳐요"), ("빨라요", "빨라요"),
+          ("돼요", "돼요"), ("해요", "해요"))
 
 
 def _haeyo(line: str) -> str:
@@ -482,7 +483,7 @@ def _check(title: str, general: str, sections: list[dict], closing: str | None, 
     assert n_day(body) <= 6, "본문 '~날' 말끝 7회+"
     assert not BAN.search(body), "금지 어휘 " + str(BAN.findall(body))
     assert flat.count("법이죠") <= 1, "법이죠 2회+"
-    assert len(MYEON.findall(body)) <= MYEON_MAX, "'~면 됩니다' 4회+"
+    assert len(MYEON.findall(body)) <= MYEON_MAX, "'~면 돼요' 4회+"
     if grade in GOOD:
         hit = [w for w in B.LUKEWARM if w in flat]
         assert not hit, f"좋음 등급에 미지근 관용구 {hit}"

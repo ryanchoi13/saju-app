@@ -99,11 +99,11 @@ class ReportTest(unittest.TestCase):
     def test_owner_sample(self):
         r = self.report["reading"]
         text = " ".join(T.basis_sentence_list(r["basis"]))
-        self.assertIn("배우자 자리(일지)의 戌(술)과 올해 午(오)가 반쯤 합쳐져 화(火) 기운이 커집니다(반합).", text)
-        self.assertIn("이 관계는 애정 풀이에 반영했습니다.", text)
+        self.assertIn("배우자 자리(일지)의 戌(술)과 올해 午(오)가 반쯤 합쳐져 화(火) 기운이 커져요(반합).", text)
+        self.assertIn("이 관계는 애정 풀이에 반영했어요.", text)
         self.assertIn("식신제살(食神制殺)", text)
         love = next(a for a in r["areas"] if a["area"] == "love")["text"]
-        self.assertIn("가까운 사람과 함께하는 시간에서 힘을 얻는 해입니다.", love)
+        self.assertIn("가까운 사람과 함께하는 시간에서 힘을 얻는 해예요.", love)
         work = next(a for a in r["areas"] if a["area"] == "work")["text"]
         self.assertIn("대운 庚申의 관성 기운", work)
 

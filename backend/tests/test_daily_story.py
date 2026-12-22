@@ -178,13 +178,14 @@ class AssemblyTests(unittest.TestCase):
     SNAPSHOT = {   # 11/11 점수 카드 오행 3단계(daily_score.tier_item)로 바뀐 뒤 실측. 11/10 문장 다듬기 반영
         # 12/13 땜빵 둘째 문장을 빼고 연결어를 조립에서 고르면서, 30일 이력 회전이 달라져 변형이 바뀜.
         # 같은 날 둘째 문장 변형 15개(사람·말 없이 ~요)를 더해 다시 바뀜
-        date(2026, 10, 24): ("밀린 일을 하나씩 정리하는 날", (6, 3, 3, 3, 3), False),
+        # 12/22 해요체 통일(말랑이 규칙서): 이웃 문장 어미 비교가 바뀌어 고르는 변형이 달라짐
+        date(2026, 10, 24): ("밀린 일을 하나씩 정리하는 날", (7, 3, 3, 3, 3), False),
         date(2026, 10, 25): ("뒤로 갈수록 풀리는 날", (4, 3, 2, 2, 3), False),
-        date(2026, 10, 26): ("하던 일 하나만 끝내는 날", (4, 2, 3, 4, 4), True),
-        date(2026, 10, 27): ("막힌 일이 남의 한마디로 풀리는 날", (3, 3, 2, 3, 3), False),
+        date(2026, 10, 26): ("하던 일 하나만 끝내는 날", (4, 2, 2, 4, 4), True),
+        date(2026, 10, 27): ("동료와 호흡이 잘 맞는 날", (4, 3, 2, 3, 3), False),
         date(2026, 10, 28): ("있는 것을 지키는 데 집중하는 날", (4, 3, 2, 2, 3), True),
         date(2026, 10, 29): ("오래된 사람이 마음을 흔드는 날", (5, 4, 2, 3, 2), True),
-        date(2026, 10, 30): ("그럭저럭 무난히 흘러가는 하루", (7, 3, 3, 3, 3), False),
+        date(2026, 10, 30): ("그럭저럭 무난히 흘러가는 하루", (6, 3, 3, 3, 3), False),
     }
 
     def test_seven_days_match_the_v5_assembly(self):
@@ -314,7 +315,7 @@ class FortuneWiringTests(unittest.TestCase):
         self.assertEqual(story["title"], story["headline"])
         self.assertEqual([s["title"] for s in story["sections"]], ["금전", "애정·관계", "일", "건강"])
         self.assertTrue(all(s["body"] == s["text"] for s in story["sections"]))
-        self.assertEqual(story["closing"], "이런 날은 힘과 시간을 아끼지 말고 쓰세요.")
+        self.assertEqual(story["closing"], "이런 날은 힘과 시간을 아끼지 말고 쓰면 좋아요.")
         self.assertNotIn("한 가지 더", story["body"])
 
     def test_falls_back_to_the_old_story_when_v2_fails(self):

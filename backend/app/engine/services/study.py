@@ -20,11 +20,11 @@ _TEN_GOD = {
     "indirect_resource": "편인",
 }
 _STRENGTH_GUIDE = {
-    "extremely_weak": "긴 학습량을 한 번에 감당하기보다 짧은 단위로 나누고, 복습과 휴식을 먼저 고정하는 편이 좋습니다.",
-    "weak": "새 범위를 넓히기 전에 기본 개념과 복습 시간을 확보하면 학습의 지속력이 좋아집니다.",
-    "balanced": "이해·정리·문제풀이를 고르게 배치하되 실제 학습 기록으로 균형을 점검하는 편이 좋습니다.",
-    "strong": "계획을 빠르게 밀어붙이는 힘은 있으나 익숙한 방식만 고집하지 말고 오답 검토와 피드백을 의도적으로 넣는 편이 좋습니다.",
-    "extremely_strong": "학습량을 늘리는 것보다 틀린 근거를 다시 확인하고 타인의 평가 기준에 맞춰 답을 다듬는 과정이 중요합니다.",
+    "extremely_weak": "긴 학습량을 한 번에 감당하기보다 짧은 단위로 나누고, 복습과 휴식을 먼저 고정하는 편이 좋아요.",
+    "weak": "새 범위를 넓히기 전에 기본 개념과 복습 시간을 확보하면 학습의 지속력이 좋아져요.",
+    "balanced": "이해·정리·문제풀이를 고르게 배치하되 실제 학습 기록으로 균형을 점검하는 편이 좋아요.",
+    "strong": "계획을 빠르게 밀어붙이는 힘은 있으나 익숙한 방식만 고집하지 말고 오답 검토와 피드백을 의도적으로 넣는 편이 좋아요.",
+    "extremely_strong": "학습량을 늘리는 것보다 틀린 근거를 다시 확인하고 타인의 평가 기준에 맞춰 답을 다듬는 과정이 중요해요.",
 }
 _CYCLE_TOPIC = {
     "direct_resource": "교재와 기준을 차분히 익히고 반복 복습하는 일",
@@ -52,7 +52,7 @@ def _uncertainty(core: MyeongriCoreResult) -> str:
     return ('<div style="background:#FFF7ED;border:1px solid #FED7AA;padding:12px 14px;border-radius:12px;margin-top:12px;">'
             '<div style="font-size:13px;font-weight:800;color:#9A3412;">생시 미상 안내</div>'
             '<p style="font-size:12.5px;color:#7C2D12;margin:5px 0 0;line-height:1.65;">시주에 따라 일부 학습 관련 십성과 강약이 달라질 수 있어, '
-            '여러 시주에서 공통으로 유지되는 원국과 대운 흐름을 중심으로 설명했습니다.</p></div>')
+            '여러 시주에서 공통으로 유지되는 원국과 대운 흐름을 중심으로 설명했어요.</p></div>')
 
 
 STUDY_NARRATIVE_VERSION = "study-v3.1"   # 11/15: 12달 보통 달에도 한 줄.  11/13: 공부 머리·방해하는 습관 무료 + 유료 8칸(옛 공통 안내 걷어 냄)
@@ -420,7 +420,7 @@ def build_lifetime_study_report(core: MyeongriCoreResult, user_name: str, *, is_
                 f'<p>원국 여덟 글자(천간 3 + 지지 본기 4) 기준 정인 {n.get("direct_resource", 0)}곳, 편인 {n.get("indirect_resource", 0)}곳, '
                 f'식상 {a["out"]}곳, 관성 {a["off"]}곳, 재성 {a["wea"]}곳, 비겁 {a["pee"]}곳. '
                 f'문창귀인 {a["literary_branch"]}{"이 원국에 있음" if a["literary"] else "은 원국에 없음"}. '
-                '십성의 개수는 지능이나 합격 점수가 아닙니다.</p>'
+                '십성의 개수는 지능이나 합격 점수가 아니에요.</p>'
                 f'<p>{escape(direction_advice(query["applied_state"], "study", _STRENGTH_GUIDE.get(a["strength"], "")))}</p></details>')
     content = (f'<div class="theme-reading" data-theme="study" data-narrative-version="{STUDY_NARRATIVE_VERSION}" '
                f'data-unlocked="{str(unlocked).lower()}">' + free + gated + evidence + _uncertainty(core)

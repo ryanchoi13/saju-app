@@ -101,7 +101,7 @@ def _uncertainty(core: MyeongriCoreResult) -> str:
     return """
     <div style="background:#FFF7ED;border:1px solid #FED7AA;padding:12px 14px;border-radius:12px;margin-top:12px;">
       <div style="font-size:13px;font-weight:800;color:#9A3412;">생시 미상 안내</div>
-      <p style="font-size:12.5px;color:#7C2D12;margin:5px 0 0;line-height:1.65;">시주에 따라 기운의 세기와 일부 구조가 달라질 수 있어, 여러 시주에서 공통으로 유지되는 환경과 흐름을 중심으로 설명했습니다.</p>
+      <p style="font-size:12.5px;color:#7C2D12;margin:5px 0 0;line-height:1.65;">시주에 따라 기운의 세기와 일부 구조가 달라질 수 있어, 여러 시주에서 공통으로 유지되는 환경과 흐름을 중심으로 설명했어요.</p>
     </div>"""
 
 
@@ -377,7 +377,7 @@ def build_lifetime_health_report(
     unlocked = is_unlocked is True
     query = build_service_query(core, "health")
     if query["constraints"].get("medical_claim_allowed") is not False:
-        raise ValueError("건강 생활흐름 리포트는 의료 주장 금지 설정이 필요합니다.")
+        raise ValueError("건강 생활흐름 리포트는 의료 주장 금지 설정이 필요해요.")
     name = escape(user_name or "회원")
     fixed_year = year
     year = year or theme_timing.window_start(core)[0]
