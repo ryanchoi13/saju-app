@@ -1,8 +1,8 @@
 /** 오늘의 코디 화면(2026-12-20). daily_fortune.codi_looks 를 받아 카드 안을 그린다.
  * 평일: 캐주얼·오피스 캐주얼·정장 중 선택(처음 오피스 캐주얼, 마지막 선택 기억). 주말·공휴일: 캐주얼 하나.
  * 값이 없으면 화면은 예전처럼 행운 색 두 개만 보여 준다(index.html renderOutfitTrack). */
-import {paint,coloursFor} from './renderer.js?v=20261220-2';
-const VERSION='20261220-2';
+import {paint,coloursFor} from './renderer.js?v=20261222-1';
+const VERSION='20261222-1';
 const DEFAULT_BASE=new URL('./',import.meta.url).href;
 const pictures=new Map();let registry=null;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -26,7 +26,14 @@ function pixels(src){
 export async function draw(canvas,look,base=DEFAULT_BASE){
  const [list,art,mask]=await Promise.all([getRegistry(base),pixels(base+look.drawing+'.webp?v='+VERSION),pixels(base+look.drawing+'-layers.png?v='+VERSION)]);
  const out=paint(art.data,mask.data,coloursFor(look,list));
- canvas.width=art.width;canvas.height=art.height;canvas.getContext('2d').putImageData(new ImageData(out,art.width,art.height),0,0);
+ // 12/22 정오님(PC에서 선이 우둘투둘): 768 그림을 화면 크기로 브라우저가 대충 줄이면 가는 선이 계단처럼 보인다.
+ // 화면에 보일 크기(기기 화소 비율 포함)로 직접 반씩 줄여 그린다.
+ const full=document.createElement('canvas');full.width=art.width;full.height=art.height;full.getContext('2d').putImageData(new ImageData(out,art.width,art.height),0,0);
+ const want=Math.round((canvas.clientWidth||0)*(window.devicePixelRatio||1));
+ const size=want>0&&want<art.width?want:art.width;
+ let src=full,w=art.width;
+ while(w/2>=size*1.5){const half=document.createElement('canvas');half.width=half.height=Math.round(w/2);const hx=half.getContext('2d');hx.imageSmoothingEnabled=true;hx.imageSmoothingQuality='high';hx.drawImage(src,0,0,half.width,half.height);src=half;w=half.width;}
+ canvas.width=canvas.height=size;const cx=canvas.getContext('2d');cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';cx.drawImage(src,0,0,size,size);
 }
 /** 행운 색이 들어간 옷 이름. 정장 재킷·바지는 '정장'으로 묶는다. */
 export function usedIn(look,role){
