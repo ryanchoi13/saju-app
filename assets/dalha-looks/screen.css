@@ -27,13 +27,6 @@
 .codi-root .codi-lucky li{display:flex;gap:max(8px,2.4cqw);align-items:center;min-width:0}
 .codi-root .codi-lucky i{flex:none;width:max(20px,6.2cqw);height:max(20px,6.2cqw);border-radius:50%;border:1px solid rgba(29,33,41,.16)}
 .codi-root .codi-lucky strong{font-size:max(13px,3.9cqw);line-height:1.3;font-weight:650;word-break:keep-all}
-.codi-root .codi-items .codi-why{display:block;min-height:0;padding:6px 0;font-size:13px;line-height:1.5;color:var(--m)}
-.codi-root .codi-items{margin:14px 0 0;border-top:1px solid var(--l)}
-.codi-root .codi-items summary{display:flex;align-items:center;min-height:46px;font-size:14px;cursor:pointer;list-style:none}
-.codi-root .codi-items summary::-webkit-details-marker{display:none}
-.codi-root .codi-items li{display:flex;align-items:center;gap:10px;min-height:36px;font-size:14px}
-.codi-root .codi-items li i{flex:none;width:14px;height:14px;border-radius:50%;border:1px solid rgba(29,33,41,.16)}
-.codi-root .codi-items li b{margin-left:auto;font-weight:400;color:var(--m);text-align:right}
 .codi-root :is(button,summary):focus-visible{outline:3px solid var(--c-point,#B5341F);outline-offset:2px}
 @media (min-width:700px){.codi-root .codi-body{max-width:720px;margin:0 auto}}
 /* 코디가 나오는 날에는 예전 행운 색 칸과 설명, 카드 머리 제목을 숨긴다(제목은 패널에) */
