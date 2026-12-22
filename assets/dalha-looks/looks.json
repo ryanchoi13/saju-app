@@ -82,7 +82,7 @@
  },
  {
   "id": "f-quilted-slacks",
-  "source": "all-075",
+  "source": "all-075+side=all-047",
   "slots": [
    "outer",
    "top",
@@ -211,7 +211,17 @@
  },
  {
   "id": "m-quilted-denim",
-  "source": "all-077",
+  "source": "all-077+side=all-019",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-quilted-denim-snk",
+  "source": "all-077+snk+side=all-019",
   "slots": [
    "outer",
    "top",
@@ -290,6 +300,150 @@
    "shoes",
    "over",
    "tie"
+  ]
+ },
+ {
+  "id": "m-blouson-knit",
+  "source": "all-002",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-blouson-hood",
+  "source": "all-062",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-blazer-slacks",
+  "source": "m-business-a+shoe=all-070",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-blouson-shirt-slacks",
+  "source": "all-003+shoe=all-070",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-blouson-knit",
+  "source": "all-059",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-blouson-denim",
+  "source": "all-059+pants=all-025",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-blazer-slacks",
+  "source": "f-business-a+shoe=all-047",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-cardigan-skirt",
+  "source": "n07+shoe=f-formal-b",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-shortpuffer-wide",
+  "source": "n01",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-coat-wideslacks",
+  "source": "n02+shoe=all-020:0.9:-42:10",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-longcoat-slacks",
+  "source": "n03+shoe=all-020",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-coat-muffler",
+  "source": "n04+shoe=all-020",
+  "slots": [
+   "scarf",
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-coat-muffler",
+  "source": "n05+shoe=all-047",
+  "slots": [
+   "scarf",
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-shortpuffer-cap",
+  "source": "n06",
+  "slots": [
+   "cap",
+   "cap_crown",
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
   ]
  },
  {

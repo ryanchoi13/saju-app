@@ -7,6 +7,7 @@ from __future__ import annotations
 
 TPOS = ("casual", "business_casual", "business_formal")
 LONG, PUFFER, COAT, QUILTED, JACKET = (None, 0), (None, 5), (None, 9), (5, 12), (5, 12)
+LIGHT = (8, 12)   # 블루종·블레이저·카디건(12/21 0차: 9~12도에 퀼팅 재킷만 있던 칸을 채움)
 
 
 def _look(drawing, temp, gender, uses, parts, wet_ok=True):
@@ -58,8 +59,11 @@ OUTFITS = (
           [("over", "숏패딩", "puffer"), ("outer", "카디건", "cardigan"), ("top", "셔츠", "shirt"), ("bottom", "청바지", "denim"), ("shoes", "운동화", "sneaker")]),
     _look("m-puffer-cardigan-cotton", PUFFER, "male", {"casual": (40, 50)},
           [("over", "숏패딩", "puffer"), ("outer", "카디건", "cardigan"), ("top", "셔츠", "shirt"), ("bottom", "면바지", "cotton"), ("shoes", "운동화", "sneaker")]),
-    _look("m-quilted-denim", QUILTED, "male", {"casual": (20, 30, 40, 50)},
+    _look("m-quilted-denim", QUILTED, "male", {"casual": (20, 30, 40)},
           [("outer", "퀼팅 재킷", "quilted"), ("top", "니트", "knit"), ("bottom", "청바지", "denim"), ("shoes", "첼시부츠", "leather")]),
+    # 12/20 정오님 기준 8: 50대 남성 캐주얼에는 부츠를 쓰지 않는다 → 같은 그림의 운동화 판
+    _look("m-quilted-denim-snk", QUILTED, "male", {"casual": (50,)},
+          [("outer", "퀼팅 재킷", "quilted"), ("top", "니트", "knit"), ("bottom", "청바지", "denim"), ("shoes", "운동화", "sneaker")]),
     _look("m-coat-denim", COAT, "male", {"casual": (30, 40, 50)},
           [("outer", "코트", "coat"), ("top", "니트", "knit"), ("bottom", "청바지", "denim"), ("shoes", "운동화", "sneaker")]),
     _look("m-coat-turtleneck", COAT, "male", {"casual": (20,)},
@@ -82,7 +86,37 @@ OUTFITS = (
           [("over", "코트", "coat"), ("outer", "정장 재킷", "suit"), ("top", "셔츠", "shirt"), ("tie", "넥타이", "tie"), ("bottom", "정장 바지", "suit"), ("shoes", "구두", "leather")]),
     _look("m-suit-longpuffer", LONG, "male", {"business_formal": (20, 30, 40)},
           [("over", "롱패딩", "puffer"), ("outer", "정장 재킷", "suit"), ("top", "셔츠", "shirt"), ("tie", "넥타이", "tie"), ("bottom", "정장 바지", "suit"), ("shoes", "구두", "leather")]),
-)
+
+    # 0차(12/21): 옛 가을 그림을 옮겨 8~12도 칸을 채운다. 블루종은 옷 색 표의 짧은 겉옷(quilted) 칸을 쓴다.
+    _look("m-blouson-knit", LIGHT, "male", {"casual": (20, 30, 40, 50)},
+          [("outer", "블루종", "quilted"), ("top", "니트", "knit"), ("bottom", "면바지", "cotton"), ("shoes", "운동화", "sneaker")]),
+    _look("m-blouson-hood", LIGHT, "male", {"casual": (20, 30)},
+          [("outer", "블루종", "quilted"), ("top", "후드티", "hood"), ("bottom", "면바지", "cotton"), ("shoes", "운동화", "sneaker")]),
+    _look("m-blazer-slacks", LIGHT, "male", {"business_casual": (20, 30, 40, 50)},
+          [("outer", "블레이저", "jacket"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "로퍼", "leather")]),
+    _look("m-blouson-shirt-slacks", LIGHT, "male", {"business_casual": (20, 30, 40, 50)},
+          [("outer", "블루종", "quilted"), ("top", "셔츠", "shirt"), ("bottom", "슬랙스", "slacks"), ("shoes", "로퍼", "leather")]),
+    _look("f-blouson-knit", LIGHT, "female", {"casual": (20, 30, 40, 50)},
+          [("outer", "블루종", "quilted"), ("top", "니트", "knit"), ("bottom", "면바지", "cotton"), ("shoes", "운동화", "sneaker")]),
+    _look("f-blouson-denim", LIGHT, "female", {"casual": (20, 30)},
+          [("outer", "블루종", "quilted"), ("top", "니트", "knit"), ("bottom", "청바지", "denim"), ("shoes", "운동화", "sneaker")]),
+    _look("f-blazer-slacks", LIGHT, "female", {"business_casual": (20, 30, 40, 50)},
+          [("outer", "블레이저", "jacket"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "로퍼", "leather")]),
+    _look("f-cardigan-skirt", LIGHT, "female", {"business_casual": (30, 40, 50), "casual": (40, 50)},
+          [("outer", "카디건", "cardigan"), ("top", "니트", "knit"), ("bottom", "미디 스커트", "slacks"), ("shoes", "플랫슈즈", "leather")]),
+    # 1차(12/21): 새로 그린 6장. 와이드(M1, 20·30대) · 롱코트 · 머플러(40·50대, 색 자리 규칙은 look_engine 8) · 캡(20대)
+    _look("m-shortpuffer-wide", PUFFER, "male", {"casual": (20, 30)},
+          [("outer", "숏패딩", "puffer"), ("top", "후드티", "hood"), ("bottom", "와이드 팬츠", "cotton"), ("shoes", "운동화", "sneaker")]),
+    _look("m-shortpuffer-cap", PUFFER, "male", {"casual": (20,)},
+          [("cap", "캡", "cap"), ("outer", "숏패딩", "puffer"), ("top", "후드티", "hood"), ("bottom", "면바지", "cotton"), ("shoes", "운동화", "sneaker")]),
+    _look("m-coat-wideslacks", COAT, "male", {"business_casual": (20, 30)},
+          [("outer", "코트", "coat"), ("top", "니트", "knit"), ("bottom", "와이드 슬랙스", "slacks"), ("shoes", "더비 구두", "leather")]),
+    _look("m-longcoat-slacks", COAT, "male", {"business_casual": (30, 40, 50)},
+          [("outer", "롱코트", "coat"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "더비 구두", "leather")]),
+    _look("m-coat-muffler", COAT, "male", {"casual": (40, 50), "business_casual": (40, 50)},
+          [("scarf", "머플러", "scarf"), ("outer", "코트", "coat"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "더비 구두", "leather")]),
+    _look("f-coat-muffler", COAT, "female", {"casual": (40, 50), "business_casual": (40, 50)},
+          [("scarf", "머플러", "scarf"), ("outer", "코트", "coat"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "로퍼", "leather")]),)
 
 
 def age_band(age: int | None) -> int:

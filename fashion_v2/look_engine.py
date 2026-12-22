@@ -10,6 +10,10 @@
 5. 남성 넥타이에 녹색 계열을 쓰지 않는다(표에 값이 없다).
 6. 같은 날 같은 사람은 늘 같은 결과, 이틀 연속 같은 옷은 피한다.
 7. 평일은 캐주얼·오피스 캐주얼·정장, 주말·공휴일은 캐주얼 하나.
+8. 머플러·캡(12/21): 색의 화려함을 먼저 본다(10/11 결정, 12/21 정오님 재확인).
+   무난한 색(바탕·가라앉은 색·차분한 색)은 큰 옷이 먼저고 머플러·캡은 둘째 색 자리다.
+   튀는 색(옷 색 표 loud: 레드·코랄·핑크)은 머플러·캡이 있으면 그쪽이 먼저다.
+   근거: 사진 자료에서 머플러·스카프 17개 중 색 있는 것 4, 캡 42개 중 7(대부분 무채색이라 소품은 기본이 무채색).
 """
 from __future__ import annotations
 
@@ -47,13 +51,16 @@ BASES = {
     "vest": ("gray", "navy", "charcoal"), "shirt": ("white",), "blouse": ("white", "ivory"),
     "slacks": ("charcoal", "black", "gray"), "cotton": ("charcoal", "black"), "denim": ("denim", "navy"),
     "tie": ("navy", "burgundy", "charcoal"), "bag": ("black",), "leather": ("black",), "sneaker": ("white", "black", "gray"),
+    "scarf": ("charcoal", "gray", "ivory"), "cap": ("black", "navy", "beige"),
 }
 # 자리 선호(공식집 2절: 상의 → 아우터 → 작은 자리)
 PREFER = {
-    "color": {"top": 34, "outer": 26, "tie": 24, "bag": 16},
-    "muted": {"outer": 32, "over": 32, "bottom": 30, "top": 16, "tie": 18, "bag": 14},
-    "base": {"over": 26, "outer": 24, "suit": 28, "top": 22, "bottom": 16, "tie": 12, "bag": 8, "shoes": 8},
+    "color": {"top": 34, "outer": 26, "tie": 24, "bag": 16, "scarf": 14, "cap": 12},
+    "muted": {"outer": 32, "over": 32, "bottom": 30, "top": 16, "tie": 18, "bag": 14, "scarf": 10, "cap": 8},
+    "base": {"over": 26, "outer": 24, "suit": 28, "top": 22, "bottom": 16, "tie": 12, "scarf": 10, "bag": 8, "shoes": 8, "cap": 6},
 }
+LOUD_TO_SMALL = 30
+CAP_CROWN = "#EAE3D3"   # 투톤 캡 앞판 크림(12/22 정오님 검토: 챙만 색, 앞판 크림이 요즘 유행)     # 튀는 색은 머플러·캡에 먼저(큰 옷보다 앞서게)
 LIGHT = {"white", "ivory", "light_gray", "beige"}
 
 
@@ -86,6 +93,10 @@ def wear_color(key: str, kind: str, gender: str, age: int | None):
         value = (table.get("knit_m") if gender == "male" else None) or table.get("knit")
     elif kind == "denim":
         value = table.get("denim_dark") if gender == "male" and not older or "denim" not in table else table.get("denim")
+    elif kind == "scarf":   # 머플러: 따로 정한 값이 없으면 니트 색을 쓴다
+        value = table.get("scarf") or table.get("knit")
+    elif kind == "cap":     # 캡: 따로 정한 값이 없으면 후드티·니트 색을 쓴다
+        value = table.get("cap") or table.get("hood") or table.get("knit")
     else:
         value = table.get(kind)
     if kind == "bag" and gender == "male":
@@ -98,7 +109,7 @@ def _loud_blocked(key, slot, gender, age):
         return False
     if not ((gender == "male" and age >= 35) or age >= 50):
         return False
-    return slot not in {"top", "tie", "bag"}
+    return slot not in {"top", "tie", "bag", "scarf", "cap"}
 
 
 def _seats(outfit):
@@ -138,7 +149,8 @@ def _base_options(kind, gender, age, seed):
 def _adjacent(colors):
     """겹쳐 보이는 옷끼리 구분되는지, 어울리지 않는 짝인지."""
     score = 0
-    pairs = (("over", "suit"), ("over", "outer"), ("outer", "top"), ("suit", "top"), ("over", "top"), ("tie", "top"), ("tie", "suit"))
+    pairs = (("over", "suit"), ("over", "outer"), ("outer", "top"), ("suit", "top"), ("over", "top"), ("tie", "top"), ("tie", "suit"),
+             ("scarf", "outer"), ("scarf", "over"), ("scarf", "top"), ("cap", "outer"), ("cap", "top"))
     for a, b in pairs:
         if a in colors and b in colors:
             gap = _far(colors[a][1], colors[b][1])
@@ -179,6 +191,8 @@ def compose(outfit, key_a, key_b, gender, age, seed):
                 slot, kind, value = choice
                 group = WEAR[key]["group"]
                 score += (100 if role == "A" else 62) + PREFER[group].get(slot, 0)
+                if slot in {"scarf", "cap"} and WEAR[key].get("loud"):
+                    score += LOUD_TO_SMALL   # 튀는 색은 소품 한 점으로
                 if group == "base" and key in LIGHT and slot == "top":
                     score += 10
                 if kind.startswith("denim") and key == "denim":
@@ -260,8 +274,11 @@ def build_look(gender, age, tpo, key_a, key_b, day, user_seed, apparent_c=None, 
         items.append(dict(slot=part["slot"], label=part["label"], color=names[seat], hex=colors[seat][1],
                           lucky=roles.get(seat)))
     used = set(roles.values())
+    paint = {i["slot"]: i["hex"] for i in items}
+    if "cap" in colors:   # 투톤 캡: 색 있는 캡은 앞판을 크림으로(요즘 유행), 무채색 캡은 한 색
+        paint["cap_crown"] = CAP_CROWN if WEAR[colors["cap"][0]]["group"] != "base" else colors["cap"][1]
     return dict(id=outfit["id"], drawing=outfit["drawing"], tpo=tpo, tpo_label=TPO_LABELS[tpo], items=items,
-                colors={i["slot"]: i["hex"] for i in items}, omitted=[r for r in "AB" if r not in used])
+                colors=paint, omitted=[r for r in "AB" if r not in used])
 
 
 def build_codi_looks(gender, age, tone_a, tone_b, day, user_seed, weather=None):

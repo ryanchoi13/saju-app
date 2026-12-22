@@ -39,7 +39,7 @@ def test_every_daily_colour_has_a_wear_table():
 def test_every_outfit_has_a_drawing_with_the_same_slots():
     assert {o["drawing"] for o in OUTFITS} == set(REGISTRY)
     for outfit in OUTFITS:
-        assert set(REGISTRY[outfit["drawing"]]["slots"]) == {p["slot"] for p in outfit["parts"]}, outfit["id"]
+        assert set(REGISTRY[outfit["drawing"]]["slots"]) - {"cap_crown"} == {p["slot"] for p in outfit["parts"]}, outfit["id"]
         art, mask = ASSETS / f"{outfit['drawing']}.webp", ASSETS / f"{outfit['drawing']}-layers.png"
         assert webp_size(art) == png_size(mask) == (768, 768)
 
@@ -49,7 +49,7 @@ def test_masks_only_use_known_codes():
     for entry in REGISTRY.values():
         codes = {c for _, c in image.open(ASSETS / f"{entry['id']}-layers.png").getchannel("R").getcolors()}
         slots = range(1, len(entry["slots"]) + 1)
-        assert codes <= {0, 99} | {base + n for base in (0, 100, 200) for n in slots}, entry["id"]
+        assert codes <= {0, 98, 99} | {base + n for base in (0, 100, 200, 230) for n in slots}, entry["id"]
         assert set(slots) <= codes, entry["id"]
 
 
@@ -165,3 +165,49 @@ def test_api_payload_only_changes_when_enabled(monkeypatch):
     monkeypatch.setattr(engine, "build_codi_looks", lambda *a, **k: called.setdefault("looks", {"version": "x"}))
     on = main.get_saju_pillars_and_analysis(*args, menu_account_id="me")["daily_fortune"]
     assert on["codi_looks"] == {"version": "x"} and on["fashion_v2"] == plain["fashion_v2"]
+
+
+def test_scarf_and_cap_seats_follow_color_loudness():
+    """12/21: 무난한 색은 큰 옷 먼저, 머플러·캡은 둘째 자리. 튀는 색(레드·코랄·핑크)은 머플러·캡 먼저(10/11 결정)."""
+    from fashion_v2.look_catalog import _look, COAT
+    from fashion_v2.look_engine import compose
+    muffler = _look("t-muffler", COAT, "male", {"casual": (40, 50)},
+                    [("outer", "코트", "coat"), ("top", "니트", "knit"), ("scarf", "머플러", "scarf"),
+                     ("bottom", "슬랙스", "slacks"), ("shoes", "더비 구두", "leather")])
+    for age in (30, 55):
+        _, _, _, roles = compose(muffler, "burgundy", "navy", "male", age, 7)
+        assert roles.get("top") == "A" and roles.get("scarf") is None, age
+        _, _, _, roles = compose(muffler, "red", "navy", "male", age, 7)
+        assert roles.get("scarf") == "A", age
+    cap = _look("t-cap", COAT, "male", {"casual": (20,)},
+                [("outer", "숏패딩", "puffer"), ("top", "후드티", "hood"), ("cap", "캡", "cap"),
+                 ("bottom", "면바지", "cotton"), ("shoes", "운동화", "sneaker")])
+    _, _, _, roles = compose(cap, "sage", "navy", "male", 25, 7)
+    assert roles.get("top") == "A" and roles.get("cap") != "A"
+    _, _, _, roles = compose(cap, "coral", "navy", "male", 25, 7)
+    assert roles.get("cap") == "A"
+
+
+def test_no_boots_for_men_50_casual():
+    """12/20 정오님 기준 8: 50대 남성 캐주얼에는 부츠를 쓰지 않는다."""
+    from fashion_v2.look_catalog import outfits_for
+    for outfit in outfits_for("male", "casual", 55):
+        assert not any("부츠" in p["label"] for p in outfit["parts"]), outfit["id"]
+
+
+def test_two_tone_cap_crown():
+    """색 있는 캡은 앞판 크림 + 챙 색, 무채색 캡은 한 색(12/22)."""
+    plain = {engine.wear_color(k, "cap", "male", 24)[1] for k in engine.BASES["cap"]}
+    seen = set()
+    for key in ("coral", "red", "sage", "navy", "black"):
+        for seed in range(60):
+            look = engine.build_look("male", 24, "casual", key, "charcoal", date(2026, 12, 22), f"u{seed}", apparent_c=3)
+            if not look or look["drawing"] != "m-shortpuffer-cap":
+                continue
+            cap, crown = look["colors"]["cap"], look["colors"]["cap_crown"]
+            if cap in plain:
+                assert crown == cap
+            else:
+                assert crown == engine.CAP_CROWN
+            seen.add(crown == cap)
+    assert seen == {True, False}
