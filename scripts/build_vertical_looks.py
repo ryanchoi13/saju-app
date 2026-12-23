@@ -43,7 +43,7 @@ LOOKS = {
  'm-shortpuffer-cap': (['cap', 'cap_crown'] + B4, 'msnk', 0), 'm-suit-coat-derby': (T6, 'derby', 0), 'm-suit-longpuffer': (T6, 'derby', 0),
 }
 SAME = {'m-quilted-denim-snk': 'm-quilted-denim'}      # 신발만 다른 그림
-FROM = {'f-blazer-slacks': ('f-coat-slacks', 730)}     # 바짓단이 접혀 그려져서, 이 줄(1024 기준) 아래 바지는 같은 자리의 다른 그림 것을 쓴다
+FROM = {}     # {그림: (다른 그림, 줄)} — 이 줄(1024 기준) 아래 바지를 같은 자리의 다른 그림 것으로 바꿔야 할 때
 LUM = np.array([.2126, .7152, .0722])
 
 

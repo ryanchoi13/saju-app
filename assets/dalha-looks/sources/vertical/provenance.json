@@ -6,15 +6,15 @@
   "female": "7c1cedcd-dc9f-4486-af79-b81b331e0892"
  },
  "jobs": {
-  "f-blazer-slacks": "afb96b76-d337-4159-93b2-5ed343ccbae9",
+  "f-blazer-slacks": "7cca94c1-cc1a-4d0b-8ffa-3e5c508590e4",
   "f-blouson-denim": "7cf2d995-5035-4b2d-bc05-3ec2335d0a93",
   "f-blouson-knit": "3f7d5f99-4faf-4746-a443-c01dd1e63def",
   "f-cardigan-skirt": "b3b5f834-45f8-47c2-a73f-3041bdd90e91",
-  "f-coat-cotton": "726ef745-3f86-4a3b-9200-eb30a2b636d7",
-  "f-coat-dress": "78f682d8-7c6c-47f0-b7e7-2a3db3af1032",
-  "f-coat-muffler": "7c1cedcd-dc9f-4486-af79-b81b331e0892",
-  "f-coat-slacks": "bd6cf677-a24b-471b-82f4-a555cff7bd2f",
-  "f-dress-jacket": "8689f5b7-d67d-4a8f-9403-39a3eebe11eb",
+  "f-coat-cotton": "379b86a4-9c57-4eb2-a49e-154bb66b6d3d",
+  "f-coat-dress": "0d7b17a5-72c3-4ca0-ba3d-04bfa5e9d080",
+  "f-coat-muffler": "5ba20543-7595-4766-a2a5-efe4247ba695",
+  "f-coat-slacks": "5e57b10c-b829-4893-a0db-74c8663e18e7",
+  "f-dress-jacket": "585a2997-451c-42ee-8fb7-5bc05d6c06fd",
   "f-longpuffer-cotton": "1ac3fafe-449a-47eb-ae9b-c88082e12857",
   "f-midpuffer-cotton": "3c1616d0-50a1-4374-adfe-9da1a74f2b3c",
   "f-puffer-cardigan": "5c012783-36e2-4810-a855-e956d57baf0a",
@@ -22,9 +22,9 @@
   "f-shearling-denim": "0a630899-dc7b-4e8c-8adf-81349e7b389f",
   "f-shortpuffer-cotton": "aae03faf-29f9-4e46-a4c8-2aa735fc4bab",
   "f-shortpuffer-denim": "8643aed8-ae80-44fa-8916-7c48a9881eb3",
-  "f-suit-coat-loafer": "2ddcccda-531a-47a0-9b9f-d48b1cef9936",
-  "f-suit-coat-pumps": "b0b90d1c-62a9-47ef-9531-d1376e18076a",
-  "f-suit-longcoat": "7686b6f5-6980-4185-b809-26bfa9474c14",
+  "f-suit-coat-loafer": "bdd23ab6-60c0-459d-abd8-c3399d29aec4",
+  "f-suit-coat-pumps": "5a366c80-a125-4ffc-a113-2fba4229b0ba",
+  "f-suit-longcoat": "775c55e7-fe5a-4ead-8db9-9c4421b2d55f",
   "m-blazer-slacks": "4ba512a1-07cc-4f63-8e37-5153c804c09b",
   "m-blouson-hood": "6a99e92e-af27-4543-b0b8-d8a5eac512f9",
   "m-blouson-knit": "c9735a01-2371-4290-99d0-8035f9464aa9",
@@ -59,5 +59,16 @@
   "shoe-mboot": "8d7f560e-d62f-4963-9a87-574240a728b6",
   "shoe-msnk": "f0a17c57-1eb0-4fd5-b428-73001607c2ee",
   "shoe-pump": "21477316-01a5-429d-aa6c-5e44d2aacffe"
+ },
+ "womens_recut_from": {
+  "f-suit-coat-pumps": "b0b90d1c-62a9-47ef-9531-d1376e18076a",
+  "f-suit-coat-loafer": "2ddcccda-531a-47a0-9b9f-d48b1cef9936",
+  "f-suit-longcoat": "7686b6f5-6980-4185-b809-26bfa9474c14",
+  "f-coat-slacks": "bd6cf677-a24b-471b-82f4-a555cff7bd2f",
+  "f-coat-cotton": "726ef745-3f86-4a3b-9200-eb30a2b636d7",
+  "f-coat-muffler": "7c1cedcd-dc9f-4486-af79-b81b331e0892",
+  "f-coat-dress": "78f682d8-7c6c-47f0-b7e7-2a3db3af1032",
+  "f-blazer-slacks": "afb96b76-d337-4159-93b2-5ed343ccbae9",
+  "f-dress-jacket": "8689f5b7-d67d-4a8f-9403-39a3eebe11eb"
  }
 }
