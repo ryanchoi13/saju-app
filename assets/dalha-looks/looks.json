@@ -469,5 +469,506 @@
    "over",
    "tie"
   ]
+ },
+ {
+  "id": "m-coat-tote",
+  "source": "vertical/m-coat-tote+shoe-derby",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes",
+   "bag"
+  ]
+ },
+ {
+  "id": "m-fleece-cotton",
+  "source": "vertical/m-fleece-cotton+shoe-msnk",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-fleece-denim",
+  "source": "vertical/f-fleece-denim+shoe-fsnk",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-blazer-scarf",
+  "source": "vertical/f-blazer-scarf+shoe-floafer",
+  "slots": [
+   "scarf",
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-coat-wideslacks",
+  "source": "vertical/f-coat-wideslacks+shoe-floafer",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-coat-longskirt",
+  "source": "vertical/f-coat-longskirt+shoe-longboot",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-trench-slacks",
+  "source": "vertical/m-trench-slacks+shoe-derby",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-suit-trench",
+  "source": "vertical/m-suit-trench+shoe-derby",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes",
+   "over",
+   "tie"
+  ]
+ },
+ {
+  "id": "m-cardigan-denim",
+  "source": "vertical/m-cardigan-denim+shoe-msnk",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-cardigan-slacks",
+  "source": "vertical/m-cardigan-slacks+shoe-loafer",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-windbreaker-cotton",
+  "source": "vertical/m-windbreaker-cotton+shoe-msnk",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-shirtjacket-cotton",
+  "source": "vertical/m-shirtjacket-cotton+shoe-msnk",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-denimjacket-cotton",
+  "source": "vertical/m-denimjacket-cotton+shoe-msnk",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-shirtknit-cotton",
+  "source": "vertical/m-shirtknit-cotton+shoe-loafer",
+  "slots": [
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-suit",
+  "source": "vertical/m-suit+shoe-derby",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes",
+   "tie"
+  ]
+ },
+ {
+  "id": "m-suit-vest",
+  "source": "vertical/m-suit-vest+shoe-derby",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes",
+   "tie"
+  ]
+ },
+ {
+  "id": "m-blazer-chino",
+  "source": "vertical/m-blazer-chino+shoe-loafer",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-sweatshirt-denim",
+  "source": "vertical/m-sweatshirt-denim+shoe-msnk",
+  "slots": [
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-trench-denim",
+  "source": "vertical/f-trench-denim+shoe-fsnk",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-trench-slacks",
+  "source": "vertical/f-trench-slacks+shoe-floafer",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-blazer-denim",
+  "source": "vertical/f-blazer-denim+shoe-floafer",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-tweed-slacks",
+  "source": "vertical/f-tweed-slacks+shoe-floafer",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-cardigan-slacks",
+  "source": "vertical/f-cardigan-slacks+shoe-flat",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-suit-knit",
+  "source": "vertical/f-suit-knit+shoe-pump",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes",
+   "bag"
+  ]
+ },
+ {
+  "id": "f-suit-skirt",
+  "source": "vertical/f-suit-skirt+shoe-pump",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes",
+   "bag"
+  ]
+ },
+ {
+  "id": "f-shirt-denim",
+  "source": "vertical/f-shirt-denim+shoe-flat",
+  "slots": [
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-denimjacket-dress",
+  "source": "vertical/f-denimjacket-dress+shoe-fsnk",
+  "slots": [
+   "outer",
+   "top",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-blouse-skirt",
+  "source": "vertical/f-blouse-skirt+shoe-flat",
+  "slots": [
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-sweatshirt-cotton",
+  "source": "vertical/f-sweatshirt-cotton+shoe-fsnk",
+  "slots": [
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-suit-trench",
+  "source": "vertical/f-suit-trench+shoe-pump",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes",
+   "bag",
+   "over"
+  ]
+ },
+ {
+  "id": "m-polo-cotton",
+  "source": "vertical/m-polo-cotton+shoe-loafer",
+  "slots": [
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-polo-shorts",
+  "source": "vertical/m-polo-shorts+shoe-msandal",
+  "slots": [
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-openshirt-shorts",
+  "source": "vertical/m-openshirt-shorts+shoe-msnk",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-ssshirt-slacks",
+  "source": "vertical/m-ssshirt-slacks+shoe-loafer",
+  "slots": [
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-knitpolo-slacks",
+  "source": "vertical/m-knitpolo-slacks+shoe-loafer",
+  "slots": [
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-tee-denim",
+  "source": "vertical/m-tee-denim+shoe-msnk",
+  "slots": [
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-openshirt-cotton",
+  "source": "vertical/m-openshirt-cotton+shoe-loafer",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-tee-skirt",
+  "source": "vertical/f-tee-skirt+shoe-fsandal",
+  "slots": [
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-ssshirt-slacks",
+  "source": "vertical/f-ssshirt-slacks+shoe-floafer",
+  "slots": [
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-ssknit-slacks",
+  "source": "vertical/f-ssknit-slacks+shoe-flat",
+  "slots": [
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-tee-denim",
+  "source": "vertical/f-tee-denim+shoe-fsnk",
+  "slots": [
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-ssdress",
+  "source": "vertical/f-ssdress+shoe-fsandal",
+  "slots": [
+   "top",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-openshirt-shorts",
+  "source": "vertical/f-openshirt-shorts+shoe-fsandal",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-ssblouse-skirt",
+  "source": "vertical/f-ssblouse-skirt+shoe-flat",
+  "slots": [
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-summerjacket-slacks",
+  "source": "vertical/f-summerjacket-slacks+shoe-pump",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes",
+   "bag"
+  ]
+ },
+ {
+  "id": "f-ssblouse-cotton",
+  "source": "vertical/f-ssblouse-cotton+shoe-flat",
+  "slots": [
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-summersuit",
+  "source": "vertical/m-summersuit+shoe-derby",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes",
+   "tie"
+  ]
+ },
+ {
+  "id": "m-shirt-cotton",
+  "source": "vertical/m-shirt-cotton+shoe-loafer",
+  "slots": [
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-cardigan-denim",
+  "source": "vertical/f-cardigan-denim+shoe-fsnk",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-windbreaker-cotton",
+  "source": "vertical/f-windbreaker-cotton+shoe-fsnk",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "f-formaldress",
+  "source": "vertical/f-formaldress+shoe-pump",
+  "slots": [
+   "top",
+   "shoes",
+   "bag"
+  ]
  }
 ]

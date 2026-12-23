@@ -42,6 +42,27 @@ LOOKS = {
  'm-coat-muffler': (['scarf'] + B4, 'derby', 0), 'f-coat-muffler': (['scarf'] + B4, 'floafer', 0),
  'm-shortpuffer-cap': (['cap', 'cap_crown'] + B4, 'msnk', 0), 'm-suit-coat-derby': (T6, 'derby', 0), 'm-suit-longpuffer': (T6, 'derby', 0),
 }
+T3 = ['top', 'bottom', 'shoes']; DR = ['top', 'shoes']
+# 12/23 겨울 추가 · 봄가을 · 여름(정오님: 필요한 만큼 다 그리자)
+LOOKS.update({
+ 'm-coat-tote': (B4 + ['bag'], 'derby', 0), 'm-fleece-cotton': (B4, 'msnk', 0), 'f-fleece-denim': (B4, 'fsnk', 1),
+ 'f-blazer-scarf': (['scarf'] + B4, 'floafer', 0), 'f-coat-wideslacks': (B4, 'floafer', 0), 'f-coat-longskirt': (B4, 'longboot', 0),
+ 'm-trench-slacks': (B4, 'derby', 0), 'm-suit-trench': (T6, 'derby', 0), 'm-cardigan-denim': (B4, 'msnk', 1), 'm-cardigan-slacks': (B4, 'loafer', 0),
+ 'm-windbreaker-cotton': (B4, 'msnk', 0), 'm-shirtjacket-cotton': (B4, 'msnk', 0), 'm-denimjacket-cotton': (B4, 'msnk', 0),
+ 'm-shirtknit-cotton': (T3, 'loafer', 0), 'm-suit': (B4 + ['tie'], 'derby', 0), 'm-suit-vest': (B4 + ['tie'], 'derby', 0),
+ 'm-blazer-chino': (B4, 'loafer', 0), 'm-sweatshirt-denim': (T3, 'msnk', 1),
+ 'f-trench-denim': (B4, 'fsnk', 1), 'f-trench-slacks': (B4, 'floafer', 0), 'f-blazer-denim': (B4, 'floafer', 1), 'f-tweed-slacks': (B4, 'floafer', 0),
+ 'f-cardigan-slacks': (B4, 'flat', 0), 'f-suit-knit': (B4 + ['bag'], 'pump', 0), 'f-suit-skirt': (B4 + ['bag'], 'pump', 0),
+ 'f-shirt-denim': (T3, 'flat', 1), 'f-denimjacket-dress': (['outer', 'top', 'shoes'], 'fsnk', 0), 'f-blouse-skirt': (T3, 'flat', 0),
+ 'f-sweatshirt-cotton': (T3, 'fsnk', 0), 'f-suit-trench': (B4 + ['bag', 'over'], 'pump', 0),
+ 'm-polo-cotton': (T3, 'loafer', 0), 'm-polo-shorts': (T3, 'msandal', 0), 'm-openshirt-shorts': (B4, 'msnk', 0), 'm-ssshirt-slacks': (T3, 'loafer', 0),
+ 'm-knitpolo-slacks': (T3, 'loafer', 0), 'm-tee-denim': (T3, 'msnk', 1), 'm-openshirt-cotton': (B4, 'loafer', 0),
+ 'f-tee-skirt': (T3, 'fsandal', 0), 'f-ssshirt-slacks': (T3, 'floafer', 0), 'f-ssknit-slacks': (T3, 'flat', 0), 'f-tee-denim': (T3, 'fsnk', 1),
+ 'f-ssdress': (DR, 'fsandal', 0), 'f-openshirt-shorts': (B4, 'fsandal', 0), 'f-ssblouse-skirt': (T3, 'flat', 0),
+ 'f-summerjacket-slacks': (B4 + ['bag'], 'pump', 0), 'f-ssblouse-cotton': (T3, 'flat', 0),
+ 'm-summersuit': (B4 + ['tie'], 'derby', 0), 'm-shirt-cotton': (T3, 'loafer', 0), 'f-cardigan-denim': (B4, 'fsnk', 1),
+ 'f-windbreaker-cotton': (B4, 'fsnk', 0), 'f-formaldress': (['top', 'shoes', 'bag'], 'pump', 0),
+})
 SAME = {'m-quilted-denim-snk': 'm-quilted-denim'}      # 신발만 다른 그림
 FROM = {}     # {그림: (다른 그림, 줄)} — 이 줄(1024 기준) 아래 바지를 같은 자리의 다른 그림 것으로 바꿔야 할 때
 LUM = np.array([.2126, .7152, .0722])
@@ -82,7 +103,7 @@ def garments(name, slots, denim):
         o, y = FROM[src]; a = a.copy(); a[y:] = read(o)[y:]
     yy, xx = np.mgrid[0:S, 0:S]; keep = None
     if 'shearling' in name: keep = yy < 520
-    elif name == 'm-coat-vest': keep = yy < 230
+    elif name in ('m-coat-vest', 'm-shirtknit-cotton'): keep = yy < 230
     A = silhouette(a, keep); hue, sat = hsv(a); lum = a.astype(float) @ LUM
     ids = np.zeros((S, S), 'uint8')
     lab, _ = nd.label(A); c = np.bincount(lab.ravel()); c[0] = 0; right = A & (lab != c.argmax()) & (xx > 512)   # 옷과 떨어진 덩어리 = 가방·캡
@@ -120,7 +141,7 @@ def garments(name, slots, denim):
 
 def shoes(kind, n):
     """신발 한 켤레: 겉 = 칸 색, 운동화 밑창 = 230+n, 구두 안쪽 = 99(옆)·98(바닥)"""
-    a = read('shoe-' + kind); lum = a.astype(float) @ LUM; hue, sat = hsv(a); snk = kind in ('msnk', 'fsnk'); boot = kind in ('mboot', 'fboot')
+    a = read('shoe-' + kind); lum = a.astype(float) @ LUM; hue, sat = hsv(a); snk = kind in ('msnk', 'fsnk'); boot = kind in ('mboot', 'fboot', 'longboot')
     f = a.astype(float); bg = np.median(f[:14].reshape(-1, 3), 0); lab, _ = nd.label((lum > 172) & (f.max(-1) - f.min(-1) < 46))
     edge = np.setdiff1d(np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]]), [0]); A = ~np.isin(lab, edge)
     lab, _ = nd.label(A); c = np.bincount(lab.ravel()); c[0] = 0; A = c[lab] > 5000
@@ -175,9 +196,15 @@ def build(name):
         while Y + hh < S - 40 and (body[Y:Y + hh, X:X + w] & thumb).any(): Y += 6
         place(part, P, b, (X, Y), f)
     n = slots.index('shoes') + 1; sp = shoes(kind, n); b = bbox(sp[1]); f = min(236 / (b[3] - b[1]), 214 / (b[2] - b[0]))
-    if kind in ('fsnk', 'floafer', 'pump', 'flat', 'fboot'): f *= .94
+    if kind in ('fsnk', 'floafer', 'pump', 'flat', 'fboot', 'fsandal'): f *= .94
+    if kind == 'longboot': f = min(300 / (b[3] - b[1]), 214 / (b[2] - b[0]))   # 무릎까지 오는 부츠라 더 크게
     w, hh = round((b[2] - b[0]) * f), round((b[3] - b[1]) * f); left = round((X0 + 12) * S / H)
-    place(part, sp, b, (left, 1000 - hh), f)
+    low = np.where(part[1].any(1))[0].max()
+    if low < 860:   # 반바지처럼 짧은 차림: 신발을 옷 가까이 올리고 전체를 가운데로 내린다
+        base = low + 150; dy = max(0, (S - base) // 2 - 10)
+        part = [np.concatenate([np.full_like(q[:1], 249 if k == 0 else 0).repeat(dy, 0), q[:S - dy]]) for k, q in enumerate(part)]; bottom = base + dy
+    else: bottom = 1000
+    place(part, sp, b, (left, bottom - hh), f)
     return finish(part), slots
 
 
@@ -199,7 +226,9 @@ def finish(part):
 
 def main(only=()):
     path = OUT / 'looks.json'; old = [e['id'] for e in json.loads(path.read_text(encoding='utf-8'))]; reg = []
+    old += [k for k in LOOKS if k not in old]
     for k in old:
+        if not (SRC / f'{SAME.get(k, k)}.webp').exists(): continue
         slots = LOOKS[k][0]; reg.append(dict(id=k, source=f'vertical/{SAME.get(k, k)}+shoe-{LOOKS[k][1]}', slots=slots))
         if only and k not in only: continue
         (im, lay), _ = build(k)

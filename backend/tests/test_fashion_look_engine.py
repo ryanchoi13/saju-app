@@ -9,6 +9,7 @@ from fashion_v2 import look_engine as engine
 from fashion_v2.daily_colors import ELEMENT_WEAR_TONES, all_daily_pairs
 from fashion_v2.illustration_assets import png_size, webp_size
 from fashion_v2.look_catalog import OUTFITS, TPOS
+from fashion_v2.season_catalog import SEASON_OUTFITS
 from fashion_v2.svg_recommendation import PALETTE
 
 ASSETS = Path(__file__).resolve().parents[2] / "assets" / "dalha-looks"
@@ -37,8 +38,8 @@ def test_every_daily_colour_has_a_wear_table():
 
 
 def test_every_outfit_has_a_drawing_with_the_same_slots():
-    assert {o["drawing"] for o in OUTFITS} == set(REGISTRY)
-    for outfit in OUTFITS:
+    assert {o["drawing"] for o in OUTFITS + SEASON_OUTFITS} == set(REGISTRY)
+    for outfit in OUTFITS + SEASON_OUTFITS:
         assert set(REGISTRY[outfit["drawing"]]["slots"]) - {"cap_crown"} == {p["slot"] for p in outfit["parts"]}, outfit["id"]
         art, mask = ASSETS / f"{outfit['drawing']}.webp", ASSETS / f"{outfit['drawing']}-layers.png"
         assert webp_size(art) == png_size(mask) == (620, 768)

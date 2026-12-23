@@ -116,7 +116,33 @@ OUTFITS = (
     _look("m-coat-muffler", COAT, "male", {"casual": (40, 50), "business_casual": (40, 50)},
           [("scarf", "머플러", "scarf"), ("outer", "코트", "coat"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "더비 구두", "leather")]),
     _look("f-coat-muffler", COAT, "female", {"casual": (40, 50), "business_casual": (40, 50)},
-          [("scarf", "머플러", "scarf"), ("outer", "코트", "coat"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "로퍼", "leather")]),)
+          [("scarf", "머플러", "scarf"), ("outer", "코트", "coat"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "로퍼", "leather")]),
+    # 2차(12/23 정오님 "필요한 만큼 다 그리자"): 남성 가방 · 여성 스카프 · 와이드 · 롱스커트+롱부츠 · 플리스
+    _look("m-coat-tote", COAT, "male", {"business_casual": (20, 30, 40, 50)},
+          [("outer", "코트", "coat"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "더비 구두", "leather"), ("bag", "토트백", "leather")]),
+    _look("f-blazer-scarf", LIGHT, "female", {"business_casual": (40, 50)},
+          [("scarf", "스카프", "scarf"), ("outer", "블레이저", "jacket"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "로퍼", "leather")]),
+    _look("f-coat-wideslacks", COAT, "female", {"business_casual": (20, 30)},
+          [("outer", "롱코트", "coat"), ("top", "터틀넥 니트", "turtleneck"), ("bottom", "와이드 슬랙스", "slacks"), ("shoes", "로퍼", "leather")], wet_ok=False),
+    _look("f-coat-longskirt", COAT, "female", {"business_casual": (20, 30, 40, 50), "casual": (40, 50)},
+          [("outer", "숏코트", "coat"), ("top", "니트", "knit"), ("bottom", "롱스커트", "slacks"), ("shoes", "롱부츠", "leather")], wet_ok=False),
+    # 플리스는 체감 7~11도, 비·눈 제외(10/19 확정)
+    _look("m-fleece-cotton", (7, 11), "male", {"casual": (20, 30, 40, 50)},
+          [("outer", "플리스", "quilted"), ("top", "셔츠", "shirt"), ("bottom", "면바지", "cotton"), ("shoes", "운동화", "sneaker")], wet_ok=False),
+    _look("f-fleece-denim", (7, 11), "female", {"casual": (20, 30, 40, 50)},
+          [("outer", "플리스", "quilted"), ("top", "티셔츠", "knit"), ("bottom", "청바지", "denim"), ("shoes", "운동화", "sneaker")], wet_ok=False),
+    # 8~12도 정장(12/23): 코트를 벗을 날씨에 맞는 옷이 없던 칸. 봄·가을 묶음의 그림을 같이 쓴다
+    _look("m-suit", LIGHT, "male", {"business_formal": (20, 30, 40, 50)},
+          [("outer", "정장 재킷", "suit"), ("top", "셔츠", "shirt"), ("tie", "넥타이", "tie"), ("bottom", "정장 바지", "suit"), ("shoes", "구두", "leather")]),
+    _look("m-suit-vest", LIGHT, "male", {"business_formal": (20, 30, 40, 50)},
+          [("outer", "정장 재킷", "suit"), ("top", "셔츠", "shirt"), ("tie", "넥타이", "tie"), ("bottom", "정장 바지", "suit"), ("shoes", "구두", "leather")]),
+    _look("m-suit-trench", LIGHT, "male", {"business_formal": (20, 30, 40, 50)},
+          [("over", "트렌치코트", "coat"), ("outer", "정장 재킷", "suit"), ("top", "셔츠", "shirt"), ("tie", "넥타이", "tie"), ("bottom", "정장 바지", "suit"), ("shoes", "구두", "leather")]),
+    _look("f-suit-knit", LIGHT, "female", {"business_formal": (20, 30, 40, 50)},
+          [("outer", "정장 재킷", "suit"), ("top", "니트", "knit"), ("bottom", "정장 바지", "suit"), ("shoes", "구두", "leather"), ("bag", "가방", "bag")]),
+    _look("f-suit-trench", LIGHT, "female", {"business_formal": (20, 30, 40, 50)},
+          [("over", "트렌치코트", "coat"), ("outer", "정장 재킷", "suit"), ("top", "블라우스", "blouse"), ("bottom", "정장 바지", "suit"), ("shoes", "구두", "leather"), ("bag", "가방", "bag")]),
+)
 
 
 def age_band(age: int | None) -> int:
