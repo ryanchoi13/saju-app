@@ -4,7 +4,8 @@ export const LINING='#C6A27A',INSOLE='#E4D3B4',BUTTON='#2F2620';
 const WHITE=[246,243,236],THREAD=[226,214,190];
 const rgb=hex=>{if(!/^#[0-9a-f]{6}$/i.test(hex||''))throw new Error('Invalid colour');return [1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));};
 const mix=(a,b,t)=>a.map((v,c)=>v+(b[c]-v)*t);
-const pens=t=>{const L=t[0]*.2126+t[1]*.7152+t[2]*.0722;return {edge:t.map(v=>L>=100?v*.67:Math.max(v*.5,13)),detail:t.map(v=>L>=100?v*.77:Math.max(v*.63,18))};};
+// 연한 옷일수록 그림자와 안쪽 주름을 약하게(12/23 정오님). 밝기 120 이하는 그대로, 185 이상은 절반쯤
+const pens=t=>{const L=t[0]*.2126+t[1]*.7152+t[2]*.0722,k=Math.min(1,Math.max(0,(L-120)/65));return {shade:.13-.07*k,edge:t.map(v=>L>=100?v*.67:Math.max(v*.5,13)),detail:t.map(v=>L>=100?v*(.77+.08*k):Math.max(v*.63,18))};};
 export function paint(original,layers,colours){
  if(original.length!==layers.length||original.length%4)throw new Error('RGBA buffers must have matching lengths');
  const table=new Map([[99,rgb(LINING)],[98,rgb(INSOLE)],[97,rgb(BUTTON)]]);
@@ -14,7 +15,7 @@ export function paint(original,layers,colours){
  const pen=new Map([...table].map(([k,t])=>[k,pens(t)])),out=new Uint8ClampedArray(original);
  for(let p=0;p<out.length;p+=4){const id=layers[p];if(!id)continue;if(id>=230&&!table.has(id))continue;const t=table.get(id);if(!t)throw new Error('Missing region colour');
   const line=layers[p+1]/255,shade=(layers[p+2]%128)/127,ink=layers[p+2]>=128?pen.get(id).edge:pen.get(id).detail;
-  for(let c=0;c<3;c++)out[p+c]=Math.round(t[c]*(1-.13*shade)*(1-line)+ink[c]*line);}
+  for(let c=0;c<3;c++)out[p+c]=Math.round(t[c]*(1-pen.get(id).shade*shade)*(1-line)+ink[c]*line);}
  return out;
 }
 /** look = daily_fortune.codi_looks.looks[차림], registry = looks.json */
