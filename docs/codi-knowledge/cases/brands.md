@@ -231,3 +231,5 @@
 | MLB | F&F | 20대 쪽 — 아이돌 협업 캠페인(약함) |
 | 뉴에라 코리아 | 뉴에라 | 20대 쪽 — 아이돌 협업·스트릿 캠페인(약함) |
 | 디스이즈네버댓·마뗑킴·아조바이아조 | 각 회사 | 20대 쪽 — 스트릿 브랜드(약함) |
+
+모자 색 어울림 조사(`r4-00j`, 2026-12-23 낮, 말랑이 `outbox/2026-12-23-05`)에서 쓴 계정. 말랑이가 나이 근거를 적지 않았고 연령표에 없으므로 모두 **연령 미표기**(추정 대상 없음): 여성 쪽 @varzar.official(바잘)·@emis_official2017(에미스)·@fallett_official·@nicknicole_official·@openyy_official, 남성 쪽 @partimento·@uniform_bridge·@lostmanagementcities·@wkndrs_official·@spao_kr(스파오)·@adlv_official(에미스는 양쪽).
