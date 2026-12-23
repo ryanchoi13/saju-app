@@ -246,7 +246,7 @@ def build(name):
     if extra:   # 오른쪽 소품을 액자 안으로 당겨 놓는다
         n = [slots.index(s) + 1 for s in slots if s in ('bag', 'cap', 'cap_crown')]; k = np.isin(ids, n); lab, _ = nd.label(k); q = np.bincount(lab.ravel()); q[0] = 0; dot = k & (lab != q.argmax()); k &= ~dot; A = A & ~dot; ids = np.where(dot, 0, ids).astype('uint8')   # 떨어진 점은 버린다
         P = [a.copy(), k.copy(), np.where(k, ids, 0).astype('uint8'), sh.copy(), ln.copy()]; b = bbox(k)
-        A = A & ~k; part = [np.where(k[..., None], 249, a).astype('uint8'), A, np.where(k, 0, ids).astype('uint8'), np.where(k, 0, sh), np.where(k, 0, ln)]
+        A = A & ~k; lab, _ = nd.label(A); q = np.bincount(lab.ravel()); q[0] = 0; A = q[lab] > 4000; part = [np.where(k[..., None], 249, a).astype('uint8'), A, np.where(k, 0, ids).astype('uint8'), np.where(k, 0, sh), np.where(k, 0, ln)]
         prop = (P, b, min(1, (PROP.get(name) or (165 if 'cap' in slots else 182)) / (b[2] - b[0])))
     n = slots.index('shoes') + 1; sp = shoes(kind, n); b = bbox(sp[1]); f = min(236 / (b[3] - b[1]), 214 / (b[2] - b[0]))
     if kind in ('fsnk', 'floafer', 'pump', 'flat', 'fboot', 'fsandal'): f *= .94
