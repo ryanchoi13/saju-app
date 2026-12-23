@@ -182,6 +182,7 @@ def place(dst, part, box, at, f):
 
 
 PAD = 300
+PROP = {'m-coat-tote': 190}   # 남성 토트백은 서류가 들어가는 크기로(바지 길이와 견준 실제 비율, 12/23 정오님)
 def bbox(A): ys, xs = np.where(A); return xs.min() - 3, ys.min() - 3, xs.max() + 4, ys.max() + 4
 
 
@@ -192,7 +193,7 @@ def build(name):
         n = [slots.index(s) + 1 for s in slots if s in ('bag', 'cap', 'cap_crown')]; k = np.isin(ids, n)
         P = [a.copy(), k.copy(), np.where(k, ids, 0).astype('uint8'), sh.copy(), ln.copy()]; b = bbox(k)
         A = A & ~k; part = [np.where(k[..., None], 249, a).astype('uint8'), A, np.where(k, 0, ids).astype('uint8'), np.where(k, 0, sh), np.where(k, 0, ln)]
-        prop = (P, b, min(1, (165 if 'cap' in slots or name == 'm-coat-tote' else 142) / (b[2] - b[0])))
+        prop = (P, b, min(1, (PROP.get(name) or (165 if 'cap' in slots else 142)) / (b[2] - b[0])))
     n = slots.index('shoes') + 1; sp = shoes(kind, n); b = bbox(sp[1]); f = min(236 / (b[3] - b[1]), 214 / (b[2] - b[0]))
     if kind in ('fsnk', 'floafer', 'pump', 'flat', 'fboot', 'fsandal'): f *= .94
     if kind == 'longboot': f = min(300 / (b[3] - b[1]), 214 / (b[2] - b[0]))   # 무릎까지 오는 부츠라 더 크게
@@ -216,7 +217,7 @@ def build(name):
             while not (body[Y:Y + hh, X - 1:X - 1 + w] & m).any(): X -= 1
             cost = X + abs(Y + hh / 2 - 700) * .25
             if best is None or cost < best[0]: best = (cost, X, Y)
-        left = np.where(wide[1].any(0))[0].min(); over = max(0, best[1] + w - left - (round(W * S / H) - 24))   # 긴 코트처럼 자리가 모자라면 옷자락 위에 살짝 얹는다
+        left = np.where(wide[1].any(0))[0].min(); over = max(0, best[1] + w - left - (round(W * S / H) - 18))   # 긴 코트처럼 자리가 모자라면 옷자락 위에 살짝 얹는다
         place(wide, P, b, (best[1] - over, best[2]), f)
     part = wide
     return finish(part), slots
