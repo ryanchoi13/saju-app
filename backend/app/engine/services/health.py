@@ -251,7 +251,8 @@ def _compose_v3(core: MyeongriCoreResult, name: str, climate: str, strength: str
     if mid:
         body.append(sec.STRONG_LINE.format(el=sec.ELEMENT_NAME[mid[0]], organ=sec.ORGAN[mid[0]]))
     body += [sec.EXCESS_LINE.format(el=sec.ELEMENT_NAME[e], ga=sec.ga(e), organ=sec.ORGAN[e], care=sec.EXCESS_CARE[e]) for e in excess]
-    body += [sec.WEAK_LINE.format(el=sec.ELEMENT_NAME[e], ga=sec.ga(e), organ=sec.ORGAN[e], care=sec.WEAK_CARE[e]) for e in weak]
+    body += [(sec.WEAK_LINE_AGAIN if i else sec.WEAK_LINE).format(el=sec.ELEMENT_NAME[e], ga=sec.ga(e), organ=sec.ORGAN[e], care=sec.WEAK_CARE[e])
+             for i, e in enumerate(weak)]
     if not excess and not weak:
         body = []
 
@@ -303,8 +304,9 @@ def _compose_v3(core: MyeongriCoreResult, name: str, climate: str, strength: str
             age.append(sec.AGE_CAUTION.format(span=span, ganji=gz, why=why) + (" " + sec.AGE_CAUTION_TIP if first else ""))
             age_kinds.append("caution:" + span)
         elif recover:
-            again = any(x.startswith("recover:") for x in age_kinds)
-            age.append((sec.AGE_RECOVER_AGAIN if again else sec.AGE_RECOVER).format(span=span, ganji=gz))
+            nth = sum(x.startswith("recover:") for x in age_kinds)
+            lines = (sec.AGE_RECOVER, sec.AGE_RECOVER_AGAIN, *sec.AGE_RECOVER_MORE)
+            age.append(lines[nth if nth < 4 else 2 + nth % 2].format(span=span, ganji=gz))
             age_kinds.append("recover:" + span)
         if c["start_age"] <= age_now <= c["end_age"]:
             now_line = sec.AGE_NOW.format(span=span, state=sec.AGE_NOW_STATE[state])

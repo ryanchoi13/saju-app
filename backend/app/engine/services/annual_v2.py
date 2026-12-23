@@ -19,7 +19,7 @@ from __future__ import annotations
 import re
 
 from app.engine.services.annual_copy import (
-    CopyLedger, find_banned, phrases, split_sentences,
+    CopyLedger, find_banned, last_word, phrases, split_sentences,
 )
 
 V2_VERSION = "annual-v2"
@@ -79,7 +79,7 @@ YEAR_AREAS = {
     "rob_wealth": dict(
         wealth=("돈이 들어오는 만큼 나갈 일도 많은 해입니다. 나갈 돈을 따로 한 번 더 적어보세요.",
                 "남과 견주며 쓰는 돈이 가장 크게 새요. 빌려주는 돈은 돌려받지 못해도 괜찮은 만큼만 정해 두면 마음이 놓여요."),
-        love=("사람이 곁에 모이는 해입니다. 연인이나 가족과 보내는 시간을 따로 떼어 두면 소홀해지지 않아요.",
+        love=("사람이 곁에 모이는 해입니다. 연인이나 가족과 보내는 시간을 따로 떼어 두면 서운함이 덜해요.",
               "가까운 사람은 말없이 서운함을 쌓아 두기도 해요. 약속을 잡기 전에 상대의 일정부터 물어보세요."),
         work=("동료와 함께할 때 일이 앞으로 가요. 맡을 일은 시작 전에 나눠 정해 두면 겹치는 일이 줄어요.",
               "옆자리의 좋은 소식이 들려와도 계획까지 바꿀 필요는 없어요. 가까운 마감부터 챙기면 마음이 가라앉아요."),
@@ -93,7 +93,7 @@ YEAR_AREAS = {
                 "작은 즐거움이 모이면 한 달 지출이 생각보다 커져요. 취미와 외식에 쓸 금액의 상한을 정해 두면 덜 쪼들려요."),
         love=("다정한 표현이 잘 통하는 해입니다. 고민을 캐묻기보다 웃을 일을 하나 만들면 분위기가 풀려요.",
               "편한 사이일수록 표현을 미뤄요. 고맙다는 말을 그때그때 꺼내면 마음이 제때 닿아요."),
-        work=("쌓아 온 솜씨로 이름이 알려지기 좋은 해입니다. 해 온 일을 한 장으로 정리해 두면 소개할 때 든든해요.",
+        work=("쌓아 온 솜씨로 이름이 알려지기 좋은 해입니다. 해 온 일을 한 장으로 정리해 두면 소개할 때 말이 술술 나와요.",
               "새 일을 벌이기 전에 끝낼 일부터 마무리하면 머리가 맑아져요. 마무리가 쌓일수록 다음 길이 열려요."),
         health=("몸을 돌볼 여유가 생기는 해입니다. 한 끼라도 천천히 먹으면 하루가 한결 가벼워요.",
                 "앉아 있는 시간이 길면 몸이 둔해져요. 가벼운 운동을 일정에 고정해 두면 거르지 않게 돼요."),
@@ -118,7 +118,7 @@ YEAR_AREAS = {
         love=("믿음을 쌓는 관계가 중심입니다. 약속과 연락을 꾸준히 지키면 관계가 단단해져요.",
               "계산이 앞서면 정이 식어요. 따뜻한 말과 작은 선물에는 셈을 두지 않아도 돼요."),
         work=("작은 약속을 지킨 기록이 믿음으로 쌓이는 해입니다. 정해 둔 계획을 그대로 지켜 가요.",
-              "일을 넓히기보다 하던 일의 완성도를 높이는 쪽이 맞아요. 일하는 방식 하나를 고치면 여유가 남아요."),
+              "일을 넓히기보다 하던 일의 완성도를 높일 때 인정이 따라와요. 일하는 방식 하나를 고치면 여유가 남아요."),
         health=("몸이 규칙을 반기는 해입니다. 식사와 수면 시간을 일정하게 맞추면 몸이 덜 지쳐요.",
                 "정해 둔 운동은 거르지 않고 이어 가요. 거창한 계획보다 매일 하는 짧은 걷기가 나아요."),
         study=("배운 것을 바로 쓸 곳이 보이는 해입니다. 단계를 나눠 한 칸씩 가면 부담이 줄어요.",
@@ -128,7 +128,7 @@ YEAR_AREAS = {
         wealth=("돈이 움직이는 속도가 빨라지는 해입니다. 한 달에 한 번은 들어온 돈과 나간 돈을 맞춰 보세요.",
                 "큰 판은 작게 시험한 뒤에 키워도 늦지 않아요. 확정된 돈과 기대하는 돈을 따로 적어두세요."),
         love=("인연의 폭이 넓어지는 해입니다. 많이 만나기보다 마음이 가는 사람에게 시간을 쓰는 편이 나아요.",
-              "분위기에 맞춰 약속을 남발하는 건 피하는 쪽이 안전해요. 지키지 못할 말은 처음부터 하지 않는 편이 나아요."),
+              "분위기에 맞춰 약속을 남발하는 건 피하는 쪽이 안전해요. 지키지 못할 말은 처음부터 하지 않아야 뒷말이 없어요."),
         work=("제안과 소개가 이어지는 해입니다. 비용과 시간을 따져 보고 고르는 편이 안전해요.",
               "마무리가 흐려지면 애쓴 만큼 인정받기 어려워요. 벌인 일은 하나씩 끝내고 다음으로 가면 마음이 가벼워져요."),
         health=("몸보다 마음이 앞서 달리는 해입니다. 이동 사이에 쉬는 시간을 꼭 넣으면 숨 돌릴 여유가 남아요.",
@@ -146,11 +146,11 @@ YEAR_AREAS = {
         health=("쉬는 것도 계획에 넣어야 하는 해입니다. 일과 휴식의 선을 정해 두면 쉬는 시간이 지켜져요.",
                 "몸이 보내는 불편함은 바쁘다고 넘기지 않는 쪽이 안전해요. 상태를 확인하는 날을 정해 두세요."),
         study=("급한 마음에 건너뛰면 금세 막혀요. 기초부터 순서대로 가면 덜 헤매요.",
-               "혼자 하는 공부보다 과정이 정해진 수업에서 힘이 나요. 일정을 정해 꾸준히 이어 가면 돼요."),
+               "혼자 하는 공부보다 과정이 정해진 수업이 잘 붙어요. 일정을 정해 꾸준히 이어 가면 돼요."),
     ),
     "seven_killings": dict(
         wealth=("압박 속에 돈을 쓰는 결정이 늘어나요. 큰 지출은 하루 미뤄 다시 보세요.",
-                "서두른 지출과 계약이 가장 후회가 커요. 조건은 숫자로 확인한 뒤에 서명해도 늦지 않아요."),
+                "서두른 지출과 계약이 가장 후회로 남아요. 조건은 숫자로 확인한 뒤에 서명해도 늦지 않아요."),
         love=("강한 인상으로 다가가는 해입니다. 단호함에 한마디 부드러움을 더하면 오해가 줄어요.",
               "지친 날의 예민함이 가까운 사람에게 향해요. 힘든 이유를 먼저 말로 알려 주면 서운함이 덜 남아요."),
         work=("한꺼번에 다 잡으려 하면 힘이 흩어져요. 맡을 일과 넘길 일을 먼저 나누면 한결 가벼워요.",
@@ -170,12 +170,12 @@ YEAR_AREAS = {
         health=("회복에 힘을 쓰기 좋은 해입니다. 충분히 자고 따뜻한 음식으로 기본을 다지면 회복이 한결 수월해요.",
                 "누워서 쉬는 것보다 걸으며 쉬는 편이 개운해요. 가볍게 걷는 시간을 생활에 넣으면 몸이 덜 굳어요."),
         study=("머리에 들어온 것이 오래 남는 해입니다. 미루던 분야부터 펼쳐 보면 생각보다 쉽게 읽혀요.",
-               "자료만 모으지 말고 한 권을 끝까지 보세요. 배운 내용을 다른 사람에게 설명해 보세요."),
+               "자료만 모으지 말고 한 권을 끝까지 보세요. 배운 내용을 다른 사람에게 설명해 보면 빈틈이 보여요."),
     ),
     "indirect_resource": dict(
         wealth=("검증되지 않은 정보로 돈을 쓰는 건 피하는 쪽이 안전해요. 출처를 확인한 뒤에 결정하세요.",
                 "남다른 생각이 수입으로 이어지려면 시험이 필요해요. 작은 금액으로 먼저 확인하면 부담이 덜해요."),
-        love=("소수와 깊이 통하는 해입니다. 마음 맞는 사람에게 시간을 쓰는 쪽이 편해요.",
+        love=("소수와 깊이 통하는 해입니다. 마음 맞는 사람에게 시간을 쓰면 덜 지쳐요.",
               "혼자 결론 내리고 멀어지지 않는 편이 나아요. 오해는 물어보면 풀려요."),
         work=("남다른 아이디어가 일에서 빛나기 좋은 해입니다. 검증된 방식과 섞어 쓰면 안정돼요.",
               "혼자 붙들고 있으면 좋은 생각도 묻혀요. 떠오른 방법은 작게 시험해 보세요."),
@@ -364,8 +364,8 @@ MODE_NOTE = {
         "mixed": "가까워지는 부분과 어긋나는 부분이 함께 있어요. 맞출 것과 존중할 것을 나누면 다툼이 짧아져요.",
     },
     "work": {
-        "join": "함께 움직이면 풀리는 대목이 있어요. 맡을 일을 처음에 나눠 정하면 일이 덜 엉켜요.",
-        "change": "일의 조건이 달라지는 대목이 있어요. 범위와 기한이 그대로인지 다시 확인해 두면 두 번 일하지 않아요.",
+        "join": "함께 움직이면 풀리는 대목이 있어요. 맡을 일을 처음에 나눠 정하면 뒷말이 없어요.",
+        "change": "일의 조건이 달라지는 대목이 있어요. 범위와 기한이 그대로인지 다시 확인해 두면 헛수고가 줄어요.",
         "mixed": "이어갈 일과 조정할 일이 함께 있어요. 확정된 것과 아닌 것을 나눠 적으면 할 일이 또렷해져요.",
     },
     "health": {
@@ -453,6 +453,11 @@ _SITUATION_END = re.compile(r"(늘어나요|서운해져요|흔들려요|식어�
                             r"이어져요|흩어져요|막혀요|향해요|기울어요|멈춰요|놓아요|보이기도 해요|지쳐요)\.$")
 
 
+def _no_orphan(tips: list[str]) -> list[str]:
+    """앞 문장이 겹쳐서 빠지면 '그러니 …'만 남는다. 칸의 첫 문장이 이어 주는 말로 시작하면 그 말을 뗀다(12/23)."""
+    return [re.sub(r"^(그러니|그럴 땐|그럴수록|다만|특히) ", "", tips[0])] + tips[1:] if tips else tips
+
+
 def _connect_advice(lead: list[str], short: str, deep: str | None) -> list[str]:
     """붙어 있는 [상황 → 할 일] 두 문장을 잇는다. 첫 짝은 '그러니', 깊은 짝(걸리는 상황)은 '그럴 땐'."""
     out = list(lead)
@@ -499,6 +504,7 @@ def compose_year(selection: dict) -> dict:
             lead = head + scene + lead[len(head):]
             do, watch = do[:2], watch[:2]
         lead, do, watch = _settle_area(lead, do, watch)
+        do, watch = _no_orphan(do), _no_orphan(watch)
         lead = _connect_advice(lead, short, deep)
         sentences = lead + do + watch
         return dict(area=area, label=AREA_LABEL[area], central=central,
@@ -693,7 +699,7 @@ FOCUS = {
         "큰 지출은 하루 미뤄 다시 보세요. 다음 날에도 필요하면 그때 사도 늦지 않아요.",
         "모으는 돈을 먼저 떼어 두면 손이 덜 가요. 쓰고 남은 돈을 모으면 늘 부족해요.",
         "빌려주는 돈은 돌려받지 못해도 괜찮은 만큼만 정해 두면 마음이 놓여요. 거절도 관계를 지키는 방법이에요.",
-        "새 제안은 비용과 시간을 숫자로 따져보세요. 좋은 말보다 조건을 보세요.",
+        "새 제안은 비용과 시간을 숫자로 따져보세요. 좋은 말보다 조건이 먼저예요.",
         "재물은 늘리기보다 지키는 데 마음을 두는 편이 나아요. 모르는 상품에는 돈을 넣지 마세요.",
         "고정 지출 하나를 줄여 보세요. 매달 나가는 돈이 줄면 마음이 넉넉해져요.",
     ],
@@ -965,11 +971,11 @@ def _take_month_flow(ledger: CopyLedger, god: str, grade_key: str | None, month:
     return ledger.take(f"m:flow:{god}", annual_voice.MONTH_FLOW.get(god) or MONTH_FLOW[god], offset=month)[1]
 
 
-def _take_if_free(ledger: CopyLedger, key: str, pool: list, offset: int, avoid_phrases=frozenset()):
+def _take_if_free(ledger: CopyLedger, key: str, pool: list, offset: int, avoid_phrases=frozenset(), avoid_words=frozenset()):
     """풀이 남아 있으면 하나 고르고, 바닥났으면 None. (같은 문장을 다시 쓰지 않기 위해 빼는 쪽을 택한다)"""
     if not pool or not ledger.has_free(key, pool):
         return None
-    return ledger.take(key, pool, offset, avoid_phrases=avoid_phrases)[1]
+    return ledger.take(key, pool, offset, avoid_phrases=avoid_phrases, avoid_words=avoid_words)[1]
 
 
 def compose_month(ledger: CopyLedger, month: int, *, month_god: str | None, year_god: str | None,
@@ -996,7 +1002,8 @@ def compose_month(ledger: CopyLedger, month: int, *, month_god: str | None, year
         seen |= phrases(grade.get("reason", "")) | phrases(grade.get("advice", ""))
     focus = ledger.take(f"m:focus:{focus_area}", FOCUS[focus_area], offset=month * 3, avoid_phrases=seen)[1]
     seen |= phrases(focus)
-    mode_line = _take_if_free(ledger, f"m:mode:{flow}", MODE_LINES.get(flow, []), month * 2, seen)
+    mode_line = _take_if_free(ledger, f"m:mode:{flow}", MODE_LINES.get(flow, []), month * 2, seen,
+                              avoid_words={last_word(x) for x in split_sentences(focus)})
     if mode_line and phrases(mode_line) & seen:   # 덧붙이는 한 문장이라 겹치면 뺀다
         mode_line = None
     focus_sentences = split_sentences(focus) + ([mode_line] if mode_line else [])

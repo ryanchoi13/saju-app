@@ -209,10 +209,10 @@ def _map(core, profile, hidden_counts, core_keys) -> tuple[str, dict]:
             info = copy.ELEMENT[e]
             j = _jo(info["name"], "은/는")[len(info["name"]):]
             if hidden_counts[e]:
-                second.append(copy.MAP_MISSING_HIDDEN.format(name=info["name"], josa=j, power=info["power"], k=copy.COUNT_THING.get(hidden_counts[e], f"{hidden_counts[e]}개")))
+                second.append(copy.MAP_MISSING_HIDDEN[min(len(hidden_plain), 2)].format(name=info["name"], josa=j, power=info["power"], k=copy.COUNT_THING.get(hidden_counts[e], f"{hidden_counts[e]}개")))
                 hidden_plain.append(info["plain"])
             else:
-                second.append(copy.MAP_MISSING_DEEP.format(name=info["name"], josa=j, power=info["power"]))
+                second.append(copy.MAP_MISSING_DEEP[min(len(deep_plain), 2)].format(name=info["name"], josa=j, power=info["power"]))
                 deep_plain.append(info["plain"])
         names = {copy.ELEMENT[e]["plain"]: copy.ELEMENT[e]["name"] for e in missing}
         for plains, tpl in ((hidden_plain, copy.MAP_MEANS_HIDDEN), (deep_plain, copy.MAP_MEANS_DEEP)):

@@ -257,7 +257,7 @@ def build_venture_report(core: MyeongriCoreResult, user_name: str, *, is_unlocke
                 f'<p>원국 여덟 글자(천간 3 + 지지 본기 4) 기준 식상 {a["output"]}곳, 재성 {a["wealth"]}곳, '
                 f'관성 {c.get("direct_officer", 0) + c.get("seven_killings", 0)}곳, '
                 f'인성 {c.get("direct_resource", 0) + c.get("indirect_resource", 0)}곳, 비겁 {a["peers"]}곳(겁재 {a["rob"]}곳).</p>'
-                '<p>사업이 맞는지는 재다신약·식상생재·신강에 재성·관인상생 순서의 이름 붙은 규칙으로 판정했어요. 일의 성격은 필요한 오행(행운 색과 같은 3단계 기준)·원국에 있는 별·강약으로, '
+                '<p>사업이 맞는지는 재다신약·식상생재·신강에 재성·관인상생 순서의 이름 붙은 규칙을 따랐어요. 일의 성격은 필요한 오행(행운 색과 같은 3단계 기준)·원국에 있는 별·강약으로, '
                 '해마다의 흐름은 세운 천간의 십성과 원국 지지와의 충·형으로 판정했어요. 업종과 오행의 짝은 명리에서 널리 쓰는 관례예요.</p>'
                 '</details>')
     content = (f'<div class="theme-reading" data-theme="venture" data-narrative-version="{VENTURE_NARRATIVE_VERSION}" '
