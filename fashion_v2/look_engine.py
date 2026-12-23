@@ -184,7 +184,7 @@ def _adjacent(colors, season=False):
     if season and lower and outer and "suit" not in colors and _far(lower[1], outer[1]) < 20:
         score -= 22   # 봄여름은 겉옷과 바지가 같은 베이지·네이비로 붙지 않게
     if season and "red" in keys.values() and {"sage", "forest", "olive"} & set(keys.values()):
-        score -= 70   # 빨강과 초록이 한 벌에 같이 보이지 않게
+        score -= 120   # 빨강과 초록이 한 벌에 같이 보이지 않게
     if top and outer and _lum(outer[1]) < 110 and _lum(top[1]) < 70:
         score -= 6   # 어두운 겉옷 안 상의는 조금 밝은 편이 낫다
     return score
