@@ -26,11 +26,14 @@ assert.equal(savedChoice(payload,'me'),'business_formal');assert.equal(savedChoi
 store[storageKey('me')]='swim';assert.equal(savedChoice(payload,'me'),'business_casual');
 const look={items:[{label:'정장 재킷',color:'그레이',lucky:'B'},{label:'정장 바지',color:'그레이',lucky:'B'},{label:'셔츠',color:'화이트',lucky:null}]};
 assert.equal(usedIn(look,'B'),'정장');assert.equal(usedIn(look,'A'),'');assert.equal(describe(look),'그레이 정장 재킷, 그레이 정장 바지, 화이트 셔츠');
-// 12/22 패널 설명: 날씨 → 행운 색 옷 → 바지·신발 → 차림 성격
+// 12/23 설명: 행운 색 옷 → 바지·신발 → 오행 한 줄(예전 길이의 절반쯤)
 const pay={apparent_high:-1,lucky:[{name:'네이비',role:'A'},{name:'러스트',role:'B'}]};
 const lk={items:[{slot:'over',label:'숏패딩',color:'네이비',lucky:'A'},{slot:'top',label:'니트',color:'브릭 브라운',lucky:'B'},{slot:'bottom',label:'바지',color:'차콜',lucky:null},{slot:'shoes',label:'앵클부츠',color:'블랙',lucky:null}]};
-assert.equal(colourNote(pay,lk,'business_casual'),'오늘처럼 차가운 날에는 네이비 숏패딩으로 따뜻하게 감싸고, 브릭 브라운 니트를 안에 받쳐 입어 보세요. 차콜 바지에 블랙 앵클부츠를 맞추면 깔끔해요. 출근길에도 무난한 차림이에요.');
-assert.equal(colourNote(pay,lk,'casual',['수(水)의 기운','화(火)의 기운']).endsWith('네이비는 수(水)의 기운을, 브릭 브라운은 화(火)의 기운을 채워 줘요.'),true);
+assert.equal(colourNote(pay,lk,'business_casual'),'네이비 숏패딩에 브릭 브라운 니트를 받쳐 입어 보세요. 차콜 바지와 블랙 앵클부츠로 맞추면 그 색이 깔끔하게 살아나요.');
+assert.equal(colourNote(pay,lk,'casual',['수(水)의 기운','화(火)의 기운']).endsWith('네이비는 수(水), 브릭 브라운은 화(火)의 기운을 채워 줘요.'),true);
 assert.equal(worn(pay,lk,'B').name,'브릭 브라운');assert.equal(worn(pay,{items:[]},'B').name,'러스트');
-assert.equal(colourNote({...pay,apparent_high:null},{items:lk.items.map(i=>i.lucky==='B'?{...i,lucky:null}:i)},'casual'),'이런 겨울에는 네이비 숏패딩으로 따뜻하게 감싸 보세요. 차콜 바지에 블랙 앵클부츠를 맞추면 깔끔해요. 러스트는 이 차림에는 넣지 않았어요. 편하게 움직이기 좋은 차림이에요.');
+assert.equal(colourNote({...pay,apparent_high:null},{items:lk.items.map(i=>i.lucky==='B'?{...i,lucky:null}:i)},'casual'),'네이비 숏패딩을 걸쳐 보세요. 차콜 바지와 블랙 앵클부츠로 맞추면 그 색이 깔끔하게 살아나요. 러스트는 이 차림에는 넣지 않았어요.');
+// 안 쓴 색은 '기운을 채워 줘요'라고 하지 않는다 · 옷 색 이름이 같으면 한 번만 말한다
+assert.equal(colourNote(pay,{items:lk.items.map(i=>i.lucky==='B'?{...i,lucky:null}:i)},'casual',['수(水)의 기운','화(火)의 기운']).endsWith('러스트는 이 차림에는 넣지 않았어요. 네이비는 수(水)의 기운을 채워 줘요.'),true);
+assert.equal(colourNote(pay,{items:lk.items.map(i=>i.lucky?{...i,color:'그레이'}:i)},'casual',['목(木)의 기운','화(火)의 기운']).endsWith('그레이가 목(木)과 화(火)의 기운을 채워 줘요.'),true);
 console.log('codi looks renderer ok',registry.length);
