@@ -48,7 +48,7 @@ T3 = ['top', 'bottom', 'shoes']; DR = ['top', 'shoes']
 LOOKS.update({
  'm-coat-tote': (B4 + ['bag'], 'derby', 0), 'm-fleece-cotton': (B4, 'msnk', 0), 'f-fleece-denim': (B4, 'fsnk', 1),
  'f-blazer-scarf': (['scarf'] + B4, 'floafer', 0), 'f-coat-wideslacks': (B4, 'floafer', 0), 'f-coat-longskirt': (B4, 'longboot', 0),
- 'm-trench-slacks': (B4, 'derby', 0), 'm-suit-trench': (T6, 'derby', 0), 'm-cardigan-denim': (B4, 'msnk', 1), 'm-cardigan-slacks': (B4, 'loafer', 0),
+ 'm-trench-slacks': (B4, 'derby', 0), 'm-suit-trench': (T6, 'derby', 0), 'm-cardigan-denim': (B4, 'loafer', 1), 'm-cardigan-slacks': (B4, 'loafer', 0),
  'm-windbreaker-cotton': (B4, 'msnk', 0), 'm-shirtjacket-cotton': (B4, 'msnk', 0), 'm-denimjacket-cotton': (B4, 'msnk', 0),
  'm-shirtknit-cotton': (T3, 'loafer', 0), 'm-suit': (B4 + ['tie'], 'derby', 0), 'm-suit-open': (B4 + ['tie'], 'derby', 0),
  'm-blazer-chino': (B4, 'loafer', 0), 'm-sweatshirt-denim': (T3, 'msnk', 1),
@@ -66,7 +66,11 @@ LOOKS.update({
 })
 SAME = {'m-quilted-denim-snk': 'm-quilted-denim'}      # 신발만 다른 그림
 FROM = {}     # {그림: (다른 그림, 줄)} — 이 줄(1024 기준) 아래 바지를 같은 자리의 다른 그림 것으로 바꿔야 할 때
-NEW_DENIM = {'m-tee-denim', 'm-sweatshirt-denim', 'm-cardigan-denim', 'f-tee-denim', 'f-shirt-denim', 'f-trench-denim', 'f-blazer-denim', 'f-cardigan-denim', 'f-windbreaker-denim'}   # 새 청바지로 그린 그림
+# 청바지 두 종류(12/23 정오님: 반반씩). 바랜 것 = 캐주얼, 안 바랜 것 = 점잖게(젊은 층은 오피스 캐주얼에도)
+FADED = {'m-tee-denim', 'm-sweatshirt-denim', 'f-tee-denim', 'f-windbreaker-denim', 'm-puffer-cardigan-denim', 'm-quilted-denim-snk',
+         'f-shortpuffer-denim', 'f-blouson-denim', 'f-fleece-denim'}
+CLEAN = {'m-cardigan-denim', 'f-blazer-denim', 'f-trench-denim', 'f-shirt-denim', 'f-cardigan-denim', 'm-coat-denim', 'm-quilted-denim', 'm-shearling-denim', 'f-shearling-denim'}
+LEG = {'m': .488, 'f': .50}      # 가랑이~밑단이 옷 전체 길이에서 차지하는 몫. 이보다 짧게 그려진 청바지 차림은 다리를 늘린다
 SCALE = {'m-polo-shorts': .91, 'm-openshirt-shorts': .92, 'f-openshirt-shorts': .92, 'f-formaldress': .92}   # 짧은 차림도 긴 차림과 같은 몸 크기로(12/23 정오님)
 BUTTON = 97                      # 트렌치 단추: 옷 색과 상관없이 짙은 갈색
 LUM = np.array([.2126, .7152, .0722])
@@ -101,8 +105,23 @@ def tone(lum, ids, n):
     return np.clip(t / .16, 0, 1), np.clip((t - .16) / .72, 0, 1), base
 
 
-def garments(name, slots, denim):
+def longer(a, name, slots):
+    """다리가 짧게 그려진 그림: 윗옷을 조금 줄이고 그만큼 다리만 길게 늘린다. 전체 높이는 그대로"""
+    _, A, ids, _, _ = garments(name, slots, 0, raw=True); n = slots.index('bottom') + 1; b = ids == n; ys = np.where(A.any(1))[0]; t, e = ys[0], ys[-1]; c = e
+    for y in range(e - 20, t, -1):
+        x = np.where(b[y])[0]
+        if len(x) and (~b[y, x[0]:x[-1]]).sum() <= 3: c = y; break
+    up = [k + 1 for k, s in enumerate(slots) if s in ('outer', 'over', 'top')]; hem = np.where((np.isin(ids, up)).sum(1) > 60)[0][-1]
+    f, g = (e - c) / (e - t), LEG[name[0]]
+    if f >= g: return a
+    s = max(c, hem) + 12; u = (e - t) * (1 - g) / (c - t); s2 = t + (s - t) * u; v = (e - s2) / (e - s); w = 1 - (1 - u) * .55   # 가로는 덜 줄여 어깨가 좁아지지 않게
+    yy = np.arange(S, dtype='float32'); src = np.where(yy < t, yy, np.where(yy < s2, t + (yy - t) / u, np.where(yy < e, s + (yy - s2) / v, yy))).astype('float32')
+    mx = np.tile((S / 2 + (np.arange(S) - S / 2) / w).astype('float32'), (S, 1)); return cv2.remap(a, mx, np.repeat(src[:, None], S, 1), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+
+
+def garments(name, slots, denim, raw=False):
     src = SAME.get(name, name); a = read(src)
+    if denim and not raw: a = longer(a, name, slots)
     if src in FROM:
         o, y = FROM[src]; a = a.copy(); a[y:] = read(o)[y:]
     yy, xx = np.mgrid[0:S, 0:S]; keep = None
@@ -138,14 +157,12 @@ def garments(name, slots, denim):
     sh = np.zeros((S, S)); ln = np.zeros((S, S))
     for n in ns:
         p, q, base = tone(lum, ids, n); k = ids == n; sh[k] = p[k]; ln[k] = q[k]
-        if denim and slots[n - 1] == 'bottom' and src not in NEW_DENIM:
-            st = k & ~nd.binary_dilation(ids != n, iterations=5) & (lum - cv2.GaussianBlur(lum, (0, 0), 6) > 13) & (sat < .52); st = nd.binary_closing(st, iterations=2) & k; q, _ = nd.label(st, np.ones((3, 3))); c2 = np.bincount(q.ravel()); c2[0] = 0; st = c2[q] > 25; ids[st] = 200 + n; ln[st] = .22; sh[st] = 0
-        if denim and slots[n - 1] == 'bottom' and src in NEW_DENIM:
-            # 요즘 청바지(12/23 정오님): 박음질은 튀지 않고, 허벅지 가운데만 부드럽게 밝다. 밝은 곳을 바탕색으로 두고 옆선 쪽을 서서히 짙게
+        if denim and slots[n - 1] == 'bottom' and not raw:
+            # 요즘 청바지(12/23 정오님): 박음질은 튀지 않는다. 바랜 것만 허벅지 가운데를 바탕색으로 두고 옆선 쪽을 서서히 짙게, 안 바랜 것은 고른 한 색
             w = k & (lum > np.percentile(lum[k], 12)); f = lambda q, s: cv2.GaussianBlur(q.astype('float32'), (0, 0), s)
             low = f(lum * w, 13) / np.maximum(f(w, 13), 1e-3); hi = np.percentile(low[k], 96); lo = np.percentile(low[k], 6)
             fade = np.clip((hi - low) / max(hi - lo, 1), 0, 1); loc = np.clip((1 - lum / np.maximum(low, 1) - .05) / .5, 0, 1)
-            ln[k] = np.clip(.62 * fade[k] ** 1.15 + .75 * np.clip((loc[k] - .12) / .6, 0, 1), 0, 1); sh[k] = np.clip(loc[k] / .16, 0, 1)
+            ln[k] = np.clip(.62 * (name in FADED) * fade[k] ** 1.15 + .75 * np.clip((loc[k] - .12) / .6, 0, 1), 0, 1); sh[k] = np.clip(loc[k] / .16, 0, 1)
     main = slots.index('over') + 1 if 'over' in slots else slots.index('outer') + 1 if 'outer' in slots else 0
     if 'trench' in name:
         sh[(ids == main) & (yy > 430)] *= .15   # 코트 밑단의 각진 그림자 띠를 없앤다(12/23 정오님)
