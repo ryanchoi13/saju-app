@@ -56,7 +56,7 @@ ATTITUDE = {
     "six": dict(
         year="윗사람·집안과 이어진 인연을 가볍게 넘기지 않는 편이 나아요.",
         month="일터에서 함께할 사람을 고르는 눈을 믿어도 돼요.",
-        day="가까운 관계에 마음을 쓰는 만큼 생활이 단단해져요.",
+        day="가까운 관계에 마음을 쓴 만큼 든든한 편이 생겨요.",
         hour="미뤄 둔 계획을 다른 사람과 함께 다시 꺼내 보세요."),
     "half": dict(
         year="윗사람에게서 받은 것을 내 방식으로 다시 써 보세요.",
@@ -66,7 +66,7 @@ ATTITUDE = {
     "punish": dict(
         year="윗사람과 얽힌 일은 서로의 기준부터 확인하면 오해가 줄어요.",
         month="일터의 규칙과 약속을 평소보다 꼼꼼히 챙기면 갑자기 흔들리지 않아요.",
-        day="가까운 사이일수록 서운함은 쌓아 두지 않는 쪽이 편해요.",
+        day="가까운 사이일수록 서운함은 그때그때 꺼내야 오래 남지 않아요.",
         hour="계획을 몰아서 처리하기보다 나눠서 진행하면 하루가 덜 밀려요."),
     "self": dict(
         year="익숙한 방식을 되풀이하며 스스로를 몰아붙일 필요는 없어요.",
@@ -271,7 +271,7 @@ def cycle_sentences(cycle: dict | None, year: int, year_god: str | None,
         out.append(f"올해는 그 {ORDINAL[year - start]} 번째 해예요." if year != start else
                    "올해는 대운이 바뀌는 첫해라 생활의 틀을 새로 잡는 해예요.")
         if isinstance(end, int) and year == end and year != start:
-            out.append("대운의 마지막 해라 10년의 일을 매듭짓는 해예요.")
+            out.append("대운의 마지막 해라 10년의 일을 매듭짓는 때예요.")
     if not ygroup:
         return None, out
     kind = _link(ygroup, cgroup)
@@ -284,7 +284,7 @@ def cycle_sentences(cycle: dict | None, year: int, year_god: str | None,
     out.append(LINK[kind][1])
     cs, cb = pillar.get("stem"), pillar.get("branch")
     if (cs and frozenset((cs, year_stem)) in STEM_CLASH) or (cb and frozenset((cb, year_branch)) in BRANCH_CLASH):
-        out.append("대운과 올해 글자가 부딪혀 흐름이 출렁이는 해예요.")
+        out.append("대운과 올해 글자가 부딪혀 흐름이 출렁이기 쉬워요.")
     return kind, out
 
 
@@ -305,7 +305,7 @@ STAR_STATE = {
         normal="타고나길 벌고 쓰는 균형을 잘 잡는 편이에요⟦원국에 재성이 고르게 있어요⟧.",
         many="타고나길 기회가 많이 보이는 만큼, 고르는 기준이 중요해요⟦원국에 재성이 많아요⟧."),
     "관성": dict(
-        none="원래 스스로 정한 규칙이 일의 틀이 돼요⟦원국에 관성이 드러나 있지 않아요⟧.",
+        none="원래 스스로 정한 규칙이 있어야 일이 잡혀요⟦원국에 관성이 드러나 있지 않아요⟧.",
         few="원래 책임을 하나씩 늘려 가는 방식이 맞아요⟦원국의 관성이 가벼워요⟧.",
         normal="원래 조직의 틀 안에서 힘을 잘 내요⟦원국에 관성이 고르게 있어요⟧.",
         many="원래 책임을 다 끌어안는 편이라 덜어 내야 해요⟦원국에 관성이 많아요⟧."),
@@ -313,7 +313,7 @@ STAR_STATE = {
         none="배울 때는 직접 해 보며 익히는 방식이 맞아요⟦원국에 인성이 드러나 있지 않아요⟧.",
         few="배울 때는 짧게 자주 보는 방식이 오래가요⟦원국의 인성이 가벼워요⟧.",
         normal="배울 때는 들은 것을 내 것으로 잘 소화해요⟦원국에 인성이 고르게 있어요⟧.",
-        many="배우기만 하기보다 꺼내 쓰는 연습이 필요한 편이에요⟦원국에 인성이 많아요⟧."),
+        many="배우기만 하기보다 꺼내 쓰는 연습이 필요해요⟦원국에 인성이 많아요⟧."),
 }
 LOVE_SEAT = {
     "비겁": "본래 대등하게 마주 서는 관계가 편해요⟦배우자 자리(일지)에 비겁이 있어요⟧.",
@@ -328,10 +328,15 @@ HEALTH_STRENGTH = {
     "even": "기운이 한쪽으로 쏠리지 않아 생활 리듬을 지키는 것이 먼저예요.",
 }
 YEAR_STAR = {
-    "wealth": ("재성", "올해는 돈이 들고 나는 폭이 커져요⟦올해 재성이 들어와요⟧."),
+    "wealth": ("재성", "올해는 돈이 들고 나는 폭이 넓어져요⟦올해 재성이 들어와요⟧."),
     "work": ("관성", "올해는 맡은 일의 무게가 커져요⟦올해 관성이 들어와요⟧."),
     "study": ("인성", "올해는 배우고 싶은 마음이 커져요⟦올해 인성이 들어와요⟧."),
 }
+# 12/23 문장 연결: 타고난 성향 문장 바로 뒤에 올해·10년 문장이 올 때만 붙인다(annual._extend_areas 가 자리를 보고 뗀다).
+# 성향이 이미 그쪽으로 기울어 있으면 '게다가', 결이 다르면 '그런데', 배움처럼 반가운 변화면 '마침'.
+YEAR_LINK = {"wealth": {"many": "게다가 "}, "work": {"many": "게다가 "}, "study": {"many": "그런데 "}}
+YEAR_LINK_DEFAULT = {"wealth": "그런데 ", "work": "그런데 ", "study": "마침 "}
+CYCLE_LINK = "게다가 "
 CYCLE_AREA = {"비겁": "wealth", "식상": "health", "재성": "wealth", "관성": "work", "인성": "study"}
 AREA_KO = {"wealth": "재물", "love": "애정", "work": "일", "health": "건강", "study": "학업"}
 
@@ -378,7 +383,7 @@ def cycle_area_sentence(cycle: dict | None) -> tuple[str | None, str | None]:
     if not group:
         return None, None
     ganji = cycle["pillar"]["ganji"]
-    return CYCLE_AREA[group], f"10년 단위로 봐도 이 분야에 무게가 실려 있어요⟦대운 {ganji}의 {group} 기운이 이 분야로 이어져요⟧."
+    return CYCLE_AREA[group], f"10년 단위로 봐도 이 분야의 비중이 커요⟦대운 {ganji}의 {group} 기운이 이 분야로 이어져요⟧."
 
 
 # ---------------------------------------------------------------------------
@@ -393,21 +398,23 @@ def compose_basis(*, year: int, year_stem: str, year_branch: str, natal: dict[st
     year_groups = {element_group(GAN_WUXING[year_stem], day_el), element_group(ZHI_WUXING[year_branch], day_el)}
     for area, (star, line) in YEAR_STAR.items():
         if star in year_groups:
-            area_extra[area].append(line)
+            state = next((k for k, v in STAR_STATE[star].items() if v == area_extra[area][0]), None)
+            area_extra[area].append(YEAR_LINK[area].get(state, YEAR_LINK_DEFAULT[area]) + line)
     natal_lines = []
     for t in touches:
         fact = touch_fact(t, year_stem, year_branch, day_stem)
         area = POS_AREA.get(t.get("pos"))
         if area:
             area_extra[area].append(touch_attitude(t))
-            natal_lines += [fact, f"이 관계는 {AREA_KO[area]} 풀이에 반영했어요."]
+            told = any(x.startswith("이 관계는") for x in natal_lines)      # 두 번째부터는 끝말을 바꾼다
+            natal_lines += [fact, f"이 관계는 {AREA_KO[area]} 풀이에 {'담았어요' if told else '반영했어요'}."]
         else:
             natal_lines += [fact, touch_attitude(t)]
     if not touches:
         natal_lines = list(NO_TOUCH)
     c_area, c_line = cycle_area_sentence(cycle)
     if c_area:
-        area_extra[c_area].append(c_line)
+        area_extra[c_area].append(CYCLE_LINK + c_line)
     b_kind, b_sent = balance_sentences(year_stem, year_branch, balance, strength)
     c_kind, c_sent = cycle_sentences(cycle, year, year_god, year_stem, year_branch)
     if c_area and c_sent:

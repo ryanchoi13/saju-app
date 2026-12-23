@@ -11,6 +11,7 @@ annual_v2 문구 은행에서 고른다. 접고 펼치는 요소는 쓰지 않�
 from __future__ import annotations
 
 import logging
+import re
 from datetime import date
 from html import escape
 
@@ -105,6 +106,23 @@ def _month_focus_lines(months):
     return {area: annual_depth.focus_lines(area, ms) for area, ms in by_area.items()}
 
 
+_YEAR_LINK = re.compile(r"^(그런데|게다가|마침) (?=올해는)")
+_CYCLE_LINK = re.compile(r"^게다가 (?=10년)")
+
+
+def _fit_link(s, added, before):
+    """12/23 이어 주는 말은 앞 문장이 실제로 그 자리에 있을 때만 남긴다(겹쳐서 빠지면 외톨이 접속어가 된다)."""
+    if _YEAR_LINK.match(s) and len(added) != 1:
+        return _YEAR_LINK.sub("", s)
+    if _CYCLE_LINK.match(s) and not (added and "올해는" in added[-1]):
+        return _CYCLE_LINK.sub("", s)
+    if _CYCLE_LINK.match(s) and added[-1].startswith("게다가"):
+        return _CYCLE_LINK.sub("", s)
+    if s.startswith("그러니 ") and any(x.startswith("그러니") for x in before):     # 한 칸에 '그러니'는 한 번
+        return s[len("그러니 "):]
+    return s
+
+
 def _extend_areas(reading, extra):
     """분야마다 원국 근거·올해 관계·대운 문장을 뒤에 붙인다(일반 분야 최대 5, 중심 분야 최대 7)."""
     for area in reading["areas"]:
@@ -115,6 +133,7 @@ def _extend_areas(reading, extra):
         for s in extra.get(area["area"], ()):
             if len(sentences) >= cap:
                 break
+            s = _fit_link(s, added, area["paragraphs"]["lead"] + added)
             if s not in sentences and not (phrases(s) & seen):   # 12/13: 앞 문장과 같은 말이면 붙이지 않는다
                 seen |= phrases(s)
                 sentences.append(s)

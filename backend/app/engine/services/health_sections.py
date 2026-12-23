@@ -66,6 +66,7 @@ ORGAN = {
 STRONG_LINE = "{organ} 쪽은 타고난 바탕이 든든한 편이에요⟦{el}의 기운이 알맞게 자리 잡았어요⟧."
 EXCESS_LINE = "{organ} 쪽에는 부담이 쌓이기 쉬워요⟦{el}{ga} 넘쳐요⟧. 그러니 {care}"
 WEAK_LINE = "{organ} 쪽은 아껴 써야 하는 자리예요⟦{el}{ga} 적어요⟧. 그러니 {care}"
+WEAK_LINE_AGAIN = "{organ} 쪽도 함께 아껴 써야 해요⟦{el}{ga} 적어요⟧. {care}"
 EXCESS_CARE = {
     "木": "화를 오래 담지 말고, 굳은 몸은 무리한 힘쓰기보다 스트레칭으로 풀면 가벼워요.",
     "火": "열이 오를 땐 말과 일을 잠시 멈추고, 늦은 밤까지 들뜬 채 있지 않아야 편해요.",
@@ -98,9 +99,9 @@ FOOD_ITEM = "{el}의 {taste}{eul} 내는 {food}"
 FOOD_ITEMS_TAIL = "{items}이 몸에 잘 맞아요."
 FOOD_REDUCE = "넘치는 {el}의 {taste}{eun} 조금 줄이는 편이 좋아요."
 FOOD_CLIMATE = {
-    "cold": "음식은 차게 먹기보다 따뜻하게 데워 먹는 편이 맞아요.",
-    "cool": "찬 음료보다 따뜻한 차가 몸에 맞아요.",
-    "hot": "기름지고 맵고 뜨거운 음식보다 담백하고 수분 많은 음식이 맞아요.",
+    "cold": "음식은 차게 먹기보다 따뜻하게 데워 먹는 편이 나아요.",
+    "cool": "찬 음료보다 따뜻한 차를 고르면 몸이 덜 식어요.",
+    "hot": "기름지고 맵고 뜨거운 음식보다 담백하고 수분 많은 음식이 덜 부담스러워요.",
 }
 FOOD_DALHA = "매일의 메뉴는 홈의 '오늘의 추천 메뉴'가 그날 기운까지 맞춰 골라 드려요."
 FOOD_NONE = "기운이 고른 편이라 특별히 가릴 맛은 없어요. 그러니 한 가지 맛에 치우치지 않게 골고루 드시면 충분해요."
@@ -127,6 +128,9 @@ AGE_CAUTION = "{span}({ganji}) — {why}"
 AGE_CAUTION_TIP = "그래서 일을 늘리기보다 몸을 아껴 쓰는 쪽이 맞아요."
 AGE_RECOVER = "{span}({ganji}) — 필요한 기운이 들어와 몸이 한결 가벼워지는 10년이에요."
 AGE_RECOVER_AGAIN = "{span}({ganji}) — 다시 필요한 기운이 들어와 회복이 붙는 10년이에요."
+# 회복 구간이 셋 이상 이어지면 같은 문장이 세 줄씩 겹친다(12/23)
+AGE_RECOVER_MORE = ("{span}({ganji}) — 이 구간에도 회복이 잘 붙어 몸에 여유가 남아요.",
+                    "{span}({ganji}) — 필요한 기운이 머물러 쉬면 쉰 만큼 몸이 따라와요.")
 AGE_WHY = {
     "avoid": "내 사주가 피해야 할 기운이 들어오는 10년이에요.",
     "excess": "이미 넘치는 {el}{ga} 더해지는 10년이에요.",
@@ -218,7 +222,7 @@ def all_sentences() -> list[str]:
         out += list(bank.values())
     for v in MONTH_LINE.values():
         out += list(v)
-    out += [BODY_LEAD, BODY_EVEN, FOOD_LEAD, FOOD_DALHA, FOOD_NONE, AGE_LEAD, AGE_CAUTION, AGE_CAUTION_TIP, AGE_RECOVER_AGAIN, AGE_RECOVER, AGE_NONE,
+    out += [BODY_LEAD, BODY_EVEN, FOOD_LEAD, FOOD_DALHA, FOOD_NONE, AGE_LEAD, AGE_CAUTION, AGE_CAUTION_TIP, AGE_RECOVER_AGAIN, *AGE_RECOVER_MORE, AGE_RECOVER, AGE_NONE,
             SEASON_EXCESS, SEASON_WEAK, SEASON_EVEN, MONTH_CAPTION, NO_KEY_MONTH, KAIUN_LINE, KAIUN_NONE,
-            LOCKED_TEASER, STRONG_LINE, EXCESS_LINE, WEAK_LINE]
+            LOCKED_TEASER, STRONG_LINE, EXCESS_LINE, WEAK_LINE, WEAK_LINE_AGAIN]
     return out

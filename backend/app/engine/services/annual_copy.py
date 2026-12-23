@@ -507,6 +507,7 @@ class CopyLedger:
         avoid_family: str | None = None,
         avoid_prefixes: frozenset | set = frozenset(),
         avoid_phrases: frozenset | set = frozenset(),
+        avoid_words: frozenset | set = frozenset(),
     ) -> tuple[int, str]:
         """아직 안 쓴 문장 하나를 고른다. 이웃 문장과 어미 계열·머리말이 겹치지 않는 쪽을 먼저 고른다.
         avoid_phrases(12/13): 같은 칸·같은 달에 이미 나온 두 어절 구절. 겹치지 않는 문장을 먼저 고른다."""
@@ -518,6 +519,8 @@ class CopyLedger:
         if free and avoid_phrases:
             free = ([i for i in free if not (phrases(pool[i]) & avoid_phrases)]
                     + [i for i in free if phrases(pool[i]) & avoid_phrases])
+        if free and avoid_words:         # 12/23: 앞 문장과 같은 끝말로 끝나지 않는 문장을 먼저 고른다
+            free.sort(key=lambda i: (bool(phrases(pool[i]) & avoid_phrases), last_word(pool[i]) in avoid_words))
         if free:
             ok_prefix = [i for i in free if _prefix(pool[i]) not in avoid_prefixes]
             ok_both = [i for i in ok_prefix if avoid_family is None or ending_family(pool[i]) != avoid_family]
@@ -531,6 +534,11 @@ class CopyLedger:
 
 
 _PHRASE_STOP = frozenset("올해 이달 이번 달 있습니다 됩니다 합니다 좋습니다 해입니다 달입니다 먼저 하나 한 번 더 수 것 일 때 그 이 내 큰 작은 하세요 두세요 보세요 있어요 돼요 해요 좋아요 해예요 달이에요 게 편이 나아요 든든해요".split())
+
+
+def last_word(text: str) -> str:
+    """문장 맨 끝 낱말('돼요', '보세요')."""
+    return text.rstrip(".?! ").split(" ")[-1]
 
 
 def phrases(text: str) -> set[str]:

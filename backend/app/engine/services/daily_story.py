@@ -18,6 +18,7 @@
 """
 from __future__ import annotations
 
+import collections
 import re
 from datetime import date
 
@@ -161,6 +162,26 @@ def _drop_echo(dom: str, lead_line: str, seq: list[str]) -> list[str]:
     r = _PAIR_POINT.get(dom)
     same = (r.search(lead_line) and r.search(seq[0])) if r else _repeats(lead_line, seq[0])
     return seq[1:] if same and len(seq) >= 3 and len(seq[0]) <= 26 else seq
+
+
+def _twice(par: str, base: str = "") -> bool:
+    """12/23 말랑이 14번: 한 문단에 같은 끝말은 한 번. base(정오님이 고른 장면)에 원래 들어 있던 겹침은 세지 않는다."""
+    words = lambda t: collections.Counter(x.rstrip(".?! ").split(" ")[-1] for x in sents(t))      # noqa: E731
+    own = words(base)
+    return any(n > max(1, own[w]) for w, n in words(par).items())
+
+
+# 총운이 한 말을 분야·맺음이 거의 그대로 되풀이하는지: 이어진 두 낱말(앞 두 글자)이 같으면 되풀이로 본다.
+# 흔해서 되풀이로 들리지 않는 짝은 뺀다(180일치를 읽고 골랐다, 12/23).
+_PAIR_OK = {("가까", "사람"), ("혼자", "하는"), ("중요", "일을"), ("중요", "결정"), ("두면", "마음"), ("하는", "일에"), ("하는", "일은")}
+
+
+def _pairs(text: str) -> set[tuple[str, str]]:
+    out = set()
+    for s in sents(text):
+        w = [x[:2] for x in re.findall(r"[가-힣]{2,}", s)]
+        out |= {(a, b) for a, b in zip(w, w[1:]) if not {"오늘", "하루"} & {a, b}}
+    return out - _PAIR_OK
 
 
 def _adjacent_ok(ss: list[str]) -> bool:
@@ -379,7 +400,8 @@ def _build_general(day: dict, recent) -> tuple[str, int, dict, list]:
     att_idx = [i for i in _order(len(att_all), recent, f"att:{grade}")
                if not (top == "흉" and re.search("평소 하던 대로|늘 하던 리듬", att_all[i]))]
     # 느슨하게 하는 단계: 0 그대로 → 1 역접 생략 허용 → 2 순접도 생략 허용 → 3 태도·advice 둘 다 후보
-    for relax in range(4):
+    # 12/23: 단계마다 같은 끝말이 겹치지 않는 조합을 먼저 찾고(strict), 없으면 예전대로 고른다.
+    for relax, strict in ((r, s) for r in range(4) for s in (True, False)):
         opps = opp_list + ([None] if relax >= 1 and opp_list != [None] else [])
         sames = same_list + ([None] if relax >= 2 and same_list != [None] else [])
         for li, lead in lead_v:
@@ -396,7 +418,7 @@ def _build_general(day: dict, recent) -> tuple[str, int, dict, list]:
                                 continue                 # 장면이 한 말을 둘째 문장이 되풀이("부딪힐 수 있고 … 사소하게 부딪히는 일이")
                             par = " ".join(segs)
                             ss = sents(par)
-                            if not _adjacent_ok(ss) or not _today_ok(par):
+                            if not _adjacent_ok(ss) or not _today_ok(par) or (strict and _twice(par, lead["scene"])):
                                 continue
                             if _noun_clash(segs) or _first_word_clash(segs[1:]):
                                 continue
@@ -422,6 +444,16 @@ def _build_general(day: dict, recent) -> tuple[str, int, dict, list]:
 
 
 def _build_domain(day: dict, dom: str, recent) -> tuple[str, dict, list]:
+    """같은 끝말이 겹치지 않는 문단을 먼저 찾고, 없으면 예전 기준으로 고른다(12/23)."""
+    spent = day["_myeon"]
+    try:
+        return _domain_par(day, dom, recent, strict=True)
+    except RuntimeError:
+        day["_myeon"] = spent
+        return _domain_par(day, dom, recent, strict=False)
+
+
+def _domain_par(day: dict, dom: str, recent, strict: bool) -> tuple[str, dict, list]:
     g, grade = day["domains"][dom], day["grade"]
     standout = dom in day["standout"]
     love = day["love"] if dom == "애정·관계" else None
@@ -466,6 +498,8 @@ def _build_domain(day: dict, dom: str, recent) -> tuple[str, dict, list]:
             cols = [c and re.sub(r"^특히 ", "대신 ", c) for c in cols]
         if love == "도화" and "조용히" in p["text"]:
             love_opts = [None]               # "조용히 보내기 좋은 날" 바로 뒤에 "사람들 눈에 잘 띄는 편"이 오지 않게
+        if strict and None not in love_opts:
+            love_opts = love_opts + [None]
         for lv in love_opts:
             for ei, ex in extra_opts:
                 for col in cols:
@@ -493,7 +527,6 @@ def _build_domain(day: dict, dom: str, recent) -> tuple[str, dict, list]:
                         continue
                     if day["_myeon"] + len(MYEON.findall(par)) > MYEON_MAX:   # "~면 됩니다" 하루 예산
                         continue
-                    day["_myeon"] += len(MYEON.findall(par))
                     lead_line = _conflict_line(day, dom, g)
                     if lead_line:
                         seq = _drop_echo(dom, lead_line, seq)
@@ -503,6 +536,9 @@ def _build_domain(day: dict, dom: str, recent) -> tuple[str, dict, list]:
                         if ending(lead_line) == ending(seq[0]):
                             continue
                         par = lead_line + " " + par
+                    if strict and (_twice(par) or _pairs(par) & _pairs(day["_general"])):
+                        continue
+                    day["_myeon"] += len(MYEON.findall(" ".join(seq)))
                     uses = [(USE_ELEMENT, f"para:{dom}:{pool_key}", pi)]
                     if ex:
                         uses.append((USE_ELEMENT, f"extra:{dom}:{g}", ei))
@@ -594,7 +630,8 @@ def build_story(core: MyeongriCoreResult, evaluation: dict, rx: dict, account_ke
     if day["grade"] != "보통":
         body_so_far = general + " " + " ".join(s["text"] for s in sections)
         closes = B.CLOSE[day["grade"]]
-        for ci in _order(len(closes), recent, f"close:{day['grade']}"):
+        told = _pairs(general)
+        for ci in sorted(_order(len(closes), recent, f"close:{day['grade']}"), key=lambda i: bool(_pairs(closes[i]) & told)):
             c = closes[ci]
             if "법이죠" in c and "법이죠" in body_so_far:
                 continue

@@ -169,7 +169,7 @@ def nature_text(core: MyeongriCoreResult, lead_group: str, year: int | None = No
     parts.append("타고난 감각과 필요한 기운이 같은 쪽을 가리키는 셈이에요." if top["nature"] == lead_group
                  else "위의 직무가 타고난 감각이라면, 이쪽은 필요한 기운까지 함께 따진 답이에요.")
     if low["grade"] == "hard" and low["hard"]:
-        parts.append(f"반대로 {low['name']}({low['examples']})은 덜 맞아요. {low['hard'][0]}")
+        parts.append(f"반대로 {low['name']}({low['examples']})은 손에 덜 붙어요. {low['hard'][0]}")
     return " ".join(parts)
 
 
