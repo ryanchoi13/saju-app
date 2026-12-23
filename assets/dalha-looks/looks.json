@@ -556,7 +556,7 @@
  },
  {
   "id": "m-cardigan-denim",
-  "source": "vertical/m-cardigan-denim+shoe-msnk",
+  "source": "vertical/m-cardigan-denim+shoe-loafer",
   "slots": [
    "outer",
    "top",
@@ -625,8 +625,8 @@
   ]
  },
  {
-  "id": "m-suit-vest",
-  "source": "vertical/m-suit-vest+shoe-derby",
+  "id": "m-suit-open",
+  "source": "vertical/m-suit-open+shoe-derby",
   "slots": [
    "outer",
    "top",
@@ -953,8 +953,8 @@
   ]
  },
  {
-  "id": "f-windbreaker-cotton",
-  "source": "vertical/f-windbreaker-cotton+shoe-fsnk",
+  "id": "f-windbreaker-denim",
+  "source": "vertical/f-windbreaker-denim+shoe-fsnk",
   "slots": [
    "outer",
    "top",

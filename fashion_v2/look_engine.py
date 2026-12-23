@@ -30,6 +30,8 @@ WEAR = {k: v for k, v in json.loads(Path(__file__).with_name("wear_colors.json")
         if not k.startswith("_")}
 TPO_LABELS = {"casual": "캐주얼", "business_casual": "오피스 캐주얼", "business_formal": "정장"}
 DEFAULT_WEEKDAY_TPO = "business_casual"
+SUITS = {"suit", "suit_ss"}
+SEASON_KINDS = {"trench", "light", "jacket_ss", "suit_ss", "slacks_ss", "chino", "shorts", "tee", "polo", "shirt_ss", "skirt", "dress_ss"}
 BIG = {"over", "outer", "top", "bottom", "suit"}
 WINTER_MAX_C = 12   # 낮 최고 체감온도가 이보다 높으면 겨울 묶음을 쓰지 않는다
 
@@ -52,6 +54,12 @@ BASES = {
     "slacks": ("charcoal", "black", "gray"), "cotton": ("charcoal", "black"), "denim": ("denim", "navy"),
     "tie": ("navy", "burgundy", "charcoal"), "bag": ("black",), "leather": ("black",), "sneaker": ("white", "black", "gray"),
     "scarf": ("charcoal", "gray", "ivory"), "cap": ("black", "navy", "beige"),
+    # 봄·여름(12/23 초안, season_catalog 용)
+    "trench": ("beige", "navy", "khaki", "charcoal"), "light": ("navy", "beige", "olive", "charcoal"), "denim_jacket": ("denim",),
+    "jacket_ss": ("navy", "beige", "charcoal", "gray"), "suit_ss": ("navy", "charcoal", "gray"),
+    "slacks_ss": ("charcoal", "beige", "navy", "black", "gray"), "chino": ("beige", "charcoal", "navy", "white"), "shorts": ("beige", "navy", "gray", "black"),
+    "denim_mid": ("denim",), "denim_light": ("denim",), "denim_raw": ("denim", "black", "navy"), "tee": ("white", "ivory", "light_gray", "navy"), "polo": ("white", "navy", "ivory"), "shirt_ss": ("white", "ivory"),
+    "skirt": ("black", "navy", "beige", "white"), "dress_ss": ("navy", "ivory", "black"),
 }
 # 자리 선호(공식집 2절: 상의 → 아우터 → 작은 자리)
 PREFER = {
@@ -116,7 +124,7 @@ def _seats(outfit):
     """색을 넣을 자리. 정장 재킷과 바지는 한 자리다."""
     seats = {}
     for part in outfit["parts"]:
-        slot = "suit" if part["kind"] == "suit" else part["slot"]
+        slot = "suit" if part["kind"] in SUITS else part["slot"]
         seats.setdefault(slot, part["kind"])
     return seats
 
@@ -146,7 +154,7 @@ def _base_options(kind, gender, age, seed):
     return result
 
 
-def _adjacent(colors):
+def _adjacent(colors, season=False):
     """겹쳐 보이는 옷끼리 구분되는지, 어울리지 않는 짝인지."""
     score = 0
     pairs = (("over", "suit"), ("over", "outer"), ("outer", "top"), ("suit", "top"), ("over", "top"), ("tie", "top"), ("tie", "suit"),
@@ -169,6 +177,14 @@ def _adjacent(colors):
     if {"olive", "pink"} <= big or {"olive", "coral"} <= big or {"olive", "red"} <= big:
         score -= 16
     top = colors.get("top")
+    if season and top and lower and not outer and "suit" not in colors:   # 겉옷 없는 봄여름: 위아래가 구분되고 둘 다 밝지 않게(공식집 1절 5)
+        gap = _far(top[1], lower[1])
+        score -= 30 if gap < 30 else 12 if gap < 55 else 0
+        score -= 14 if _lum(top[1]) > 185 and _lum(lower[1]) > 185 else 0
+    if season and lower and outer and "suit" not in colors and _far(lower[1], outer[1]) < 20:
+        score -= 22   # 봄여름은 겉옷과 바지가 같은 베이지·네이비로 붙지 않게
+    if season and "red" in keys.values() and {"sage", "forest", "olive"} & set(keys.values()):
+        score -= 120   # 빨강과 초록이 한 벌에 같이 보이지 않게
     if top and outer and _lum(outer[1]) < 110 and _lum(top[1]) < 70:
         score -= 6   # 어두운 겉옷 안 상의는 조금 밝은 편이 낫다
     return score
@@ -177,6 +193,7 @@ def _adjacent(colors):
 def compose(outfit, key_a, key_b, gender, age, seed):
     """한 벌에 두 색을 놓는다. 점수가 가장 높은 배치 하나를 돌려준다."""
     seats = _seats(outfit)
+    season = any(kind in SEASON_KINDS for kind in seats.values())
     best = None
     for ca in _choices(key_a, seats, gender, age):
         for cb in _choices(key_b, seats, gender, age):
@@ -215,13 +232,13 @@ def compose(outfit, key_a, key_b, gender, age, seed):
                 pick = None
                 for order, key, value in _base_options(kind, gender, age, seed):
                     trial = {**colors, slot: (key, value[1])}
-                    spread = _seed(seed, slot, key) % (30 if kind == "suit" else 7)
-                    value_score = _adjacent(trial) - (0 if kind == "suit" else order * 4) - spread
+                    spread = _seed(seed, slot, key) % (30 if kind in SUITS else 17 if kind in SEASON_KINDS else 7)
+                    value_score = _adjacent(trial, season) - (0 if kind in SUITS else order * 4) - spread
                     if pick is None or value_score > pick[0]:
                         pick = (value_score, key, value)
                 colors[slot] = (pick[1], pick[2][1])
                 names[slot] = pick[2][0]
-            score += _adjacent(colors)
+            score += _adjacent(colors, season)
             score -= max(0, len({v[0] for s, v in colors.items() if s not in {"shoes", "bag"}}) - 4) * 10
             if best is None or score > best[0]:
                 best = (score, colors, names, {slot: v[3] for slot, v in placed.items()})
@@ -270,7 +287,7 @@ def build_look(gender, age, tpo, key_a, key_b, day, user_seed, apparent_c=None, 
     _, outfit, (_, colors, names, roles) = best
     items = []
     for part in outfit["parts"]:
-        seat = "suit" if part["kind"] == "suit" else part["slot"]
+        seat = "suit" if part["kind"] in SUITS else part["slot"]
         items.append(dict(slot=part["slot"], label=part["label"], color=names[seat], hex=colors[seat][1],
                           lucky=roles.get(seat)))
     used = set(roles.values())
