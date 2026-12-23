@@ -50,7 +50,7 @@ def test_masks_only_use_known_codes():
     for entry in REGISTRY.values():
         codes = {c for _, c in image.open(ASSETS / f"{entry['id']}-layers.png").getchannel("R").getcolors()}
         slots = range(1, len(entry["slots"]) + 1)
-        assert codes <= {0, 98, 99} | {base + n for base in (0, 100, 200, 230) for n in slots}, entry["id"]
+        assert codes <= {0, 98, 97, 99} | {base + n for base in (0, 100, 200, 230) for n in slots}, entry["id"]
         assert set(slots) <= codes, entry["id"]
 
 

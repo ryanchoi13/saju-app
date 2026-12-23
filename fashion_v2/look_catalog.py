@@ -134,7 +134,7 @@ OUTFITS = (
     # 8~12도 정장(12/23): 코트를 벗을 날씨에 맞는 옷이 없던 칸. 봄·가을 묶음의 그림을 같이 쓴다
     _look("m-suit", LIGHT, "male", {"business_formal": (20, 30, 40, 50)},
           [("outer", "정장 재킷", "suit"), ("top", "셔츠", "shirt"), ("tie", "넥타이", "tie"), ("bottom", "정장 바지", "suit"), ("shoes", "구두", "leather")]),
-    _look("m-suit-vest", LIGHT, "male", {"business_formal": (20, 30, 40, 50)},
+    _look("m-suit-open", LIGHT, "male", {"business_formal": (20, 30, 40, 50)},
           [("outer", "정장 재킷", "suit"), ("top", "셔츠", "shirt"), ("tie", "넥타이", "tie"), ("bottom", "정장 바지", "suit"), ("shoes", "구두", "leather")]),
     _look("m-suit-trench", LIGHT, "male", {"business_formal": (20, 30, 40, 50)},
           [("over", "트렌치코트", "coat"), ("outer", "정장 재킷", "suit"), ("top", "셔츠", "shirt"), ("tie", "넥타이", "tie"), ("bottom", "정장 바지", "suit"), ("shoes", "구두", "leather")]),

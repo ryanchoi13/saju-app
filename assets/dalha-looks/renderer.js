@@ -1,13 +1,13 @@
 /** 코디 그림 칠하기(assets/dalha-looks). 그림을 새로 그리거나 좌표를 바꾸지 않고 칸마다 색만 입힌다.
- * 칸 지도 빨강 값: 0 = 그대로, n = n번 칸, 100+n = 접힌 밑단, 200+n = 청바지 박음질, 230+n = n번 칸 운동화 밑창(어두운 운동화만 칠함), 99 = 구두 안쪽 가죽, 98 = 구두 안쪽 바닥(12/21). */
-export const LINING='#C6A27A',INSOLE='#E4D3B4';
+ * 칸 지도 빨강 값: 0 = 그대로, n = n번 칸, 100+n = 접힌 밑단, 200+n = 청바지 박음질, 230+n = n번 칸 운동화 밑창(어두운 운동화만 칠함), 99 = 구두 안쪽 가죽, 98 = 구두 안쪽 바닥(12/21), 97 = 짙은 코트 단추(12/23). */
+export const LINING='#C6A27A',INSOLE='#E4D3B4',BUTTON='#2F2620';
 const WHITE=[246,243,236],THREAD=[226,214,190];
 const rgb=hex=>{if(!/^#[0-9a-f]{6}$/i.test(hex||''))throw new Error('Invalid colour');return [1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));};
 const mix=(a,b,t)=>a.map((v,c)=>v+(b[c]-v)*t);
 const pens=t=>{const L=t[0]*.2126+t[1]*.7152+t[2]*.0722;return {edge:t.map(v=>L>=100?v*.67:Math.max(v*.5,13)),detail:t.map(v=>L>=100?v*.77:Math.max(v*.63,18))};};
 export function paint(original,layers,colours){
  if(original.length!==layers.length||original.length%4)throw new Error('RGBA buffers must have matching lengths');
- const table=new Map([[99,rgb(LINING)],[98,rgb(INSOLE)]]);
+ const table=new Map([[99,rgb(LINING)],[98,rgb(INSOLE)],[97,rgb(BUTTON)]]);
  colours.forEach((hex,i)=>{const t=rgb(hex),n=i+1;table.set(n,t);table.set(100+n,mix(t,WHITE,.6));table.set(200+n,mix(t,THREAD,.55));});
  // 230+n: n번 칸(운동화)의 고무 밑창. 운동화가 어두우면(검정) 밑창도 검정, 아니면 원래 흰 밑창 그대로(12/21)
  colours.forEach((hex,i)=>{const t=rgb(hex),L=t[0]*.2126+t[1]*.7152+t[2]*.0722;if(L<80)table.set(230+i+1,mix(t,[24,25,28],.35));});

@@ -50,7 +50,7 @@ LOOKS.update({
  'f-blazer-scarf': (['scarf'] + B4, 'floafer', 0), 'f-coat-wideslacks': (B4, 'floafer', 0), 'f-coat-longskirt': (B4, 'longboot', 0),
  'm-trench-slacks': (B4, 'derby', 0), 'm-suit-trench': (T6, 'derby', 0), 'm-cardigan-denim': (B4, 'msnk', 1), 'm-cardigan-slacks': (B4, 'loafer', 0),
  'm-windbreaker-cotton': (B4, 'msnk', 0), 'm-shirtjacket-cotton': (B4, 'msnk', 0), 'm-denimjacket-cotton': (B4, 'msnk', 0),
- 'm-shirtknit-cotton': (T3, 'loafer', 0), 'm-suit': (B4 + ['tie'], 'derby', 0), 'm-suit-vest': (B4 + ['tie'], 'derby', 0),
+ 'm-shirtknit-cotton': (T3, 'loafer', 0), 'm-suit': (B4 + ['tie'], 'derby', 0), 'm-suit-open': (B4 + ['tie'], 'derby', 0),
  'm-blazer-chino': (B4, 'loafer', 0), 'm-sweatshirt-denim': (T3, 'msnk', 1),
  'f-trench-denim': (B4, 'fsnk', 1), 'f-trench-slacks': (B4, 'floafer', 0), 'f-blazer-denim': (B4, 'floafer', 1), 'f-tweed-slacks': (B4, 'floafer', 0),
  'f-cardigan-slacks': (B4, 'flat', 0), 'f-suit-knit': (B4 + ['bag'], 'pump', 0), 'f-suit-skirt': (B4 + ['bag'], 'pump', 0),
@@ -62,10 +62,13 @@ LOOKS.update({
  'f-ssdress': (DR, 'fsandal', 0), 'f-openshirt-shorts': (B4, 'fsandal', 0), 'f-ssblouse-skirt': (T3, 'flat', 0),
  'f-summerjacket-slacks': (B4 + ['bag'], 'pump', 0), 'f-ssblouse-cotton': (T3, 'flat', 0),
  'm-summersuit': (B4 + ['tie'], 'derby', 0), 'm-shirt-cotton': (T3, 'loafer', 0), 'f-cardigan-denim': (B4, 'fsnk', 1),
- 'f-windbreaker-cotton': (B4, 'fsnk', 0), 'f-formaldress': (['top', 'shoes', 'bag'], 'pump', 0),
+ 'f-windbreaker-denim': (B4, 'fsnk', 1), 'f-formaldress': (['top', 'shoes', 'bag'], 'pump', 0),
 })
 SAME = {'m-quilted-denim-snk': 'm-quilted-denim'}      # 신발만 다른 그림
 FROM = {}     # {그림: (다른 그림, 줄)} — 이 줄(1024 기준) 아래 바지를 같은 자리의 다른 그림 것으로 바꿔야 할 때
+NEW_DENIM = {'m-tee-denim', 'm-sweatshirt-denim', 'm-cardigan-denim', 'f-tee-denim', 'f-shirt-denim', 'f-trench-denim', 'f-blazer-denim', 'f-cardigan-denim', 'f-windbreaker-denim'}   # 새 청바지로 그린 그림
+SCALE = {'m-polo-shorts': .91, 'm-openshirt-shorts': .92, 'f-openshirt-shorts': .92, 'f-formaldress': .92}   # 짧은 차림도 긴 차림과 같은 몸 크기로(12/23 정오님)
+BUTTON = 97                      # 트렌치 단추: 옷 색과 상관없이 짙은 갈색
 LUM = np.array([.2126, .7152, .0722])
 
 
@@ -135,8 +138,32 @@ def garments(name, slots, denim):
     sh = np.zeros((S, S)); ln = np.zeros((S, S))
     for n in ns:
         p, q, base = tone(lum, ids, n); k = ids == n; sh[k] = p[k]; ln[k] = q[k]
-        if denim and slots[n - 1] == 'bottom':
+        if denim and slots[n - 1] == 'bottom' and src not in NEW_DENIM:
             st = k & ~nd.binary_dilation(ids != n, iterations=5) & (lum - cv2.GaussianBlur(lum, (0, 0), 6) > 13) & (sat < .52); st = nd.binary_closing(st, iterations=2) & k; q, _ = nd.label(st, np.ones((3, 3))); c2 = np.bincount(q.ravel()); c2[0] = 0; st = c2[q] > 25; ids[st] = 200 + n; ln[st] = .22; sh[st] = 0
+        if denim and slots[n - 1] == 'bottom' and src in NEW_DENIM:
+            # 요즘 청바지(12/23 정오님): 박음질은 튀지 않고, 허벅지 가운데만 부드럽게 밝다. 밝은 곳을 바탕색으로 두고 옆선 쪽을 서서히 짙게
+            w = k & (lum > np.percentile(lum[k], 12)); f = lambda q, s: cv2.GaussianBlur(q.astype('float32'), (0, 0), s)
+            low = f(lum * w, 13) / np.maximum(f(w, 13), 1e-3); hi = np.percentile(low[k], 96); lo = np.percentile(low[k], 6)
+            fade = np.clip((hi - low) / max(hi - lo, 1), 0, 1); loc = np.clip((1 - lum / np.maximum(low, 1) - .05) / .5, 0, 1)
+            ln[k] = np.clip(.62 * fade[k] ** 1.15 + .75 * np.clip((loc[k] - .12) / .6, 0, 1), 0, 1); sh[k] = np.clip(loc[k] / .16, 0, 1)
+    main = slots.index('over') + 1 if 'over' in slots else slots.index('outer') + 1 if 'outer' in slots else 0
+    if 'trench' in name:
+        sh[(ids == main) & (yy > 430)] *= .15   # 코트 밑단의 각진 그림자 띠를 없앤다(12/23 정오님)
+        # 다리 사이로 조각처럼 보이는 코트 뒤판은 지운다
+        lab, c0 = nd.label(ids == main); box = nd.find_objects(lab)
+        for q in range(1, c0 + 1):
+            y, x = box[q - 1]; k = lab == q
+            if 400 < k.sum() < 9000 and x.stop - x.start < 90 and y.start > 380 and abs((x.start + x.stop) / 2 - S / 2) < 60:
+                k = nd.binary_dilation(k, iterations=3) & (ids != slots.index('bottom') + 1) | k; A = A & ~k; ids[k] = 0
+        # 단추: 겉옷 안의 작고 둥근 짙은 점
+        md = np.median(lum[ids == main]); coat = ids == main
+        for dark in (nd.binary_fill_holes(coat & (lum < .75 * md)), coat & (lum < .62 * md)):
+            lab, c0 = nd.label(nd.binary_opening(dark, iterations=3)); box = nd.find_objects(lab)
+            for q in range(1, c0 + 1):
+                y, x = box[q - 1]; h, w = y.stop - y.start, x.stop - x.start; n = (lab == q).sum()
+                if 40 < n < 480 and .62 < w / h < 1.6 and n / (w * h) > .62: k = nd.binary_dilation(lab == q, iterations=2); ids[k] = BUTTON; ln[k] = 0; sh[k] = 0
+    if name == 'm-shirtknit-cotton':   # 흰 깃의 검은 선을 옅은 회색으로
+        k = nd.binary_dilation(keep & A & (ids == 0), iterations=2) & keep & (ids == 0); g = 250 - (250 - np.minimum(lum, 250)) * .42; a = a.copy(); a[k] = np.clip(g[k, None] * np.array([1, .997, .985]), 0, 255)
     return a, A, ids, sh, ln
 
 
@@ -148,6 +175,7 @@ def shoes(kind, n):
     lab, _ = nd.label(A); c = np.bincount(lab.ravel()); c[0] = 0; A = c[lab] > 5000
     ids = np.zeros((S, S), 'uint8'); inside = A & (((hue > 40) & (hue < 66) & (sat > .45) & (lum > 105)) | ((hue > 24) & (sat < .56) & (lum > 128) & (sat > .2)))
     lab, _ = nd.label(nd.binary_opening(inside)); c = np.bincount(lab.ravel()); c[0] = 0; inside = c[lab] > 150
+    if kind == 'pump': inside = nd.binary_closing(inside, np.ones((3, 3)), iterations=9) & A   # 안쪽 바닥과 가죽 사이의 짙은 테두리까지 안쪽으로
     ids[A] = n
     sole = A & (sat < .17) & (lum > 140) if snk else np.zeros_like(A)
     if snk: sole = nd.binary_closing(sole, iterations=2) & A; lab, _ = nd.label(sole); c = np.bincount(lab.ravel()); c[0] = 0; sole = c[lab] > 200
@@ -193,11 +221,15 @@ def build(name):
         n = [slots.index(s) + 1 for s in slots if s in ('bag', 'cap', 'cap_crown')]; k = np.isin(ids, n)
         P = [a.copy(), k.copy(), np.where(k, ids, 0).astype('uint8'), sh.copy(), ln.copy()]; b = bbox(k)
         A = A & ~k; part = [np.where(k[..., None], 249, a).astype('uint8'), A, np.where(k, 0, ids).astype('uint8'), np.where(k, 0, sh), np.where(k, 0, ln)]
-        prop = (P, b, min(1, (PROP.get(name) or (165 if 'cap' in slots else 142)) / (b[2] - b[0])))
+        prop = (P, b, min(1, (PROP.get(name) or (165 if 'cap' in slots else 182)) / (b[2] - b[0])))
     n = slots.index('shoes') + 1; sp = shoes(kind, n); b = bbox(sp[1]); f = min(236 / (b[3] - b[1]), 214 / (b[2] - b[0]))
     if kind in ('fsnk', 'floafer', 'pump', 'flat', 'fboot', 'fsandal'): f *= .94
     if kind == 'longboot': f = min(300 / (b[3] - b[1]), 214 / (b[2] - b[0]))   # 무릎까지 오는 부츠라 더 크게
     w, hh = round((b[2] - b[0]) * f), round((b[3] - b[1]) * f)
+    if name in SCALE:
+        z = SCALE[name]; M = np.float32([[z, 0, S / 2 * (1 - z)], [0, z, 28 * (1 - z)]]); part = list(part)
+        for q, (fl, bd) in enumerate([(cv2.INTER_AREA, 249), (0, 0), (0, 0), (1, 0), (1, 0)]):
+            u = part[q]; part[q] = cv2.warpAffine(u.astype('uint8') if u.dtype == bool else u, M, (S, S), flags=fl or cv2.INTER_NEAREST, borderValue=(bd,) * 3 if u.ndim == 3 else bd).astype(u.dtype)
     low = np.where(part[1].any(1))[0].max()
     if low < 860:   # 반바지처럼 짧은 차림: 신발을 옷 가까이 올리고 전체를 가운데로 내린다
         base = low + 150; dy = max(0, (S - base) // 2 - 10)
