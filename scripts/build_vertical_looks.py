@@ -114,7 +114,9 @@ def longer(a, name, slots):
     up = [k + 1 for k, s in enumerate(slots) if s in ('outer', 'over', 'top')]; hem = np.where((np.isin(ids, up)).sum(1) > 60)[0][-1]
     f, g = (e - c) / (e - t), LEG[name[0]]
     if name[0] == 'f':   # 여자 청바지 차림은 허리를 가장 많이, 엉덩이와 다리는 조금만 날씬하게(12/23 정오님)
-        H1 = e - t; w = np.interp(np.arange(S), [t + .10 * H1, c - .19 * H1, c - .08 * H1, c + .05 * H1, e], [1, .90, .935, .94, .955]); w = nd.gaussian_filter1d(w, 14, mode='nearest').astype('float32')[:, None]
+        H1 = e - t; w = np.interp(np.arange(S), [t + .10 * H1, c - .19 * H1, c - .08 * H1, c + .05 * H1, e], [1, .90, .935, .94, .955]);
+        if 'puffer' in name or 'fleece' in name: w = np.interp(np.arange(S), [hem - 6, hem + 6, e], [1, .945, .955])   # 풍성한 겉옷은 줄이지 않고 바지만
+        w = nd.gaussian_filter1d(w, 14, mode='nearest').astype('float32')[:, None]
         a = cv2.remap(a, S / 2 + (np.tile(np.arange(S, dtype='float32'), (S, 1)) - S / 2) / w, np.repeat(np.arange(S, dtype='float32')[:, None], S, 1), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
     if f >= g: return a
     s = max(c, hem) + 12; u = (e - t) * (1 - g) / (c - t); s2 = t + (s - t) * u; v = (e - s2) / (e - s); w = 1 - (1 - u) * .55   # 가로는 덜 줄여 어깨가 좁아지지 않게
@@ -128,9 +130,31 @@ def longer(a, name, slots):
     return out
 
 
-def garments(name, slots, denim, raw=False):
-    src = SAME.get(name, name); a = read(src)
+# 겉옷 밑단이 옷 전체 높이에서 오는 자리(12/23 정오님: 숏패딩은 예전 플리스 길이쯤, 플리스는 그보다 조금 더 길고 풍성하게)
+HEM = {'m-shortpuffer-hood': .447, 'm-shortpuffer-cap': .447, 'm-shortpuffer-wide': .447, 'm-puffer-cardigan-cotton': .447, 'm-puffer-cardigan-slacks': .452, 'm-puffer-cardigan-denim': .447,
+       'm-fleece-cotton': .475, 'f-shortpuffer-denim': .455, 'f-fleece-denim': .492}
+
+WIDE = {'m-fleece-cotton': 1.08, 'f-fleece-denim': 1.06}     # 플리스는 박시하게 품을 넓힌다
+
+
+def drop_hem(a, name, slots):
+    """겉옷만 아래로 늘려 밑단을 HEM 자리에 맞춘다. 안쪽 옷과 바지는 그대로"""
+    _, A, ids, _, _ = garments(name, slots, 0, raw=True, a=a); n = slots.index('over' if 'over' in slots else 'outer') + 1; k = ids == n
+    ys = np.where(np.isin(ids, [i + 1 for i, s in enumerate(slots) if s in ('over', 'outer', 'top', 'bottom')]).any(1))[0]; t, e = ys[0], ys[-1]
+    xs = np.where(k.any(0))[0]; cx = (xs[0] + xs[-1]) // 2; hem = np.where(k[:, cx - 92:cx + 92].sum(1) > 16)[0][-1]; D = round(t + HEM[name] * (e - t) - hem)
+    if D < 3: return a
+    y0 = t + .22 * (e - t); f = (hem + D - y0) / (hem - y0); yy = np.arange(S, dtype='float32'); src = np.where(yy < y0, yy, y0 + (yy - y0) / f).astype('float32')
+    z = np.interp(yy, [t, t + .12 * (e - t)], [1, WIDE.get(name, 1)])[:, None]; mx, my = (cx + (np.tile(yy, (S, 1)) - cx) / z).astype('float32'), np.repeat(src[:, None], S, 1); k = nd.binary_dilation(k, iterations=1)
+    g = nd.binary_dilation(k, iterations=3); _, (iy, ix) = nd.distance_transform_edt(g, return_indices=True); base = a.copy(); low = g & (np.arange(S)[:, None] > y0); base[low] = a[iy, ix][low]   # 겉옷을 걷어 낸 바탕
+    w = cv2.remap(a, mx, my, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE); m = cv2.GaussianBlur(cv2.remap(k.astype('float32'), mx, my, cv2.INTER_LINEAR), (0, 0), .6)[..., None]
+    return np.clip(base * (1 - m) + w * m, 0, 255).astype('uint8')
+
+
+def garments(name, slots, denim, raw=False, a=None):
+    src = SAME.get(name, name)
+    if a is None: a = read(src)
     if not raw and (denim or name[0] == 'm' and name not in SCALE): a = longer(a, name, slots)   # 남자는 면바지·슬랙스·정장까지(12/23 정오님)
+    if not raw and name in HEM: a = drop_hem(a, name, slots)
     if src in FROM:
         o, y = FROM[src]; a = a.copy(); a[y:] = read(o)[y:]
     yy, xx = np.mgrid[0:S, 0:S]; keep = None
