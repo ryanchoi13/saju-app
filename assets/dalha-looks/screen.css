@@ -5,12 +5,12 @@
 .codi-root .codi-tabs{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:6px;margin:0 0 12px}
 .codi-root .codi-tabs button{min-width:0;min-height:44px;padding:8px 4px;border:1px solid var(--l);border-radius:3px;background:transparent;color:var(--i);font:500 14px/1.2 inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
 .codi-root .codi-tabs button[aria-checked="true"]{background:var(--i);border-color:var(--i);color:var(--p);font-weight:650}
-/* 12/22 레이아웃 기준: 그림 왼쪽, 구분선, 오른쪽 패널(12/23 제목이 한 줄에 들어가게 53:47). 크기는 카드 너비 720 목업 비율(동그라미 64·이름 28·제목 30·설명 26)을 카드 너비에 맞춰 줄인다 */
+/* 12/22 레이아웃 기준: 그림 왼쪽, 구분선, 오른쪽 패널(12/23 그림을 세로로 길게 500:768, 패널을 넓게 43:57). 크기는 카드 너비 720 목업 비율(동그라미 64·이름 28·제목 30·설명 26)을 카드 너비에 맞춰 줄인다 */
 .codi-root .codi-body{container-type:inline-size}
-.codi-root .codi-card{display:grid;grid-template-columns:53fr 47fr;grid-template-areas:'fig panel' 'desc desc';column-gap:0;align-items:center}
+.codi-root .codi-card{display:grid;grid-template-columns:43fr 57fr;grid-template-areas:'fig panel' 'desc desc';column-gap:0;align-items:center}
 .codi-root .codi-figure{grid-area:fig}
 .codi-root .codi-panel{grid-area:panel}
-.codi-root .codi-figure{position:relative;margin:0;aspect-ratio:620/768}   /* 12/23: 그림 배경이 투명이라 카드 배경이 그대로 보인다(크림색 상자 없앰) */
+.codi-root .codi-figure{position:relative;margin:0;aspect-ratio:500/768}   /* 12/23: 그림 배경이 투명이라 카드 배경이 그대로 보인다(크림색 상자 없앰) */
 .codi-root .codi-panel{min-width:0;margin-left:2.5cqw;padding-left:3.5cqw;border-left:1px solid var(--l);align-self:stretch;display:flex;flex-direction:column;justify-content:center}
 /* 12/22 정오님: 위계를 한 가지로 — 이름표(연하게) → 값(진하게). 추천 코디와 행운 색상이 같은 모양 */
 .codi-root h4.codi-title.codi-label{margin:0;font-size:clamp(14px,5.4cqw,24px)!important;font-weight:700;color:var(--i)}   /* 앱 공통 h4 크기가 덮어써 두 줄이 되던 것(12/23) */

@@ -16,7 +16,8 @@ from scipy import ndimage as nd
 
 OUT = Path(__file__).resolve().parents[1] / 'assets/dalha-looks'
 SRC = OUT / 'sources/vertical'
-H, W, X0 = 768, 620, 40            # 결과 크기와, 768 정사각 원본에서 잘라 낼 왼쪽 자리
+H, W = 768, 500                   # 결과 크기. 옷·신발·소품을 묶어 가운데에 놓는다(12/23 정오님: 세로로 길게)
+GAP = 15                         # 옷과 신발·소품 사이(1024 기준). 모든 그림이 같다(12/23 정오님: 너무 떨어져 어색하다)
 S = 1024
 HUE = {'outer': (78, 165), 'top': (322, 368), 'bottom': (203, 246), 'over': (246, 300), 'tie': (165, 203),
        'scarf': (24, 78), 'bag': (10, 78), 'cap': (246, 300), 'cap_crown': (165, 203)}
@@ -180,36 +181,49 @@ def place(dst, part, box, at, f):
     for d, s in zip(dst, r): d[Y:Y + h, X:X + w][k] = s[k]
 
 
+PAD = 300
 def bbox(A): ys, xs = np.where(A); return xs.min() - 3, ys.min() - 3, xs.max() + 4, ys.max() + 4
 
 
 def build(name):
-    slots, kind, denim = LOOKS[name]; part = garments(name, slots, denim); a, A, ids, sh, ln = part
+    prop = None; slots, kind, denim = LOOKS[name]; part = garments(name, slots, denim); a, A, ids, sh, ln = part
     extra = [s for s in ('bag', 'cap_crown') if s in slots]
     if extra:   # 오른쪽 소품을 액자 안으로 당겨 놓는다
         n = [slots.index(s) + 1 for s in slots if s in ('bag', 'cap', 'cap_crown')]; k = np.isin(ids, n)
-        P = [a.copy(), k.copy(), np.where(k, ids, 0).astype('uint8'), sh.copy(), ln.copy()]; b = bbox(k); lim = round((X0 + W - 10) * S / H)
+        P = [a.copy(), k.copy(), np.where(k, ids, 0).astype('uint8'), sh.copy(), ln.copy()]; b = bbox(k)
         A = A & ~k; part = [np.where(k[..., None], 249, a).astype('uint8'), A, np.where(k, 0, ids).astype('uint8'), np.where(k, 0, sh), np.where(k, 0, ln)]
-        f = min(1, 190 / (b[2] - b[0])); f = .8 if name == 'f-coat-dress' else f * (1.12 if 'cap' in slots else 1); w = round((b[2] - b[0]) * f); hh = round((b[3] - b[1]) * f)
-        body = nd.binary_dilation(A, iterations=9); X = min(b[0], lim - w); Y = b[1]
-        thumb = cv2.resize(k[b[1]:b[3], b[0]:b[2]].astype('uint8'), (w, hh), interpolation=cv2.INTER_NEAREST) > 0
-        while Y + hh < S - 40 and (body[Y:Y + hh, X:X + w] & thumb).any(): Y += 6
-        place(part, P, b, (X, Y), f)
+        prop = (P, b, min(1, (165 if 'cap' in slots or name == 'm-coat-tote' else 142) / (b[2] - b[0])))
     n = slots.index('shoes') + 1; sp = shoes(kind, n); b = bbox(sp[1]); f = min(236 / (b[3] - b[1]), 214 / (b[2] - b[0]))
     if kind in ('fsnk', 'floafer', 'pump', 'flat', 'fboot', 'fsandal'): f *= .94
     if kind == 'longboot': f = min(300 / (b[3] - b[1]), 214 / (b[2] - b[0]))   # 무릎까지 오는 부츠라 더 크게
-    w, hh = round((b[2] - b[0]) * f), round((b[3] - b[1]) * f); left = round((X0 + 12) * S / H)
+    w, hh = round((b[2] - b[0]) * f), round((b[3] - b[1]) * f)
     low = np.where(part[1].any(1))[0].max()
     if low < 860:   # 반바지처럼 짧은 차림: 신발을 옷 가까이 올리고 전체를 가운데로 내린다
         base = low + 150; dy = max(0, (S - base) // 2 - 10)
         part = [np.concatenate([np.full_like(q[:1], 249 if k == 0 else 0).repeat(dy, 0), q[:S - dy]]) for k, q in enumerate(part)]; bottom = base + dy
     else: bottom = 1000
-    place(part, sp, b, (left, bottom - hh), f)
+    wide = [np.pad(q, [(0, 0), (PAD, PAD)] + [(0, 0)] * (q.ndim - 2), constant_values=249 if k == 0 else 0) for k, q in enumerate(part)]
+    body = nd.binary_dilation(wide[1], np.ones((3, 3)), iterations=GAP)
+    fit = lambda q, b, f: cv2.resize(q[1][b[1]:b[3], b[0]:b[2]].astype('uint8'), (round((b[2] - b[0]) * f), round((b[3] - b[1]) * f)), interpolation=cv2.INTER_NEAREST) > 0
+    # 신발: 바짓단·치맛단 왼쪽에서 간격이 GAP 이 될 때까지 붙인다
+    m = fit(sp, b, f); hh, w = m.shape; Y = bottom - hh; X = np.where(wide[1][Y:bottom].any(0))[0].min() - w // 3
+    while (body[Y:Y + hh, X:X + w] & m).any(): X -= 1
+    place(wide, sp, b, (X, Y), f)
+    if prop:   # 가방·캡: 무릎 높이 근처에서 옷에 가장 가깝게
+        P, b, f = prop; m = fit(P, b, f); hh, w = m.shape; best = None
+        for Y in range(540, bottom - hh - 40, 8):
+            X = np.where(wide[1][Y:Y + hh].any(0))[0].max() + GAP + 2
+            while not (body[Y:Y + hh, X - 1:X - 1 + w] & m).any(): X -= 1
+            cost = X + abs(Y + hh / 2 - 700) * .25
+            if best is None or cost < best[0]: best = (cost, X, Y)
+        left = np.where(wide[1].any(0))[0].min(); over = max(0, best[1] + w - left - (round(W * S / H) - 24))   # 긴 코트처럼 자리가 모자라면 옷자락 위에 살짝 얹는다
+        place(wide, P, b, (best[1] - over, best[2]), f)
+    part = wide
     return finish(part), slots
 
 
 def finish(part):
-    a, A, ids, sh, ln = part; x0 = round(X0 * S / H); w0 = round(W * S / H); cut = lambda q: q[:, x0:x0 + w0]
+    a, A, ids, sh, ln = part; w0 = round(W * S / H); xs = np.where(A.any(0))[0]; assert xs.max() - xs.min() < w0 - 16, xs.max() - xs.min(); x0 = (xs.min() + xs.max() - w0) // 2; cut = lambda q: q[:, x0:x0 + w0]
     a, A, ids, sh, ln = map(cut, part); R = lambda q: cv2.resize(q.astype('float32'), (W, H), interpolation=cv2.INTER_AREA)
     cov = R(cv2.GaussianBlur(A.astype('float32'), (0, 0), .6)); rgb = R(a)
     m = cv2.resize(ids, (W, H), interpolation=cv2.INTER_NEAREST); z = (cov > .02) & (m == 0)

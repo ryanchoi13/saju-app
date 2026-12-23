@@ -42,7 +42,7 @@ def test_every_outfit_has_a_drawing_with_the_same_slots():
     for outfit in OUTFITS + SEASON_OUTFITS:
         assert set(REGISTRY[outfit["drawing"]]["slots"]) - {"cap_crown"} == {p["slot"] for p in outfit["parts"]}, outfit["id"]
         art, mask = ASSETS / f"{outfit['drawing']}.webp", ASSETS / f"{outfit['drawing']}-layers.png"
-        assert webp_size(art) == png_size(mask) == (620, 768)
+        assert webp_size(art) == png_size(mask) == (500, 768)
 
 
 def test_masks_only_use_known_codes():
