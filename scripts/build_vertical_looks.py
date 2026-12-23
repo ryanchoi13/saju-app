@@ -113,6 +113,9 @@ def longer(a, name, slots):
         if len(x) and (~b[y, x[0]:x[-1]]).sum() <= 3: c = y; break
     up = [k + 1 for k, s in enumerate(slots) if s in ('outer', 'over', 'top')]; hem = np.where((np.isin(ids, up)).sum(1) > 60)[0][-1]
     f, g = (e - c) / (e - t), LEG[name[0]]
+    if name[0] == 'f':   # 여자 청바지 차림은 허리를 가장 많이, 엉덩이와 다리는 조금만 날씬하게(12/23 정오님)
+        H1 = e - t; w = np.interp(np.arange(S), [t + .10 * H1, c - .19 * H1, c - .08 * H1, c + .05 * H1, e], [1, .90, .935, .94, .955]); w = nd.gaussian_filter1d(w, 14, mode='nearest').astype('float32')[:, None]
+        a = cv2.remap(a, S / 2 + (np.tile(np.arange(S, dtype='float32'), (S, 1)) - S / 2) / w, np.repeat(np.arange(S, dtype='float32')[:, None], S, 1), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
     if f >= g: return a
     s = max(c, hem) + 12; u = (e - t) * (1 - g) / (c - t); s2 = t + (s - t) * u; v = (e - s2) / (e - s); w = 1 - (1 - u) * .55   # 가로는 덜 줄여 어깨가 좁아지지 않게
     yy = np.arange(S, dtype='float32'); src = np.where(yy < t, yy, np.where(yy < s2, t + (yy - t) / u, np.where(yy < e, s + (yy - s2) / v, yy))).astype('float32')
@@ -125,7 +128,7 @@ def garments(name, slots, denim, raw=False):
     if src in FROM:
         o, y = FROM[src]; a = a.copy(); a[y:] = read(o)[y:]
     yy, xx = np.mgrid[0:S, 0:S]; keep = None
-    if 'shearling' in name: keep = yy < 520
+    if 'shearling' in name: keep = yy < (690 if name[0] == 'm' else 520)
     elif name in ('m-coat-vest', 'm-shirtknit-cotton'): keep = yy < 230
     A = silhouette(a, keep); hue, sat = hsv(a); lum = a.astype(float) @ LUM
     ids = np.zeros((S, S), 'uint8')
