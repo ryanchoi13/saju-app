@@ -119,12 +119,18 @@ def longer(a, name, slots):
     if f >= g: return a
     s = max(c, hem) + 12; u = (e - t) * (1 - g) / (c - t); s2 = t + (s - t) * u; v = (e - s2) / (e - s); w = 1 - (1 - u) * .55   # 가로는 덜 줄여 어깨가 좁아지지 않게
     yy = np.arange(S, dtype='float32'); src = np.where(yy < t, yy, np.where(yy < s2, t + (yy - t) / u, np.where(yy < e, s + (yy - s2) / v, yy))).astype('float32')
-    mx = np.tile((S / 2 + (np.arange(S) - S / 2) / w).astype('float32'), (S, 1)); return cv2.remap(a, mx, np.repeat(src[:, None], S, 1), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+    mx = np.tile((S / 2 + (np.arange(S) - S / 2) / w).astype('float32'), (S, 1)); out = cv2.remap(a, mx, np.repeat(src[:, None], S, 1), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
+    prop = [k + 1 for k, q in enumerate(slots) if q in ('bag', 'cap', 'cap_crown')]
+    if prop:   # 가방·캡은 늘리지 않는다: 늘어난 것을 지우고 원래 것을 제자리에 얹는다
+        m = nd.binary_dilation(nd.binary_fill_holes(np.isin(ids, prop)), iterations=9)
+        gone = cv2.remap(m.astype('float32'), mx, np.repeat(src[:, None], S, 1), cv2.INTER_LINEAR) > .01
+        out[gone] = np.median(a[:14].reshape(-1, 3), 0); out[m] = a[m]
+    return out
 
 
 def garments(name, slots, denim, raw=False):
     src = SAME.get(name, name); a = read(src)
-    if denim and not raw: a = longer(a, name, slots)
+    if not raw and (denim or name[0] == 'm' and name not in SCALE): a = longer(a, name, slots)   # 남자는 면바지·슬랙스·정장까지(12/23 정오님)
     if src in FROM:
         o, y = FROM[src]; a = a.copy(); a[y:] = read(o)[y:]
     yy, xx = np.mgrid[0:S, 0:S]; keep = None
@@ -238,7 +244,7 @@ def build(name):
     prop = None; slots, kind, denim = LOOKS[name]; part = garments(name, slots, denim); a, A, ids, sh, ln = part
     extra = [s for s in ('bag', 'cap_crown') if s in slots]
     if extra:   # 오른쪽 소품을 액자 안으로 당겨 놓는다
-        n = [slots.index(s) + 1 for s in slots if s in ('bag', 'cap', 'cap_crown')]; k = np.isin(ids, n)
+        n = [slots.index(s) + 1 for s in slots if s in ('bag', 'cap', 'cap_crown')]; k = np.isin(ids, n); lab, _ = nd.label(k); q = np.bincount(lab.ravel()); q[0] = 0; dot = k & (lab != q.argmax()); k &= ~dot; A = A & ~dot; ids = np.where(dot, 0, ids).astype('uint8')   # 떨어진 점은 버린다
         P = [a.copy(), k.copy(), np.where(k, ids, 0).astype('uint8'), sh.copy(), ln.copy()]; b = bbox(k)
         A = A & ~k; part = [np.where(k[..., None], 249, a).astype('uint8'), A, np.where(k, 0, ids).astype('uint8'), np.where(k, 0, sh), np.where(k, 0, ln)]
         prop = (P, b, min(1, (PROP.get(name) or (165 if 'cap' in slots else 182)) / (b[2] - b[0])))

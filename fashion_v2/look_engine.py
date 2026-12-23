@@ -58,7 +58,7 @@ BASES = {
     "trench": ("beige", "navy", "khaki", "charcoal"), "light": ("navy", "beige", "olive", "charcoal"), "denim_jacket": ("denim",),
     "jacket_ss": ("navy", "beige", "charcoal", "gray"), "suit_ss": ("navy", "charcoal", "gray"),
     "slacks_ss": ("charcoal", "beige", "navy", "black", "gray"), "chino": ("beige", "charcoal", "navy", "white"), "shorts": ("beige", "navy", "gray", "black"),
-    "denim_mid": ("denim",), "denim_light": ("denim",), "denim_raw": ("denim", "navy"), "tee": ("white", "ivory", "light_gray", "navy"), "polo": ("white", "navy", "ivory"), "shirt_ss": ("white", "ivory"),
+    "denim_mid": ("denim",), "denim_light": ("denim",), "denim_raw": ("denim", "black", "navy"), "tee": ("white", "ivory", "light_gray", "navy"), "polo": ("white", "navy", "ivory"), "shirt_ss": ("white", "ivory"),
     "skirt": ("black", "navy", "beige", "white"), "dress_ss": ("navy", "ivory", "black"),
 }
 # 자리 선호(공식집 2절: 상의 → 아우터 → 작은 자리)
