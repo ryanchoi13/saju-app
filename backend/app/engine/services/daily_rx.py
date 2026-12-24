@@ -641,10 +641,11 @@ def second_do(account_key: str, d: date, element: str, kind: str, first: int, do
 
 
 def rx_items(dont: str | None, dos: list[str]) -> list[dict] | None:
-    """화면용 목록: 피할 것 1 + 할 것 1~2."""
+    """화면용 목록: 피할 것 1 + 할 것 1 (12/24 정오님: 하나씩만). 두 번째 할 것은 고르는 기록에만 남긴다 —
+    기록에서 빼면 지난날 복원이 달라져 이미 보여 준 오늘 문장이 바뀐다."""
     if not dont:
         return None
-    return [{"kind": "dont", "text": dont}] + [{"kind": "do", "text": t} for t in dos]
+    return [{"kind": "dont", "text": dont}] + [{"kind": "do", "text": t} for t in dos[:1]]
 
 
 CAUTION_GRADES = {"나쁨", "주의"}
