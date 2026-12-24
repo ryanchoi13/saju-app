@@ -266,9 +266,9 @@ class LifetimePaidPreviewTests(WithdrawalTests):
             data = r.json()
             self.assertEqual((data['status'], data['price_coins']), ('preview', 450))
             self.assertIn('data-lifetime-section="map" data-paywall="free"', data['content'])
-            for hidden in ('data-lifetime-section="core"', 'data-lifetime-section="flow"', 'data-lifetime-section="closing"'):
+            for hidden in ('data-lifetime-section="core"', 'data-lifetime-section="flow"', 'data-lifetime-section="turns"', 'data-lifetime-section="closing"'):
                 self.assertNotIn(hidden, data['content'])      # 2번부터 본문은 보내지 않는다
-            self.assertEqual(data['content'].count('class="locked-num"'), 5)
+            self.assertEqual(data['content'].count('class="locked-num"'), 6)
             body = {'user_id': 'user_qa-leaver', 'report_key': 'daewoon', 'cost': 0}
             self.assertEqual(self.client.post('/api/reports/unlock', json=body).status_code, 200)
             self.assertEqual(wallet_store.load('user_qa-leaver')['balance'], 550)   # 450 차감
