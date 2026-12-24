@@ -38,7 +38,7 @@ from app.engine.constants import GAN_KO, GAN_WUXING, ZHI_KO, ZHI_WUXING
 from app.engine.facts.hidden_stems import get_hidden_stems
 from datetime import date
 
-HEALTH_NARRATIVE_VERSION = "health-v3.1"  # 11/15: 12달 보통 달에도 한 줄.  11/13: 체질·강한 곳·음식·운동·나이·계절·12달·개운
+HEALTH_NARRATIVE_VERSION = "health-v3.2"  # 11/15: 12달 보통 달에도 한 줄.  11/13: 체질·강한 곳·음식·운동·나이·계절·12달·개운
 
 _STRENGTH = {
     "extremely_weak": "매우 신약", "weak": "신약",
@@ -208,6 +208,13 @@ def _unlocked_html(d: dict, bullets: list[str]) -> str:
 EXCESS, DEFICIENT = 35, 10
 
 
+def constitution(core: MyeongriCoreResult) -> tuple[dict, list[str], list[str]]:
+    """원국 오행 비율과 넘치는·모자란 오행. 평생운세 '몸과 쉼'도 이 결과를 쓴다(12/24)."""
+    comp = composition(core)
+    return (comp, sorted((e for e in comp if comp[e] >= EXCESS), key=lambda e: -comp[e]),
+            sorted((e for e in comp if comp[e] < DEFICIENT), key=lambda e: comp[e])[:2])
+
+
 def _normal_line(pool, common, start, used):
     """보통 달 한 줄: 그달 무리 두 줄 중 안 쓴 것 → 공통 줄 중 안 쓴 것 순서(빈 줄·같은 문장 반복 없이)."""
     return (_pick_line(pool, start, used) or _pick_line(common, start, used)
@@ -226,12 +233,11 @@ def _pick_line(pool, start, used):
 
 def _compose_v3(core: MyeongriCoreResult, name: str, climate: str, strength: str | None, seed: int,
                 fixed_year: int | None) -> dict:
-    comp = composition(core)
+    comp, excess, weak = constitution(core)
     tiers = element_tiers(core)["tiers"]
     ranking = natal_balance(core)["ranking"]
     good = [e for e in ranking if tiers[e] == "good"][:2]
-    excess = sorted((e for e in comp if comp[e] >= EXCESS), key=lambda e: -comp[e])
-    weak = sorted((e for e in comp if comp[e] < DEFICIENT), key=lambda e: comp[e])[:2]
+    hot = climate == "hot"      # 뜨거운 사주에는 필요한 기운도 덥지 않은 방법으로 권한다(12/24)
     mid = [e for e in sorted(comp, key=lambda e: -comp[e]) if DEFICIENT <= comp[e] < EXCESS]
 
     # 3 체질
@@ -251,14 +257,15 @@ def _compose_v3(core: MyeongriCoreResult, name: str, climate: str, strength: str
     if mid:
         body.append(sec.STRONG_LINE.format(el=sec.ELEMENT_NAME[mid[0]], organ=sec.ORGAN[mid[0]]))
     body += [sec.EXCESS_LINE.format(el=sec.ELEMENT_NAME[e], ga=sec.ga(e), organ=sec.ORGAN[e], care=sec.EXCESS_CARE[e]) for e in excess]
-    body += [(sec.WEAK_LINE_AGAIN if i else sec.WEAK_LINE).format(el=sec.ELEMENT_NAME[e], ga=sec.ga(e), organ=sec.ORGAN[e], care=sec.WEAK_CARE[e])
+    body += [(sec.WEAK_LINE_AGAIN if i else sec.WEAK_LINE).format(el=sec.ELEMENT_NAME[e], ga=sec.ga(e), organ=sec.ORGAN[e],
+                                                                    care=(hot and sec.WEAK_CARE_HOT.get(e)) or sec.WEAK_CARE[e])
              for i, e in enumerate(weak)]
     if not excess and not weak:
         body = []
 
     # 5 음식
     if good:
-        parts = [sec.FOOD_ITEM.format(el=sec.ELEMENT_NAME[e], taste=sec.TASTE[e], eul="을", food=sec.FOOD[e]) for e in good]
+        parts = [sec.FOOD_HOT[e] if hot and e in sec.FOOD_HOT else sec.FOOD_ITEM.format(el=sec.ELEMENT_NAME[e], taste=sec.TASTE[e], eul="을", food=sec.FOOD[e]) for e in good]
         food = [sec.FOOD_LEAD,
                 f"{name}님에게 필요한 기운은 {sec.names(good)}{sec.copula(good[-1])}. " + (need_reason(core, good) + " " if need_reason(core, good) else "") + ", ".join(parts)
                 + ("이" if (ord(parts[-1][-1]) - 0xAC00) % 28 else "가") + " 몸에 잘 맞아요."]
@@ -272,7 +279,8 @@ def _compose_v3(core: MyeongriCoreResult, name: str, climate: str, strength: str
     food.append(sec.FOOD_DALHA)
 
     # 6 운동
-    move = [sec.MOVE_CLIMATE[climate], sec.MOVE_STRENGTH[copy.strength_key(strength)]]
+    sk = copy.strength_key(strength)
+    move = [sec.MOVE_CLIMATE[climate], sec.MOVE_STRONG_HOT if hot and sk == "strong" else sec.MOVE_STRENGTH[sk]]
 
     # 7 나이
     p = core.natal_facts.pillars
@@ -316,9 +324,12 @@ def _compose_v3(core: MyeongriCoreResult, name: str, climate: str, strength: str
     season = []
     if excess:
         season.append(sec.SEASON_EXCESS.format(season=sec.SEASON[excess[0]], el=sec.ELEMENT_NAME[excess[0]]))
-    if weak:
+    both = sec.SEASON_BOTH.get((climate, weak[0])) if weak else None
+    if both:
+        season.append(both)
+    elif weak:
         season.append(sec.SEASON_WEAK.format(season=sec.SEASON[weak[0]], el=sec.ELEMENT_NAME[weak[0]]))
-    if climate in sec.SEASON_CLIMATE:
+    if climate in sec.SEASON_CLIMATE and not both:
         season.append(sec.SEASON_CLIMATE[climate])
     if not season:
         season = [sec.SEASON_EVEN]
@@ -358,7 +369,9 @@ def _compose_v3(core: MyeongriCoreResult, name: str, climate: str, strength: str
             for r in picked if sec.HEALTH_REASON.get(r["reason"])]
 
     # 10 개운
-    kaiun = (sec.KAIUN_LINE.format(name=name, items=", 그리고 ".join(sec.KAIUN[e] for e in good)) if good
+    mild = {e: sec.KAIUN_HOT[e] for e in good if hot and e in sec.KAIUN_HOT}
+    kaiun = ((sec.KAIUN_LINE_HOT if mild else sec.KAIUN_LINE).format(
+                 name=name, items=", 그리고 ".join(mild.get(e) or sec.KAIUN[e] for e in good)) if good
              else sec.KAIUN_NONE.format(name=name))
     return dict(const=const, const_climate=sec.CONST_CLIMATE[climate], share=share, body=body, food=food, move=move,
                 age=age[:6], age_now=now_line, season=season, months=rows, keys=keys,
