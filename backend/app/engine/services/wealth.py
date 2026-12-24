@@ -3,6 +3,7 @@
 from __future__ import annotations
 from app.engine.korean import ida
 
+from app.engine.services.money_type import money_type
 from app.engine.services.theme_voice import month_text, with_hashtags
 
 from collections import Counter
@@ -119,7 +120,7 @@ def _uncertainty(core: MyeongriCoreResult) -> str:
     </div>"""
 
 
-WEALTH_NARRATIVE_VERSION = "wealth-v3.1"   # 11/15: 12달 보통 달에도 한 줄.  11/13: 돈 그릇·새는 습관 무료 + 유료 8칸(옛 공통 안내 걷어 냄)
+WEALTH_NARRATIVE_VERSION = "wealth-v3.2"   # 11/15: 12달 보통 달에도 한 줄.  11/13: 돈 그릇·새는 습관 무료 + 유료 8칸(옛 공통 안내 걷어 냄)
 
 _BOX = "border:1px solid #E2E8F0;border-radius:12px;padding:12px 14px;background:#FFFFFF;"
 _SKELETON = (
@@ -179,20 +180,9 @@ def _analyse(core: MyeongriCoreResult, query: dict) -> dict:
     weak = strength in ("weak", "extremely_weak")
     strong = strength in ("strong", "extremely_strong")
     w, o, pe, r, of = tot(_WEALTH), tot(_OUTPUT), tot(_PEERS), tot(_RESOURCE), tot(_OFFICER)
-    if w == 0:
-        vessel = "none"
-    elif w >= 3 and weak:
-        vessel = "heavy"
-    elif pe >= 3:
-        vessel = "rival"
-    elif o >= 1 and not weak:
-        vessel = "output"
-    elif strong and w <= 1:
-        vessel = "strong"
-    else:
-        vessel = "even"
+    kind = money_type(core)      # 12/24: 평생운세 '재물'과 같은 판정
+    vessel, style = kind["vessel"], kind["style"]
     d, i = n.get("direct_wealth", 0), n.get("indirect_wealth", 0)
-    style = "both" if d and i and abs(d - i) <= 0 else ("direct" if d > i else "indirect" if i > d else "none")
     leak_score = {"share": pe if (pe >= 2 or n.get("rob_wealth", 0) >= 2) else 0, "spend": o if o >= 2 else 0,
                   "bigbet": i if i >= 2 else 0, "delay": r if r >= 2 else 0, "face": of if of >= 2 else 0,
                   "chase": w if (w >= 3 and weak) else 0}
@@ -258,7 +248,7 @@ def _compose_paid(core: MyeongriCoreResult, query: dict, name: str, a: dict, see
     invest = [sec.INVEST[k] for k in a["invest"]] + [sec.INVEST_ROB if a["rob_heavy"] else sec.INVEST_STRENGTH[
         "weak" if a["weak"] else "strong" if a["strong"] else "balanced"]]
     # 5 돈과 사람
-    people = [sec.PEOPLE[a["people"]]] + ([sec.PEOPLE_SPOUSE] if a["spouse"] and "day" not in a["positions"] else [])
+    people = [sec.PEOPLE_ALONE_NONE if a["people"] == "alone" and a["vessel"] == "none" else sec.PEOPLE[a["people"]]] + ([sec.PEOPLE_SPOUSE] if a["spouse"] and "day" not in a["positions"] else [])
 
     # 6 지나온 재물 흐름
     # 일지 충은 배우자 자리라 애정운에서 읽는다(11/13 정오님 대조: 2000·2012·2024 辰년은 돈이 아니라 인연이 움직임).
@@ -426,7 +416,7 @@ def build_lifetime_wealth_report(core: MyeongriCoreResult, user_name: str, *, is
     birth = to_solar(core.input.birth_date, core.input.calendar_type, core.input.is_leap_month)
     seed = seed_from(birth.isoformat(), "wealth", year or 0)
 
-    head, body = sec.VESSEL[a["vessel"]]
+    head, body = sec.VESSEL_EVEN_SWING if a["vessel"] == "even" and a["style"] == "indirect" else sec.VESSEL[a["vessel"]]
     vessel_html = f"<h3>{escape(head)}</h3>" + _p(body.format(name=name)) + _p(sec.STYLE[a["style"]])
     if a["rob_heavy"] and a["vessel"] != "rival":
         vessel_html += _p(sec.VESSEL_ROB)

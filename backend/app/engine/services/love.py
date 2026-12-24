@@ -25,15 +25,16 @@ from html import escape
 from app.engine.core.models import MyeongriCoreResult
 from app.engine.calendar import to_solar
 from app.engine.semantic import build_service_query
-from app.engine.semantic.queries import profile_ten_gods
 from app.engine.services.applied_guidance import direction_advice, state_basis
 from app.engine.services.annual_copy import seed_from, split_sentences
 from app.engine.services import love_copy as copy
+from app.engine.services.love_type import charm_facts, love_type, stem_love, weak_body
+from app.engine.services.love_type import palace_text as palace_text_of
 from app.engine.services import theme_timing
 from app.engine.services import love_sections as sec
 from app.engine.services.need_reason import need_reason
 from app.engine.services import love_depth as depth
-from app.engine.services.theme_core import CLASH, PEACH, SIX, hidden_tally, natal_counts, tally
+from app.engine.services.theme_core import CLASH, PEACH, SIX, natal_counts
 from app.engine.services import daily_score
 from app.engine.services.daily_score import _god_group
 from app.engine.services.element_balance import element_tiers, natal_balance
@@ -41,7 +42,7 @@ from app.engine.constants import GAN_KO, GAN_WUXING, ZHI_KO
 from app.engine.services.daily_score import calendar_ganji
 from app.engine.facts.ten_gods import get_ten_god
 
-LOVE_NARRATIVE_VERSION = "love-v4"  # 11/13: 칸 10개 · 12달 등급 (11/06 v3: 잘 맞는 사람·지금의 사랑, 상태 선택 제거)
+LOVE_NARRATIVE_VERSION = "love-v4.1"  # 11/13: 칸 10개 · 12달 등급 (11/06 v3: 잘 맞는 사람·지금의 사랑, 상태 선택 제거)
 
 _TEN_GOD = {
     "peer": "비견", "rob_wealth": "겁재", "eating_god": "식신",
@@ -377,15 +378,9 @@ def _months(core: MyeongriCoreResult, seed: int, start: tuple[int, int] | None =
 
 def _charm(core: MyeongriCoreResult, name: str) -> dict:
     """원국 도화(연지·일지 삼합의 욕지가 원국 어느 자리에 있나)와 홍염(일간 기준)."""
-    p = core.natal_facts.pillars
-    have = {k: p[k].branch for k in sec.PILLAR_ORDER if p.get(k) is not None}
-    sources = [k for k in ("year", "day") if k in have]
-    targets = {k: PEACH[have[k]] for k in sources}
-    positions = sorted({pos for t in targets.values() for pos, b in have.items() if b == t},
-                       key=sec.PILLAR_ORDER.index)
-    double = len(sources) == 2 and targets["year"] == targets["day"] and bool(positions)
-    red_branch = sec.REDFLOWER_STEM[p["day"].stem]
-    red = [pos for pos, b in have.items() if b == red_branch]
+    facts = charm_facts(core)
+    targets, positions, red = facts["targets"], facts["positions"], facts["red"]
+    double = len(targets) == 2 and targets["year"] == targets["day"] and bool(positions)
     # 도화가 운(세운)에서 들어오는 가장 가까운 해 — 일지 기준 도화(없으면 연지 기준)
     peach_branch = targets.get("day") or targets.get("year")
     this_year = theme_timing.window_start(core)[0]
@@ -477,17 +472,19 @@ def _depth(core: MyeongriCoreResult, query: dict, name: str) -> dict:
         past_html = dict(intro=sec.PAST_NONE, items=[], tail="")
 
     # 배우자 자리
+    kind = love_type(core)
     state = (sec.PALACE_CLASH if pal["clash"] else sec.PALACE_PUNISH if pal["punish"]
              else sec.PALACE_COMBO if pal["combo"] else sec.PALACE_CALM)
     palace_text = [sec.PALACE_LEAD,
-                   " ".join(t for t in (sec.PALACE_GOD[pal["god"]].format(name=name),
+                   " ".join(t for t in (palace_text_of(kind, pal["god"]).format(name=name),
                                         sec.PALACE_STAR if pal["star"] else "") if t),
                    " ".join(t for t in (state, sec.PALACE_VOID if pal["void"] else "") if t)]
 
     # 약점
     weak_items = []
     for k in weak:
-        title, body, fix = sec.WEAK[k]
+        title, _, fix = sec.WEAK[k]
+        body = weak_body(kind, k)
         weak_items.append((k, title, body.format(pair=sec.MIXED_PAIR[gender]), fix))
 
     # 동반자 시기
@@ -615,9 +612,10 @@ def build_lifetime_love_report(
     fixed_year = year
     year = year or theme_timing.window_start(core)[0]
 
-    counts = tally(core, profile_ten_gods("love"))   # 공용 엔진: 여덟 글자 본기만, 애정운이 보는 별만
+    kind = love_type(core)      # 12/24: 십성 열 개를 모두 센다(예전 여섯 개)
+    counts = kind["counts"]
     relationships = query["natal"]["relationships"]
-    group = copy.lead_group(counts, hidden_tally(core, profile_ten_gods("love")))
+    group = kind["lead"]
     birth = to_solar(core.input.birth_date, core.input.calendar_type, core.input.is_leap_month)
     seed = seed_from(birth.isoformat(), "love", "-", year)  # 상태를 고르지 않으므로 씨앗에서도 뺀다
 
@@ -626,7 +624,7 @@ def build_lifetime_love_report(
     tb = copy.TIER1.get(t1.get("group", group), copy.TIER1["balanced"])
     t1 = dict(t1, body=" ".join((tb["A"], tb["D"])))
     # 일간 문단은 앞 두 문장만 — 셋째 문장(주의점)은 바로 아래 '관계 습관'과 겹친다(11/13 정오님 중복 지적)
-    stem_text = f"{user_name or '회원'}님은 " + " ".join(split_sentences(sec.STEM_LOVE.get(core.natal_facts.pillars["day"].stem, ""))[:2])
+    stem_text = f"{user_name or '회원'}님은 " + " ".join(split_sentences(stem_love(kind, core.natal_facts.pillars["day"].stem))[:2])
     pool = copy.TRAPS[group if group in copy.TRAPS else "balanced"]
     first = seed % len(pool)
     t2 = [dict(title=pool[(first + i) % len(pool)][0], text=pool[(first + i) % len(pool)][1],

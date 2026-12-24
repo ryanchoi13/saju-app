@@ -24,6 +24,8 @@ from app.engine.services import lifetime_v3_copy as copy
 from app.engine.services import now_me_copy as bank
 from app.engine.services import lifetime_flow as flow
 from app.engine.services import lifetime_turns as turns
+from app.engine.services.love_type import charm_facts
+from app.engine.services.money_type import lifetime_neutral_key, money_type
 from app.engine.services.work_type import LEAD_KO, work_type
 from app.engine.services.now_me import (
     ELEMENT_ORDER, natal_profile, select_rows, shensha_rows, _group_row, _element_row,
@@ -423,15 +425,16 @@ def _domains(core, profile, climate, number: int, name: str = "회원") -> tuple
     elif g["재성"]["main"] == 0:
         k = "none"
     else:
-        k = "neutral"
+        k = lifetime_neutral_key(money_type(core))      # 12/24: 재물운과 같은 판정
     chosen["money"] = (list(copy.MONEY[k]), f"재성 {g['재성']['main']} · 겁재 {profile['rob_wealth']} · 식상 {g['식상']['main']}", k)
     # 애정 — 일지(가까운 관계 자리) + 끌림 신살 + 곁에 두면 편한 사람
     love: list[str] = []
     palace = _day_palace_group(core)
     if palace:
         love += list(copy.LOVE_PALACE[palace])
-    charm = "both" if profile["peach_blossom"] and profile["hongyeom"] else \
-        ("peach" if profile["peach_blossom"] else ("red" if profile["hongyeom"] else None))
+    facts = charm_facts(core)      # 12/24: 애정운 '타고난 매력'과 같은 판정
+    peach, red = bool(facts["positions"]), bool(facts["red"])
+    charm = "both" if peach and red else "peach" if peach else "red" if red else None
     if charm:
         love.append(copy.LOVE_CHARM[charm])
     missing = [e for e in ELEMENT_ORDER if els[e]["state"] == "none"]
@@ -446,8 +449,8 @@ def _domains(core, profile, climate, number: int, name: str = "회원") -> tuple
             love += [copy.LOVE_MATE_TWO[0].format(a=mates[0]), copy.LOVE_MATE_TWO[1].format(b=mates[1][0].upper() + mates[1][1:])]
     else:
         love.append(copy.LOVE_MATE_NEUTRAL)
-    love_ev = ("일지 " + (palace or "확인 불가")) + (" · 도화" if profile["peach_blossom"] else "") + \
-        (" · 홍염" if profile["hongyeom"] else "") + ("".join(f" · {e} 없음" for e in missing))
+    love_ev = ("일지 " + (palace or "확인 불가")) + (" · 도화" if peach else "") + \
+        (" · 홍염" if red else "") + ("".join(f" · {e} 없음" for e in missing))
     chosen["love"] = (love, love_ev, palace or "none")
     # 일
     wt = work_type(core)      # 12/24: 직업운·사업운과 같은 판정. 예전에는 식상부터 차례로 골라 가장 많은 별이 아닌 것이 뽑히곤 했다

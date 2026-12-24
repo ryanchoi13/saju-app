@@ -29,7 +29,7 @@ class LoveV3Tests(unittest.TestCase):
 
     def test_version(self):
         self.assertEqual(self.unlocked["narrative_version"], LOVE_NARRATIVE_VERSION)
-        self.assertEqual(LOVE_NARRATIVE_VERSION, "love-v4")
+        self.assertEqual(LOVE_NARRATIVE_VERSION, "love-v4.1")
 
     def test_unlocked_has_new_sections_in_order(self):
         c = self.unlocked["content"]
