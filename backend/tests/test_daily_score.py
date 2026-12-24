@@ -35,7 +35,7 @@ class BankTests(unittest.TestCase):
         self.assertEqual(sorted(daily_rx.DOMAIN), sorted(ds.DOMAINS))
         self.assertEqual(sum(len(rows) for k in daily_rx.DOMAIN.values() for rows in k.values()), 48)
         self.assertEqual(len(daily_rx.BANK), 10)
-        self.assertEqual(sum(len(d["dont"]) + len(d["do"]) for d in daily_rx.BANK.values()), 361)   # 11/12 BANK_EXTRA 241 더함(union 몸 하지 말 것은 원래 0개라 4개)
+        self.assertEqual(sum(len(d["dont"]) + len(d["do"]) for d in daily_rx.BANK.values()), 363)   # 11/12 BANK_EXTRA 241 더함(union 몸 하지 말 것은 원래 0개라 4개)
         for name, data in daily_rx.BANK.items():
             for kind in ("dont", "do"):
                 self.assertGreaterEqual(len(data[kind]), 6, f"{name}.{kind}")
