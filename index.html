@@ -2782,7 +2782,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
         }
 
         // "근거" 블록: score_items 중 영향이 큰 5개. 값은 서버 weight 그대로(진짜 마이너스 기호).
-        // 12/10 '오늘은 이렇게' 목록: 피할 것 1 · 할 것 1~2. 글은 textContent 로만 넣는다
+        // 12/10 '오늘은 이렇게' 목록: 피할 것 1 · 할 것 1(12/24). 글은 textContent 로만 넣는다
 function renderRxList(ul, items) {
     if (!ul) return;
     ul.replaceChildren();
@@ -2861,7 +2861,7 @@ function renderScoreBasis(fortune) {
             // 홈: 근거 대신 '오늘은 이렇게'(처방). 근거는 자세히 창에. 처방이 없는 옛 응답은 근거를 그대로 보인다
             const evidenceEl = document.getElementById('resGradeEvidence');
             const homeRx = fortune.rx_text || '';
-            // 12/10 정오님: '오늘은 이렇게'는 피할 것 1 · 할 것 2 목록으로. 목록이 없는 옛 응답은 예전처럼 한 덩어리로
+            // 12/10 정오님: '오늘은 이렇게'는 피할 것 · 할 것 목록으로(12/24부터 하나씩). 목록이 없는 옛 응답은 예전처럼 한 덩어리로
             const rxItems = Array.isArray(fortune.rx_items) && fortune.rx_items.length ? fortune.rx_items : null;
             renderRxList(document.getElementById('resGradeRxList'), rxItems);
             evidenceEl.textContent = rxItems ? '' : (homeRx || fortune.evidence_text || '');
