@@ -28,7 +28,7 @@ import re
 from app.engine.services.annual_copy import split_sentences, find_banned
 from app.engine.services.career_copy import MODE_SCORE, choose_inflections  # noqa: F401  (love.py 가 사용)
 
-COPY_VERSION = "dalha-love-2"
+COPY_VERSION = "dalha-love-3"
 PRICE_KRW = 2900
 
 SPEC = {
