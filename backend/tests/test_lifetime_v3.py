@@ -14,7 +14,7 @@ from app.engine.services.lifetime import _split_cycles
 from app.engine.semantic import build_service_query
 
 TARGET = date(2026, 10, 30)
-ORDER = ["head", "map", "core", "first-seen", "domains", "flow", "closing"]
+ORDER = ["head", "map", "core", "first-seen", "domains", "flow", "turns", "closing"]
 
 
 def _core(birth, clock, gender="male"):
@@ -40,8 +40,8 @@ class LifetimeV3Tests(unittest.TestCase):
         found = re.findall(r'data-lifetime-section="([a-z-]+)"', report["content"])
         top = [s for s in found if s in ORDER]
         self.assertEqual(top, ORDER)
-        self.assertEqual(report["narrative_version"], "lifetime-v3.7")
-        for n, title in enumerate(["나는 어떤 그림으로 태어났을까", "나를 움직이는 진짜 성격", "남들 눈에 먼저 보이는 나", "돈·사랑·일·사람·쉼, 다섯 자리의 나", "내 인생의 계절, 지나온 길과 지금", "한마디"], 1):
+        self.assertEqual(report["narrative_version"], "lifetime-v3.8")
+        for n, title in enumerate(["나는 어떤 그림으로 태어났을까", "나를 움직이는 진짜 성격", "남들 눈에 먼저 보이는 나", "돈·사랑·일·사람·쉼, 다섯 자리의 나", "내 인생의 계절, 지나온 길과 지금", "앞으로 운이 바뀌는 때", "한마디"], 1):
             self.assertIn(f"<h3>{n}. {title}</h3>", report["content"])
 
     def test_every_reading_block_has_a_folded_why(self):
@@ -50,14 +50,14 @@ class LifetimeV3Tests(unittest.TestCase):
         subs = html.count('class="lifetime-sub" data-now-me-row=')
         past = html.count('data-cycle-state="past"')
         self.assertGreaterEqual(subs, 3)
-        # 성격 행 + 원국 지도 + 지나온 대운 하나하나 + 지금
-        self.assertEqual(html.count('<div class="lifetime-why">'), subs + 1 + past + 1)
+        # 성격 행 + 원국 지도 + 지나온 대운 하나하나 + 지금 + 운이 바뀌는 해 + 눈여겨볼 해
+        self.assertEqual(html.count('<div class="lifetime-why">'), subs + 1 + past + 1 + 1 + html.count("lifetime-turn-year"))
 
-    def test_past_cycles_each_get_a_line_and_next_cycle_body_stays_locked(self):
+    def test_past_cycles_each_get_a_line_and_next_cycle_body_is_not_written(self):
         result, past, now, future = _v3(_core(date(1978, 3, 13), time(11, 0)))
         html = result["html"]
         self.assertEqual(html.count('data-cycle-state="past"'), len(past))
-        self.assertIn('data-locked="true"', html)
+        self.assertEqual(html.count('data-turn-year='), 1)
         nxt = future[0]["ten_god"]
         if nxt != now["ten_god"]:                     # 다음 대운의 본문(지금용 문장)은 싣지 않는다
             for sentence in v3copy.THEME_NOW[nxt] + (v3copy.TIP_NOW[nxt],):

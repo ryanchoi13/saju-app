@@ -68,7 +68,7 @@ const hidden=id=>$(id).classList.contains('hidden');
     assert.ok(doc.querySelector('#sajuEvidence .pc-basis > summary .fold-caret'));
     assert.ok(doc.querySelector('.reading-profile .reading-edit-btn'));
     const nums=[...doc.querySelectorAll('#daewoonTeaserBox .toc-num')].map(e=>e.textContent);
-    assert.deepEqual(nums,['01','02','03','04','05','06']);
+    assert.deepEqual(nums,['01','02','03','04','05','06','07']);
     const css=fs.readFileSync('assets/brand-2026/refine.css','utf8');
     assert.match(css,/details\[open\] > summary > \.fold-caret/);
     assert.match(css,/\[data-current-cycle="true"\][\s\S]{0,120}border:0!important/);

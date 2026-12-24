@@ -11,7 +11,7 @@
 
 from __future__ import annotations
 
-COPY_VERSION = "dalha-lifetime-v3-8"
+COPY_VERSION = "dalha-lifetime-v3-9"
 
 # ---------------------------------------------------------------------------
 # 오행
@@ -87,6 +87,7 @@ SECTION_TITLES = {
     "first-seen": "남들 눈에 먼저 보이는 나",
     "domains": "돈·사랑·일·사람·쉼, 다섯 자리의 나",
     "flow": "내 인생의 계절, 지나온 길과 지금",
+    "turns": "앞으로 운이 바뀌는 때",
     "closing": "한마디",
 }
 # 성격 행의 소제목 — 문장 규칙 v2(11/22): 풀이 하나에 그림은 일간 그림 하나만 쓴다.
@@ -450,12 +451,21 @@ NOW_ALSO_CLASH = "다만 '{pos}'도 함께 흔들리는 때예요."
 NOW_ALSO_STEM = "바깥의 기준과 부딪치는 일도 함께 와요."
 
 # 다음
-NEXT_HEADING = "다음 구간"
-NEXT_LEAD = "{start}세부터는 {lead} 10년으로 넘어가요."
+# 12/24: '인생의 흐름' 끝의 다음 구간 티저를 6번 칸 '앞으로 운이 바뀌는 때'(lifetime_turns)로 옮기고 넓혔다
+TURN_HEADING = "{year}년({age}세), 다음 대운이 시작돼요"   # 대운이 곧 10년 흐름이라 "10년의 흐름이 바뀐다"는 겹말(12/24 정오님)
+TURN_SHIFT = "지금 10년의 중심에는 {now}{ja} 있어요. {year}년부터는 {nxt} 쪽으로 무게가 옮겨 가요."
+TURN_SAME = "{focus}{ja} 중심인 것은 지금과 같아요."
+TURN_FIRST = "아직 첫 10년이 시작되기 전이에요."
+TURN_LEAD = "{lead} 10년이에요."
+TURN_LEAD_SAME = "그런데 {year}년부터는 {lead} 10년으로 바뀌어요."
+TURN_SLOW = "하루아침에 바뀌지는 않고, 앞뒤 한두 해에 걸쳐 서서히 느껴지는 변화예요."
+TURN_YEARS = "그 사이 눈여겨볼 해"
+TURN_YEARS_WIDE = "가까운 몇 해, 눈여겨볼 해"
+TURN_YEARS_NONE = "그때까지는 크게 흔들리거나 유난히 튀는 해가 보이지 않아요. 지금 하는 일을 꾸준히 이어 가기 좋은 때예요."
+TURN_YEAR_HEAD = "{year}년({age}세) · {tone}"
+TURN_TONE = {"watch": "조심할 해", "good": "풀리기 쉬운 해"}
 NEXT_FILL = "그동안 없던 {name} 기운이 들어오는 구간이라, 또 한 번 새로운 장면이 열려요."
-NEXT_FILL_CONT = "지금 들어온 {name} 기운이 이어지되, 결이 달라지는 구간이에요."
-NEXT_BRIDGE = "지금 구간에서 다져 둔 것이 다음 구간의 바탕이 돼요."
-NEXT_LOCK_NOTE = "다음 10년의 자세한 풀이는 따로 열려요."
+NEXT_FILL_CONT = "지금 들어와 있는 {name} 기운은 그때도 그대로 이어져요."
 
 # ---------------------------------------------------------------------------
 # 6. 한마디
