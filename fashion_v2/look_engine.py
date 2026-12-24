@@ -14,6 +14,7 @@
    무난한 색(바탕·가라앉은 색·차분한 색)은 큰 옷이 먼저고 머플러·캡은 둘째 색 자리다.
    튀는 색(옷 색 표 loud: 레드·코랄·핑크)은 머플러·캡이 있으면 그쪽이 먼저다.
    근거: 사진 자료에서 머플러·스카프 17개 중 색 있는 것 4, 캡 42개 중 7(대부분 무채색이라 소품은 기본이 무채색).
+9. 정장이 아닌 재킷(블레이저·체크 재킷)은 바지와 눈에 띄게 다른 색으로 입는다(12/24 정오님: 오피스 캐주얼이 정장과 너무 비슷하다).
 """
 from __future__ import annotations
 
@@ -53,6 +54,7 @@ BASES = {
     "vest": ("gray", "navy", "charcoal"), "shirt": ("white",), "blouse": ("white", "ivory"),
     "slacks": ("charcoal", "black", "gray"), "cotton": ("charcoal", "black"), "denim": ("denim", "navy"),
     "tie": ("navy", "burgundy", "charcoal"), "bag": ("black",), "leather": ("black",), "sneaker": ("white", "black", "gray"),
+    "check": ("brown", "gray", "navy", "charcoal"), "chino_w": ("beige", "charcoal", "gray", "navy"), "leather_sneaker": ("white", "black"),
     "scarf": ("charcoal", "gray", "ivory"), "cap": ("black", "navy", "beige"),
     # 봄·여름(12/23 초안, season_catalog 용)
     "trench": ("beige", "navy", "khaki", "charcoal"), "light": ("navy", "beige", "olive", "charcoal"), "denim_jacket": ("denim",),
@@ -68,6 +70,7 @@ PREFER = {
     "base": {"over": 26, "outer": 24, "suit": 28, "top": 22, "bottom": 16, "tie": 12, "scarf": 10, "bag": 8, "shoes": 8, "cap": 6},
 }
 LOUD_TO_SMALL = 30
+SUIT_LIKE = 300   # 재킷과 바지가 정장처럼 붙는 배치는 다른 길이 있는 한 고르지 않는다
 CAP_CROWN = "#EAE3D3"   # 투톤 캡 앞판 크림(12/22 정오님 검토: 챙만 색, 앞판 크림이 요즘 유행)     # 튀는 색은 머플러·캡에 먼저(큰 옷보다 앞서게)
 LIGHT = {"white", "ivory", "light_gray", "beige"}
 
@@ -105,6 +108,10 @@ def wear_color(key: str, kind: str, gender: str, age: int | None):
         value = table.get("scarf") or table.get("knit")
     elif kind == "cap":     # 캡: 따로 정한 값이 없으면 후드티·니트 색을 쓴다
         value = table.get("cap") or table.get("hood") or table.get("knit")
+    elif kind == "chino_w":   # 겨울 면바지(오피스 캐주얼): 봄가을 면바지 색 중 흰색과 색 있는 색은 뺀다
+        value = None if key == "white" or table["group"] == "color" else table.get("chino")
+    elif kind == "leather_sneaker":   # 점잖은 가죽 스니커즈는 흰색·검정만
+        value = table.get("sneaker") if key in {"white", "black"} else None
     else:
         value = table.get(kind)
     if kind == "bag" and gender == "male":
@@ -190,6 +197,13 @@ def _adjacent(colors, season=False):
     return score
 
 
+def _looks_like_suit(colors, seats):
+    """정장이 아닌데 재킷과 바지가 한 벌처럼 보이면 True. 청바지는 천이 달라 조금 가까워도 된다."""
+    if seats.get("outer") not in {"jacket", "check"} or "outer" not in colors or "bottom" not in colors:
+        return False
+    return _far(colors["outer"][1], colors["bottom"][1]) < (25 if seats["bottom"].startswith("denim") else 45)
+
+
 def compose(outfit, key_a, key_b, gender, age, seed):
     """한 벌에 두 색을 놓는다. 점수가 가장 높은 배치 하나를 돌려준다."""
     seats = _seats(outfit)
@@ -234,11 +248,12 @@ def compose(outfit, key_a, key_b, gender, age, seed):
                     trial = {**colors, slot: (key, value[1])}
                     spread = _seed(seed, slot, key) % (30 if kind in SUITS else 17 if kind in SEASON_KINDS else 7)
                     value_score = _adjacent(trial, season) - (0 if kind in SUITS else order * 4) - spread
+                    value_score -= SUIT_LIKE * _looks_like_suit(trial, seats)
                     if pick is None or value_score > pick[0]:
                         pick = (value_score, key, value)
                 colors[slot] = (pick[1], pick[2][1])
                 names[slot] = pick[2][0]
-            score += _adjacent(colors, season)
+            score += _adjacent(colors, season) - SUIT_LIKE * _looks_like_suit(colors, seats)
             score -= max(0, len({v[0] for s, v in colors.items() if s not in {"shoes", "bag"}}) - 4) * 10
             if best is None or score > best[0]:
                 best = (score, colors, names, {slot: v[3] for slot, v in placed.items()})
