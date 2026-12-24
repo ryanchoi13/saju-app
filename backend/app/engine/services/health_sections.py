@@ -81,6 +81,8 @@ WEAK_CARE = {
     "金": "건조한 공기를 피하고, 깊게 숨 쉬는 시간을 하루에 한 번은 가지면 가슴이 트여요.",
     "水": "물을 자주 마시고, 허리와 아랫배를 따뜻하게 하고 잠을 충분히 자 두면 든든해요.",
 }
+# 뜨거운 사주인데 화가 모자란 사람: "몸이 식지 않게"와 "열을 식히라"가 부딪쳤다(12/24)
+WEAK_CARE_HOT = {"火": "해가 순한 아침이나 저녁에 볕을 쬐며 걷는 시간을 챙기면 몸이 부드럽게 풀려요."}
 BODY_EVEN = "특별히 아껴 써야 할 자리가 두드러지지 않는 몸이에요⟦어느 한 오행이 크게 넘치거나 모자라지 않아요⟧."
 
 # 5 ── 나에게 맞는 음식
@@ -94,6 +96,8 @@ FOOD = {
     "金": "무·마늘·생강·파 같은 알싸한 채소와 흰살 생선",
     "水": "미역·다시마 같은 해조류, 검은콩·검은깨, 국물 요리",
 }
+# 뜨거운 사주에는 맵고 뜨거운 것을 줄이라고 하므로 금의 음식도 순한 것으로 권한다(12/24)
+FOOD_HOT = {"金": "금(金)의 기운을 담은 무·배·흰살 생선 같은 순한 먹거리"}
 FOOD_NEED = "{name}님에게 필요한 기운은 {els}{cop}. {items}"
 FOOD_ITEM = "{el}의 {taste}{eul} 내는 {food}"
 FOOD_ITEMS_TAIL = "{items}이 몸에 잘 맞아요."
@@ -115,6 +119,7 @@ MOVE_CLIMATE = {
     "hot": "열을 식히는 운동이 맞아요. 수영·요가·가벼운 산책처럼 숨이 크게 차지 않는 움직임이 좋아요.",
     "neutral": "한쪽에 치우치지 않게 걷기 같은 유산소와 스트레칭을 고르게 섞는 운동이 맞아요.",
 }
+MOVE_STRONG_HOT = "기운이 넉넉한 편이라 움직이는 양은 충분해야 맞아요. 대신 한 번에 몰아치지 말고, 선선한 시간에 나눠 움직이면 덜 지쳐요."
 MOVE_STRENGTH = {
     "weak": "기운이 가벼운 편이라 짧게 자주 움직이고, 쉬는 날을 일정에 먼저 넣어 둬요.",
     "balanced": "움직이는 날과 쉬는 날을 번갈아 두면 리듬이 오래 가요.",
@@ -149,6 +154,11 @@ SEASON_EXCESS = "{season}에는 이미 넘치는 {el}의 기운이 더 커지는
 SEASON_WEAK = "{season}에는 모자란 {el}의 기운이 채워지는 때라 몸이 한결 가벼워요. 미뤄 둔 운동이나 새 습관은 이때 시작하면 첫걸음이 수월해요."
 SEASON_CLIMATE = {"cold": "차가운 사주라 겨울에는 특히 몸을 따뜻하게 지켜 두면 든든해요.",
                   "hot": "뜨거운 사주라 한여름에는 특히 열과 수분을 챙기면 덜 지쳐요."}
+# 모자란 기운이 채워지는 계절이 곧 조심할 계절인 사람(12/24): 두 문장이 반대로 들리지 않게 하나로 잇는다
+SEASON_BOTH = {
+    ("hot", "火"): "여름에는 모자란 화(火)의 기운은 채워지지만, 사주 전체가 뜨거운 편이라 더위에는 쉽게 지쳐요. 그래서 새 습관은 초여름에 시작하고, 한여름에는 열과 수분부터 챙겨요.",
+    ("cold", "水"): "겨울에는 모자란 수(水)의 기운은 채워지지만, 사주 전체가 차가운 편이라 추위에는 쉽게 굳어요. 그래서 쉬는 시간을 늘리고, 몸을 따뜻하게 지키는 데 힘을 둬요.",
+}
 SEASON_EVEN = "계절마다 크게 흔들리는 체질은 아니에요. 계절이 바뀌는 무렵에만 잠과 식사 시간을 한 번씩 점검해 두면 충분해요."
 
 # 9 ── 앞으로 12개월
@@ -204,6 +214,8 @@ KAIUN = {
     "金": "저녁에 숨을 고르며 몸과 주변을 정돈하는 것",
     "水": "밤에 일찍 눕고 물을 가까이하는 것",
 }
+KAIUN_HOT = {"火": "아침 햇볕을 쬐며 걷는 것"}      # 뜨거운 사주에 한낮 볕을 권하지 않는다(12/24)
+KAIUN_LINE_HOT = "{name}님에게 맞는 건강 개운은 {items}이에요. 더위를 피하면서 필요한 기운을 채우는 방법이에요. 그래서 하루 한 번만 지켜도 리듬이 달라져요."
 KAIUN_LINE = "{name}님에게 맞는 건강 개운은 {items}이에요. 필요한 기운이 가장 살아나는 때와 방법이에요. 그래서 하루 한 번만 지켜도 리듬이 달라져요."
 KAIUN_NONE = "{name}님에게 맞는 건강 개운은 매일 같은 시간에 자고 일어나는 것이에요. 고른 사주일수록 일정한 리듬이 가장 큰 힘이 돼요."
 
@@ -224,5 +236,6 @@ def all_sentences() -> list[str]:
         out += list(v)
     out += [BODY_LEAD, BODY_EVEN, FOOD_LEAD, FOOD_DALHA, FOOD_NONE, AGE_LEAD, AGE_CAUTION, AGE_CAUTION_TIP, AGE_RECOVER_AGAIN, *AGE_RECOVER_MORE, AGE_RECOVER, AGE_NONE,
             SEASON_EXCESS, SEASON_WEAK, SEASON_EVEN, MONTH_CAPTION, NO_KEY_MONTH, KAIUN_LINE, KAIUN_NONE,
+            *WEAK_CARE_HOT.values(), *FOOD_HOT.values(), MOVE_STRONG_HOT, *SEASON_BOTH.values(), *KAIUN_HOT.values(), KAIUN_LINE_HOT,
             LOCKED_TEASER, STRONG_LINE, EXCESS_LINE, WEAK_LINE, WEAK_LINE_AGAIN]
     return out

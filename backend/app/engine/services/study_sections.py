@@ -74,7 +74,20 @@ LEAK = {
     "cram": ("몰아서 하는 공부",
              "평소에는 미루다가 마감이 다가오면 한꺼번에 몰아서 해요. 단기 기억은 남아도 오래 가지 않아요.",
              "하루 30분이라도 매일 같은 시간에 펴는 습관을 만들면 시작이 수월해져요."),
+    "alone": ("막혀도 혼자 붙잡는 버릇",
+              "모르는 문제를 오래 붙들고 있다가 그날 계획이 통째로 밀려요.",
+              "15분을 넘기면 표시만 해 두고 다음 문제로 넘어가 보세요."),
+    "sit": ("자리에 앉기까지 걸리는 시간",
+            "막상 시작하면 잘하는데 책상에 앉기까지 오래 걸려요. 딴 일을 먼저 하다 하루가 지나가곤 해요.",
+            "공부할 책을 펴 둔 채로 자리에서 일어나면 다음 시작이 빨라져요."),
 }
+# 앞에서 말한 공부 머리·시험운과 반대로 들리는 습관은 두 면을 이어서 쓴다(12/24)
+LEAK_TENSE_READY = ("시작 직전에 커지는 긴장",
+                    "시험에는 강한데, 중요한 자리일수록 시작하기 직전에 긴장이 커져요. 첫 문제를 풀고 나면 제 실력이 나와요.",
+                    "쉬운 문제부터 손대는 순서를 미리 정해 두면 시작이 덜 떨려요.")
+LEAK_COMPARE_TOGETHER = ("남의 진도만 보게 되는 순간",
+                         "함께 달리는 사람이 힘이 되다가도, 차이가 벌어지면 남의 진도만 보게 돼요. 그러다 내 순서를 놓치곤 해요.",
+                         "진도를 견줄 사람은 한 명만 정해 두고, 나머지는 보지 않아도 돼요.")
 
 # 2-2 ── 학교 공부와의 궁합 (11/13 정오님: 성적이 어땠는지도 보고 싶다)
 # 성적 '등급'을 매기지 않는다. 인성이 하나도 없는데 반에서 1·2등을 한 정오님처럼, 원국 하나로 성적을 단정하면 틀린다.
@@ -85,6 +98,10 @@ SCHOOL = {
     "mid": "학교 공부를 무난하게 따라가는 사주예요. 다만 진짜 실력은 성적표 밖에서 더 크게 드러나요. 직접 해 보고 만들어 내는 자리에서 빛이 나요.",
     "other": "교과 성적보다 다른 길에서 더 빛나는 사주예요. 학창 시절 성적이 기대보다 덜 나왔다면, 시험 형식과 안 맞아서예요. 그러니 성적만으로 나를 판단하지 않아도 돼요.",
 }
+# 시험운과 반대로 들리지 않게(12/24): 실기형인데 궁합이 좋음 / 필기형인데 무난함 / 필기형·배움형인데 성적은 덜 나옴
+SCHOOL_HIGH_MAKER = "학교 공부와 궁합이 좋은 사주예요. 배운 것을 직접 풀고 만들고 발표하는 과제에서 먼저 눈에 띄고, 그 힘이 성적으로도 이어지는 편이에요."
+SCHOOL_MID_WRITTEN = "학교 공부를 무난하게 따라가는 사주예요. 특히 시험 범위가 분명한 과목일수록 공부한 만큼 점수가 나오는 편이에요."
+SCHOOL_OTHER_UNEVEN = "좋아하는 과목과 아닌 과목의 차이가 큰 사주예요. 그래서 전체 성적은 기대보다 덜 나오기도 해요. 그러니 평균만으로 나를 판단하지 않아도 돼요."
 SCHOOL_CYCLE = {
     "good": "학창 시절({span})도 공부를 돕는 흐름이에요⟦학창 시절의 대운으로 봤어요⟧. 그래서 이 시기에 들인 노력이 그대로 성적으로 이어지는 때예요.",
     "busy": "학창 시절({span})은 공부보다 다른 일과 바깥에 마음이 가는 흐름이에요⟦학창 시절의 대운으로 봤어요⟧. 그러니 이때 성적이 출렁였어도 내 탓만은 아니에요.",
@@ -115,7 +132,7 @@ METHOD = {
 METHOD_STRENGTH = {
     "weak": "기운이 가벼운 편이라 긴 시간 몰아붙이기보다 짧게 끊어 자주 하는 쪽이 맞아요. 막히면 혼자 붙잡지 말고 바로 물어보세요.",
     "balanced": "공부와 쉬는 시간을 일정하게 나누면 오래 가요. 한 번에 두세 시간보다 한 시간씩 여러 번이 맞아요.",
-    "strong": "기운이 든든한 편이라 한 번 잡으면 오래 몰아붙이는 힘이 있어요. 다만 익숙한 방식만 고집하지 말고 틀린 문제를 꼭 다시 보세요.",
+    "strong": "기운이 든든한 편이라 흥미가 붙은 공부는 오래 몰아붙이는 힘이 있어요. 다만 익숙한 방식만 고집하지 말고 틀린 문제를 꼭 다시 보세요.",
 }
 
 # 4 ── 잘 맞는 공부 분야 (오행)
@@ -273,5 +290,5 @@ def all_sentences() -> list[str]:
     out += [PATHWAY_LEAD, PATHWAY_FIRST, PATHWAY_SECOND, PATHWAY_EVEN, LITERARY, FIELD_LEAD, FIELD_FIRST, FIELD_SECOND, FIELD_NOTE, EXAM_NO_OFFICER, AGE_LEAD, AGE_LEARN,
             AGE_LEARN_AGAIN, AGE_EXAM, AGE_EXAM_AGAIN, AGE_MAKE, AGE_MAKE_AGAIN, AGE_BUSY, AGE_BUSY_AGAIN,
             YEAR_GOOD, YEAR_LEARN, YEAR_BUSY, YEAR_NONE, MONTH_CAPTION, NO_KEY_MONTH, KAIUN_LEAD, KAIUN_DESK,
-            KAIUN_COLOR, KAIUN_HABIT, BULLET_MONTH, LOCKED_TEASER, CTA, DISCLAIMER]
+            KAIUN_COLOR, KAIUN_HABIT, *LEAK_TENSE_READY, *LEAK_COMPARE_TOGETHER, SCHOOL_HIGH_MAKER, SCHOOL_MID_WRITTEN, SCHOOL_OTHER_UNEVEN, BULLET_MONTH, LOCKED_TEASER, CTA, DISCLAIMER]
     return out

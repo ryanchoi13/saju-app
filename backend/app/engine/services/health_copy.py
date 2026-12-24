@@ -22,8 +22,9 @@ import re
 
 from app.engine.services.annual_copy import split_sentences, find_banned
 from app.engine.services.career_copy import MODE_SCORE, choose_inflections  # noqa: F401  (health.py 가 사용)
+from app.engine.services.career_copy import strength_decided
 
-COPY_VERSION = "dalha-health-1"
+COPY_VERSION = "dalha-health-2"
 PRICE_KRW = 2900
 
 SPEC = {
@@ -143,6 +144,8 @@ TIER1_B = {
     "balanced": "기운이 고른 편이라 활동과 쉼을 번갈아 두면 컨디션이 무리 없이 오래 이어져요.",
     "strong": "기운이 든든한 편이라 피곤하다는 신호를 뒤로 미뤄서 멈추는 시간을 일부러 넣어야 해요.",
 }
+# 강약 판정이 보류된 사주에는 "기운이 고른 편"이라고 쓰지 않는다(11/23 결정, 12/24 건강운에도 적용)
+TIER1_B_UNDECIDED = "활동과 쉼을 번갈아 두면 컨디션이 무리 없이 오래 이어져요."
 TIER1_C = {
     "overload": "여러 요구와 역할이 한꺼번에 몰릴 때 에너지 소모가 커져요. 그러니 일정을 나누어 두는 편이 좋아요.",
     "climate": "환경이 한쪽으로 치우치면 컨디션도 함께 흔들려요. 그러니 이를 누그러뜨리는 생활 리듬을 만들면 좋아요.",
@@ -289,7 +292,8 @@ def cta_label() -> str:
 def compose_tier1(climate: str, strength: str | None, pathology: str) -> dict:
     c = climate if climate in CLIMATES else "neutral"
     p = pathology if pathology in PATHOLOGIES else "steady"
-    sentences = [TIER1_A[c], TIER1_B[strength_key(strength)], TIER1_C[p], TIER1_D[c]]
+    sentences = [TIER1_A[c], TIER1_B[strength_key(strength)] if strength_decided(strength) else TIER1_B_UNDECIDED,
+                 TIER1_C[p], TIER1_D[c]]
     body = " ".join(sentences)
     return dict(headline=HEADLINES[c], body=body, char_count=len(body), sentence_count=len(sentences),
                 climate=c, pathology=p)
