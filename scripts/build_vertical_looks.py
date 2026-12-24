@@ -35,18 +35,18 @@ LOOKS = {
  'm-shortpuffer-hood': (B4, 'msnk', 0), 'm-longpuffer-hood': (B4, 'msnk', 0),
  'm-puffer-cardigan-denim': (O5, 'msnk', 1), 'm-puffer-cardigan-cotton': (O5, 'msnk', 0), 'm-puffer-cardigan-slacks': (O5, 'loafer', 0),
  'm-shearling-denim': (B4, 'mboot', 1), 'm-quilted-denim': (B4, 'mboot', 1), 'm-quilted-denim-snk': (B4, 'msnk', 1),
- 'm-coat-denim': (B4, 'msnk', 1), 'm-coat-turtleneck': (B4, 'msnk', 0), 'm-coat-halfzip': (B4, 'loafer', 0), 'm-coat-slacks': (B4, 'derby', 0),
- 'm-coat-blazer': (O5, 'derby', 0), 'm-coat-vest': (B4, 'loafer', 0), 'm-suit-coat': (T6, 'derby', 0),
+ 'm-coat-denim': (B4, 'msnk', 1), 'm-coat-turtleneck': (B4, 'msnk', 0), 'm-coat-halfzip': (B4, 'loafer', 0), 'm-coat-slacks': (B4, 'loafer', 0),
+ 'm-coat-blazer': (O5, 'loafer', 0), 'm-coat-vest': (B4, 'loafer', 0), 'm-suit-coat': (T6, 'derby', 0),
  'm-blouson-knit': (B4, 'msnk', 0), 'm-blouson-hood': (B4, 'msnk', 0), 'm-blazer-slacks': (B4, 'loafer', 0), 'm-blouson-shirt-slacks': (B4, 'loafer', 0),
  'f-blouson-knit': (B4, 'fsnk', 0), 'f-blouson-denim': (B4, 'fsnk', 1), 'f-blazer-slacks': (B4, 'floafer', 0), 'f-cardigan-skirt': (B4, 'flat', 0),
  'm-shortpuffer-wide': (B4, 'msnk', 0), 'm-coat-wideslacks': (B4, 'derby', 0), 'm-longcoat-slacks': (B4, 'derby', 0),
- 'm-coat-muffler': (['scarf'] + B4, 'derby', 0), 'f-coat-muffler': (['scarf'] + B4, 'floafer', 0),
+ 'm-coat-muffler': (['scarf'] + B4, 'loafer', 0), 'f-coat-muffler': (['scarf'] + B4, 'floafer', 0),
  'm-shortpuffer-cap': (['cap', 'cap_crown'] + B4, 'msnk', 0), 'm-suit-coat-derby': (T6, 'derby', 0), 'm-suit-longpuffer': (T6, 'derby', 0),
 }
 T3 = ['top', 'bottom', 'shoes']; DR = ['top', 'shoes']
 # 12/23 겨울 추가 · 봄가을 · 여름(정오님: 필요한 만큼 다 그리자)
 LOOKS.update({
- 'm-coat-tote': (B4 + ['bag'], 'derby', 0), 'm-fleece-cotton': (B4, 'msnk', 0), 'f-fleece-denim': (B4, 'fsnk', 1),
+ 'm-coat-tote': (B4 + ['bag'], 'loafer', 0), 'm-fleece-cotton': (B4, 'msnk', 0), 'f-fleece-denim': (B4, 'fsnk', 1),
  'f-blazer-scarf': (['scarf'] + B4, 'floafer', 0), 'f-coat-wideslacks': (B4, 'floafer', 0), 'f-coat-longskirt': (B4, 'longboot', 0),
  'm-trench-slacks': (B4, 'derby', 0), 'm-suit-trench': (T6, 'derby', 0), 'm-cardigan-denim': (B4, 'loafer', 1), 'm-cardigan-slacks': (B4, 'loafer', 0),
  'm-windbreaker-cotton': (B4, 'msnk', 0), 'm-shirtjacket-cotton': (B4, 'msnk', 0), 'm-denimjacket-cotton': (B4, 'msnk', 0),
@@ -64,12 +64,19 @@ LOOKS.update({
  'm-summersuit': (B4 + ['tie'], 'derby', 0), 'm-shirt-cotton': (T3, 'loafer', 0), 'f-cardigan-denim': (B4, 'fsnk', 1),
  'f-windbreaker-denim': (B4, 'fsnk', 1), 'f-formaldress': (['top', 'shoes', 'bag'], 'pump', 0),
 })
-SAME = {'m-quilted-denim-snk': 'm-quilted-denim'}      # 신발만 다른 그림
+# 12/24 정오님: 오피스 캐주얼이 정장과 비슷하지 않게(체크 재킷 · 청바지 · 가죽 스니커즈)
+LOOKS.update({
+ 'm-checkblazer-slacks': (B4, 'loafer', 0), 'm-coat-checkblazer-cotton': (O5, 'loafer', 0), 'm-blazer-denim': (B4, 'loafer', 1),
+ 'm-blazer-cotton-lsnk': (B4, 'lsnk', 0), 'm-coat-denim-loafer': (B4, 'loafer', 1), 'm-coat-cotton-lsnk': (B4, 'lsnk', 0),
+ 'm-puffer-cardigan-lsnk': (O5, 'lsnk', 0),
+})
+SAME = {'m-quilted-denim-snk': 'm-quilted-denim', 'm-coat-denim-loafer': 'm-coat-denim', 'm-coat-cotton-lsnk': 'm-coat-turtleneck',
+        'm-puffer-cardigan-lsnk': 'm-puffer-cardigan-cotton'}      # 신발만 다른 그림
 FROM = {}     # {그림: (다른 그림, 줄)} — 이 줄(1024 기준) 아래 바지를 같은 자리의 다른 그림 것으로 바꿔야 할 때
 # 청바지 두 종류(12/23 정오님: 반반씩). 바랜 것 = 캐주얼, 안 바랜 것 = 점잖게(젊은 층은 오피스 캐주얼에도)
 FADED = {'m-tee-denim', 'm-sweatshirt-denim', 'f-tee-denim', 'f-windbreaker-denim', 'm-puffer-cardigan-denim', 'm-quilted-denim-snk',
          'f-shortpuffer-denim', 'f-blouson-denim', 'f-fleece-denim'}
-CLEAN = {'m-cardigan-denim', 'f-blazer-denim', 'f-trench-denim', 'f-shirt-denim', 'f-cardigan-denim', 'm-coat-denim', 'm-quilted-denim', 'm-shearling-denim', 'f-shearling-denim'}
+CLEAN = {'m-cardigan-denim', 'f-blazer-denim', 'f-trench-denim', 'f-shirt-denim', 'f-cardigan-denim', 'm-coat-denim', 'm-coat-denim-loafer', 'm-blazer-denim', 'm-quilted-denim', 'm-shearling-denim', 'f-shearling-denim'}
 LEG = {'m': .488, 'f': .50}      # 가랑이~밑단이 옷 전체 길이에서 차지하는 몫. 이보다 짧게 그려진 청바지 차림은 다리를 늘린다
 SCALE = {'m-polo-shorts': .91, 'm-openshirt-shorts': .92, 'f-openshirt-shorts': .92, 'f-formaldress': .92}   # 짧은 차림도 긴 차림과 같은 몸 크기로(12/23 정오님)
 BUTTON = 97                      # 트렌치 단추: 옷 색과 상관없이 짙은 갈색
@@ -131,7 +138,7 @@ def longer(a, name, slots):
 
 
 # 겉옷 밑단이 옷 전체 높이에서 오는 자리(12/23 정오님: 숏패딩은 예전 플리스 길이쯤, 플리스는 그보다 조금 더 길고 풍성하게)
-HEM = {'m-shortpuffer-hood': .447, 'm-shortpuffer-cap': .447, 'm-shortpuffer-wide': .447, 'm-puffer-cardigan-cotton': .447, 'm-puffer-cardigan-slacks': .452, 'm-puffer-cardigan-denim': .447,
+HEM = {'m-shortpuffer-hood': .447, 'm-shortpuffer-cap': .447, 'm-shortpuffer-wide': .447, 'm-puffer-cardigan-cotton': .447, 'm-puffer-cardigan-slacks': .452, 'm-puffer-cardigan-denim': .447, 'm-puffer-cardigan-lsnk': .447,
        'm-fleece-cotton': .475, 'f-shortpuffer-denim': .455, 'f-fleece-denim': .492}
 
 WIDE = {'m-fleece-cotton': 1.08, 'f-fleece-denim': 1.06}     # 플리스는 박시하게 품을 넓힌다
@@ -219,7 +226,7 @@ def garments(name, slots, denim, raw=False, a=None):
 
 def shoes(kind, n):
     """신발 한 켤레: 겉 = 칸 색, 운동화 밑창 = 230+n, 구두 안쪽 = 99(옆)·98(바닥)"""
-    a = read('shoe-' + kind); lum = a.astype(float) @ LUM; hue, sat = hsv(a); snk = kind in ('msnk', 'fsnk'); boot = kind in ('mboot', 'fboot', 'longboot')
+    a = read('shoe-' + kind); lum = a.astype(float) @ LUM; hue, sat = hsv(a); snk = kind in ('msnk', 'fsnk', 'lsnk'); boot = kind in ('mboot', 'fboot', 'longboot')
     f = a.astype(float); bg = np.median(f[:14].reshape(-1, 3), 0); lab, _ = nd.label((lum > 172) & (f.max(-1) - f.min(-1) < 46))
     edge = np.setdiff1d(np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]]), [0]); A = ~np.isin(lab, edge)
     lab, _ = nd.label(A); c = np.bincount(lab.ravel()); c[0] = 0; A = c[lab] > 5000

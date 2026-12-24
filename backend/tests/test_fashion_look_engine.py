@@ -80,7 +80,7 @@ def test_leather_shoes_stay_black_and_male_ties_are_never_green():
     for gender, *_, a, b, _, look in LOOKS:
         keys = {"A": a, "B": b}
         for item in look["items"]:
-            if item["slot"] == "shoes" and item["label"] != "운동화":
+            if item["slot"] == "shoes" and item["label"] not in {"운동화", "가죽 스니커즈"}:
                 assert item["hex"] == "#22252B" and not item["lucky"]
             if item["slot"] == "tie" and item["lucky"]:
                 assert keys[item["lucky"]] not in {"olive", "sage", "forest", "teal", "khaki"}
@@ -212,3 +212,31 @@ def test_two_tone_cap_crown():
                 assert crown == engine.CAP_CROWN
             seen.add(crown == cap)
     assert seen == {True, False}
+
+
+def _office_men(age, temps=(3, 7, 10)):
+    for n, (a, b) in enumerate(all_daily_pairs()):
+        for temp in temps:
+            yield engine.build_look("male", age, "business_casual", a["id"], b["id"], MONDAY + timedelta(n % 45), f"u{n % 5}", temp)
+
+
+def test_office_jacket_never_looks_like_a_suit():
+    """12/24 정오님: 오피스 캐주얼이 정장과 비슷하지 않게. 재킷과 바지는 늘 다른 색, 넥타이와 정장은 정장에만."""
+    for gender, age, tpo, *_, look in LOOKS:
+        items = {i["slot"]: i for i in look["items"]}
+        if tpo != "business_formal":
+            assert "tie" not in items and not any(i["label"].startswith("정장") for i in look["items"]), look["id"]
+        if items.get("outer", {}).get("label") in {"블레이저", "체크 재킷"} and "bottom" in items:
+            limit = 25 if items["bottom"]["label"] == "청바지" else 45
+            assert engine._far(items["outer"]["hex"], items["bottom"]["hex"]) >= limit, (look["id"], items)
+
+
+def test_office_casual_for_men_by_age():
+    """12/24 정오님: 청바지·블루종은 30대까지, 40대부터는 재킷. 로퍼 위주에 가죽 스니커즈는 가끔."""
+    for age in (25, 35, 45, 55):
+        looks = list(_office_men(age))
+        labels = {i["label"] for l in looks for i in l["items"]}
+        assert ({"청바지", "블루종"} <= labels) if age < 40 else not ({"청바지", "블루종"} & labels), age
+        assert "로퍼" in labels and (age < 30 or "체크 재킷" in labels)
+        share = sum(any(i["label"] == "가죽 스니커즈" for i in l["items"]) for l in looks) / len(looks)
+        assert .08 < share < .35, (age, share)

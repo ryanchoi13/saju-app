@@ -261,7 +261,7 @@
  },
  {
   "id": "m-coat-slacks",
-  "source": "vertical/m-coat-slacks+shoe-derby",
+  "source": "vertical/m-coat-slacks+shoe-loafer",
   "slots": [
    "outer",
    "top",
@@ -271,7 +271,7 @@
  },
  {
   "id": "m-coat-blazer",
-  "source": "vertical/m-coat-blazer+shoe-derby",
+  "source": "vertical/m-coat-blazer+shoe-loafer",
   "slots": [
    "outer",
    "top",
@@ -414,7 +414,7 @@
  },
  {
   "id": "m-coat-muffler",
-  "source": "vertical/m-coat-muffler+shoe-derby",
+  "source": "vertical/m-coat-muffler+shoe-loafer",
   "slots": [
    "scarf",
    "outer",
@@ -472,7 +472,7 @@
  },
  {
   "id": "m-coat-tote",
-  "source": "vertical/m-coat-tote+shoe-derby",
+  "source": "vertical/m-coat-tote+shoe-loafer",
   "slots": [
    "outer",
    "top",
@@ -969,6 +969,78 @@
    "top",
    "shoes",
    "bag"
+  ]
+ },
+ {
+  "id": "m-checkblazer-slacks",
+  "source": "vertical/m-checkblazer-slacks+shoe-loafer",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-coat-checkblazer-cotton",
+  "source": "vertical/m-coat-checkblazer-cotton+shoe-loafer",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes",
+   "over"
+  ]
+ },
+ {
+  "id": "m-blazer-denim",
+  "source": "vertical/m-blazer-denim+shoe-loafer",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-blazer-cotton-lsnk",
+  "source": "vertical/m-blazer-cotton-lsnk+shoe-lsnk",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-coat-denim-loafer",
+  "source": "vertical/m-coat-denim+shoe-loafer",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-coat-cotton-lsnk",
+  "source": "vertical/m-coat-turtleneck+shoe-lsnk",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ]
+ },
+ {
+  "id": "m-puffer-cardigan-lsnk",
+  "source": "vertical/m-puffer-cardigan-cotton+shoe-lsnk",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes",
+   "over"
   ]
  }
 ]
