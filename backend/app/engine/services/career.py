@@ -21,7 +21,6 @@ from html import escape
 from app.engine.core.models import MyeongriCoreResult
 from app.engine.calendar import to_solar
 from app.engine.semantic import build_service_query
-from app.engine.semantic.queries import profile_ten_gods
 from app.engine.services.applied_guidance import direction_advice, state_basis
 from app.engine.services.annual_copy import sanitize_paragraph, seed_from
 from app.engine.services import career_copy as copy
@@ -29,14 +28,15 @@ from app.engine.services import theme_timing
 from app.engine.services import business_fit
 from app.engine.services import career_sections as sec
 from app.engine.services.need_reason import need_reason
-from app.engine.services.theme_core import CLASH, YEOKMA, hidden_tally, tally
+from app.engine.services.theme_core import CLASH, YEOKMA
+from app.engine.services.work_type import bridge_key, group_total, work_type
 from app.engine.services import daily_score
 from app.engine.services.daily_score import _god_group, calendar_ganji
 from app.engine.services.element_balance import composition, element_tiers, natal_balance
 from app.engine.constants import GAN_KO, GAN_WUXING, ZHI_KO
 from app.engine.facts.ten_gods import get_ten_god
 
-CAREER_NARRATIVE_VERSION = "career-v3.1"  # 11/25: 일의 성격 단락 · 제목 직업운. 11/13: 칸 10개 · 분량 3배 · 12달 등급
+CAREER_NARRATIVE_VERSION = "career-v3.2"  # 12/24: 대표 성향·돈 버는 방식을 work_type 한 곳에서. 11/25: 일의 성격 단락 · 제목 직업운. 11/13: 칸 10개 · 분량 3배 · 12달 등급
 
 _TEN_GOD = {
     "peer": "비견", "rob_wealth": "겁재", "eating_god": "식신",
@@ -72,14 +72,9 @@ def _clean(text: str, where: str) -> str:
     return sanitize_paragraph(text, fallback="", where=where)
 
 
-def _count_summary(counts: Counter, track: str) -> str:
-    output = counts["eating_god"] + counts["hurting_officer"]
-    wealth = counts["direct_wealth"] + counts["indirect_wealth"]
-    if track == "business":
-        peers = counts["peer"] + counts["rob_wealth"]
-        return f"식신·상관 {output}곳, 정재·편재 {wealth}곳, 비견·겁재 {peers}곳"
-    officer = counts["direct_officer"] + counts["seven_killings"]
-    return f"정관·편관 {officer}곳, 식신·상관 {output}곳, 정재·편재 {wealth}곳"
+def _count_summary(counts: Counter) -> str:
+    names = (("officer", "정관·편관"), ("output", "식신·상관"), ("wealth", "정재·편재"), ("peers", "비견·겁재"), ("resource", "정인·편인"))
+    return ", ".join(f"{ko} {group_total(counts, g)}곳" for g, ko in names)
 
 
 def _uncertainty(core: MyeongriCoreResult) -> str:
@@ -287,7 +282,7 @@ def _months(core: MyeongriCoreResult, seed: int, start: tuple[int, int] | None =
 
 
 def _compose_v3(core: MyeongriCoreResult, query: dict, name: str, group: str, track: str,
-                strength: str | None, status: str, counts: Counter, seed: int, year: int | None = None) -> dict:
+                strength: str | None, status: str, wt: dict, seed: int, year: int | None = None) -> dict:
     start = (year, 1) if year else theme_timing.window_start(core)   # year 를 주면(옛 호출·테스트) 그해 1~12월
     dm = core.natal_facts.pillars["day"].stem
     info = element_tiers(core)
@@ -295,7 +290,7 @@ def _compose_v3(core: MyeongriCoreResult, query: dict, name: str, group: str, tr
     ranking = natal_balance(core)["ranking"]
     good = [e for e in ranking if tiers[e] == "good"][:2]
     helper, hard = _people(core, tiers, ranking)
-    money = sec.money_type(counts, hidden_tally(core, profile_ten_gods(track)))
+    money = wt["money"]
 
     timing = query["timing"]["luck_cycles"]
     current = timing.get("current") or {}
@@ -340,7 +335,7 @@ def _compose_v3(core: MyeongriCoreResult, query: dict, name: str, group: str, tr
     return dict(
         workplace=sec.WORKPLACE[group][track], workplace_strength=(sec.WORKPLACE_STRENGTH[copy.strength_key(strength)] if copy.strength_decided(strength) else ""),
         job_kind=sec.JOB_KIND[group], nature=business_fit.nature_text(core, group, start[0]), fields=sec.field_text(name, good, need_reason(core, good)),
-        money_title=sec.MONEY_TITLE[money], money=sec.MONEY_TEXT[money], money_tail=sec.MONEY_TAIL[(money, track)],
+        money_title=sec.MONEY_TITLE[money], money=sec.MONEY_TEXT[money], money_tail=sec.MONEY_BRIDGE.get(bridge_key(group, money)) or sec.MONEY_TAIL[(money, track)],
         helper=sec.HELPER[helper], hard=sec.HARD[hard],
         cycle=cycle, cycle_head=cycle_head, cycle_tier=cycle_tier, cycle_next=cycle_next,
         year=year_text, year_head=year_head,
@@ -376,9 +371,10 @@ def build_lifetime_career_report(
     fixed_year = year
     year = year or theme_timing.window_start(core)[0]
 
-    counts = tally(core, profile_ten_gods(track))   # 공용 엔진: 여덟 글자 본기만, 이 테마가 보는 별만
+    wt = work_type(core)      # 12/24: 십성 열 개를 모두 센다. 평생운세 '일'·사업운과 같은 판정
+    counts = wt["counts"]
     strength = query["synthesis"].get("strength_state")
-    group = copy.lead_group(counts, hidden_tally(core, profile_ten_gods(track)))
+    group = wt["lead"]
     birth = to_solar(core.input.birth_date, core.input.calendar_type, core.input.is_leap_month)
     seed = seed_from(birth.isoformat(), "career", safe_status, year)
 
@@ -396,7 +392,7 @@ def build_lifetime_career_report(
     )
 
     if unlocked:
-        d = _compose_v3(core, query, user_name or "회원", group, track, strength, safe_status, counts, seed, fixed_year)
+        d = _compose_v3(core, query, user_name or "회원", group, track, strength, safe_status, wt, seed, fixed_year)
         gated = _unlocked_html(d)
         ev = d["evidence"]
         evidence_summary["months"] = ev["months"]
@@ -416,7 +412,7 @@ def build_lifetime_career_report(
 
     evidence = (
         '<details class="reading-evidence"><summary>이 풀이의 근거 · 명리 용어 포함</summary>'
-        f'<p>{escape(safe_status)} 기준 · {escape(_count_summary(counts, track))}</p>{evidence_extra}</details>')
+        f'<p>{escape(safe_status)} 기준 · {escape(_count_summary(counts))}</p>{evidence_extra}</details>')
 
     content = (
         f'<div class="theme-reading" data-theme="career" data-narrative-version="{CAREER_NARRATIVE_VERSION}" '

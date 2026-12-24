@@ -68,13 +68,6 @@ class CareerV3Tests(unittest.TestCase):
         self.assertIn(sec.WORKPLACE["wealth"]["business"], biz)
         self.assertNotEqual(biz, self.paid["content"])
 
-    def test_money_type_tie_goes_to_the_strongest_single_god(self):
-        # 정오님: 편재 3 · 정재 2 · 상관 2 … 세 묶음이 3으로 같고, 가장 많은 편재가 든 사업형
-        counts = {"indirect_wealth": 3, "direct_wealth": 2, "hurting_officer": 2,
-                  "direct_officer": 1, "eating_god": 1, "seven_killings": 1}
-        self.assertEqual(sec.money_type(counts), "venture")
-        self.assertEqual(sec.money_type({}), "salary")
-
     def test_unknown_birth_time_still_renders(self):
         core = calculate_myeongri_core(
             BirthInput(name="a", gender="female", birth_date=datetime.date(1995, 7, 2), birth_time=None,
