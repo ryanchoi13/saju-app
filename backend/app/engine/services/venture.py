@@ -14,15 +14,14 @@ from app.engine.constants import GAN_KO, GAN_WUXING, ZHI_KO
 from app.engine.core.models import MyeongriCoreResult
 from app.engine.services import business_fit as bf
 from app.engine.services import business_timing as bt
-from app.engine.services import career_copy as ccopy
 from app.engine.services import theme_timing
 from app.engine.services import venture_sections as sec
 from app.engine.services.daily_score import _god_group, calendar_ganji
 from app.engine.services.element_balance import element_tiers, natal_balance
-from app.engine.services.theme_core import hidden_tally, tally
+from app.engine.services.work_type import work_type
 from app.engine.services.theme_voice import with_hashtags
 
-VENTURE_NARRATIVE_VERSION = "venture-v2"
+VENTURE_NARRATIVE_VERSION = "venture-v3"   # 12/24: 유형 판정을 work_type 한 곳에서
 
 _BOX = "border:1px solid #E2E8F0;border-radius:12px;padding:12px 14px;background:#FFFFFF;"
 _PEERS = {"peer": "peers"}
@@ -49,15 +48,9 @@ def _join_years(ys: list[int]) -> str:
     return "·".join(f"{y}년" for y in ys)
 
 
-def _strength(core: MyeongriCoreResult) -> str | None:
-    s = str(core.synthesis.strength_state or "")
-    return ccopy.strength_key(s) if ccopy.strength_decided(s) else None
-
-
 def _analyse(core: MyeongriCoreResult) -> dict:
-    counts = tally(core)
-    lead = ccopy.lead_group(counts, hidden_tally(core))
-    strength = _strength(core)
+    wt = work_type(core)      # 12/24: 평생운세 '일'·직업운과 같은 판정
+    counts, lead, strength = wt["counts"], wt["lead"], wt["strength"]
     peers = bt.natal_peer_count(core)
     rob = counts.get("rob_wealth", 0)
     wealth = counts.get("direct_wealth", 0) + counts.get("indirect_wealth", 0)
@@ -82,7 +75,7 @@ def _analyse(core: MyeongriCoreResult) -> dict:
         if k not in traps:
             traps.append(k)
     return dict(lead=lead, strength=strength, peers=peers, rob=rob, wealth=wealth, output=output, traps=traps,
-                counts={k: v for k, v in counts.items()})
+                counts={k: v for k, v in counts.items()}, fit=(wt["fit"], wt["fit_rule"], wt["fit_clear"]))
 
 
 def _paid(core: MyeongriCoreResult, name: str, a: dict) -> tuple[str, dict]:
@@ -93,11 +86,12 @@ def _paid(core: MyeongriCoreResult, name: str, a: dict) -> tuple[str, dict]:
 
     # 3 성격
     ranks = bf.nature_ranking(core, today.year, with_cycle=False)
+    tiring = "peer" if a["lead"] == "peers" else a["lead"]
     items = []
     for r in ranks:
         reason = (r["good"] or r["hard"] or r["note"] or [""])[0]
         items.append(f'<li data-venture-kind="{r["nature"]}" data-grade="{r["grade"]}"><strong>{escape(r["name"])} · '
-                     f'{escape(sec.GRADE_WORD[r["grade"]])}</strong> <span>({escape(r["examples"])})</span> {escape(reason)}</li>')
+                     f'{escape(sec.TIRING_WORD if r["nature"] == tiring and r["grade"] == "hard" else sec.GRADE_WORD[r["grade"]])}</strong> <span>({escape(r["examples"])})</span> {escape(reason)}</li>')
     kind = _p(sec.KIND_LEAD) + '<ul style="padding-left:18px;">' + "".join(items) + "</ul>"
 
     # 4 업종
@@ -209,7 +203,7 @@ def build_venture_report(core: MyeongriCoreResult, user_name: str, *, is_unlocke
     unlocked = is_unlocked is True
     name = user_name or "회원"
     a = _analyse(core)
-    fit, fit_rule, fit_clear = sec.fit_type(a["counts"], a["strength"])
+    fit, fit_rule, fit_clear = a["fit"]
     f_head, f_body, f_job, f_biz = sec.FIT[fit]
     fit_html = (f"<h3>{escape(f_head)}</h3>" + ("" if fit_clear else _p(sec.FIT_LEAN)) + _p(f_body.format(name=name, basis=sec.FIT_BASIS[fit_rule]))
                 + _p(f_job) + _p(f_biz) + _p(sec.FIT_TAIL))

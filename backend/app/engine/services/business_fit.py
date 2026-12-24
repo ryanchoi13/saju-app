@@ -157,16 +157,28 @@ def nature_ranking(core: MyeongriCoreResult, year: int | None = None, *, with_cy
     return rows
 
 
+def lead_is_tiring(core: MyeongriCoreResult, lead_group: str, ranks: list[dict]) -> bool:
+    """타고난 감각은 가장 좋은데 내게 필요한 기운과는 어긋나는 일인가."""
+    lead = "peer" if lead_group == "peers" else lead_group
+    return any(r["nature"] == lead and r["grade"] == "hard" for r in ranks)
+
+
 def nature_text(core: MyeongriCoreResult, lead_group: str, year: int | None = None) -> str:
     """직업운 '잘 맞는 일의 종류' 칸에 붙는 한 단락. 오행 분야표가 못 가르던 것(IT↔외식)을 일의 성격으로 가른다."""
     ranks = nature_ranking(core, year, with_cycle=False)   # 평생 풀이라 지금 대운은 빼고 원국만
+    lead = "peer" if lead_group == "peers" else lead_group
     top, low = ranks[0], ranks[-1]
+    if lead_is_tiring(core, lead_group, ranks):            # 12/24: '잘 맞는 직무'라 해 놓고 '덜 붙는 일'이라 하지 않는다
+        text = "이 일은 잘하지만, 오래 하면 지치기 쉬워요⟦타고난 감각은 가장 좋은데, 내게 필요한 기운과는 다른 쪽이에요⟧."
+        if top["grade"] != "hard":
+            text += f" 그래서 {top['name']}({top['examples']})을 함께 섞어 두면 힘이 덜 빠져요."
+        return text
     if top["grade"] == "hard":
         return ""
     parts = [f"일의 성격으로 나눠 보면 {top['name']}({top['examples']})이 가장 잘 맞아요."]
     if top["good"]:
         parts.append(top["good"][0])
-    parts.append("타고난 감각과 필요한 기운이 같은 쪽을 가리키는 셈이에요." if top["nature"] == lead_group
+    parts.append("타고난 감각과 필요한 기운이 같은 쪽을 가리키는 셈이에요." if top["nature"] == lead
                  else "위의 직무가 타고난 감각이라면, 이쪽은 필요한 기운까지 함께 따진 답이에요.")
     if low["grade"] == "hard" and low["hard"]:
         parts.append(f"반대로 {low['name']}({low['examples']})은 손에 덜 붙어요. {low['hard'][0]}")

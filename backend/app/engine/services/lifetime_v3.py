@@ -24,6 +24,7 @@ from app.engine.services import lifetime_v3_copy as copy
 from app.engine.services import now_me_copy as bank
 from app.engine.services import lifetime_flow as flow
 from app.engine.services import lifetime_turns as turns
+from app.engine.services.work_type import LEAD_KO, work_type
 from app.engine.services.now_me import (
     ELEMENT_ORDER, natal_profile, select_rows, shensha_rows, _group_row, _element_row,
     _evidence_text, LINK_HREF,
@@ -400,15 +401,6 @@ def _day_palace_group(core) -> str | None:
     return None
 
 
-def _place_key(profile) -> str:
-    officer = profile["groups"]["관성"]
-    if officer["state"] == "many":
-        return "organized"
-    if officer["main"] == 0 and profile["hour_confidence"] == "high":
-        return "autonomous"
-    return "neutral"
-
-
 def _shensha_on_day(core, name: str) -> bool:
     """그 신살이 일지(나와 가장 가까운 자리)에 놓였는가."""
     for item in core.evidence:
@@ -458,13 +450,15 @@ def _domains(core, profile, climate, number: int, name: str = "회원") -> tuple
         (" · 홍염" if profile["hongyeom"] else "") + ("".join(f" · {e} 없음" for e in missing))
     chosen["love"] = (love, love_ev, palace or "none")
     # 일
-    many = [x for x in ("식상", "관성", "인성", "재성", "비겁") if g[x]["state"] == "many"]
-    work = [bank.PLACE_LINES[_place_key(profile)]]
-    work += list(copy.WORK_GROUP[many[0]]) if many else [copy.WORK_NEUTRAL]
-    if g["관성"]["main"] == 0 and (not many or many[0] != "관성"):
-        work.append(copy.WORK_HIDDEN_OFFICER)
-    chosen["work"] = (work, f"관성 {g['관성']['main']}" + (f" · {many[0]} {g[many[0]]['main']}" if many and many[0] != "관성" else ""),
-                      many[0] if many else "neutral")
+    wt = work_type(core)      # 12/24: 직업운·사업운과 같은 판정. 예전에는 식상부터 차례로 골라 가장 많은 별이 아닌 것이 뽑히곤 했다
+    lead = LEAD_KO.get(wt["lead"])
+    work = [bank.PLACE_LINES[wt["place"]]]
+    work += list(copy.WORK_GROUP[lead]) if lead else [copy.WORK_NEUTRAL]
+    if g["관성"]["main"] == 0:
+        # 숫자에 밝은 사람에게 숫자를 맡기라고 하지 않는다(12/24 정오님)
+        work.append(copy.WORK_HIDDEN_OFFICER_WEALTH if wt["wealth"] >= 2 or lead == "재성" else copy.WORK_HIDDEN_OFFICER)
+    chosen["work"] = (work, f"관성 {g['관성']['main']}" + (f" · {lead} {g[lead]['main']}" if lead and lead != "관성" else ""),
+                      lead or "neutral")
     # 사람
     if g["비겁"]["state"] == "many":
         k = "rob_many"

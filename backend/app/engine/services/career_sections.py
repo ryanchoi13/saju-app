@@ -136,16 +136,16 @@ def field_text(name: str, elements: list[str], reason: str = "") -> str:
 # ---------------------------------------------------------------------------
 # 5 돈을 버는 방식 — 월급형 · 건별형 · 사업형. (금기어 '성과'를 피해 '건별형'으로 부른다)
 # ---------------------------------------------------------------------------
-MONEY_GODS = {
-    "salary": ("direct_wealth", "direct_officer", "direct_resource"),
-    "piece": ("eating_god", "hurting_officer"),
-    "venture": ("indirect_wealth", "peer", "rob_wealth"),
-}
+# 유형은 work_type.MONEY_OF_FIT(사업운 fit_type 과 같은 판정)에서 온다.
 MONEY_TITLE = {"salary": "월급형", "piece": "건별형", "venture": "사업형"}
 MONEY_TEXT = {
     "salary": "꼬박꼬박 들어오는 정해진 수입에서 마음이 편한 월급형이에요. 그래서 큰돈을 한 번에 노리기보다 안정된 수입을 오래 쌓을 때 재물이 붙어요. 수입이 일정해야 다음 계획도 차분히 세우는 사람이에요.",
     "piece": "내가 만든 것, 해낸 일만큼 받는 구조에서 힘이 나는 건별형이에요. 정해진 월급보다 일한 만큼 돌아오는 보상이 의욕을 끌어올려요. 그러니 기술이나 결과물에 값을 매기는 연습을 해 둘수록 수입의 폭이 넓어져요.",
     "venture": "흐름을 타고 판을 키울 때 돈이 도는 사업형이에요. 수입이 들쭉날쭉해도 기회를 잡았을 때 크게 움직이는 쪽이 성향에 맞아요. 대신 들어올 때와 나갈 때의 간격이 크니, 쓰지 않고 남겨 두는 돈을 따로 정해 둬요.",
+}
+MONEY_BRIDGE = {     # 맞는 일터와 돈 버는 방식이 다른 쪽을 볼 때(work_type.bridge_key)
+    "steady_place": "일터는 틀이 잡힌 곳이 편해요. 그런데 돈은 고정급보다 일한 만큼 받는 쪽에서 더 잘 붙어요. 그러니 역할은 분명하고, 해낸 만큼 보상이 달라지는 자리를 찾아보세요.",
+    "free_hand": "일하는 방식은 자유로워야 하고, 수입은 일정해야 마음이 놓여요. 그러니 맡은 범위 안에서는 내 뜻대로 하고 월급은 꼬박꼬박 받는 자리를 찾아보세요.",
 }
 MONEY_TAIL = {
     ("salary", "career"): "직장에서는 오래 다닐수록 쌓이는 자리, 연차가 의미 있는 곳이 잘 맞아요.",
@@ -155,17 +155,6 @@ MONEY_TAIL = {
     ("venture", "career"): "직장에 있다면 고정급만으로는 답답함이 쌓여요. 그럴 땐 따로 돈이 도는 작은 통로를 하나 두면 좋아요.",
     ("venture", "business"): "사업에서는 판을 키울 때마다 손에 쥔 현금부터 확인하는 습관이 사업을 지켜 줘요.",
 }
-
-
-def money_type(counts: dict, tiebreak: dict | None = None) -> str:
-    """원국 십성 묶음 중 가장 많은 쪽. 같으면 가장 많이 나온 십성 하나가 든 쪽, 그다음 지장간 중기·여기(tiebreak)가
-    많은 쪽, 그래도 같으면 월급형이 앞선다."""
-    tb = tiebreak or {}
-    totals = {k: sum(counts.get(g, 0) for g in gods) for k, gods in MONEY_GODS.items()}
-    peak = {k: max(counts.get(g, 0) for g in gods) for k, gods in MONEY_GODS.items()}
-    extra = {k: sum(tb.get(g, 0) for g in gods) for k, gods in MONEY_GODS.items()}
-    best = max(totals, key=lambda k: (totals[k], peak[k], extra[k]))
-    return best if totals[best] else "salary"
 
 
 # ---------------------------------------------------------------------------
