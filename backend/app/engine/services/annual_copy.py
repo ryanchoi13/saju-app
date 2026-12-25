@@ -508,6 +508,7 @@ class CopyLedger:
         avoid_prefixes: frozenset | set = frozenset(),
         avoid_phrases: frozenset | set = frozenset(),
         avoid_words: frozenset | set = frozenset(),
+        avoid_ideas: tuple | list = (),
     ) -> tuple[int, str]:
         """아직 안 쓴 문장 하나를 고른다. 이웃 문장과 어미 계열·머리말이 겹치지 않는 쪽을 먼저 고른다.
         avoid_phrases(12/13): 같은 칸·같은 달에 이미 나온 두 어절 구절. 겹치지 않는 문장을 먼저 고른다."""
@@ -521,6 +522,9 @@ class CopyLedger:
                     + [i for i in free if phrases(pool[i]) & avoid_phrases])
         if free and avoid_words:         # 12/23: 앞 문장과 같은 끝말로 끝나지 않는 문장을 먼저 고른다
             free.sort(key=lambda i: (bool(phrases(pool[i]) & avoid_phrases), last_word(pool[i]) in avoid_words))
+        if free and avoid_ideas:         # 12/25: 같은 달에 이미 한 조언과 같은 뜻(낱말 둘 이상 겹침)이면 뒤로
+            free.sort(key=lambda i: (bool(phrases(pool[i]) & avoid_phrases),
+                                     any(same_idea(ideas(pool[i]), x) for x in avoid_ideas)))
         if free:
             ok_prefix = [i for i in free if _prefix(pool[i]) not in avoid_prefixes]
             ok_both = [i for i in ok_prefix if avoid_family is None or ending_family(pool[i]) != avoid_family]
@@ -545,6 +549,20 @@ def phrases(text: str) -> set[str]:
     """12/13 겹침 검사용 두 어절 구절('결정은 직접', '계획을 그대로'). 흔한 말과 짧은 조합은 뺀다."""
     w = re.findall(r"[가-힣]+", re.sub(r"⟦[^⟦⟧]*⟧", "", text or ""))      # 칸 끝으로 빠지는 근거는 견주지 않는다
     return {f"{a} {b}" for a, b in zip(w, w[1:]) if a not in _PHRASE_STOP and b not in _PHRASE_STOP and len(a) + len(b) >= 5}
+
+
+_IDEA_STOP = frozenset("그러 이럴 다만 그럴 먼저 이번 하면 있는 없는 하는 되는 보세 해요 돼요 좋아 편해 나아 마음 그것 이달 오늘 지금 한번 두면 것을 것은 것이".split())
+
+
+def ideas(text: str) -> frozenset:
+    """12/25 겹침 검사용 낱말 앞 두 글자('계약', '배운', '기한'). 두 문장이 둘 이상 같으면 같은 조언으로 본다
+    (예: '하던 일 하나를 끝내고' ↔ '하던 일 하나를 끝까지 마무리하기'). 두 어절 구절(phrases)보다 느슨하다."""
+    return frozenset(w[:2] for w in re.findall(r"[가-힣]{2,}", re.sub(r"⟦[^⟦⟧]*⟧", "", text or ""))
+                     if w[:2] not in _IDEA_STOP)
+
+
+def same_idea(a, b) -> bool:
+    return len((a if isinstance(a, frozenset) else ideas(a)) & (b if isinstance(b, frozenset) else ideas(b))) >= 2
 
 
 def seed_from(*parts) -> int:
