@@ -23,7 +23,7 @@ from app.engine.services.theme_voice import lift_notes, strip_notes
 from app.engine.services import annual_voice
 from app.engine.services.annual_editorial import NARRATIVE_VERSION
 from app.engine.services.annual_copy import (
-    CopyLedger, seed_from, flow_of, phrases,
+    CopyLedger, seed_from, flow_of, phrases, same_idea, split_sentences,
 )
 from app.engine.services import annual_v2, daily_score
 from app.engine.services import annual_touch
@@ -196,23 +196,10 @@ def _month_grade(core, target):
         return None
 
 
-LONG_MONTHS_EACH = 2   # 12/25 정오님: 특별한 달만 길게 — 가장 좋은 달 둘, 가장 조심할 달 둘
-
-
-def pick_long_months(grades: dict) -> set:
-    """길게 쓸 달: '좋음' 중 점수가 가장 높은 둘 + '주의' 중 점수가 가장 낮은 둘. 보통 달·등급 없는 달은 짧게.
-    점수가 같으면 앞 달. 등급이 한쪽으로만 몰린 해는 그쪽만 둘."""
-    def scored(key):
-        return [(g.get("score", 0), m) for m, g in grades.items() if g and g.get("key") == key]
-    good = sorted(scored("good"), key=lambda x: (-x[0], x[1]))[:LONG_MONTHS_EACH]
-    caution = sorted(scored("caution"), key=lambda x: (x[0], x[1]))[:LONG_MONTHS_EACH]
-    return {m for _, m in good + caution}
-
-
-def _monthly_reading(selection, ledger, month, year_god, target, grade=None, long=True):
+def _monthly_reading(selection, ledger, month, year_god, target, grade=None):
     area, flow = _month_focus(selection)
     return annual_v2.compose_month(ledger, month, month_god=selection.get("focal_god"), year_god=year_god,
-                                   focus_area=area, flow=flow, period=_term_period(target), grade=grade, long=long)
+                                   focus_area=area, flow=flow, period=_term_period(target), grade=grade)
 
 
 # ---------------------------------------------------------------------------
@@ -280,38 +267,41 @@ def _render_year(reading):
     return "".join(parts)
 
 
+# 12/25 정오님: 흐름 문단이 이미 '장면 + 장면 + 조언'으로 끝나는데 그 뒤에 처방 두 문장·올해 흐름 속 문단이 또 붙어
+# 조언이 겹쳤다. 이유·처방은 그달에 자리·관계 신호(충·형·해·합·귀인·문창)가 있을 때만 한 문단으로 붙이고,
+# 십성 흐름과 같은 말이 되는 이유(책임이 몰림 등)와 '올해 흐름 속 이번 달'은 뺀다. 분야별 한 줄 다섯은 모든 달 그대로.
+MONTH_SIGNAL_KINDS = ("clash", "punish", "harm", "join", "noble", "literary")
+
+
+def _month_signal(reading, seen_advice) -> str:
+    g = reading.get("grade")
+    if not g or g.get("key") not in ("good", "caution"):
+        return ""
+    if annual_v2._reason_kind(g.get("basis") or "") not in MONTH_SIGNAL_KINDS or g["advice"] in seen_advice:
+        return ""
+    # 처방이 그달 다른 칸(흐름·초점·분야 한 줄·할 일)과 같은 뜻이면 이유만 남긴다
+    others = [s for t in (reading["flow_text"], reading["focus"]["text"]) for s in split_sentences(t)]
+    others += [reading["do"], reading["avoid"], *(l["text"] for l in reading["lines"])]
+    advice = g["advice"]
+    if any(same_idea(s, o) for s in split_sentences(advice) for o in others):
+        advice = ""
+    seen_advice.add(g["advice"])
+    return f'<p class="annual-month-signal">{escape((g["reason"] + " " + advice).strip())}</p>'
+
+
 def _render_month_card(month, reading, seen_advice=None):
-    """12/25 정오님: '이달의 기운·이달은 이렇게·올해 흐름 속' 라벨 칸을 없애고 흐름 문단 뒤에 이어 쓴다.
-    특별한 게 없는 달은 짧게(흐름 · 초점 · 분야별 한 줄 둘 · 할 일), 가장 뚜렷한 넷(pick_long_months)은 길게
-    (흐름 + 이유·처방 + 올해와 이어지는 점 + 분야별 한 줄). 그 사이 좋음·주의 달은 처방 한 마디만 더."""
     lines = "".join(f'<li><strong>{escape(l["label"])}</strong> {escape(l["text"])}</li>' for l in reading["lines"])
     period = f'<div class="annual-month-period">{escape(reading["period"])}</div>' if reading["period"] else ""
     g = reading.get("grade")
-    long = reading.get("depth", "long") == "long"
-    seen_advice = set() if seen_advice is None else seen_advice
-    body = [reading["flow_text"]]
-    if long and g:
-        # 이유 문장은 자리·관계가 드러날 때만(충·형·해·합·귀인·문창·채움). 십성 흐름과 같은 말이 되는 이유는 뺀다.
-        why = [g["reason"]] if annual_v2._reason_kind(g.get("basis") or "") in (
-            "clash", "punish", "harm", "join", "noble", "literary", "fill") else []
-        if g["advice"] not in seen_advice:
-            why.append(g["advice"])
-        if why:
-            body.append(" ".join(why))
-    elif g and g.get("key") in ("good", "caution") and g["advice"] not in seen_advice:
-        body.append(g["advice"])   # 좋음·주의인데 가장 뚜렷한 넷에 못 든 달: 처방 한 마디만 더(같은 처방은 한 해에 한 번)
-    if g:
-        seen_advice.add(g["advice"])
-    if long and reading.get("link"):
-        body.append(reading["link"])
+    grade = _month_signal(reading, set() if seen_advice is None else seen_advice)
+    link = ""
     return (
-        f'<article data-report-month="{month}" data-flow="{reading["flow"]}" data-depth="{"long" if long else "short"}" '
+        f'<article data-report-month="{month}" data-flow="{reading["flow"]}" '
         + (f'data-term="{escape(reading["term"])}" ' if reading.get("term") else "") +
         f'data-grade="{g["key"] if g else ""}" class="annual-month" '
         'style="border-left:4px solid #2D6A4F">'
         f'<h4>{month}월 · {escape(reading["verdict"])}</h4>{period}'
-        + "".join(f'<p class="annual-month-flow">{escape(t)}</p>' if i == 0 else f'<p class="annual-month-more">{escape(t)}</p>'
-                  for i, t in enumerate(body)) +
+        f'<p class="annual-month-flow">{escape(reading["flow_text"])}</p>{grade}{link}'
         f'<h5>이달의 초점 · {escape(reading["focus"]["label"])}</h5><p>{escape(reading["focus"]["text"])}</p>'
         + (f'<h5>분야별 한 줄</h5><ul class="annual-month-lines">{lines}</ul>' if lines else "") +
         f'<p class="annual-month-todo"><span class="annual-month-row"><strong>할 일</strong><span>{escape(reading["do"])}</span></span>'
@@ -355,26 +345,18 @@ def build_annual_overall_report(core: MyeongriCoreResult, user_name: str, year: 
     # 같은 사람·같은 해에는 항상 같은 글, 다른 사람이면 다른 글이 되도록 시드를 고정한다.
     ledger = CopyLedger(seed_from(birth_date.isoformat(), year))
     months, cards, composed = [], [], []
-    targets = {}
+    seen_advice: set = set()   # 같은 처방은 한 해에 한 번
     for month in range(1, 13):
         target = date(year, month, 15)
         if target < birth_date:
             if (year, month) < (birth_date.year, birth_date.month):
-                targets[month] = None
+                cards.append(f'<article data-report-month="{month}" class="annual-month" style="border-left:4px solid #2D6A4F"><h4>{month}월 · 출생 전 기간</h4></article>')
                 continue
             target = birth_date
-        targets[month] = (target, _month_grade(core, target))
-    long_months = pick_long_months({m: t[1] for m, t in targets.items() if t})
-    seen_advice: set = set()
-    for month in range(1, 13):
-        if targets[month] is None:
-            cards.append(f'<article data-report-month="{month}" class="annual-month" style="border-left:4px solid #2D6A4F"><h4>{month}월 · 출생 전 기간</h4></article>')
-            continue
-        target, grade = targets[month]
         month_timing, _, _ = calculate_timing(core.input, core.natal_facts.pillars, target_date=target)
         month_selection = select_overall_domains(core, "monthly", timing=month_timing)
         month_reading = _monthly_reading(month_selection, ledger, month, selection.get("focal_god"), target,
-                                         grade=grade, long=(month in long_months) if grade else None)
+                                         grade=_month_grade(core, target))
         composed.append(month_reading)
         months.append(dict(month=month, representative_date=target.isoformat(),
                            interpretation=month_selection, reading=month_reading))

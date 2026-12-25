@@ -48,8 +48,7 @@ class AnnualReaderTests(TestCase):
         self.assertEqual([m['month'] for m in months], list(range(1,13)))
         for month in months:
             self.assertEqual(month['representative_date'], f"2026-{month['month']:02}-15")
-            least = 8 if month['reading'].get('depth') == 'long' else 3   # 12/25: 특별한 게 없는 달은 짧게
-            self.assertGreaterEqual(len(month['reading']['sentences']), least)
+            self.assertGreaterEqual(len(month['reading']['sentences']), 8)
             self.assertEqual(annual_v2.validate_month(month['reading']), [])
         for m in range(1,13):
             self.assertEqual(r['content'].count(f'data-report-month="{m}"'), 1)

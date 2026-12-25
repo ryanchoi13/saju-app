@@ -405,8 +405,10 @@ class MonthGradeTests(TestCase):
         html = annual._render_month_card(11, r)
         self.assertIn("<h4>11월 · 주의</h4>", html)
         self.assertIn('data-grade="caution"', html)
-        self.assertIn(grade["advice"], html)   # 12/25: 처방은 라벨 칸 대신 흐름 문단에 이어 쓴다
+        # 12/25: 라벨 칸 대신, 자리·관계 신호(여기선 일지 충)가 있는 달만 이유+처방 한 문단
+        self.assertIn(f'<p class="annual-month-signal">{grade["reason"]} {grade["advice"]}</p>', html)
         self.assertNotIn("이달은 이렇게", html)
+        self.assertNotIn("올해 흐름 속", html)
 
 import unittest  # noqa: E402
 
@@ -477,40 +479,37 @@ class AnnualVoiceV2Tests(unittest.TestCase):
 
 
 
-class MonthDepthTests(unittest.TestCase):
-    """12/25 정오님: 칸을 합치고, 특별한 게 없는 달은 짧게 · 있는 달은 길게."""
+class MonthOverlapTests(unittest.TestCase):
+    """12/25 정오님: 짧게 보이는 게 목적이 아니라 겹치는 조언을 없애는 것. 분야별 한 줄 다섯은 모든 달 그대로."""
 
-    def test_long_months_are_two_best_and_two_worst(self):
-        from app.engine.services.annual import pick_long_months
-        g = lambda key, score: dict(key=key, score=score)
-        grades = {1: g("good", 80), 2: g("good", 90), 3: g("good", 85), 4: g("normal", 70),
-                  5: g("caution", 50), 6: g("caution", 40), 7: g("caution", 45), 8: None}
-        self.assertEqual(pick_long_months(grades), {2, 3, 6, 7})
-        self.assertEqual(pick_long_months({1: g("normal", 70)}), set())
-
-    def test_short_month_keeps_flow_focus_and_todo_only(self):
-        r = v2.compose_month(CopyLedger(1), 4, month_god="direct_resource", year_god="peer", focus_area="study",
-                             grade=dict(key="normal", label="보통", reason="이유예요.", advice="처방이에요."), long=False)
-        self.assertEqual((r["depth"], r["link"]), ("short", None))
-        self.assertEqual(len(r["lines"]), v2.SHORT_MONTH_LINES)                 # 12/25: 짧은 달도 분야별 한 줄 둘
-        self.assertNotIn("study", [l["area"] for l in r["lines"]])              # 초점 분야는 '이달의 초점'에 이미 있음
-        self.assertEqual(v2.validate_month(r), [])
-        html = annual._render_month_card(4, r)
-        self.assertIn('data-depth="short"', html)
-        for gone in ("올해 흐름 속", "이달의 기운", "처방이에요."):
-            self.assertNotIn(gone, html)
-        for kept in ("이달의 초점", "분야별 한 줄", "할 일", "피할 일"):
-            self.assertIn(kept, html)
-
-    def test_whole_year_has_four_long_months_and_no_repeated_advice(self):
+    def _year(self):
         from datetime import date as d, time as tm
         from app.engine.core.models import BirthInput
         from app.engine.orchestrator import calculate_myeongri_core
         core = calculate_myeongri_core(BirthInput(name="테스트", gender="male", birth_date=d(1974, 3, 15), birth_time=tm(9, 0)),
                                        target_date=d(2027, 1, 1))
-        content = annual.build_annual_overall_report(core, "테스트", 2027)["content"]
-        self.assertLessEqual(content.count('data-depth="long"'), 4)
-        self.assertGreaterEqual(content.count('data-depth="short"'), 8)
-        advices = [a for pool in v2.ADVICE.values() for p in pool.values() for a in p]
-        for a in advices:
+        return annual.build_annual_overall_report(core, "테스트", 2027)["content"]
+
+    def test_every_month_keeps_five_lines_and_drops_the_extra_advice(self):
+        content = self._year()
+        cards = re.findall(r"<article data-report-month.*?</article>", content, re.S)
+        self.assertEqual(len(cards), 12)
+        for card in cards:
+            self.assertEqual(card.count("<li>"), 5)
+            for gone in ("올해 흐름 속", "이달의 기운", "이달은 이렇게"):
+                self.assertNotIn(gone, card)
+        for a in [a for pool in v2.ADVICE.values() for p in pool.values() for a in p]:
             self.assertLessEqual(content.count(a), 1, a)
+
+    def test_generic_reason_is_not_shown(self):
+        r = v2.compose_month(CopyLedger(1), 2, month_god="direct_officer", year_god="peer", focus_area="work",
+                             grade=v2.month_grade("주의", [("일간 천간극", -20)]))
+        self.assertNotIn("annual-month-signal", annual._render_month_card(2, r))
+
+
+class IdeaOverlapTests(unittest.TestCase):
+    def test_same_advice_in_other_words_is_caught(self):
+        from app.engine.services.annual_copy import same_idea
+        self.assertTrue(same_idea("하던 일 하나를 끝내고 다음으로 넘어가요.", "하던 일 하나를 끝까지 마무리하기"))
+        self.assertTrue(same_idea("계약처럼 큰 변화는 조건을 두 번 확인해요.", "계약이나 약속은 조건이 바뀌었는지 살펴보세요."))
+        self.assertFalse(same_idea("약속 시간을 꼭 지키기", "고정 지출부터 점검해요."))
