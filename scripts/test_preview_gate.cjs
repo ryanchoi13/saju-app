@@ -43,6 +43,13 @@ const FIXTURES = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], '
         '하린 · 여성 · 1998년 6월 2일(음력) · 오후 2시 5분');
     assert.equal(w.eval(`readingSubjectText({name:'민', gender:'male', birth_year:2000, birth_month:1, birth_day:1, sijin_index:-1})`),
         '민 · 남성 · 2000년 1월 1일(양력) · 태어난 시 모름');
+    // 평생·올해운세에도 풀이 대상 줄, 샘플(가상 인물)에는 내 사주를 쓰지 않는다
+    w.eval(`currentSajuProfile = {name:'정오', gender:'male', birth_year:1974, birth_month:3, birth_day:15, calendar_type:'solar', sijin_index:4}`);
+    w.eval(`openReadingReport(-1, {status:'free', report_key:'sinnian', report_year:2026, report_title:'올해운세', report_content:'<p>본문</p>'})`);
+    assert.equal(w.document.getElementById('readingReportMeta').textContent, '풀이 대상 · 정오 · 남성 · 1974년 3월 15일(양력) · 진시');
+    w.eval(`openReadingReport(-1, {status:'sample', report_key:'daewoon', report_title:'평생운세', report_content:'<p>본문</p>', sample_name:'지아', sample_label:'1983년생 여성'})`);
+    assert.equal(w.document.getElementById('readingReportMeta').hidden, true);
+    w.eval(`closeArchiveDetailModal && closeArchiveDetailModal()`);
     for (const [key, content] of Object.entries(FIXTURES)) {
         w.eval(`themePreviewCache[${JSON.stringify(key)}] = {content:${JSON.stringify(content)}, price_coins:220, on_sale:true, subOption:'기본'}`);
         const wrap = w.eval(`buildThemePreview(${JSON.stringify(key)})`);

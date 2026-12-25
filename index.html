@@ -3939,6 +3939,7 @@ function renderScoreBasis(fortune) {
         }
         // 12/25 정오님: 테마운 위에 풀이 대상(이름·성별·생년월일시). 서버 main._basis_detail 과 같은 모양.
         const THEME_REPORT_KEYS = ['business', 'venture', 'love', 'health', 'wealth', 'study'];
+        const SUBJECT_REPORT_KEYS = [...THEME_REPORT_KEYS, 'daewoon', 'sinnian'];   // 12/25: 평생·올해운세도
         function readingSubjectText(p) {
             if (!p || !p.birth_year) return '';
             const gender = {male:'남성', female:'여성'}[p.gender] || '';
@@ -4708,9 +4709,11 @@ function renderScoreBasis(fortune) {
             const whose = document.getElementById('readingReportMeta');
             whose.textContent = (owned.for_current_saju === false && owned.basis_label) ? `${owned.basis_label} 기준 풀이` : '';
             whose.hidden = !whose.textContent;
-            if (THEME_REPORT_KEYS.includes(owned.report_key) && !freeItem) {
-                // 산 풀이는 산 때의 사주(서버 basis_detail), 없으면 지금 사주
-                showReadingSubject(owned.basis_detail || readingSubjectText(currentSajuProfile || getSavedUserSaju()));
+            if (owned.status === 'sample') {
+                showReadingSubject('');   // 샘플은 가상 인물이라 내 사주를 쓰지 않는다(본문 맨 위 '샘플 풀이예요' 안내가 대신함)
+            } else if (SUBJECT_REPORT_KEYS.includes(owned.report_key)) {
+                // 산 풀이는 산 때의 사주(서버 basis_detail), 무료로 보는 풀이(12월의 올해운세)·옛 저장분은 지금 사주
+                showReadingSubject((!freeItem && owned.basis_detail) || readingSubjectText(currentSajuProfile || getSavedUserSaju()));
             }
             const body = document.getElementById('archiveModalBody');
             body.innerHTML = item.report_content;
