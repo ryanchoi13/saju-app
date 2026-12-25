@@ -49,6 +49,15 @@ const FIXTURES = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], '
     assert.equal(w.document.getElementById('readingReportMeta').textContent, '풀이 대상 · 정오 · 남성 · 1974년 3월 15일(양력) · 진시');
     w.eval(`openReadingReport(-1, {status:'sample', report_key:'daewoon', report_title:'평생운세', report_content:'<p>본문</p>', sample_name:'지아', sample_label:'1983년생 여성'})`);
     assert.equal(w.document.getElementById('readingReportMeta').hidden, true);
+    // 궁합: 두 사람, 두 줄. 상대 정보가 없는 옛 궁합은 줄을 숨긴다
+    w.eval(`serverUnlockedReports = [{report_key:'gunghap', report_title:'궁합', report_content:'<p>궁합</p>', for_current_saju:true,
+        basis_detail:'정오 · 남성 · 1974년 3월 15일(양력) · 진시', partner_detail:'하린 · 여성 · 1990년 5월 15일(음력) · 오후 2시 5분'},
+        {report_key:'gunghap', report_title:'옛 궁합', report_content:'<p>궁합</p>', for_current_saju:true}]`);
+    w.eval(`openReadingReport(0)`);
+    assert.equal(w.document.getElementById('readingReportMeta').textContent,
+        '풀이 대상 · 정오 · 남성 · 1974년 3월 15일(양력) · 진시\n상대 · 하린 · 여성 · 1990년 5월 15일(음력) · 오후 2시 5분');
+    w.eval(`openReadingReport(1)`);
+    assert.equal(w.document.getElementById('readingReportMeta').hidden, true);
     w.eval(`closeArchiveDetailModal && closeArchiveDetailModal()`);
     for (const [key, content] of Object.entries(FIXTURES)) {
         w.eval(`themePreviewCache[${JSON.stringify(key)}] = {content:${JSON.stringify(content)}, price_coins:220, on_sale:true, subOption:'기본'}`);

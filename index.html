@@ -3951,9 +3951,11 @@ function renderScoreBasis(fortune) {
                 : (s >= 0 && s < 12 ? SIJIN_NAMES[s] : '태어난 시 모름');
             return [p.name || '회원', gender, day, clock].filter(Boolean).join(' · ');
         }
-        function showReadingSubject(text) {
+        function showReadingSubject(text, partner = '') {
             const meta = document.getElementById('readingReportMeta');
-            meta.textContent = text ? `풀이 대상 · ${text}` : '';
+            // 궁합은 두 사람 — 두 줄로(나 / 상대)
+            meta.textContent = text ? `풀이 대상 · ${text}${partner ? `\n상대 · ${partner}` : ''}` : '';
+            meta.style.whiteSpace = partner ? 'pre-line' : '';
             meta.hidden = !text;
         }
         function openThemePage(key, {restoreScroll = null} = {}) {
@@ -4711,6 +4713,9 @@ function renderScoreBasis(fortune) {
             whose.hidden = !whose.textContent;
             if (owned.status === 'sample') {
                 showReadingSubject('');   // 샘플은 가상 인물이라 내 사주를 쓰지 않는다(본문 맨 위 '샘플 풀이예요' 안내가 대신함)
+            } else if (owned.report_key === 'gunghap') {
+                showReadingSubject(owned.partner_detail ? (owned.basis_detail || readingSubjectText(currentSajuProfile || getSavedUserSaju())) : '',
+                                   owned.partner_detail || '');
             } else if (SUBJECT_REPORT_KEYS.includes(owned.report_key)) {
                 // 산 풀이는 산 때의 사주(서버 basis_detail), 무료로 보는 풀이(12월의 올해운세)·옛 저장분은 지금 사주
                 showReadingSubject((!freeItem && owned.basis_detail) || readingSubjectText(currentSajuProfile || getSavedUserSaju()));

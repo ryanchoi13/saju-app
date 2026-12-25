@@ -278,7 +278,8 @@ def _partner_clock_fields(req) -> Dict[str, Any] | None:
 
 
 def _partner_identity(req, partner_clock) -> str:
-    """궁합: 같은 상대·같은 관계인지 알아보는 지문. 생년월일 원본은 저장하지 않고 해시만 남긴다.
+    """궁합: 같은 상대·같은 관계인지 알아보는 지문. (12/25 정오님: 화면에 풀이 대상을 보이려고 상대 정보는
+    풀이에 partner_basis 로 따로 저장한다. 이 지문은 같은 상대를 알아보는 데만 쓴다.)
 
     이름은 넣지 않는다(같은 사람을 이름만 바꿔 다시 사는 일을 막는다). 관계는 넣는다(연인/동업은 풀이가 다르다).
     """
@@ -1416,6 +1417,13 @@ def unlock_report(req: UnlockReportRequest):
                       reading_context=dict(sub_option=req.sub_option, relation=req.relation))
     if partner_key:
         new_report['partner_key'] = partner_key
+        # 12/25 정오님: 궁합 화면 위에 두 사람(풀이 대상)을 보이려고 산 때의 내 사주와 상대 정보를 저장한다.
+        # 궁합은 사주에 묶이지 않으므로 saju_key 는 두지 않는다(다시 쓰기·잠금 판단에 쓰이지 않음).
+        new_report['basis'] = _report_basis(user)
+        new_report['partner_basis'] = dict(name=req.partner_name, gender=req.partner_gender,
+                                           birth_year=req.partner_birth_year, birth_month=req.partner_birth_month,
+                                           birth_day=req.partner_birth_day, calendar_type=req.partner_calendar_type,
+                                           **partner_clock)
     else:
         new_report.update(saju_key=_saju_key(user), basis=_report_basis(user))
     if req.report_key == 'sinnian':
@@ -1720,7 +1728,7 @@ def bring_reports_up_to_date(user_id):
     return reports_db.get(user_id, [])
 
 
-SERVER_ONLY_REPORT_FIELDS = ('previous_versions', 'partner_key', 'saju_key', 'basis')
+SERVER_ONLY_REPORT_FIELDS = ('previous_versions', 'partner_key', 'saju_key', 'basis', 'partner_basis')
 
 
 def _client_report(report, current_saju):
@@ -1737,6 +1745,11 @@ def _client_report(report, current_saju):
     if bound and report.get('basis'):
         shown['basis_label'] = _basis_label(report['basis'])
         shown['basis_detail'] = _basis_detail(report['basis'])
+    if report.get('report_key') == 'gunghap' and report.get('partner_basis'):
+        # 12/25: 궁합 풀이 대상 두 사람. 이 규칙 전에 산 궁합은 상대 정보가 없어 보이지 않는다.
+        if report.get('basis'):
+            shown['basis_detail'] = _basis_detail(report['basis'])
+        shown['partner_detail'] = _basis_detail(dict(report['partner_basis'], name=report['partner_basis'].get('name') or '상대'))
     return shown
 
 
