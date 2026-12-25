@@ -197,3 +197,18 @@ class ReportBoundToSajuTests(TestCase):
         (pair,) = self._owned('gunghap')
         self.assertIs(pair["for_current_saju"], True)
         self.assertNotIn("basis_label", pair)
+
+    def test_compatibility_keeps_both_people_for_the_header(self):
+        """12/25 정오님: 궁합 화면 위에 두 사람(풀이 대상). 산 때의 두 사람 그대로, 원본은 서버에만."""
+        self._save(ME)
+        unlock_report(UnlockReportRequest(user_id=USER, report_key="gunghap", cost=250, relation="연인 / 결혼",
+                                          partner_name="하린", partner_gender="female", partner_birth_year=1990,
+                                          partner_birth_month=5, partner_birth_day=15, partner_calendar_type="lunar",
+                                          partner_birth_hour=14, partner_birth_minute=5))
+        self._save(OTHER)                       # 내 정보를 바꿔도 산 때의 나로 보인다
+        (pair,) = self._owned('gunghap')
+        self.assertEqual(pair["basis_detail"], "가나다 · 남성 · 1978년 3월 13일(양력) · 오전 10시 30분")
+        self.assertEqual(pair["partner_detail"], "하린 · 여성 · 1990년 5월 15일(음력) · 오후 2시 5분")
+        for hidden in ("partner_basis", "basis", "partner_key", "basis_label"):
+            self.assertNotIn(hidden, pair)
+        self.assertIs(pair["for_current_saju"], True)
