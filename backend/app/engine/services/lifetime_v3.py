@@ -944,7 +944,8 @@ def _flow(core, profile, past, now, future, missing) -> tuple[str, str | None, d
         is_next = bool(future) and c.get("index") == future[0].get("index")
         mark = copy.NOW_MARK if is_now else (copy.NEXT_MARK if is_next else "")
         cls = ' class="is-now"' if is_now else ""
-        age = f'{c["start_age"]}~{c["end_age"]}' + (f' <span class="cycle-mark">{escape(mark)}</span>' if mark else "")
+        # 12/25 정오님: '지금'이 어두운 줄에서 안 보였다 → 따로 꾸미지 않고 괄호로 같은 줄에(칸 글씨 색을 따름)
+        age = f'{c["start_age"]}~{c["end_age"]}' + (f' ({escape(mark)})' if mark else "")
         rows.append(f'<tr{cls}><td>{age}</td>'
                     f'<td>{escape(c["pillar"]["ganji"])}</td><td>{escape(_cycle_theme(c))}</td></tr>')
     head = "".join(f"<th>{h}</th>" for h in copy.TABLE_HEAD)

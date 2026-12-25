@@ -28,7 +28,7 @@ from app.engine.semantic import build_service_query
 from app.engine.semantic.overall import select_overall_domains, OVERALL_VERSION
 
 
-LIFETIME_NARRATIVE_VERSION = "lifetime-v3.11"   # 문구를 고치면 함께 올린다. 그래야 구매한 풀이도 갱신된다. v3.11(12/25): 대운 표 셋째 칸 '이 10년의 주제'(#546) — COPY_VERSION만 올려서 산 풀이가 안 바뀌었음
+LIFETIME_NARRATIVE_VERSION = "lifetime-v3.12"   # 문구를 고치면 함께 올린다. 그래야 구매한 풀이도 갱신된다. v3.11(12/25): 대운 표 셋째 칸 '이 10년의 주제'(#546) — COPY_VERSION만 올려서 산 풀이가 안 바뀌었음. v3.12(12/25): 표의 지금·다음을 '48~57 (지금)'처럼 괄호로
 LEGACY_V4_VERSION = "lifetime-present-v4"  # v3 조립이 실패했을 때만
 SHOW_PAST_CHIP = True  # False 로 두면 지나간 대운은 흔적도 남기지 않는다.
 logger = logging.getLogger(__name__)

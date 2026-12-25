@@ -40,7 +40,7 @@ class LifetimeV3Tests(unittest.TestCase):
         found = re.findall(r'data-lifetime-section="([a-z-]+)"', report["content"])
         top = [s for s in found if s in ORDER]
         self.assertEqual(top, ORDER)
-        self.assertEqual(report["narrative_version"], "lifetime-v3.11")
+        self.assertEqual(report["narrative_version"], "lifetime-v3.12")
         for n, title in enumerate(["나는 어떤 그림으로 태어났을까", "나를 움직이는 진짜 성격", "남들 눈에 먼저 보이는 나", "돈·사랑·일·사람·쉼, 다섯 자리의 나", "내 인생의 계절, 지나온 길과 지금", "앞으로 운이 바뀌는 때", "한마디"], 1):
             self.assertIn(f"<h3>{n}. {title}</h3>", report["content"])
 
@@ -207,7 +207,8 @@ class CycleTableThemeTests(unittest.TestCase):
             themes = set(v3copy.CYCLE_THEME.values()) | set(v3copy.CYCLE_THEME_YOUNG.values())
             for row in re.findall(r"<tr[^>]*>(.*?)</tr>", table, re.S)[1:]:
                 self.assertIn(re.findall(r"<td>(.*?)</td>", row)[-1], themes)
-            self.assertLessEqual(table.count('class="cycle-mark"'), 2)
+            self.assertEqual(table.count("(지금)"), 1 if "is-now" in table else 0)   # 12/25: 괄호로 같은 줄
+            self.assertNotIn("cycle-mark", table)
 
 
 class VersionPairTests(unittest.TestCase):
@@ -216,4 +217,4 @@ class VersionPairTests(unittest.TestCase):
 
     def test_copy_version_moves_with_narrative_version(self):
         from app.engine.services.lifetime import LIFETIME_NARRATIVE_VERSION
-        self.assertEqual((v3copy.COPY_VERSION, LIFETIME_NARRATIVE_VERSION), ("dalha-lifetime-v3-12", "lifetime-v3.11"))
+        self.assertEqual((v3copy.COPY_VERSION, LIFETIME_NARRATIVE_VERSION), ("dalha-lifetime-v3-13", "lifetime-v3.12"))

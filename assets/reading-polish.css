@@ -65,8 +65,6 @@ html[data-brand] .reading-view .card.reading-lead { background-image:url('/asset
 .lifetime-chart-count { font-size:13px; color:#59636D; margin:0 0 4px!important; }
 .lifetime-cycles tr.is-now td { background:var(--c-ink,#1D2129); font-weight:700; color:#FFFDF6; border-color:var(--c-ink,#1D2129); }
 .lifetime-cycles td:last-child { text-align:left; padding-left:10px; }
-.lifetime-cycles .cycle-mark { display:block; font-size:11px; font-weight:700; color:var(--c-point,#B5341F); }
-.lifetime-cycles tr.is-now .cycle-mark { color:#F2C9A8; }
 .lifetime-now-mark { display:inline-block; margin-left:4px; padding:1px 7px; border-radius:999px; background:var(--c-ink,#1D2129); color:#fff; font-size:11px; }
 .lifetime-v3 h5 { margin:16px 0 6px; font-size:14.5px; color:var(--c-ink,#1D2129); font-weight:800; }
 .lifetime-past { padding-left:12px; border-left:2px solid #E8E2D8; }
