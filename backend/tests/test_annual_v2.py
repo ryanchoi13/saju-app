@@ -332,7 +332,7 @@ class BuilderStructureTests(TestCase):
             r = run_builder(fake_core())
         card = r["content"][r["content"].index('data-report-month="10"'):]
         card = card[:card.index("</article>")]
-        for token in ('data-term="한로"', "10월 8일 ~ 11월 6일", "annual-month-flow", "올해 흐름 속 이번 달", "이달의 초점 · ",
+        for token in ('data-term="한로"', "10월 8일 ~ 11월 6일", "annual-month-flow", "이달의 초점 · ",
                       "분야별 한 줄", "<strong>할 일</strong>", "<strong>피할 일</strong>"):
             self.assertIn(token, card)
 
@@ -405,7 +405,8 @@ class MonthGradeTests(TestCase):
         html = annual._render_month_card(11, r)
         self.assertIn("<h4>11월 · 주의</h4>", html)
         self.assertIn('data-grade="caution"', html)
-        self.assertIn("<strong>이달은 이렇게</strong>", html)
+        self.assertIn(grade["advice"], html)   # 12/25: 처방은 라벨 칸 대신 흐름 문단에 이어 쓴다
+        self.assertNotIn("이달은 이렇게", html)
 
 import unittest  # noqa: E402
 
@@ -473,3 +474,41 @@ class AnnualVoiceV2Tests(unittest.TestCase):
             for flow in flows:
                 self.assertEqual(len(split_sentences(flow)), 3, flow)
 
+
+
+
+class MonthDepthTests(unittest.TestCase):
+    """12/25 정오님: 칸을 합치고, 특별한 게 없는 달은 짧게 · 있는 달은 길게."""
+
+    def test_long_months_are_two_best_and_two_worst(self):
+        from app.engine.services.annual import pick_long_months
+        g = lambda key, score: dict(key=key, score=score)
+        grades = {1: g("good", 80), 2: g("good", 90), 3: g("good", 85), 4: g("normal", 70),
+                  5: g("caution", 50), 6: g("caution", 40), 7: g("caution", 45), 8: None}
+        self.assertEqual(pick_long_months(grades), {2, 3, 6, 7})
+        self.assertEqual(pick_long_months({1: g("normal", 70)}), set())
+
+    def test_short_month_keeps_flow_focus_and_todo_only(self):
+        r = v2.compose_month(CopyLedger(1), 4, month_god="direct_resource", year_god="peer", focus_area="study",
+                             grade=dict(key="normal", label="보통", reason="이유예요.", advice="처방이에요."), long=False)
+        self.assertEqual((r["depth"], r["lines"], r["link"]), ("short", [], None))
+        self.assertEqual(v2.validate_month(r), [])
+        html = annual._render_month_card(4, r)
+        self.assertIn('data-depth="short"', html)
+        for gone in ("분야별 한 줄", "올해 흐름 속", "이달의 기운", "처방이에요."):
+            self.assertNotIn(gone, html)
+        for kept in ("이달의 초점", "할 일", "피할 일"):
+            self.assertIn(kept, html)
+
+    def test_whole_year_has_four_long_months_and_no_repeated_advice(self):
+        from datetime import date as d, time as tm
+        from app.engine.core.models import BirthInput
+        from app.engine.orchestrator import calculate_myeongri_core
+        core = calculate_myeongri_core(BirthInput(name="테스트", gender="male", birth_date=d(1974, 3, 15), birth_time=tm(9, 0)),
+                                       target_date=d(2027, 1, 1))
+        content = annual.build_annual_overall_report(core, "테스트", 2027)["content"]
+        self.assertLessEqual(content.count('data-depth="long"'), 4)
+        self.assertGreaterEqual(content.count('data-depth="short"'), 8)
+        advices = [a for pool in v2.ADVICE.values() for p in pool.values() for a in p]
+        for a in advices:
+            self.assertLessEqual(content.count(a), 1, a)

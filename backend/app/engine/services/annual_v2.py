@@ -980,17 +980,22 @@ def _take_if_free(ledger: CopyLedger, key: str, pool: list, offset: int, avoid_p
 
 def compose_month(ledger: CopyLedger, month: int, *, month_god: str | None, year_god: str | None,
                   focus_area: str, flow: str = "base", period: dict | None = None,
-                  grade: dict | None = None) -> dict:
+                  grade: dict | None = None, long: bool | None = None) -> dict:
     """한 달치 풀이. 같은 사람·같은 해에는 항상 같은 글이고, 한 해 안에서 문장을 되풀이하지 않는다."""
     flow = flow if flow in VERDICTS else "base"
     focus_area = focus_area if focus_area in FOCUS else "health"
     god = month_god if month_god in MONTH_FLOW else None
+    # 12/25 정오님: 칸을 빼서 균형을 깨지 말고 합쳐서, 특별한 게 없으면 짧게 · 있으면 길게.
+    # 길게 쓸 달은 부르는 쪽(annual.pick_long_months)이 정한다: 가장 좋은 달 둘 · 가장 조심할 달 둘.
+    # 긴 달 = 흐름 + 처방 + 올해와 이어지는 점 + 분야별 한 줄, 짧은 달 = 흐름 · 초점 · 할 일.
+    if long is None:   # 따로 정하지 않으면 보통 달만 짧게(등급이 없으면 예전처럼 다 씀)
+        long = not grade or grade.get("key") != "normal"
 
     flow_text = (_take_month_flow(ledger, god, (grade or {}).get("key"), month) if god
                  else ledger.take("m:flow:None", GENERAL_FLOW, offset=month)[1])
 
     link = None
-    if god and year_god in FAMILY:
+    if long and god and year_god in FAMILY:
         relation = family_relation(year_god, god)
         template = ledger.take(f"m:link:{relation}", LINK[relation], offset=month)[1]
         link = template.format(m=month, Y=YEAR_PHRASE[year_god], M=MONTH_PHRASE[god])
@@ -1004,12 +1009,13 @@ def compose_month(ledger: CopyLedger, month: int, *, month_god: str | None, year
     seen |= phrases(focus)
     mode_line = _take_if_free(ledger, f"m:mode:{flow}", MODE_LINES.get(flow, []), month * 2, seen,
                               avoid_words={last_word(x) for x in split_sentences(focus)})
-    if mode_line and phrases(mode_line) & seen:   # 덧붙이는 한 문장이라 겹치면 뺀다
-        mode_line = None
+    if mode_line and (phrases(mode_line) & seen
+                      or last_word(mode_line) in {last_word(x) for x in split_sentences(focus)}):
+        mode_line = None   # 덧붙이는 한 문장이라 구절이나 끝말이 겹치면 뺀다
     focus_sentences = split_sentences(focus) + ([mode_line] if mode_line else [])
     seen |= phrases(mode_line or "")
 
-    family = FAMILY.get(god, "peer") if god else None
+    family = FAMILY.get(god, "peer") if (god and long) else None
     lines = []
     for i, area in enumerate(MONTH_LINE_ORDER):   # 12/08 정오님: 초점 분야도 빼지 않고 다섯 분야 모두
         if family is None:
@@ -1032,6 +1038,7 @@ def compose_month(ledger: CopyLedger, month: int, *, month_god: str | None, year
     sentences = [*split_sentences(flow_text), *(split_sentences(link) if link else []),
                  *focus_sentences, *[l["text"] for l in lines]]
     return dict(
+        depth="long" if long else "short",
         verdict=grade["label"] if grade else VERDICTS[flow], grade=grade, flow=flow, god=god, period=period_text, term=(period or {}).get("name"),
         flow_text=flow_text, link=link,
         focus=dict(area=focus_area, label=AREA_LABEL[focus_area], text=" ".join(focus_sentences)),
@@ -1051,7 +1058,8 @@ def validate_month(reading: dict) -> list[str]:
         for w in HEDGES:
             if w in s:
                 issues.append(f"얼버무림 '{w}': {s}")
-    if len(reading["sentences"]) < 8:
+    least = 8 if reading.get("depth", "long") == "long" else 3   # 12/25: 특별한 게 없는 달은 짧게
+    if len(reading["sentences"]) < least:
         issues.append(f"문장 수가 적습니다({len(reading['sentences'])})")
     return issues
 
