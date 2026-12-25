@@ -93,6 +93,8 @@ class ReportBoundToSajuTests(TestCase):
         self.assertIn("48~57세", _text(mine["report_content"]))
         self.assertIs(mine["for_current_saju"], False)
         self.assertEqual(mine["basis_label"], "가나다 · 1978.3.13")
+        # 12/25: 테마운 위 '풀이 대상' 한 줄 — 산 때의 사주 그대로
+        self.assertEqual(mine["basis_detail"], "가나다 · 남성 · 1978년 3월 13일(양력) · 오전 10시 30분")
         self.assertEqual(saved["unlocked_reports"], [mine])
 
     def test_changed_saju_sees_a_preview_and_must_buy_again(self):
