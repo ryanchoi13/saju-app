@@ -925,6 +925,14 @@ def _turns(core, profile, now, nxt, this_year: int) -> tuple[str, dict]:
     return html, {"turn_year": year, "years": [{k: r[k] for k in ("year", "tone", "reason", "score")} for r in years]}
 
 
+def _cycle_theme(c) -> str:
+    """대운 표 셋째 칸: 그 10년의 주제(대운 천간 십성). 첫 구간이 어린 시절이면 어린 시절 말."""
+    god = c.get("ten_god")
+    if c.get("start_age", 99) <= 10:
+        return copy.CYCLE_THEME_YOUNG.get(copy.GOD_GROUP.get(god), "")
+    return copy.CYCLE_THEME.get(god, "")
+
+
 def _flow(core, profile, past, now, future, missing) -> tuple[str, str | None, dict]:
     ctx = _flow_ctx(core, profile)
     natal, day_stem, birth_year = ctx["natal"], ctx["day_stem"], ctx["birth_year"]
@@ -934,10 +942,11 @@ def _flow(core, profile, past, now, future, missing) -> tuple[str, str | None, d
     for c in shown:
         is_now = now is not None and c.get("index") == now.get("index")
         is_next = bool(future) and c.get("index") == future[0].get("index")
-        mark = copy.NOW_MARK if is_now else (copy.NEXT_MARK if is_next else (copy.PAST_MARK if c in past else ""))
+        mark = copy.NOW_MARK if is_now else (copy.NEXT_MARK if is_next else "")
         cls = ' class="is-now"' if is_now else ""
-        rows.append(f'<tr{cls}><td>{c["start_age"]}~{c["end_age"]}</td>'
-                    f'<td>{escape(c["pillar"]["ganji"])}</td><td>{escape(mark)}</td></tr>')
+        age = f'{c["start_age"]}~{c["end_age"]}' + (f' <span class="cycle-mark">{escape(mark)}</span>' if mark else "")
+        rows.append(f'<tr{cls}><td>{age}</td>'
+                    f'<td>{escape(c["pillar"]["ganji"])}</td><td>{escape(_cycle_theme(c))}</td></tr>')
     head = "".join(f"<th>{h}</th>" for h in copy.TABLE_HEAD)
     table = f'<table class="lifetime-cycles"><thead><tr>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table>'
 
