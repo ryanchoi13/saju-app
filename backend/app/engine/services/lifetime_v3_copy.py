@@ -11,7 +11,7 @@
 
 from __future__ import annotations
 
-COPY_VERSION = "dalha-lifetime-v3-11"
+COPY_VERSION = "dalha-lifetime-v3-12"
 
 # ---------------------------------------------------------------------------
 # 오행
@@ -287,9 +287,17 @@ REST = {
 # 5. 인생의 흐름
 # ---------------------------------------------------------------------------
 FLOW_INTRO = ("사주에서 인생은 10년 단위로 결이 바뀌어요. 타고난 사주가 바탕 그림이라면, 10년마다 바뀌는 대운은 그 위를 지나가는 계절이에요.")
-TABLE_HEAD = ("나이", "대운", "")
+TABLE_HEAD = ("나이", "대운", "이 10년의 주제")
+# 표 셋째 칸(12/25 정오님: '지나온 길'만 되풀이되던 칸을 짧은 설명으로). 대운 천간 십성의 주제 — 사건이 아니라 결.
+CYCLE_THEME = {
+    "peer": "내 기준 세우기", "rob_wealth": "사람과 겨루기", "eating_god": "솜씨 키우기",
+    "hurting_officer": "드러내고 바꾸기", "indirect_wealth": "큰 판 벌이기", "direct_wealth": "벌고 지키기",
+    "seven_killings": "압박 견디기", "direct_officer": "자리와 책임", "indirect_resource": "혼자 파고들기",
+    "direct_resource": "배우고 기대기",
+}
+# 어린 시절이 대부분인 첫 구간(시작 10세 이하) — 본문 THEME_YOUNG과 같은 무리
+CYCLE_THEME_YOUNG = {"비겁": "또래와 겨루기", "식상": "재주 펴기", "재성": "현실 배우기", "관성": "규칙 익히기", "인성": "배우며 자라기"}
 NOW_MARK = "지금"
-PAST_MARK = "지나온 길"
 NEXT_MARK = "다음"
 PAST_TITLE = "지나온 길"
 # 자리(궁) 이름 — 충·합이 걸린 자리를 생활 말로

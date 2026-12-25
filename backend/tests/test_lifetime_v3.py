@@ -191,3 +191,20 @@ class LifetimeVoiceV2Tests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CycleTableThemeTests(unittest.TestCase):
+    """12/25 정오님: 대운 표 셋째 칸이 '지나온 길'만 되풀이 → 그 10년의 주제를 짧게."""
+
+    def test_every_row_has_a_theme_and_no_past_label(self):
+        rng = random.Random(1225)
+        for _ in range(40):
+            birth = date(rng.randint(1950, 2008), rng.randint(1, 12), rng.randint(1, 28))
+            html = _v3(_core(birth, time(rng.randint(0, 23), 0), rng.choice(["male", "female"])))[0]["html"]
+            table = re.search(r'<table class="lifetime-cycles">.*?</table>', html, re.S).group(0)
+            self.assertIn(v3copy.TABLE_HEAD[2], table)
+            self.assertNotIn("지나온 길", table)
+            themes = set(v3copy.CYCLE_THEME.values()) | set(v3copy.CYCLE_THEME_YOUNG.values())
+            for row in re.findall(r"<tr[^>]*>(.*?)</tr>", table, re.S)[1:]:
+                self.assertIn(re.findall(r"<td>(.*?)</td>", row)[-1], themes)
+            self.assertLessEqual(table.count('class="cycle-mark"'), 2)
