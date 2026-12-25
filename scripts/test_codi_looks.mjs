@@ -19,7 +19,7 @@ assert.throws(()=>coloursFor({drawing:'none',colors:{}},registry),/Unknown drawi
 const store={};globalThis.localStorage={getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=v;}};
 const url='data:text/javascript;base64,'+Buffer.from(code).toString('base64');
 const screenCode=fs.readFileSync(new URL('screen.js',dir),'utf8').replace(/from '\.\/renderer\.js[^']*'/,`from '${url}'`).replace("new URL('./',import.meta.url).href","'/'");
-const {savedChoice,storageKey,usedIn,describe,colourNote,worn}=await import('data:text/javascript;base64,'+Buffer.from(screenCode).toString('base64'));
+const {savedChoice,storageKey,usedIn,describe,colourNote,worn,isBlank}=await import('data:text/javascript;base64,'+Buffer.from(screenCode).toString('base64'));
 const payload={options:['casual','business_casual','business_formal'],default:'business_casual'};
 assert.equal(savedChoice(payload,'me'),'business_casual');store[storageKey('me')]='business_formal';
 assert.equal(savedChoice(payload,'me'),'business_formal');assert.equal(savedChoice(payload,'other'),'business_casual');
@@ -36,4 +36,7 @@ assert.equal(colourNote({...pay,apparent_high:null},{items:lk.items.map(i=>i.luc
 // 안 쓴 색은 '기운을 채워 줘요'라고 하지 않는다 · 옷 색 이름이 같으면 한 번만 말한다
 assert.equal(colourNote(pay,{items:lk.items.map(i=>i.lucky==='B'?{...i,lucky:null}:i)},'casual',['수(水)의 기운','화(火)의 기운']).endsWith('러스트는 이 차림에는 넣지 않았어요. 네이비는 수(水)의 기운을 채워 줘요.'),true);
 assert.equal(colourNote(pay,{items:lk.items.map(i=>i.lucky?{...i,color:'그레이'}:i)},'casual',['목(木)의 기운','화(火)의 기운']).endsWith('그레이가 목(木)과 화(火)의 기운을 채워 줘요.'),true);
+// 12/25 빈칸: 그림은 폰이 비울 수 있는 canvas 가 아니라 img 로 넣고, 다 투명하면 실패로 본다
+assert.equal(isBlank(new Uint8ClampedArray(8)),true);assert.equal(isBlank(new Uint8ClampedArray([0,0,0,0,9,9,9,255])),false);
+assert.match(screenCode,/<img class="codi-picture"/);assert.doesNotMatch(screenCode,/<canvas/);
 console.log('codi looks renderer ok',registry.length);
