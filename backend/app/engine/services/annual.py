@@ -282,7 +282,7 @@ def _render_year(reading):
 
 def _render_month_card(month, reading, seen_advice=None):
     """12/25 정오님: '이달의 기운·이달은 이렇게·올해 흐름 속' 라벨 칸을 없애고 흐름 문단 뒤에 이어 쓴다.
-    특별한 게 없는 달은 짧게(흐름 · 초점 · 할 일), 가장 뚜렷한 넷(pick_long_months)은 길게
+    특별한 게 없는 달은 짧게(흐름 · 초점 · 분야별 한 줄 둘 · 할 일), 가장 뚜렷한 넷(pick_long_months)은 길게
     (흐름 + 이유·처방 + 올해와 이어지는 점 + 분야별 한 줄). 그 사이 좋음·주의 달은 처방 한 마디만 더."""
     lines = "".join(f'<li><strong>{escape(l["label"])}</strong> {escape(l["text"])}</li>' for l in reading["lines"])
     period = f'<div class="annual-month-period">{escape(reading["period"])}</div>' if reading["period"] else ""

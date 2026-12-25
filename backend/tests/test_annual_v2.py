@@ -491,13 +491,15 @@ class MonthDepthTests(unittest.TestCase):
     def test_short_month_keeps_flow_focus_and_todo_only(self):
         r = v2.compose_month(CopyLedger(1), 4, month_god="direct_resource", year_god="peer", focus_area="study",
                              grade=dict(key="normal", label="보통", reason="이유예요.", advice="처방이에요."), long=False)
-        self.assertEqual((r["depth"], r["lines"], r["link"]), ("short", [], None))
+        self.assertEqual((r["depth"], r["link"]), ("short", None))
+        self.assertEqual(len(r["lines"]), v2.SHORT_MONTH_LINES)                 # 12/25: 짧은 달도 분야별 한 줄 둘
+        self.assertNotIn("study", [l["area"] for l in r["lines"]])              # 초점 분야는 '이달의 초점'에 이미 있음
         self.assertEqual(v2.validate_month(r), [])
         html = annual._render_month_card(4, r)
         self.assertIn('data-depth="short"', html)
-        for gone in ("분야별 한 줄", "올해 흐름 속", "이달의 기운", "처방이에요."):
+        for gone in ("올해 흐름 속", "이달의 기운", "처방이에요."):
             self.assertNotIn(gone, html)
-        for kept in ("이달의 초점", "할 일", "피할 일"):
+        for kept in ("이달의 초점", "분야별 한 줄", "할 일", "피할 일"):
             self.assertIn(kept, html)
 
     def test_whole_year_has_four_long_months_and_no_repeated_advice(self):

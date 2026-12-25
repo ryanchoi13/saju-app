@@ -550,6 +550,7 @@ VERDICTS = {
 }
 MONTH_AREA_LABEL = dict(AREA_LABEL)
 MONTH_LINE_ORDER = ("wealth", "work", "love", "health", "study")
+SHORT_MONTH_LINES = 2   # 12/25: 짧은 달의 분야별 한 줄 수
 
 FAMILY = {
     "peer": "peer", "rob_wealth": "peer", "eating_god": "output", "hurting_officer": "output",
@@ -1015,9 +1016,17 @@ def compose_month(ledger: CopyLedger, month: int, *, month_god: str | None, year
     focus_sentences = split_sentences(focus) + ([mode_line] if mode_line else [])
     seen |= phrases(mode_line or "")
 
-    family = FAMILY.get(god, "peer") if (god and long) else None
+    family = FAMILY.get(god, "peer") if god else None
+    # 12/25 정오님: 짧은 달도 분야별 한 줄이 없으면 심심하다 → 짧은 달은 초점 분야를 뺀 두 분야(달마다 돌려 가며)
+    if long:
+        line_areas = MONTH_LINE_ORDER
+    else:
+        rest = [a for a in MONTH_LINE_ORDER if a != focus_area]
+        line_areas = tuple(rest[(month + k) % len(rest)] for k in range(SHORT_MONTH_LINES))
     lines = []
-    for i, area in enumerate(MONTH_LINE_ORDER):   # 12/08 정오님: 초점 분야도 빼지 않고 다섯 분야 모두
+    for i, area in enumerate(MONTH_LINE_ORDER):
+        if area not in line_areas:
+            continue   # 12/08 정오님: 초점 분야도 빼지 않고 다섯 분야 모두
         if family is None:
             continue
         # 12/13: 묶음마다 첫 문장은 명령형, 나머지는 서술형이다. 분야마다 순번을 한 칸씩 어긋나게 해서
