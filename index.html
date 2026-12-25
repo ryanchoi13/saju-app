@@ -3937,6 +3937,24 @@ function renderScoreBasis(fortune) {
             // 11/25 정오님: 아직 안 산 테마(사업운 등)도 작은 팝업 대신 산 풀이와 같은 전체 화면(왼쪽 위 뒤로 가기)으로 연다.
             openThemePage(key, opts);
         }
+        // 12/25 정오님: 테마운 위에 풀이 대상(이름·성별·생년월일시). 서버 main._basis_detail 과 같은 모양.
+        const THEME_REPORT_KEYS = ['business', 'venture', 'love', 'health', 'wealth', 'study'];
+        function readingSubjectText(p) {
+            if (!p || !p.birth_year) return '';
+            const gender = {male:'남성', female:'여성'}[p.gender] || '';
+            const calendar = {lunar:'음력', leap:'음력 윤달'}[p.calendar_type] || '양력';
+            const day = `${p.birth_year}년 ${p.birth_month}월 ${p.birth_day}일(${calendar})`;
+            const h = Number.isInteger(p.birth_hour) ? p.birth_hour : null, m = p.birth_minute;
+            const s = Number(p.sijin_index);
+            const clock = (h !== null && h >= 0 && h <= 23) ? `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}시${Number.isInteger(m) && m ? ` ${m}분` : ''}`
+                : (s >= 0 && s < 12 ? SIJIN_NAMES[s] : '태어난 시 모름');
+            return [p.name || '회원', gender, day, clock].filter(Boolean).join(' · ');
+        }
+        function showReadingSubject(text) {
+            const meta = document.getElementById('readingReportMeta');
+            meta.textContent = text ? `풀이 대상 · ${text}` : '';
+            meta.hidden = !text;
+        }
         function openThemePage(key, {restoreScroll = null} = {}) {
             const section = document.getElementById(`concern-${key}`);
             const modal = document.getElementById('archiveDetailModal');
@@ -3951,7 +3969,7 @@ function renderScoreBasis(fortune) {
             modal.dataset.themePage = key;
             delete modal.dataset.sample;
             document.getElementById('archiveModalTitle').textContent = section.querySelector('h3')?.textContent || '';
-            { const meta = document.getElementById('readingReportMeta'); meta.textContent = ''; meta.hidden = true; }
+            showReadingSubject(THEME_REPORT_KEYS.includes(key) ? readingSubjectText(currentSajuProfile || getSavedUserSaju()) : '');
             const contents = document.getElementById('readingReportContents');
             contents.replaceChildren(); contents.classList.add('hidden');
             // 12/16: 샘플에서 돌아올 때는 방금 받은 미리보기를 그대로 다시 그리고(서버·로딩 없이) 보던 자리로 스크롤한다.
@@ -4690,6 +4708,10 @@ function renderScoreBasis(fortune) {
             const whose = document.getElementById('readingReportMeta');
             whose.textContent = (owned.for_current_saju === false && owned.basis_label) ? `${owned.basis_label} 기준 풀이` : '';
             whose.hidden = !whose.textContent;
+            if (THEME_REPORT_KEYS.includes(owned.report_key) && !freeItem) {
+                // 산 풀이는 산 때의 사주(서버 basis_detail), 없으면 지금 사주
+                showReadingSubject(owned.basis_detail || readingSubjectText(currentSajuProfile || getSavedUserSaju()));
+            }
             const body = document.getElementById('archiveModalBody');
             body.innerHTML = item.report_content;
             if (owned.report_key === 'sinnian') {

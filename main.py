@@ -311,6 +311,24 @@ def _basis_label(basis: Dict[str, Any]) -> str:
     return f"{basis.get('name')} · {basis.get('birth_year')}.{basis.get('birth_month')}.{basis.get('birth_day')}{calendar}"
 
 
+SIJIN_NAMES = ('자시', '축시', '인시', '묘시', '진시', '사시', '오시', '미시', '신시', '유시', '술시', '해시')
+
+
+def _basis_detail(basis: Dict[str, Any]) -> str:
+    """풀이 대상 한 줄(12/25 정오님: 테마운 위에 이름·생년월일시). 예) 정오 · 남성 · 1974년 3월 15일(양력) · 오전 8시 30분"""
+    gender = {'male': '남성', 'female': '여성'}.get(basis.get('gender'), '')
+    calendar = {'lunar': '음력', 'leap': '음력 윤달'}.get(basis.get('calendar_type'), '양력')
+    day = f"{basis.get('birth_year')}년 {basis.get('birth_month')}월 {basis.get('birth_day')}일({calendar})"
+    hour, minute, sijin = basis.get('birth_hour'), basis.get('birth_minute'), basis.get('sijin_index')
+    if isinstance(hour, int) and 0 <= hour <= 23:
+        clock = f"{'오전' if hour < 12 else '오후'} {hour % 12 or 12}시" + (f" {minute}분" if isinstance(minute, int) and minute else "")
+    elif isinstance(sijin, int) and 0 <= sijin < 12:
+        clock = SIJIN_NAMES[sijin]
+    else:
+        clock = '태어난 시 모름'
+    return ' · '.join(x for x in (basis.get('name') or '회원', gender, day, clock) if x)
+
+
 def _kst_today():
     return datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).date()
 
@@ -1718,6 +1736,7 @@ def _client_report(report, current_saju):
                                 'current' if year == today.year else 'past')
     if bound and report.get('basis'):
         shown['basis_label'] = _basis_label(report['basis'])
+        shown['basis_detail'] = _basis_detail(report['basis'])
     return shown
 
 

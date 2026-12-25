@@ -36,6 +36,13 @@ const FIXTURES = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], '
     });
     const w = dom.window, doc = w.document;
     await new Promise(r => w.addEventListener('load', r));
+    // 12/25 정오님: 테마운 위 '풀이 대상' 한 줄(서버 main._basis_detail 과 같은 모양)
+    assert.equal(w.eval(`readingSubjectText({name:'정오', gender:'male', birth_year:1974, birth_month:3, birth_day:15, calendar_type:'solar', sijin_index:4})`),
+        '정오 · 남성 · 1974년 3월 15일(양력) · 진시');
+    assert.equal(w.eval(`readingSubjectText({name:'하린', gender:'female', birth_year:1998, birth_month:6, birth_day:2, calendar_type:'lunar', sijin_index:-1, birth_hour:14, birth_minute:5})`),
+        '하린 · 여성 · 1998년 6월 2일(음력) · 오후 2시 5분');
+    assert.equal(w.eval(`readingSubjectText({name:'민', gender:'male', birth_year:2000, birth_month:1, birth_day:1, sijin_index:-1})`),
+        '민 · 남성 · 2000년 1월 1일(양력) · 태어난 시 모름');
     for (const [key, content] of Object.entries(FIXTURES)) {
         w.eval(`themePreviewCache[${JSON.stringify(key)}] = {content:${JSON.stringify(content)}, price_coins:220, on_sale:true, subOption:'기본'}`);
         const wrap = w.eval(`buildThemePreview(${JSON.stringify(key)})`);
