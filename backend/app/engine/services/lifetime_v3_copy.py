@@ -11,7 +11,7 @@
 
 from __future__ import annotations
 
-COPY_VERSION = "dalha-lifetime-v3-12"
+COPY_VERSION = "dalha-lifetime-v3-13"
 
 # ---------------------------------------------------------------------------
 # 오행
