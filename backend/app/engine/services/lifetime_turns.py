@@ -1,6 +1,6 @@
-"""평생운세 6 '앞으로 운이 바뀌는 때' (2026-12-24 정오님 승인).
+"""평생운세 6 '앞으로 눈여겨볼 해' (2026-12-24 정오님 승인, 12/27 고침).
 
-- 다음 대운이 시작되는 해를 크게 보여 주고, 앞으로 몇 해 가운데 눈여겨볼 해를 최대 3개 짚는다.
+- 지금 대운 안에서 눈여겨볼 해를 최대 3개 짚는다. 다음 대운 이야기는 하지 않는다(12/27 정오님).
 - 조심할 해와 풀리기 쉬운 해를 같은 점수 기준(3점 이상)으로 고른다. 한쪽이 없으면 만들어 내지 않는다.
 - 사건을 단정하지 않고(…하기 쉬워요), 달은 짚지 않는다. 명리의 해석이지 검증된 예측이 아니다.
 """
@@ -78,16 +78,6 @@ GOOD_BOND = {
     "triple": ("흩어져 있던 힘이 한데 모이기 쉬워요.", "하나에 몰두할수록 속도가 붙고요.", "이것저것보다 하나를 골라 밀어 보세요."),
 }
 
-FOCUS = {"비겁": "내 힘과 곁의 사람", "식상": "해 보고 표현하는 일", "재성": "돈과 살림",
-         "관성": "책임과 맡은 자리", "인성": "배움과 쉼"}
-PREPARE = {
-    "비겁": "그 전에 혼자 할 일과 함께할 일을 나눠 두면 한결 수월해요.",
-    "식상": "그 전에 해 보고 싶은 일을 작게 시험해 두면 시작이 가벼워요.",
-    "재성": "그 전에 들고 나는 돈을 한눈에 볼 수 있게 정리해 두면 든든해요.",
-    "관성": "그 전에 맡을 일과 맡지 않을 일의 선을 그어 두면 덜 무거워요.",
-    "인성": "그 전에 배우고 싶은 것과 쉬는 방식을 정해 두면 마음이 편해요.",
-}
-
 
 def _direction(profile) -> str | None:
     state = str(profile.get("strength") or "")
@@ -152,14 +142,14 @@ def rate_year(year: int, cycle_branch: str | None, natal: dict[str, str], day_st
 
 
 def pick_years(this_year: int, now: dict | None, nxt: dict, natal, day_stem, profile) -> list[dict]:
-    """내년부터 다음 대운 전해까지(적어도 5년) 눈여겨볼 해 최대 3개, 연도순.
+    """내년부터 지금 대운의 마지막 해까지(적어도 5년) 눈여겨볼 해 최대 3개, 연도순.
 
     조심할 해와 풀리기 쉬운 해가 모두 있으면 하나씩은 꼭 넣는다. 이유가 같은 해는 한 번만 쓴다.
     """
     turn = nxt["start_year"]
     branch_of = lambda c: ((c or {}).get("pillar") or {}).get("branch")
     found = [rate_year(y, branch_of(nxt if y >= turn else now), natal, day_stem, profile)
-             for y in range(this_year + 1, max(turn - 1, this_year + MIN_SPAN) + 1) if y != turn]
+             for y in range(this_year + 1, max(turn - 1, this_year + MIN_SPAN) + 1)]
     found = sorted((r for r in found if r["tone"]), key=lambda r: (-r["score"], r["year"]))
     picks = [next((r for r in found if r["tone"] == tone), None) for tone in ("watch", "good")]
     picks = [r for r in picks if r]
