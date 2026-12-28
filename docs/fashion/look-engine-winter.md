@@ -1,8 +1,8 @@
 # 새 코디 엔진 (겨울, 2026-12-20)
 
-기본은 꺼져 있다. 켜도 기존 `fashion_v2` 값은 바뀌지 않고 `daily_fortune.codi_looks`가 하나 더 나간다. 값이 있으면 오늘 탭의 '오늘의 행운 색' 카드가 '오늘의 코디'로 바뀌고, 없으면 예전 그대로다(`index.html` renderCodi, `assets/dalha-looks/screen.js`).
+2026-12-29부터 로그인한 모두에게 보인다. 켜도 기존 `fashion_v2` 값은 바뀌지 않고 `daily_fortune.codi_looks`가 하나 더 나간다. 값이 있으면 오늘 탭의 '오늘의 행운 색' 카드가 '오늘의 코디'로 바뀌고, 없으면 예전 그대로다(`index.html` renderCodi, `assets/dalha-looks/screen.js`).
 
-- `DALHA_CODI_LOOKS=off`(기본) | `allowlist` | `all`, 계정 목록은 `DALHA_CODI_LOOKS_ACCOUNTS`
+- 급히 꺼야 하면 서버에 `DALHA_CODI_LOOKS=off`. 다른 값이거나 없으면 켜진다(시험용 `allowlist`는 더 쓰지 않는다)
 - `fashion_v2/look_catalog.py`: 나이·성별·차림별 한 벌 목록(30벌)과 온도 범위
 - `fashion_v2/wear_colors.json`: 행운 색 → 실제 옷 색. 값이 없는 옷에는 그 색을 쓰지 않는다
 - `fashion_v2/look_engine.py`: 색 자리 규칙, 날짜별 돌려 쓰기, 평일·공휴일

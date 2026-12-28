@@ -1,6 +1,6 @@
 """코디 추천 새 엔진(겨울). 조사 규칙과 2026-12-20 정오님 검토 기준을 코드로 옮긴 것.
 
-기본은 꺼져 있다(DALHA_CODI_LOOKS=off). 켜도 기존 fashion_v2 응답은 바꾸지 않고 daily_fortune.codi_looks 로만 나간다.
+로그인한 모두에게 보인다(12/29 공개). DALHA_CODI_LOOKS=off 면 끈다. 켜도 기존 fashion_v2 응답은 바꾸지 않고 daily_fortune.codi_looks 로만 나간다.
 
 규칙
 1. 행운 색은 옷에 그대로 칠하지 않는다. wear_colors.json 의 옷 색으로 바꾸고, 표에 없는 옷에는 쓰지 않는다.
@@ -355,10 +355,6 @@ def build_codi_looks(gender, age, tone_a, tone_b, day, user_seed, weather=None):
 
 
 def enabled(account_id: str | None) -> bool:
-    """DALHA_CODI_LOOKS = off(기본) | allowlist | all. allowlist 는 DALHA_CODI_LOOKS_ACCOUNTS 의 계정만."""
-    mode = os.getenv("DALHA_CODI_LOOKS", "off").strip().lower()
-    if mode == "all":
-        return bool(account_id)
-    if mode != "allowlist" or not account_id:
-        return False
-    return account_id in {v.strip() for v in os.getenv("DALHA_CODI_LOOKS_ACCOUNTS", "").split(",") if v.strip()}
+    """12/29 정오님: 로그인한 모두에게 공개. DALHA_CODI_LOOKS=off 로 두면 모두 끈다(급할 때 되돌리는 스위치).
+    예전 시험용 값 allowlist 와 DALHA_CODI_LOOKS_ACCOUNTS 는 더 쓰지 않는다."""
+    return bool(account_id) and os.getenv("DALHA_CODI_LOOKS", "all").strip().lower() != "off"

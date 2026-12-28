@@ -146,19 +146,21 @@ def test_not_used_outside_winter_weather():
     assert _build(MONDAY) is not None
 
 
-def test_off_by_default(monkeypatch):
-    for name in ("DALHA_CODI_LOOKS", "DALHA_CODI_LOOKS_ACCOUNTS"):
-        monkeypatch.delenv(name, raising=False)
-    assert not engine.enabled("me")
+def test_open_to_everyone_signed_in(monkeypatch):
+    """12/29 정오님: 전체 공개. off 만 끄는 스위치로 남긴다."""
+    monkeypatch.delenv("DALHA_CODI_LOOKS", raising=False)
+    assert engine.enabled("me") and not engine.enabled(None)
     monkeypatch.setenv("DALHA_CODI_LOOKS", "allowlist")
-    monkeypatch.setenv("DALHA_CODI_LOOKS_ACCOUNTS", "me, you")
-    assert engine.enabled("me") and not engine.enabled("other") and not engine.enabled(None)
+    monkeypatch.setenv("DALHA_CODI_LOOKS_ACCOUNTS", "me")
+    assert engine.enabled("other")
+    monkeypatch.setenv("DALHA_CODI_LOOKS", "off")
+    assert not engine.enabled("me")
 
 
 def test_api_payload_only_changes_when_enabled(monkeypatch):
     import main
     args = ("표본", "female", 1991, 9, 3, "양력", 5)
-    monkeypatch.delenv("DALHA_CODI_LOOKS", raising=False)
+    monkeypatch.setenv("DALHA_CODI_LOOKS", "off")
     plain = main.get_saju_pillars_and_analysis(*args, menu_account_id="me")["daily_fortune"]
     assert "codi_looks" not in plain
     called = {}
