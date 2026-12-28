@@ -329,6 +329,21 @@
   "tone": "ratio"
  },
  {
+  "id": "m-suit-coat-scarf",
+  "source": "winter1/m-suit-coat-scarf",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes",
+   "over",
+   "tie",
+   "scarf",
+   "scarf_stripe"
+  ],
+  "tone": "ratio"
+ },
+ {
   "id": "m-blouson-knit",
   "source": "winter1/m-blouson-knit",
   "slots": [

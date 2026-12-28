@@ -2,7 +2,7 @@
  * 평일: 캐주얼·오피스 캐주얼·정장 중 선택(처음 오피스 캐주얼, 마지막 선택 기억). 주말·공휴일: 캐주얼 하나.
  * 값이 없으면 화면은 예전처럼 행운 색 두 개만 보여 준다(index.html renderOutfitTrack). */
 import {painterFor,coloursFor} from './renderer.js?v=20261228-1';
-const VERSION='20261228-1';
+const VERSION='20261229-1';
 const DEFAULT_BASE=new URL('./',import.meta.url).href;
 const pictures=new Map();let registry=null;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -54,7 +54,7 @@ const eunNeun=w=>jo(w,'은/는');
 // 행운 색을 넣은 옷 한 벌일 때 끝맺는 꼴 / 두 번째 옷일 때(앞의 옷에 ○○을 ~)
 const WEAR_AS={over:'걸쳐 보세요',outer:'걸쳐 보세요',suit:'갖춰 입어 보세요',top:'받쳐 입어 보세요',bottom:'맞춰 입어 보세요',
  scarf:'둘러 보세요',cap:'써 보세요',bag:'들어 보세요',shoes:'신어 보세요',tie:'매 보세요'};
-const ORDER=['over','outer','suit','top','bottom','scarf','cap','tie','bag','shoes'];
+const ORDER=['over','outer','suit','top','bottom','scarf','scarf_stripe','cap','tie','bag','shoes'];
 /** 행운 색이 실제로 들어간 옷의 색 이름·색값(12/22 정오님: '러스트'보다 옷에 쓴 '브릭 브라운'이 낫다). 안 쓰였으면 행운 색 그대로 */
 export function worn(payload,look,role){
  const c=payload.lucky.find(x=>x.role===role)||{};
@@ -63,7 +63,7 @@ export function worn(payload,look,role){
 }
 /** 설명(12/23 정오님: 절반으로 줄이고 되풀이 없이). 색을 어디에 쓰는지 → 왜 어울리는지 → 오행 한 줄 */
 export function colourNote(payload,look,tpo,reasons=[]){
- const items=look.items||[];const suit=items.filter(i=>/^정장 (재킷|바지)$/.test(i.label));
+ const stripe=(look.items||[]).find(i=>i.slot==='scarf_stripe'),items=(look.items||[]).filter(i=>i!==stripe),drape=look.drawing==='m-suit-coat-scarf';const suit=items.filter(i=>/^정장 (재킷|바지)$/.test(i.label));
  const lucky=[];const seen=new Set();
  for(const i of items){if(!i.lucky)continue;
   let slot=i.slot,label=i.label;
@@ -72,11 +72,21 @@ export function colourNote(payload,look,tpo,reasons=[]){
   lucky.push({slot:WEAR_AS[slot]?slot:'top',text:`${i.color} ${label}`});}
  lucky.sort((a,b)=>ORDER.indexOf(a.slot)-ORDER.indexOf(b.slot));
  const out=[],[first,second]=lucky;
- if(second)out.push(`${first.text}에 ${jo(second.text,'을/를')} ${second.slot==='outer'||second.slot==='suit'?'받쳐 입어 보세요':WEAR_AS[second.slot]}.`);
+ const muffler=drape&&items.find(i=>i.slot==='scarf'&&i.lucky);
+ // 12/29 정오님: 정장 머플러는 말지 않고 길게 늘어뜨린다. 줄무늬까지 행운 색이면 함께 말한다
+ if(muffler&&stripe)out.push(`${muffler.color} 바탕에 ${stripe.color} 줄무늬가 든 머플러를 길게 늘어뜨려 보세요.`);
+ else if(muffler&&second){const o=lucky.find(x=>x.slot!=='scarf');out.push(`${o.text}에 ${muffler.color} 머플러를 길게 늘어뜨려 보세요.`);}
+ else if(muffler)out.push(`${muffler.color} 머플러를 길게 늘어뜨려 보세요.`);
+ else if(second)out.push(`${first.text}에 ${jo(second.text,'을/를')} ${second.slot==='outer'||second.slot==='suit'?'받쳐 입어 보세요':WEAR_AS[second.slot]}.`);
  else if(first)out.push(`${jo(first.text,'을/를')} ${WEAR_AS[first.slot]}.`);
- const rest=['bottom','shoes'].map(s=>items.find(i=>i.slot===s&&!i.lucky)).filter(Boolean).map(i=>`${i.color} ${i.label}`);
- if(rest.length)out.push(`${rest.length>1?jo(rest[0],'과/와')+' '+jo(rest[1],'으로/로'):jo(rest[0],'으로/로')} 맞추면 ${lucky.length?'그 색이 깔끔하게 살아나요':'깔끔해요'}.`);
- const unused=payload.lucky.filter(c=>!items.some(i=>i.lucky===c.role)).map(c=>c.name);
+ // 행운 색이 없는 옷: 맨 겉옷(12/29 정오님) → 바지 → 신발. 위아래가 같은 색 정장은 '정장'으로 묶는다
+ const plain=s=>items.find(i=>i.slot===s&&!i.lucky),name=i=>`${i.color} ${i.label}`;
+ const whole=suit.length===2&&suit.every(i=>!i.lucky)&&suit[0].color===suit[1].color;
+ const coat=whole?plain('over'):plain('over')||plain('outer');
+ const rest=[coat&&name(coat),whole?`${suit[0].color} 정장`:plain('bottom')&&name(plain('bottom')),plain('shoes')&&name(plain('shoes'))].filter(Boolean);
+ if(rest.length){const last=jo(rest.pop(),'으로/로');if(rest.length)rest.push(jo(rest.pop(),'과/와'));
+  out.push(`${rest.length?rest.join(', ')+' ':''}${last} 맞추면 ${lucky.length?'그 색이 깔끔하게 살아나요':'깔끔해요'}.`);}
+ const unused=payload.lucky.filter(c=>!(look.items||[]).some(i=>i.lucky===c.role)).map(c=>c.name);
  if(unused.length)out.push(`${eunNeun(unused.join('·'))} 이 차림에는 넣지 않았어요.`);
  const why=payload.lucky.map((c,n)=>reasons[n]&&!unused.includes(c.name)?[eunNeun(worn(payload,look,c.role).name),reasons[n]]:null).filter(Boolean);
  if(why.length===2&&why[0][0]===why[1][0]&&why[0][1]!==why[1][1]&&why.every(w=>/의 기운$/.test(w[1])))out.push(`${jo(worn(payload,look,'A').name,'이/가')} ${jo(why[0][1].replace(/의 기운$/,'').replace(/\(.*/,''),'과/와').slice(-1)==='과'?why[0][1].replace(/의 기운$/,'')+'과':why[0][1].replace(/의 기운$/,'')+'와'} ${why[1][1]}을 채워 줘요.`);
