@@ -72,10 +72,10 @@ export function colourNote(payload,look,tpo,reasons=[]){
   lucky.push({slot:WEAR_AS[slot]?slot:'top',text:`${i.color} ${label}`});}
  lucky.sort((a,b)=>ORDER.indexOf(a.slot)-ORDER.indexOf(b.slot));
  const out=[],[first,second]=lucky;
- const muffler=drape&&items.find(i=>i.slot==='scarf'),worn2=lucky.find(x=>x.slot!=='scarf'),long='머플러를 길게 늘어뜨려 보세요.';
- // 12/29 정오님: 정장 머플러는 말지 않고 길게 늘어뜨린다. 줄무늬(stripe)는 행운 색일 때만 온다
- if(muffler&&stripe&&!worn2)out.push(`${muffler.color} 바탕에 ${stripe.color} 줄무늬가 든 ${long}`);
- else if(muffler&&stripe)out.push(`${worn2.text}에 ${stripe.color} 줄무늬 ${long}`);
+ const muffler=drape&&items.find(i=>i.slot==='scarf'),worn2=lucky.find(x=>x.slot!=='scarf'),long='헤링본 머플러를 길게 늘어뜨려 보세요.',mixed=w=>jo(w,'이/가')+' 섞인';
+ // 12/29 정오님: 정장 머플러는 말지 않고 길게 늘어뜨린다. 헤링본 빗살(stripe)은 행운 색일 때만 온다
+ if(muffler&&stripe&&!worn2)out.push(`${jo(muffler.color,'과/와')} ${mixed(stripe.color)} ${long}`);
+ else if(muffler&&stripe)out.push(`${worn2.text}에 ${mixed(stripe.color)} ${muffler.color} ${long}`);
  else if(muffler&&muffler.lucky)out.push(`${worn2?worn2.text+'에 ':''}${muffler.color} ${long}`);
  else if(second)out.push(`${first.text}에 ${jo(second.text,'을/를')} ${second.slot==='outer'||second.slot==='suit'?'받쳐 입어 보세요':WEAR_AS[second.slot]}.`);
  else if(first)out.push(`${jo(first.text,'을/를')} ${WEAR_AS[first.slot]}.`);
@@ -86,7 +86,7 @@ export function colourNote(payload,look,tpo,reasons=[]){
  const rest=[coat&&name(coat),whole?`${suit[0].color} 정장`:plain('bottom')&&name(plain('bottom')),plain('shoes')&&name(plain('shoes'))].filter(Boolean);
  if(rest.length){const last=jo(rest.pop(),'으로/로');if(rest.length)rest.push(jo(rest.pop(),'과/와'));
   out.push(`${rest.length?rest.join(', ')+' ':''}${last} 맞추면 ${lucky.length?'그 색이 깔끔하게 살아나요':'깔끔해요'}.`);}
- if(muffler&&!muffler.lucky&&!stripe)out.push(`추우니 ${muffler.color} 머플러도 길게 늘어뜨려 보세요.`);
+ if(muffler&&!muffler.lucky&&!stripe)out.push(`추우니 ${muffler.color} 헤링본 머플러도 길게 늘어뜨려 보세요.`);
  const unused=payload.lucky.filter(c=>!(look.items||[]).some(i=>i.lucky===c.role)).map(c=>c.name);
  if(unused.length)out.push(`${eunNeun(unused.join('·'))} 이 차림에는 넣지 않았어요.`);
  const why=payload.lucky.map((c,n)=>reasons[n]&&!unused.includes(c.name)?[eunNeun(worn(payload,look,c.role).name),reasons[n]]:null).filter(Boolean);
