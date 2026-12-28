@@ -272,3 +272,14 @@ def test_men_trousers_differ_by_tpo():
         assert not any("슬랙스" in p for p in pants("casual"))
         assert {"면바지", "슬랙스"} <= pants("business_casual")
         assert pants("business_formal") == {"정장 바지"}
+
+
+def test_casual_chinos_for_every_male_age():
+    """12/29 정오님: 캐주얼 면바지는 나이와 추위에 상관없이 나온다. 코트+면바지는 40대까지."""
+    for age in (25, 35, 48, 55):
+        pairs = set()
+        for temp in (-3, 3, 6, 8, 10):
+            looks = [{i["slot"]: i for i in l["items"]} for l in _men(age, "casual", "burgundy", "beige", temps=(temp,), days=14)]
+            assert any(i["bottom"]["label"] == "면바지" and i["bottom"]["color"] == "베이지" for i in looks), (age, temp)
+            pairs |= {((i.get("over") or i["outer"])["label"], i["bottom"]["label"]) for i in looks}
+        assert (("코트", "면바지") in pairs) == (age < 50), age

@@ -64,9 +64,12 @@ OUTFITS = (
     # 12/20 정오님 기준 8: 50대 남성 캐주얼에는 부츠를 쓰지 않는다 → 같은 그림의 운동화 판
     _look("m-quilted-denim-snk", QUILTED, "male", {"casual": (50,)},
           [("outer", "퀼팅 재킷", "quilted"), ("top", "니트", "knit"), ("bottom", "청바지", "denim_mid"), ("shoes", "운동화", "sneaker")]),
+    # 12/29 정오님: 면바지는 캐주얼에서 모든 나이가 입는다. 코트+면바지는 40대까지(50대는 뺀다)
+    _look("m-quilted-cotton", QUILTED, "male", {"casual": (20, 30, 40, 50)},
+          [("outer", "퀼팅 재킷", "quilted"), ("top", "니트", "knit"), ("bottom", "면바지", "cotton"), ("shoes", "운동화", "sneaker")]),
     _look("m-coat-denim", COAT, "male", {"casual": (30, 40, 50)},
           [("outer", "코트", "coat"), ("top", "니트", "knit"), ("bottom", "청바지", "denim_raw"), ("shoes", "운동화", "sneaker")]),
-    _look("m-coat-turtleneck", COAT, "male", {"casual": (20,)},
+    _look("m-coat-turtleneck", COAT, "male", {"casual": (20, 30, 40)},
           [("outer", "코트", "coat"), ("top", "터틀넥 니트", "turtleneck"), ("bottom", "면바지", "cotton"), ("shoes", "운동화", "sneaker")]),
     # 남성 오피스 캐주얼
     _look("m-coat-halfzip", COAT, "male", {"business_casual": (20, 30)},

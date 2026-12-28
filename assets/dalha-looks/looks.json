@@ -242,6 +242,17 @@
   "tone": "ratio"
  },
  {
+  "id": "m-quilted-cotton",
+  "source": "winter1/m-quilted-cotton",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes"
+  ],
+  "tone": "ratio"
+ },
+ {
   "id": "m-coat-denim",
   "source": "winter1/m-coat-denim",
   "slots": [
