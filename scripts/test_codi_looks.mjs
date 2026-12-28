@@ -39,6 +39,12 @@ assert.equal(colourNote(pay,lk,'business_casual'),'네이비 숏패딩에 브릭
 assert.equal(colourNote(pay,lk,'casual',['수(水)의 기운','화(火)의 기운']).endsWith('네이비는 수(水), 브릭 브라운은 화(火)의 기운을 채워 줘요.'),true);
 assert.equal(worn(pay,lk,'B').name,'브릭 브라운');assert.equal(worn(pay,{items:[]},'B').name,'러스트');
 assert.equal(colourNote({...pay,apparent_high:null},{items:lk.items.map(i=>i.lucky==='B'?{...i,lucky:null}:i)},'casual'),'네이비 숏패딩을 걸쳐 보세요. 차콜 바지와 블랙 앵클부츠로 맞추면 그 색이 깔끔하게 살아나요. 러스트는 이 차림에는 넣지 않았어요.');
+// 12/29 정오님: 행운 색이 없는 겉옷도 말한다. 색이 같은 정장은 한 번만
+{const it=(slot,label,color,lucky=null)=>({slot,label,color,lucky,hex:'#111111'}),say=items=>colourNote(pay,{items},'casual');
+ assert.ok(say([it('outer','코트','차콜'),it('top','터틀넥 니트','와인','A'),it('bottom','면바지','베이지','B'),it('shoes','운동화','화이트')]).startsWith('와인 터틀넥 니트에 베이지 면바지를 맞춰 입어 보세요. 차콜 코트와 화이트 운동화로 맞추면 그 색이 깔끔하게 살아나요.'));
+ assert.match(say([it('outer','퀼팅 재킷','차콜'),it('top','니트','와인','A'),it('bottom','청바지','블랙'),it('shoes','첼시부츠','블랙')]),/차콜 퀼팅 재킷, 블랙 청바지와 블랙 첼시부츠로 맞추면/);
+ assert.match(say([it('over','코트','샌드 베이지','B'),it('outer','정장 재킷','그레이'),it('top','셔츠','화이트'),it('tie','넥타이','와인','A'),it('bottom','정장 바지','그레이'),it('shoes','구두','블랙')]),/보세요\. 그레이 정장과 블랙 구두로 맞추면/);
+ assert.match(say([it('over','코트','블랙'),it('outer','정장 재킷','네이비'),it('tie','넥타이','와인','A'),it('bottom','정장 바지','네이비'),it('shoes','구두','블랙')]),/블랙 코트, 네이비 정장과 블랙 구두로 맞추면/);}
 // 안 쓴 색은 '기운을 채워 줘요'라고 하지 않는다 · 옷 색 이름이 같으면 한 번만 말한다
 assert.equal(colourNote(pay,{items:lk.items.map(i=>i.lucky==='B'?{...i,lucky:null}:i)},'casual',['수(水)의 기운','화(火)의 기운']).endsWith('러스트는 이 차림에는 넣지 않았어요. 네이비는 수(水)의 기운을 채워 줘요.'),true);
 assert.equal(colourNote(pay,{items:lk.items.map(i=>i.lucky?{...i,color:'그레이'}:i)},'casual',['목(木)의 기운','화(火)의 기운']).endsWith('그레이가 목(木)과 화(火)의 기운을 채워 줘요.'),true);

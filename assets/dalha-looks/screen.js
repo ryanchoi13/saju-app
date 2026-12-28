@@ -2,7 +2,7 @@
  * 평일: 캐주얼·오피스 캐주얼·정장 중 선택(처음 오피스 캐주얼, 마지막 선택 기억). 주말·공휴일: 캐주얼 하나.
  * 값이 없으면 화면은 예전처럼 행운 색 두 개만 보여 준다(index.html renderOutfitTrack). */
 import {painterFor,coloursFor} from './renderer.js?v=20261228-1';
-const VERSION='20261228-1';
+const VERSION='20261229-1';
 const DEFAULT_BASE=new URL('./',import.meta.url).href;
 const pictures=new Map();let registry=null;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -74,8 +74,13 @@ export function colourNote(payload,look,tpo,reasons=[]){
  const out=[],[first,second]=lucky;
  if(second)out.push(`${first.text}에 ${jo(second.text,'을/를')} ${second.slot==='outer'||second.slot==='suit'?'받쳐 입어 보세요':WEAR_AS[second.slot]}.`);
  else if(first)out.push(`${jo(first.text,'을/를')} ${WEAR_AS[first.slot]}.`);
- const rest=['bottom','shoes'].map(s=>items.find(i=>i.slot===s&&!i.lucky)).filter(Boolean).map(i=>`${i.color} ${i.label}`);
- if(rest.length)out.push(`${rest.length>1?jo(rest[0],'과/와')+' '+jo(rest[1],'으로/로'):jo(rest[0],'으로/로')} 맞추면 ${lucky.length?'그 색이 깔끔하게 살아나요':'깔끔해요'}.`);
+ // 행운 색이 없는 옷: 맨 겉옷(12/29 정오님) → 바지 → 신발. 위아래가 같은 색 정장은 '정장'으로 묶는다
+ const plain=s=>items.find(i=>i.slot===s&&!i.lucky),name=i=>`${i.color} ${i.label}`;
+ const whole=suit.length===2&&suit.every(i=>!i.lucky)&&suit[0].color===suit[1].color;
+ const coat=whole?plain('over'):plain('over')||plain('outer');
+ const rest=[coat&&name(coat),whole?`${suit[0].color} 정장`:plain('bottom')&&name(plain('bottom')),plain('shoes')&&name(plain('shoes'))].filter(Boolean);
+ if(rest.length){const last=jo(rest.pop(),'으로/로');if(rest.length)rest.push(jo(rest.pop(),'과/와'));
+  out.push(`${rest.length?rest.join(', ')+' ':''}${last} 맞추면 ${lucky.length?'그 색이 깔끔하게 살아나요':'깔끔해요'}.`);}
  const unused=payload.lucky.filter(c=>!items.some(i=>i.lucky===c.role)).map(c=>c.name);
  if(unused.length)out.push(`${eunNeun(unused.join('·'))} 이 차림에는 넣지 않았어요.`);
  const why=payload.lucky.map((c,n)=>reasons[n]&&!unused.includes(c.name)?[eunNeun(worn(payload,look,c.role).name),reasons[n]]:null).filter(Boolean);
