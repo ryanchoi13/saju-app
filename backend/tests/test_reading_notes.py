@@ -11,9 +11,10 @@ from app.engine.services import (build_lifetime_career_report, build_lifetime_he
                                  build_lifetime_overall_report, build_lifetime_study_report, build_lifetime_wealth_report)
 from app.engine.services.theme_voice import lift_notes, month_text
 from app.engine.services.venture import build_venture_report
+from app.engine.services.family import build_family_report
 
 THEMES = (build_lifetime_love_report, build_lifetime_career_report, build_lifetime_wealth_report,
-          build_lifetime_health_report, build_lifetime_study_report, build_venture_report)
+          build_lifetime_health_report, build_lifetime_study_report, build_venture_report, build_family_report)
 GODS = re.compile(r"비견|겁재|식신|편재|정재|편관|정관|편인|정인|상관견관|재다신약|신강재약|지장간|일지|월지|역마|공망")
 
 

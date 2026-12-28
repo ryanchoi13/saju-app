@@ -72,7 +72,7 @@ def reports(keys, n=30, year=None):
     return out
 
 
-AREAS = {"오늘": daily, "테마": lambda: reports(["business", "venture", "love", "health", "wealth", "study"], 12),
+AREAS = {"오늘": daily, "테마": lambda: reports(["business", "venture", "love", "health", "wealth", "study", "family"], 12),
          "평생": lambda: reports(["daewoon"], 40), "일년": lambda: reports(["sinnian"], 40, 2027)}
 
 

@@ -20,7 +20,7 @@ _SAVED_PRICES = {}
 def setUpModule():
     _SAVED_PRICES.update(prices=dict(_ra_prices.REPORT_PRICES), gift=_ws_prices.SIGNUP_GIFT_COINS)
     _ra_prices.REPORT_PRICES.update({"daewoon": 450, "sinnian": 300, "gunghap": 250,
-        **{k: 220 for k in ("wealth", "business", "venture", "love", "health", "study")}})
+        **{k: 220 for k in ("wealth", "business", "venture", "love", "health", "study", "family")}})
     _ws_prices.SIGNUP_GIFT_COINS = 1000
 def tearDownModule():
     _ra_prices.REPORT_PRICES.clear(); _ra_prices.REPORT_PRICES.update(_SAVED_PRICES["prices"])
@@ -163,12 +163,12 @@ class SoonReportsTests(AccountCase):
     def test_all_theme_readings_sell_now(self):
         # 11/25: '곧 열려요'를 없앴다 — 테마운 6개 모두 복채로 바로 산다(테스트 계정이 아니어도).
         import report_access
-        for key in ('business', 'venture', 'love', 'health', 'wealth', 'study'):
+        for key in ('business', 'venture', 'love', 'health', 'wealth', 'study', 'family'):
             self.assertTrue(report_access.on_sale(key), key)
         self.save()
-        for key in ('venture', 'love', 'study'):
+        for key in ('venture', 'love', 'family'):
             self.buy(key, 220)
-        self.assertEqual({r['report_key'] for r in main.client_reports(USER)}, {'venture', 'love', 'study'})
+        self.assertEqual({r['report_key'] for r in main.client_reports(USER)}, {'venture', 'love', 'family'})
 
     def test_open_readings_still_sell(self):
         self.save()
@@ -241,7 +241,7 @@ class SampleReadingTests(TestCase):
 
     def test_every_paid_reading_has_a_full_sample(self):
         main._SAMPLE_CACHE.clear()
-        for key in ('business', 'venture', 'love', 'health', 'wealth', 'study', 'daewoon'):
+        for key in ('business', 'venture', 'love', 'health', 'wealth', 'study', 'family', 'daewoon'):
             data = main.sample_reading(main.SampleRequest(report_key=key))
             self.assertEqual(data['status'], 'sample', key)
             self.assertNotIn('data-paywall="locked"', data['report_content'], key)   # 잠금 없이 전체

@@ -3,12 +3,12 @@
 핵심 규칙
 - is_unlocked 는 반드시 서버가 '결제(복채 차감) 기록'에서 계산한다. 요청 본문·쿼리·헤더의 값은 쓰지 않는다.
 - 기록의 출처는 wallet_store 가 돌려준 reports 목록이며, main.hydrate_account() 가 DB 기준으로 다시 채운 값이다.
-- 4단 구조 리포트(business·venture·love·health·wealth·study)만 is_unlocked 를 받는다. 나머지 빌더는 인자를 받지 않는다.
+- 4단 구조 리포트(business·venture·love·health·wealth·study·family)만 is_unlocked 를 받는다. 나머지 빌더는 인자를 받지 않는다.
 """
 from __future__ import annotations
 
 # 1·2단 무료 + 3·4단 구매 후 공개 (career/love/health/wealth/study 빌더). 'daewoon' 은 lifetime.py 에 is_unlocked 가 아직 없다.
-TIERED_REPORTS = frozenset({"business", "venture", "love", "health", "wealth", "study"})
+TIERED_REPORTS = frozenset({"business", "venture", "love", "health", "wealth", "study", "family"})
 
 # 무료 공개 리포트. 12/10 정오님: 평생운세(daewoon)도 450 복채로 바꿨다 → 지금은 없음.
 FREE_REPORTS = frozenset()
@@ -18,7 +18,7 @@ PREVIEW_REPORTS = TIERED_REPORTS | FREE_REPORTS | {"daewoon"}
 # 보관함에 저장된 풀이가 최신인지 비교할 때 쓰는 키별 문구 버전. main.py 가 빌더 상수로 채운다.
 REPORT_PRICES = {
     "daewoon": 990, "sinnian": 590, "gunghap": 490,
-    "wealth": 390, "business": 390, "venture": 390, "love": 390, "health": 390, "study": 390,
+    "wealth": 390, "business": 390, "venture": 390, "love": 390, "health": 390, "study": 390, "family": 390,
 }
 
 
