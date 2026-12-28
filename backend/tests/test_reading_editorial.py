@@ -26,7 +26,7 @@ _SAVED_PRICES = {}
 def setUpModule():
     _SAVED_PRICES.update(prices=dict(_ra_prices.REPORT_PRICES), gift=_ws_prices.SIGNUP_GIFT_COINS)
     _ra_prices.REPORT_PRICES.update({"daewoon": 450, "sinnian": 300, "gunghap": 250,
-        **{k: 220 for k in ("wealth", "business", "venture", "love", "health", "study")}})
+        **{k: 220 for k in ("wealth", "business", "venture", "love", "health", "study", "family")}})
     _ws_prices.SIGNUP_GIFT_COINS = 1000
 def tearDownModule():
     _ra_prices.REPORT_PRICES.clear(); _ra_prices.REPORT_PRICES.update(_SAVED_PRICES["prices"])

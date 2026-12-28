@@ -19,7 +19,7 @@ def test_daily_paragraphs_do_not_repeat_an_ending():
 
 
 def test_report_paragraphs_do_not_repeat_an_ending():
-    assert _share(screens.reports(["business", "venture", "love", "health", "wealth", "study"], 3)) == 0
+    assert _share(screens.reports(["business", "venture", "love", "health", "wealth", "study", "family"], 3)) == 0
     assert _share(screens.reports(["daewoon"], 10)) == 0
     assert _share(screens.reports(["sinnian"], 8, 2027)) <= 0.005
 

@@ -16,7 +16,7 @@ SRC = ROOT / "backend/app/engine/services"
 AREA = {
     "오늘": ["daily", "now_me", "applied_guidance"],
     "테마": ["theme_", "love", "career", "reading_editorial", "wealth", "study",
-            "venture", "health", "business_fit"],
+            "venture", "health", "business_fit", "family"],
     "평생": ["lifetime", "overall_narrative"],
     "일년": ["annual"],
     "궁합": ["compat_copy"],
