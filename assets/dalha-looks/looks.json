@@ -1,13 +1,14 @@
 [
  {
   "id": "f-shearling-denim",
-  "source": "vertical/f-shearling-denim+shoe-fsnk",
+  "source": "winter1/f-shearling-denim",
   "slots": [
    "outer",
    "top",
    "bottom",
    "shoes"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "f-shortpuffer-denim",
@@ -51,13 +52,14 @@
  },
  {
   "id": "f-coat-cotton",
-  "source": "vertical/f-coat-cotton+shoe-fsnk",
+  "source": "winter1/f-coat-cotton",
   "slots": [
    "outer",
    "top",
    "bottom",
    "shoes"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "f-coat-slacks",
@@ -71,38 +73,41 @@
  },
  {
   "id": "f-puffer-cardigan",
-  "source": "vertical/f-puffer-cardigan+shoe-fboot",
+  "source": "winter1/f-puffer-cardigan",
   "slots": [
    "outer",
    "top",
    "bottom",
    "shoes",
    "over"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "f-quilted-slacks",
-  "source": "vertical/f-quilted-slacks+shoe-fboot",
+  "source": "winter1/f-quilted-slacks",
   "slots": [
    "outer",
    "top",
    "bottom",
    "shoes"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "f-coat-dress",
-  "source": "vertical/f-coat-dress+shoe-fboot",
+  "source": "winter1/f-coat-dress",
   "slots": [
    "outer",
    "top",
    "shoes",
    "bag"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "f-suit-longcoat",
-  "source": "vertical/f-suit-longcoat+shoe-pump",
+  "source": "winter1/f-suit-longcoat",
   "slots": [
    "outer",
    "top",
@@ -110,11 +115,12 @@
    "shoes",
    "bag",
    "over"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "f-suit-coat-pumps",
-  "source": "vertical/f-suit-coat-pumps+shoe-pump",
+  "source": "winter1/f-suit-coat-pumps",
   "slots": [
    "outer",
    "top",
@@ -122,11 +128,12 @@
    "shoes",
    "bag",
    "over"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "f-suit-coat-loafer",
-  "source": "vertical/f-suit-coat-loafer+shoe-floafer",
+  "source": "winter1/f-suit-coat-loafer",
   "slots": [
    "outer",
    "top",
@@ -134,27 +141,30 @@
    "shoes",
    "bag",
    "over"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "f-dress-jacket",
-  "source": "vertical/f-dress-jacket+shoe-flat",
+  "source": "winter1/f-dress-jacket",
   "slots": [
    "outer",
    "top",
    "shoes",
    "bag"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "m-shortpuffer-hood",
-  "source": "vertical/m-shortpuffer-hood+shoe-msnk",
+  "source": "winter1/m-shortpuffer-hood",
   "slots": [
    "outer",
    "top",
    "bottom",
    "shoes"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "m-longpuffer-hood",
@@ -211,43 +221,47 @@
  },
  {
   "id": "m-quilted-denim",
-  "source": "vertical/m-quilted-denim+shoe-mboot",
+  "source": "winter1/m-quilted-denim",
   "slots": [
    "outer",
    "top",
    "bottom",
    "shoes"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "m-quilted-denim-snk",
-  "source": "vertical/m-quilted-denim+shoe-msnk",
+  "source": "winter1/m-quilted-denim-snk",
   "slots": [
    "outer",
    "top",
    "bottom",
    "shoes"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "m-coat-denim",
-  "source": "vertical/m-coat-denim+shoe-msnk",
+  "source": "winter1/m-coat-denim",
   "slots": [
    "outer",
    "top",
    "bottom",
    "shoes"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "m-coat-turtleneck",
-  "source": "vertical/m-coat-turtleneck+shoe-msnk",
+  "source": "winter1/m-coat-turtleneck",
   "slots": [
    "outer",
    "top",
    "bottom",
    "shoes"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "m-coat-halfzip",
@@ -292,7 +306,7 @@
  },
  {
   "id": "m-suit-coat",
-  "source": "vertical/m-suit-coat+shoe-derby",
+  "source": "winter1/m-suit-coat",
   "slots": [
    "outer",
    "top",
@@ -300,17 +314,19 @@
    "shoes",
    "over",
    "tie"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "m-blouson-knit",
-  "source": "vertical/m-blouson-knit+shoe-msnk",
+  "source": "winter1/m-blouson-knit",
   "slots": [
    "outer",
    "top",
    "bottom",
    "shoes"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "m-blouson-hood",
@@ -324,13 +340,14 @@
  },
  {
   "id": "m-blazer-slacks",
-  "source": "vertical/m-blazer-slacks+shoe-loafer",
+  "source": "winter1/m-blazer-slacks",
   "slots": [
    "outer",
    "top",
    "bottom",
    "shoes"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "m-blouson-shirt-slacks",
@@ -344,13 +361,14 @@
  },
  {
   "id": "f-blouson-knit",
-  "source": "vertical/f-blouson-knit+shoe-fsnk",
+  "source": "winter1/f-blouson-knit",
   "slots": [
    "outer",
    "top",
    "bottom",
    "shoes"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "f-blouson-denim",
@@ -364,13 +382,14 @@
  },
  {
   "id": "f-blazer-slacks",
-  "source": "vertical/f-blazer-slacks+shoe-floafer",
+  "source": "winter1/f-blazer-slacks",
   "slots": [
    "outer",
    "top",
    "bottom",
    "shoes"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "f-cardigan-skirt",
@@ -414,14 +433,15 @@
  },
  {
   "id": "m-coat-muffler",
-  "source": "vertical/m-coat-muffler+shoe-loafer",
+  "source": "winter1/m-coat-muffler",
   "slots": [
    "scarf",
    "outer",
    "top",
    "bottom",
    "shoes"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "f-coat-muffler",
@@ -436,7 +456,7 @@
  },
  {
   "id": "m-shortpuffer-cap",
-  "source": "vertical/m-shortpuffer-cap+shoe-msnk",
+  "source": "winter1/m-shortpuffer-cap",
   "slots": [
    "cap",
    "cap_crown",
@@ -444,11 +464,12 @@
    "top",
    "bottom",
    "shoes"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "m-suit-coat-derby",
-  "source": "vertical/m-suit-coat-derby+shoe-derby",
+  "source": "winter1/m-suit-coat-derby",
   "slots": [
    "outer",
    "top",
@@ -456,11 +477,12 @@
    "shoes",
    "over",
    "tie"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "m-suit-longpuffer",
-  "source": "vertical/m-suit-longpuffer+shoe-derby",
+  "source": "winter1/m-suit-longpuffer",
   "slots": [
    "outer",
    "top",
@@ -468,7 +490,8 @@
    "shoes",
    "over",
    "tie"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "m-coat-tote",
@@ -524,13 +547,14 @@
  },
  {
   "id": "f-coat-longskirt",
-  "source": "vertical/f-coat-longskirt+shoe-longboot",
+  "source": "winter1/f-coat-longskirt",
   "slots": [
    "outer",
    "top",
    "bottom",
    "shoes"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "m-trench-slacks",
@@ -544,7 +568,7 @@
  },
  {
   "id": "m-suit-trench",
-  "source": "vertical/m-suit-trench+shoe-derby",
+  "source": "winter1/m-suit-trench",
   "slots": [
    "outer",
    "top",
@@ -552,7 +576,8 @@
    "shoes",
    "over",
    "tie"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "m-cardigan-denim",
@@ -615,25 +640,27 @@
  },
  {
   "id": "m-suit",
-  "source": "vertical/m-suit+shoe-derby",
+  "source": "winter1/m-suit",
   "slots": [
    "outer",
    "top",
    "bottom",
    "shoes",
    "tie"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "m-suit-open",
-  "source": "vertical/m-suit-open+shoe-derby",
+  "source": "winter1/m-suit",
   "slots": [
    "outer",
    "top",
    "bottom",
    "shoes",
    "tie"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "m-blazer-chino",
@@ -706,14 +733,15 @@
  },
  {
   "id": "f-suit-knit",
-  "source": "vertical/f-suit-knit+shoe-pump",
+  "source": "winter1/f-suit-knit",
   "slots": [
    "outer",
    "top",
    "bottom",
    "shoes",
    "bag"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "f-suit-skirt",
@@ -764,7 +792,7 @@
  },
  {
   "id": "f-suit-trench",
-  "source": "vertical/f-suit-trench+shoe-pump",
+  "source": "winter1/f-suit-trench",
   "slots": [
    "outer",
    "top",
@@ -772,7 +800,8 @@
    "shoes",
    "bag",
    "over"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "m-polo-cotton",
@@ -924,14 +953,15 @@
  },
  {
   "id": "m-summersuit",
-  "source": "vertical/m-summersuit+shoe-derby",
+  "source": "winter1/m-suit",
   "slots": [
    "outer",
    "top",
    "bottom",
    "shoes",
    "tie"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "m-shirt-cotton",
@@ -1004,33 +1034,36 @@
  },
  {
   "id": "m-blazer-cotton-lsnk",
-  "source": "vertical/m-blazer-cotton-lsnk+shoe-lsnk",
+  "source": "winter1/m-blazer-cotton-lsnk",
   "slots": [
    "outer",
    "top",
    "bottom",
    "shoes"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "m-coat-denim-loafer",
-  "source": "vertical/m-coat-denim+shoe-loafer",
+  "source": "winter1/m-coat-denim-loafer",
   "slots": [
    "outer",
    "top",
    "bottom",
    "shoes"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "m-coat-cotton-lsnk",
-  "source": "vertical/m-coat-turtleneck+shoe-lsnk",
+  "source": "winter1/m-coat-cotton-lsnk",
   "slots": [
    "outer",
    "top",
    "bottom",
    "shoes"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "m-puffer-cardigan-lsnk",

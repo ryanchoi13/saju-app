@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import {pathToFileURL} from 'node:url';
 const dir=new URL('../assets/dalha-looks/',import.meta.url);
 const code=fs.readFileSync(new URL('renderer.js',dir),'utf8');
-const {paint,coloursFor,LINING}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
+const {paint,paintRatio,painterFor,coloursFor,LINING}=await import('data:text/javascript;base64,'+Buffer.from(code).toString('base64'));
 const registry=JSON.parse(fs.readFileSync(new URL('looks.json',dir),'utf8'));
 const px=(...ids)=>new Uint8ClampedArray(ids.flatMap(id=>[id,0,0,255]));
 const src=new Uint8ClampedArray(px(0,0,0,0,0)).fill(200);
@@ -13,6 +13,12 @@ assert.deepEqual([...out.slice(4,7)],[0x3B,0x3C,0x42]);                    // �
 assert.deepEqual([...out.slice(8,11)],[0xC6,0xA2,0x7A]);assert.equal(LINING,'#C6A27A');
 assert.ok(out[12]>out[4]&&out[16]>out[4]);                                 // 접힌 밑단·박음질은 더 밝다
 assert.throws(()=>paint(src,px(0,2,0,0,0),['#3B3C42']),/Missing region/);
+// 12/28 겨울 1차 새 그림: 초록 = 천 바탕 대비 밝기. 1 이면 옷 색 그대로, 어두우면 어둡게, 0번 칸은 그대로
+const one=Math.round(255/1.35),ratio=paintRatio(new Uint8ClampedArray(12).fill(200),new Uint8ClampedArray([0,0,0,255,1,one,0,255,1,60,0,255]),['#3B6C42']);
+assert.deepEqual([...ratio.slice(0,3)],[200,200,200]);assert.ok(Math.abs(ratio[4]-0x3B)<=1&&Math.abs(ratio[5]-0x6C)<=1);assert.ok(ratio[9]<ratio[5]*.5);
+assert.throws(()=>paintRatio(new Uint8ClampedArray(4),new Uint8ClampedArray([2,one,0,255]),['#3B3C42']),/Missing region/);
+const fresh=registry.filter(e=>e.tone==='ratio');assert.equal(fresh.length,33);assert.ok(fresh.every(e=>e.source.startsWith('winter1/')));
+assert.equal(painterFor({drawing:fresh[0].id},registry),paintRatio);assert.equal(painterFor({drawing:registry.find(e=>!e.tone).id},registry),paint);
 assert.deepEqual(coloursFor({drawing:registry[0].id,colors:Object.fromEntries(registry[0].slots.map((s,i)=>[s,'#00000'+i]))},registry),registry[0].slots.map((s,i)=>'#00000'+i));
 assert.throws(()=>coloursFor({drawing:'none',colors:{}},registry),/Unknown drawing/);
 // 화면: 마지막 선택 기억, 행운 색이 쓰인 자리 안내
