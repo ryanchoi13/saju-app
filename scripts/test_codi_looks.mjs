@@ -17,7 +17,7 @@ assert.throws(()=>paint(src,px(0,2,0,0,0),['#3B3C42']),/Missing region/);
 const one=Math.round(255/1.35),ratio=paintRatio(new Uint8ClampedArray(12).fill(200),new Uint8ClampedArray([0,0,0,255,1,one,0,255,1,60,0,255]),['#3B6C42']);
 assert.deepEqual([...ratio.slice(0,3)],[200,200,200]);assert.ok(Math.abs(ratio[4]-0x3B)<=1&&Math.abs(ratio[5]-0x6C)<=1);assert.ok(ratio[9]<ratio[5]*.5);
 assert.throws(()=>paintRatio(new Uint8ClampedArray(4),new Uint8ClampedArray([2,one,0,255]),['#3B3C42']),/Missing region/);
-const fresh=registry.filter(e=>e.tone==='ratio');assert.equal(fresh.length,35);assert.ok(fresh.every(e=>e.source.startsWith('winter1/')));
+const fresh=registry.filter(e=>e.tone==='ratio');assert.equal(fresh.length,36);assert.ok(fresh.every(e=>e.source.startsWith('winter1/')));
 assert.equal(painterFor({drawing:fresh[0].id},registry),paintRatio);assert.equal(painterFor({drawing:registry.find(e=>!e.tone).id},registry),paint);
 assert.deepEqual(coloursFor({drawing:registry[0].id,colors:Object.fromEntries(registry[0].slots.map((s,i)=>[s,'#00000'+i]))},registry),registry[0].slots.map((s,i)=>'#00000'+i));
 assert.throws(()=>coloursFor({drawing:'none',colors:{}},registry),/Unknown drawing/);
@@ -47,7 +47,9 @@ assert.equal(colourNote({...pay,apparent_high:null},{items:lk.items.map(i=>i.luc
  assert.match(say([it('over','코트','블랙'),it('outer','정장 재킷','네이비'),it('tie','넥타이','와인','A'),it('bottom','정장 바지','네이비'),it('shoes','구두','블랙')]),/블랙 코트, 네이비 정장과 블랙 구두로 맞추면/);}
 {const it=(slot,label,color,lucky=null)=>({slot,label,color,lucky,hex:'#111111'}),suit=[it('over','코트','차콜'),it('outer','정장 재킷','그레이'),it('bottom','정장 바지','그레이'),it('shoes','구두','블랙')],say=x=>colourNote(pay,{drawing:'m-suit-coat-scarf',items:[...suit,...x]},'business_formal');
  assert.equal(say([it('scarf','머플러','딥 틸','A'),it('scarf_stripe','머플러 줄무늬','회색빛 세이지','B')]),'딥 틸 바탕에 회색빛 세이지 줄무늬가 든 머플러를 길게 늘어뜨려 보세요. 차콜 코트, 그레이 정장과 블랙 구두로 맞추면 그 색이 깔끔하게 살아나요.');
- assert.ok(say([it('tie','넥타이','와인','A'),it('scarf','머플러','딥 틸','B')]).startsWith('와인 넥타이에 딥 틸 머플러를 길게 늘어뜨려 보세요.'));}
+ assert.ok(say([it('tie','넥타이','와인','A'),it('scarf','머플러','딥 틸','B')]).startsWith('와인 넥타이에 딥 틸 머플러를 길게 늘어뜨려 보세요.'));
+ assert.ok(say([it('tie','넥타이','와인','A'),it('scarf','머플러','차콜'),it('scarf_stripe','머플러 줄무늬','회색빛 핑크','B')]).startsWith('와인 넥타이에 회색빛 핑크 줄무늬 머플러를 길게 늘어뜨려 보세요.'));
+ assert.match(say([it('tie','넥타이','와인','A'),it('scarf','머플러','그레이')]),/^와인 넥타이를 매 보세요\. .*살아나요\. 추우니 그레이 머플러도 길게 늘어뜨려 보세요\./);}
 // 안 쓴 색은 '기운을 채워 줘요'라고 하지 않는다 · 옷 색 이름이 같으면 한 번만 말한다
 assert.equal(colourNote(pay,{items:lk.items.map(i=>i.lucky==='B'?{...i,lucky:null}:i)},'casual',['수(水)의 기운','화(火)의 기운']).endsWith('러스트는 이 차림에는 넣지 않았어요. 네이비는 수(水)의 기운을 채워 줘요.'),true);
 assert.equal(colourNote(pay,{items:lk.items.map(i=>i.lucky?{...i,color:'그레이'}:i)},'casual',['목(木)의 기운','화(火)의 기운']).endsWith('그레이가 목(木)과 화(火)의 기운을 채워 줘요.'),true);

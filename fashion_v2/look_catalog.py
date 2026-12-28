@@ -85,11 +85,13 @@ OUTFITS = (
     # 남성 정장
     _look("m-suit-coat", COAT, "male", {"business_formal": (20, 30, 40, 50)},
           [("over", "코트", "coat"), ("outer", "정장 재킷", "suit"), ("top", "셔츠", "shirt"), ("tie", "넥타이", "tie"), ("bottom", "정장 바지", "suit"), ("shoes", "구두", "leather")]),
-    # 12/29 정오님: 행운 색이 정장에 들어갈 자리가 없는 날만 쓴다(look_engine.SCARF_ONLY). 머플러는 말지 않고 길게 늘어뜨린다
+    # 12/29 정오님: 머플러를 한 판. 평소 차례에는 넣지 않고 추운 날 같은 옷 대신 쓴다(look_engine.SCARF_OF). 말지 않고 길게 늘어뜨린다
     _look("m-suit-coat-scarf", COAT, "male", {"business_formal": (20, 30, 40, 50)},
           [("over", "코트", "coat"), ("outer", "정장 재킷", "suit"), ("top", "셔츠", "shirt"), ("tie", "넥타이", "tie"), ("scarf", "머플러", "scarf"), ("bottom", "정장 바지", "suit"), ("shoes", "구두", "leather")]),
     _look("m-suit-coat-derby", COAT, "male", {"business_formal": (20, 30, 40, 50)},
           [("over", "코트", "coat"), ("outer", "정장 재킷", "suit"), ("top", "셔츠", "shirt"), ("tie", "넥타이", "tie"), ("bottom", "정장 바지", "suit"), ("shoes", "구두", "leather")]),
+    _look("m-suit-coat-derby-scarf", COAT, "male", {"business_formal": (20, 30, 40, 50)},
+          [("over", "코트", "coat"), ("outer", "정장 재킷", "suit"), ("top", "셔츠", "shirt"), ("tie", "넥타이", "tie"), ("scarf", "머플러", "scarf"), ("bottom", "정장 바지", "suit"), ("shoes", "구두", "leather")]),
     _look("m-suit-longpuffer", LONG, "male", {"business_formal": (20, 30, 40)},
           [("over", "롱패딩", "puffer"), ("outer", "정장 재킷", "suit"), ("top", "셔츠", "shirt"), ("tie", "넥타이", "tie"), ("bottom", "정장 바지", "suit"), ("shoes", "구두", "leather")]),
 
