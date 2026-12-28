@@ -15,6 +15,9 @@
    튀는 색(옷 색 표 loud: 레드·코랄·핑크)은 머플러·캡이 있으면 그쪽이 먼저다.
    근거: 사진 자료에서 머플러·스카프 17개 중 색 있는 것 4, 캡 42개 중 7(대부분 무채색이라 소품은 기본이 무채색).
 9. 정장이 아닌 재킷(블레이저·체크 재킷)은 바지와 눈에 띄게 다른 색으로 입는다(12/24 정오님: 오피스 캐주얼이 정장과 너무 비슷하다).
+10. 남성 겨울에 베이지가 행운 색이면 열 번에 일곱 번쯤은 면바지에 먼저 넣고 겉옷은 짙은 색으로 둔다(12/29 정오님).
+    나머지는 예전처럼 베이지 코트도 나온다. 슬랙스에는 베이지를 쓰지 않는다. 일곱 번은 자료가 아니라 어림한 값이다.
+11. 남성 겨울 바지는 차림마다 다르다: 캐주얼은 청바지·면바지, 오피스 캐주얼은 면바지·슬랙스, 정장은 정장 바지(12/29 정오님).
 """
 from __future__ import annotations
 
@@ -72,6 +75,8 @@ PREFER = {
 LOUD_TO_SMALL = 30
 SUIT_LIKE = 300   # 재킷과 바지가 정장처럼 붙는 배치는 다른 길이 있는 한 고르지 않는다
 CAP_CROWN = "#EAE3D3"   # 투톤 캡 앞판 크림(12/22 정오님 검토: 챙만 색, 앞판 크림이 요즘 유행)     # 튀는 색은 머플러·캡에 먼저(큰 옷보다 앞서게)
+BEIGE_PANTS = 7   # 베이지를 면바지에 먼저 넣는 비율(열 번 가운데)
+CHINO_KINDS = {"cotton", "chino_w"}
 LIGHT = {"white", "ivory", "light_gray", "beige"}
 
 
@@ -108,6 +113,8 @@ def wear_color(key: str, kind: str, gender: str, age: int | None):
         value = table.get("scarf") or table.get("knit")
     elif kind == "cap":     # 캡: 따로 정한 값이 없으면 후드티·니트 색을 쓴다
         value = table.get("cap") or table.get("hood") or table.get("knit")
+    elif kind == "cotton" and key == "beige" and gender == "male":   # 캐주얼 면바지도 행운 색이 베이지면 베이지로
+        value = table.get("chino")
     elif kind == "chino_w":   # 겨울 면바지(오피스 캐주얼): 봄가을 면바지 색 중 흰색과 색 있는 색은 뺀다
         value = None if key == "white" or table["group"] == "color" else table.get("chino")
     elif kind == "leather_sneaker":   # 점잖은 가죽 스니커즈는 흰색·검정만
@@ -178,6 +185,8 @@ def _adjacent(colors, season=False):
     if lower and outer and _far(lower[1], outer[1]) < 10 and "suit" not in colors:
         score -= 8   # 위아래가 똑같은 색이면 밋밋하다
     keys = {slot: value[0] for slot, value in colors.items()}
+    if not season and keys.get("bottom") == "beige" and "beige" in (keys.get("over"), keys.get("outer")):
+        score -= 40   # 겨울에 베이지 겉옷과 베이지 바지를 같이 입지 않는다
     big = {keys.get(s) for s in ("over", "outer", "top", "bottom", "suit")}
     if {"brown", "black"} <= big or {"navy", "black"} <= big or {"camel", "gray"} <= big:
         score -= 5
@@ -204,14 +213,16 @@ def _looks_like_suit(colors, seats):
     return _far(colors["outer"][1], colors["bottom"][1]) < (25 if seats["bottom"].startswith("denim") else 45)
 
 
-def compose(outfit, key_a, key_b, gender, age, seed):
-    """한 벌에 두 색을 놓는다. 점수가 가장 높은 배치 하나를 돌려준다."""
+def compose(outfit, key_a, key_b, gender, age, seed, beige_pants=False):
+    """한 벌에 두 색을 놓는다. 점수가 가장 높은 배치 하나를 돌려준다. beige_pants 면 베이지는 바지에만 놓는다."""
     seats = _seats(outfit)
     season = any(kind in SEASON_KINDS for kind in seats.values())
     best = None
     for ca in _choices(key_a, seats, gender, age):
         for cb in _choices(key_b, seats, gender, age):
             if ca and cb and ca[0] == cb[0]:
+                continue
+            if beige_pants and any(k == "beige" and (not c or c[0] != "bottom") for k, c in ((key_a, ca), (key_b, cb))):
                 continue
             placed = {}
             score = 0
@@ -282,11 +293,11 @@ def is_day_off(day: date) -> bool:
     return day.weekday() >= 5 or day.isoformat() in HOLIDAYS
 
 
-def _best(outfits, key_a, key_b, gender, age, tpo, day, user_seed):
+def _best(outfits, key_a, key_b, gender, age, tpo, day, user_seed, beige_pants=False):
     best = None
     for outfit in outfits:
         seed = _seed(user_seed, day.isoformat(), tpo, outfit["id"])
-        made = compose(outfit, key_a, key_b, gender, age, seed)
+        made = compose(outfit, key_a, key_b, gender, age, seed, beige_pants)
         if made and (best is None or made[0] + seed % 5 > best[0]):
             best = (made[0] + seed % 5, outfit, made)
     return best
@@ -294,7 +305,16 @@ def _best(outfits, key_a, key_b, gender, age, tpo, day, user_seed):
 
 def build_look(gender, age, tpo, key_a, key_b, day, user_seed, apparent_c=None, wet=False):
     every, today = _pool(outfits_for(gender, tpo, age), apparent_c, wet, day, f"{user_seed}|{tpo}")
-    best = _best(today, key_a, key_b, gender, age, tpo, day, user_seed)
+    best = None
+    if gender == "male" and "beige" in (key_a, key_b) and _seed(user_seed, day.isoformat(), tpo, "beige") % 10 < BEIGE_PANTS:
+        for group in (today, every):   # 오늘 차례인 옷에 면바지가 없으면 다른 옷까지 본다
+            chinos = [o for o in group if any(p["slot"] == "bottom" and p["kind"] in CHINO_KINDS for p in o["parts"])]
+            made = _best(chinos, key_a, key_b, gender, age, tpo, day, user_seed, True)
+            if made and (best is None or len(made[2][3]) > len(best[2][3])):   # 두 행운 색이 다 들어가는 옷을 먼저
+                best = made
+            if best and len(best[2][3]) == 2:
+                break
+    best = best or _best(today, key_a, key_b, gender, age, tpo, day, user_seed)
     if best and not best[2][3]:   # 오늘 차례인 옷에 두 색 모두 자리가 없으면 다른 옷까지 본다
         best = _best(every, key_a, key_b, gender, age, tpo, day, user_seed)
     if best is None:

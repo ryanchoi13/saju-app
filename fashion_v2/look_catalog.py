@@ -113,7 +113,7 @@ OUTFITS = (
           [("outer", "코트", "coat"), ("top", "니트", "knit"), ("bottom", "와이드 슬랙스", "slacks"), ("shoes", "더비 구두", "leather")]),
     _look("m-longcoat-slacks", COAT, "male", {"business_casual": (30, 40, 50)},
           [("outer", "롱코트", "coat"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "더비 구두", "leather")]),
-    _look("m-coat-muffler", COAT, "male", {"casual": (40, 50), "business_casual": (40, 50)},
+    _look("m-coat-muffler", COAT, "male", {"business_casual": (40, 50)},
           [("scarf", "머플러", "scarf"), ("outer", "코트", "coat"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "로퍼", "leather")]),
     _look("f-coat-muffler", COAT, "female", {"casual": (40, 50), "business_casual": (40, 50)},
           [("scarf", "머플러", "scarf"), ("outer", "코트", "coat"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "로퍼", "leather")]),

@@ -240,3 +240,35 @@ def test_office_casual_for_men_by_age():
         assert "로퍼" in labels and (age < 30 or "체크 재킷" in labels)
         share = sum(any(i["label"] == "가죽 스니커즈" for i in l["items"]) for l in looks) / len(looks)
         assert .08 < share < .35, (age, share)
+
+
+def _men(age, tpo, a, b, temps=(3, 6, 10), days=28):
+    for u in range(4):
+        for n in range(days):
+            for temp in temps:
+                yield engine.build_look("male", age, tpo, a, b, date(2027, 1, 4) + timedelta(n), f"u{u}", temp)
+
+
+def test_beige_goes_to_chinos_before_the_coat_for_men():
+    """12/29 정오님: 베이지가 행운 색이면 면바지에 먼저, 겉옷은 짙은 색. 베이지 코트도 가끔은 나온다."""
+    for age in (25, 48):
+        looks = list(_men(age, "business_casual", "burgundy", "beige"))
+        def beige(slots):
+            return sum(any(i["lucky"] == "B" and i["slot"] in slots for i in l["items"]) for l in looks) / len(looks)
+        assert .55 < beige({"bottom"}) < .9 and 0 < beige({"outer", "over"}) < .3, age
+        for look in looks:
+            items = {i["slot"]: i for i in look["items"]}
+            assert not (items["bottom"]["color"] == "베이지" and "베이지" in (items.get("over") or items["outer"])["color"]), look
+            if items["bottom"]["lucky"] == "B":
+                assert items["bottom"]["label"] == "면바지"
+                assert engine._lum((items.get("over") or items["outer"])["hex"]) < 110, look
+
+
+def test_men_trousers_differ_by_tpo():
+    """12/29 정오님: 캐주얼은 청바지·면바지, 오피스 캐주얼은 면바지·슬랙스, 정장은 정장 바지."""
+    for age in (25, 35, 48, 55):
+        def pants(tpo):
+            return {i["label"] for l in _men(age, tpo, "burgundy", "beige", days=10) for i in l["items"] if i["slot"] == "bottom"}
+        assert not any("슬랙스" in p for p in pants("casual"))
+        assert {"면바지", "슬랙스"} <= pants("business_casual")
+        assert pants("business_formal") == {"정장 바지"}
