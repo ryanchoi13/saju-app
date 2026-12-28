@@ -6,6 +6,20 @@ const rgb=hex=>{if(!/^#[0-9a-f]{6}$/i.test(hex||''))throw new Error('Invalid col
 const mix=(a,b,t)=>a.map((v,c)=>v+(b[c]-v)*t);
 // 연한 옷일수록 그림자와 안쪽 주름을 약하게(12/23 정오님). 밝기 120 이하는 그대로, 185 이상은 절반쯤
 const pens=t=>{const L=t[0]*.2126+t[1]*.7152+t[2]*.0722,k=Math.min(1,Math.max(0,(L-120)/65));return {shade:.13-.07*k,edge:t.map(v=>L>=100?v*.67:Math.max(v*.5,13)),detail:t.map(v=>L>=100?v*(.77+.08*k):Math.max(v*.63,18))};};
+/** 겨울 1차 새 그림(12/28 정오님 확정, looks.json 의 tone:'ratio').
+ * 칸 지도 초록 = 원래 그림에서 그 천의 바탕보다 얼마나 밝은지(0~1.35 를 0~255 로), 파랑 = 1 이면 원래 어두운 천.
+ * 선·주름·그늘이 그린 그대로 옷 색에 얹힌다. 짙은 옷은 그늘을 덜 어둡게, 밝은 옷은 조금 또렷하게. */
+const ramp=(x,a,b,c)=>x<=25?a:x<90?a+(b-a)*(x-25)/65:x<200?b+(c-b)*(x-90)/110:c;
+export function paintRatio(original,layers,colours){
+ if(original.length!==layers.length||original.length%4)throw new Error('RGBA buffers must have matching lengths');
+ const pens=colours.map(hex=>{const t=rgb(hex),L=t[0]*.299+t[1]*.587+t[2]*.114;
+  return [ramp(L,.72,1,1.12),ramp(L,.8,.8,.75)].map(k=>Array.from({length:256},(_,g)=>{const r=g/255*1.35,m=r<1?r**k:1+(r-1)*.55;return t.map(v=>Math.min(255,Math.round(v*m)));}));});
+ const out=new Uint8ClampedArray(original);
+ for(let p=0;p<out.length;p+=4){const id=layers[p];if(!id)continue;const pen=pens[id-1];if(!pen)throw new Error('Missing region colour');
+  const c=pen[layers[p+2]?1:0][layers[p+1]];out[p]=c[0];out[p+1]=c[1];out[p+2]=c[2];}
+ return out;
+}
+export const painterFor=(look,registry)=>registry.find(e=>e.id===look.drawing)?.tone==='ratio'?paintRatio:paint;
 export function paint(original,layers,colours){
  if(original.length!==layers.length||original.length%4)throw new Error('RGBA buffers must have matching lengths');
  const table=new Map([[99,rgb(LINING)],[98,rgb(INSOLE)],[97,rgb(BUTTON)]]);
