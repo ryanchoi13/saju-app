@@ -40,7 +40,7 @@ def test_every_daily_colour_has_a_wear_table():
 def test_every_outfit_has_a_drawing_with_the_same_slots():
     assert {o["drawing"] for o in OUTFITS + SEASON_OUTFITS} == set(REGISTRY)
     for outfit in OUTFITS + SEASON_OUTFITS:
-        assert set(REGISTRY[outfit["drawing"]]["slots"]) - {"cap_crown"} == {p["slot"] for p in outfit["parts"]}, outfit["id"]
+        assert set(REGISTRY[outfit["drawing"]]["slots"]) - {"cap_crown", "scarf_stripe"} == {p["slot"] for p in outfit["parts"]}, outfit["id"]
         art, mask = ASSETS / f"{outfit['drawing']}.webp", ASSETS / f"{outfit['drawing']}-layers.png"
         assert webp_size(art) == png_size(mask) == (500, 768)
 
@@ -285,3 +285,27 @@ def test_casual_chinos_for_every_male_age():
             assert any(i["bottom"]["label"] == "면바지" and i["bottom"]["color"] == "베이지" for i in looks), (age, temp)
             pairs |= {((i.get("over") or i["outer"])["label"], i["bottom"]["label"]) for i in looks}
         assert (("코트", "면바지") in pairs) == (age < 50), age
+
+
+def test_suit_muffler_takes_colours_that_have_no_seat():
+    """12/29 정오님: 정장에 못 넣는 행운 색은 길게 늘어뜨린 머플러로. 코트를 입는 날만."""
+    for age in (28, 48, 55):
+        for n in range(14):
+            day = date(2027, 1, 4) + timedelta(n)
+            look = engine.build_look("male", age, "business_formal", "teal", "sage", day, "u", 3)
+            items = {i["slot"]: i for i in look["items"]}
+            assert look["id"] == engine.SCARF_ONLY and not look["omitted"]
+            assert {items["scarf"]["lucky"], items["scarf_stripe"]["lucky"]} == {"A", "B"} and not items["tie"]["lucky"]
+            assert items["tie"]["color"] in {"네이비", "차콜"}
+            assert engine._lum(items["scarf"]["hex"]) < engine._lum(items["scarf_stripe"]["hex"])
+            assert set(REGISTRY[look["drawing"]]["slots"]) <= set(look["colors"])
+            warm = engine.build_look("male", age, "business_formal", "teal", "sage", day, "u", 10)
+            assert warm["id"] != engine.SCARF_ONLY
+    looks = list(_men(48, "business_formal", "burgundy", "sage", temps=(3,)))
+    share = sum(l["id"] == engine.SCARF_ONLY for l in looks) / len(looks)
+    assert .3 < share < .7
+    for look in looks:
+        items = {i["slot"]: i for i in look["items"]}
+        if look["id"] == engine.SCARF_ONLY:
+            assert items["tie"]["lucky"] == "A" and items["scarf"]["lucky"] == "B"
+    assert not any(l["id"] == engine.SCARF_ONLY for l in _men(48, "business_formal", "burgundy", "navy", temps=(3,)))
