@@ -326,7 +326,7 @@ def _scarf_colors(colors, roles, key_a, key_b, gender, age, seed):
         def score(key):
             value = wear_color(key, "scarf", gender, age)[1]
             near = 60 * (_far(value, colors["over"][1]) < 75) + 40 * (_far(value, colors["suit"][1]) < 30)
-            near += 80 * (_far(value, colors["tie"][1]) < 60 and coloured)
+            near += 80 * (_far(value, colors["tie"][1]) < 45 and coloured)
             return near + 200 * (coloured and key == "burgundy") + _seed(seed, "scarf", key) % 30
         ground = (*wear_color(min(SCARF_NEUTRAL, key=score), "scarf", gender, age), None)
     # 색이 하나면 빗살은 같은 색의 옅은(밝은 색이면 짙은) 톤
