@@ -28,6 +28,7 @@ from app.engine.services.annual_copy import (
 from app.engine.services import annual_v2, daily_score
 from app.engine.services import annual_touch
 from app.engine.services import annual_depth
+from app.engine.services import annual_contract
 from app.engine.services.element_balance import natal_balance
 
 logger = logging.getLogger("dalha.annual")
@@ -74,6 +75,20 @@ def _extras(core, timing, year=None):
     except Exception:
         logger.warning("올해 새 칸 계산 실패", exc_info=True)
         return []
+
+
+def _contract_months(core, birth_date, year):
+    """12/29 부동산·큰 계약에서 짚을 달. 미성년이거나 계산이 실패하면 None(칸과 월별 문장을 모두 내지 않는다)."""
+    if not annual_contract.is_adult(birth_date, year):
+        return None
+    try:
+        days = {m: date(year, m, 15) for m in range(1, 13)}
+        return annual_contract.contract_months(
+            core, year, {m: _month_grade(core, d) for m, d in days.items()},
+            {m: daily_score.calendar_ganji(d)[1] for m, d in days.items()})
+    except Exception:
+        logger.warning("부동산·큰 계약 계산 실패 year=%s", year, exc_info=True)
+        return None
 
 
 def _basis(core, timing, year, year_god):
@@ -346,6 +361,7 @@ def build_annual_overall_report(core: MyeongriCoreResult, user_name: str, year: 
     ledger = CopyLedger(seed_from(birth_date.isoformat(), year))
     months, cards, composed = [], [], []
     seen_advice: set = set()   # 같은 처방은 한 해에 한 번
+    contract = _contract_months(core, birth_date, year)   # 12/29 부동산·큰 계약: 그달 '재물' 한 줄을 바꿀 달
     for month in range(1, 13):
         target = date(year, month, 15)
         if target < birth_date:
@@ -357,10 +373,14 @@ def build_annual_overall_report(core: MyeongriCoreResult, user_name: str, year: 
         month_selection = select_overall_domains(core, "monthly", timing=month_timing)
         month_reading = _monthly_reading(month_selection, ledger, month, selection.get("focal_god"), target,
                                          grade=_month_grade(core, target))
+        if contract and month in contract:
+            annual_contract.apply_month(month_reading, contract[month])
         composed.append(month_reading)
         months.append(dict(month=month, representative_date=target.isoformat(),
                            interpretation=month_selection, reading=month_reading))
         cards.append(_render_month_card(month, month_reading, seen_advice))
+    if contract is not None:
+        reading["extras"] = [annual_contract.year_extra(core, year, contract), *(reading.get("extras") or [])]
     if reading.get("basis"):
         _extend_areas(reading, _month_focus_lines(months))
     # 11/15: 한 해의 앞뒤 모양(좋음·주의 달 분포)을 총운에 녹인다. 상·하반기 칸은 따로 두지 않는다.
