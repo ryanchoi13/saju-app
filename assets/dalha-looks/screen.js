@@ -72,10 +72,9 @@ export function colourNote(payload,look,tpo,reasons=[]){
   lucky.push({slot:WEAR_AS[slot]?slot:'top',text:`${i.color} ${label}`});}
  lucky.sort((a,b)=>ORDER.indexOf(a.slot)-ORDER.indexOf(b.slot));
  const out=[],[first,second]=lucky;
- const muffler=drape&&items.find(i=>i.slot==='scarf'),worn2=lucky.find(x=>x.slot!=='scarf'),long='헤링본 머플러를 길게 늘어뜨려 보세요.',mixed=w=>jo(w,'이/가')+' 섞인';
+ const muffler=drape&&items.find(i=>i.slot==='scarf'),worn2=lucky.find(x=>x.slot!=='scarf'),long='헤링본 머플러를 길게 늘어뜨려 보세요.';
  // 12/29 정오님: 정장 머플러는 말지 않고 길게 늘어뜨린다. 헤링본 빗살(stripe)은 행운 색일 때만 온다
- if(muffler&&stripe&&!worn2)out.push(`${jo(muffler.color,'과/와')} ${mixed(stripe.color)} ${long}`);
- else if(muffler&&stripe)out.push(`${worn2.text}에 ${mixed(stripe.color)} ${muffler.color} ${long}`);
+ if(muffler&&stripe)out.push(`${jo(muffler.color,'과/와')} ${jo(stripe.color,'이/가')} 섞인 ${long}`);
  else if(muffler&&muffler.lucky)out.push(`${worn2?worn2.text+'에 ':''}${muffler.color} ${long}`);
  else if(second)out.push(`${first.text}에 ${jo(second.text,'을/를')} ${second.slot==='outer'||second.slot==='suit'?'받쳐 입어 보세요':WEAR_AS[second.slot]}.`);
  else if(first)out.push(`${jo(first.text,'을/를')} ${WEAR_AS[first.slot]}.`);

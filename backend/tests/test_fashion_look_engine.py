@@ -313,10 +313,11 @@ def test_muffler_colour_is_lucky_when_it_suits_else_plain():
         items = {i["slot"]: i for i in look["items"]}
         assert items["scarf"]["lucky"] == "A" and items["scarf_stripe"]["lucky"] == "B" and not look["omitted"]
         assert items["tie"]["color"] in {"네이비", "차콜"}
-    for look in _suits("burgundy", "lavender", 3):   # 연보라는 줄무늬로만
+    for look in _suits("burgundy", "lavender", 3):   # 튀는 색은 비슷한 차분한 색으로: 연보라 → 딥 플럼
         items = {i["slot"]: i for i in look["items"]}
-        assert not items["scarf"]["lucky"] and items["scarf_stripe"]["lucky"] == "B" and not look["omitted"]
-        assert items["scarf"]["color"] in {"차콜", "네이비"}
+        assert items["scarf"]["lucky"] == "B" and items["scarf"]["color"] == "딥 플럼" and not look["omitted"]
+    element = {tone: e for e, tones in ELEMENT_WEAR_TONES.items() for tone in tones}
+    assert all(v not in engine.SCARF_CALM and element[k] == element[v] for k, v in engine.SCARF_CALM.items())   # 오행은 그대로
     for look in _suits("burgundy", "beige", 3):   # 베이지 코트에 카멜 머플러는 묻힌다
         items = {i["slot"]: i for i in look["items"]}
         assert not (items["over"]["color"] == "샌드 베이지" and items["scarf"]["color"] == "카멜")

@@ -19,7 +19,7 @@
     나머지는 예전처럼 베이지 코트도 나온다. 슬랙스에는 베이지를 쓰지 않는다. 일곱 번은 자료가 아니라 어림한 값이다.
 11. 남성 겨울 바지는 차림마다 다르다: 캐주얼은 청바지·면바지, 오피스 캐주얼은 면바지·슬랙스, 정장은 정장 바지(12/29 정오님).
 12. 남성 정장 코트는 낮 최고 체감 5도 미만이면 늘 헤링본 머플러를 한다. 길게 늘어뜨린다(12/29 정오님).
-    색: 옷에 못 넣은 행운 색이 먼저(머플러 바탕으로 튀는 색은 빗살로만 섞는다), 없으면 무난한 색(차콜·그레이·네이비·와인·카멜).
+    색: 옷에 못 넣은 행운 색이 먼저(튀는 색은 SCARF_CALM 의 비슷한 차분한 색으로), 없으면 무난한 색(차콜·그레이·네이비·와인·카멜).
     5~9도에는 행운 색이 빠질 때만 한다(두 색이 다 빠지면 늘, 한 색이면 하루걸러).
 """
 from __future__ import annotations
@@ -82,7 +82,9 @@ BEIGE_PANTS = 7   # 베이지를 면바지에 먼저 넣는 비율(열 번 가�
 SCARF_OF = {"m-suit-coat": "m-suit-coat-scarf", "m-suit-coat-derby": "m-suit-coat-derby-scarf"}   # 머플러를 한 판
 COAT_MAX_C = 9   # 코트를 입는 온도(look_catalog.COAT)
 SCARF_MAX_C = 5   # 이보다 추우면 늘 머플러(옷차림 안내의 '4도 이하 목도리'와 패딩 기준에 맞춤)
-SCARF_STRIPE_ONLY = {"red", "pink", "coral", "lavender", "sky", "butter", "white"}   # 정장 머플러 바탕으로는 튀는 색(무난한 바탕에 빗살로만 섞는다)
+# 정장 머플러로 튀는 색은 비슷한 차분한 색으로 바꾼다(12/29 정오님). 오행이 같은 색끼리만
+SCARF_CALM = {"red": "burgundy", "pink": "burgundy", "coral": "rust", "terracotta": "brown", "lavender": "plum", "sky": "denim",
+              "butter": "camel", "mustard": "camel", "white": "light_gray"}
 SCARF_NEUTRAL = ("charcoal", "gray", "navy", "burgundy", "camel")
 CHINO_KINDS = {"cotton", "chino_w"}
 LIGHT = {"white", "ivory", "light_gray", "beige"}
@@ -313,22 +315,20 @@ def _best(outfits, key_a, key_b, gender, age, tpo, day, user_seed, beige_pants=F
 
 def _scarf_colors(colors, roles, key_a, key_b, gender, age, seed):
     """헤링본 머플러의 바탕과 빗살 (이름, 색, 역할)."""
-    left = [(r, k, wear_color(k, "scarf", gender, age)) for r, k in (("A", key_a), ("B", key_b)) if r not in roles.values()]
-    left = [x for x in left if x[2]]
-    base = min((x for x in left if x[1] not in SCARF_STRIPE_ONLY), key=lambda x: _lum(x[2][1]), default=None)
-    stripe = next((x for x in left if x is not base), None)
-    if base:
-        ground = (*base[2], base[0])
-    else:   # 무난한 색: 코트·정장과 구분되는 것. 색 있는 넥타이나 줄무늬 옆에서는 와인을 뺀다
-        coloured = bool(stripe) or WEAR[colors["tie"][0]]["group"] == "color"
+    left = [(*wear_color(SCARF_CALM.get(k, k), "scarf", gender, age), r) for r, k in (("A", key_a), ("B", key_b)) if r not in roles.values()]
+    left.sort(key=lambda x: _lum(x[1]))   # 짙은 색이 바탕
+    if len(left) == 2:
+        return left[0], left[1]
+    if left:
+        ground = left[0]
+    else:   # 무난한 색: 코트·정장과 구분되는 것. 넥타이에 색이 있으면 와인은 뺀다
+        coloured = WEAR[colors["tie"][0]]["group"] == "color"
         def score(key):
             value = wear_color(key, "scarf", gender, age)[1]
             near = 60 * (_far(value, colors["over"][1]) < 75) + 40 * (_far(value, colors["suit"][1]) < 30)
-            clash = (coloured and key == "burgundy") or (stripe and (key == "camel" or _far(value, stripe[2][1]) < 70))
-            return near + 200 * bool(clash) + _seed(seed, "scarf", key) % 30
+            near += 80 * (_far(value, colors["tie"][1]) < 60 and coloured)
+            return near + 200 * (coloured and key == "burgundy") + _seed(seed, "scarf", key) % 30
         ground = (*wear_color(min(SCARF_NEUTRAL, key=score), "scarf", gender, age), None)
-    if stripe:
-        return ground, (*stripe[2], stripe[0])
     # 색이 하나면 빗살은 같은 색의 옅은(밝은 색이면 짙은) 톤
     dark = _lum(ground[1]) < 130
     tone = "#" + "".join(f"{round(v + ((235 if dark else 60) - v) * .2):02X}" for v in _rgb(ground[1]))
