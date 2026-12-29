@@ -5,6 +5,7 @@
 - 판정은 하루 하나, 어느 조건에도 안 걸리면 '없음'(지금 엔진 그대로). 원국 경향 × 그날 방아쇠 구조.
 - 가점은 작게: 상태 태그 +3, 반대(heavy) −2, 익숙한·새로운 쪽은 +2(정오님 조건 2). 오행 일진(+5/+3)이 주인공.
 - 끼니 선호(허용과 따로, 정오님 결정 1번): 메뉴×끼니 −3~+3. 상태 가점과 합쳐 −3~+4로 자른다. 죽 저녁은 엔진 −6 하나만 쓴다.
+- 12/29: 점심에 저녁 쪽 메뉴, 저녁에 점심 쪽 메뉴는 기운 만큼 더 깎는다(misfit). 남는 어색한 짝은 daily.py 가 서로 바꾼다.
 태그 표: menu_tags_20261222.txt (이름|태그|아침/점심/저녁 선호). 말랑이 v3 + 클로드가 'light'에서 뺀 19개(전·잡채·튀김·떡볶이 등).
 """
 from __future__ import annotations
@@ -84,17 +85,39 @@ def decide(core, ganji: str, day: date, climate_tags: frozenset[str]) -> str | N
     return None
 
 
+# 12/29 정오님: 점심다운 메뉴·저녁다운 메뉴에 가중치를 확실히. 12/22 값은 오행(+5/+3)과 날짜 흔들기에 묻혀 점심 치킨이 나왔다.
+# 어울리는 끼니를 더 밀면 치킨·닭갈비로 쏠리므로, 어울리지 않는 끼니에서 기울기(dinner_lean)만큼 더 깎는다.
+MISFIT_WEIGHT = 1
+
+
+def meal_pref(name: str, period: str) -> int:
+    """메뉴×끼니 선호(−3~+3). 표에 없거나 그 끼니에 안 내는 메뉴는 0."""
+    pref = PREF.get(name)
+    value = pref[_MEAL_INDEX[period]] if pref and period in _MEAL_INDEX else None
+    return value or 0
+
+
+def dinner_lean(name: str) -> int:
+    """양수면 저녁 쪽, 음수면 점심 쪽 메뉴."""
+    return meal_pref(name, "dinner") - meal_pref(name, "lunch")
+
+
+def misfit(name: str, period: str) -> int:
+    """점심에 저녁 쪽 메뉴, 저녁에 점심 쪽 메뉴면 기운 만큼(0 이상)."""
+    if period not in ("lunch", "dinner"):
+        return 0
+    return max(0, dinner_lean(name) if period == "lunch" else -dinner_lean(name))
+
+
 def bonus(name: str, period: str, state: str | None) -> int:
-    """상태 가점 + 끼니 선호. 합은 CAP 안."""
+    """상태 가점 + 끼니 선호(합은 CAP 안) − 어울리지 않는 끼니 감점(CAP 밖)."""
     value = 0
     if state:
         good, plus, bad, minus = STATES[state]
         tags = TAGS.get(name, frozenset())
         value += plus if good in tags else 0
         value += minus if bad and bad in tags else 0
-    pref = PREF.get(name)
-    if pref and period in _MEAL_INDEX and pref[_MEAL_INDEX[period]] is not None:
-        p = pref[_MEAL_INDEX[period]]
-        if not (period == "dinner" and name.endswith("죽")):   # 죽 저녁은 daily_menu 의 −6 하나만
-            value += p
-    return max(CAP[0], min(CAP[1], value))
+    if period == "dinner" and name.endswith("죽"):   # 죽 저녁은 daily_menu 의 −6 하나만
+        return max(CAP[0], min(CAP[1], value))
+    value += meal_pref(name, period)
+    return max(CAP[0], min(CAP[1], value)) - MISFIT_WEIGHT * misfit(name, period)
