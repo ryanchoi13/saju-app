@@ -680,7 +680,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                         <p class="landing-gift"><span class="landing-gift-star" aria-hidden="true">✦</span><span>첫 가입 선물 <strong>복채 250</strong>을 드려요</span><span class="landing-gift-star" aria-hidden="true">✦</span></p>
                     </div>
                 </section>
-                <footer class="landing-footer"><span>달하 · DALHA</span><div class="landing-brand-story"><h2>당신의 일상을 비추는 달빛, 달하</h2><p>고대가요 「정읍사」에서 달을 부르는 말처럼,<br>달하는 삶의 갈림길에서 방향을 살피는 길잡이가 되고자 합니다.</p><p>생년월일과 태어난 시간을 바탕으로 사주를 구성하고,<br>음양오행과 전통 명리학의 해석 체계를 일상의 언어로 풀어냅니다.</p></div></footer>
+                <footer class="landing-footer"><span>달하 · DALHA</span><p data-legal-links hidden><a href="/terms">이용약관</a> · <a href="/privacy">개인정보처리방침</a></p><div class="landing-brand-story"><h2>당신의 일상을 비추는 달빛, 달하</h2><p>고대가요 「정읍사」에서 달을 부르는 말처럼,<br>달하는 삶의 갈림길에서 방향을 살피는 길잡이가 되고자 합니다.</p><p>생년월일과 태어난 시간을 바탕으로 사주를 구성하고,<br>음양오행과 전통 명리학의 해석 체계를 일상의 언어로 풀어냅니다.</p></div></footer>
                 <script>(function(){var tabs=[].slice.call(document.querySelectorAll('.landing-tabs [role=tab]'));
                     function pick(t,focus){tabs.forEach(function(b){var on=b===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;document.getElementById(b.getAttribute('aria-controls')).hidden=!on;});if(focus)t.focus();}
                     tabs.forEach(function(t,i){t.addEventListener('click',function(){pick(t)});t.addEventListener('keydown',function(e){var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();pick(tabs[(i+d+tabs.length)%tabs.length],true);}});});})();</script>
@@ -1255,8 +1255,8 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                 <section class="my-box" aria-labelledby="myLegalHeading">
                     <h3 id="myLegalHeading" class="my-box-title">약관 및 정책</h3>
                     <ul class="my-rows">
-                        <li><button type="button" class="my-row" onclick="openLegalNotice('개인정보처리방침')"><span class="my-row-main"><b>개인정보처리방침</b></span><span class="my-row-meta">준비 중</span><i class="my-chevron" aria-hidden="true"></i></button></li>
-                        <li><button type="button" class="my-row" onclick="openLegalNotice('이용약관')"><span class="my-row-main"><b>이용약관</b></span><span class="my-row-meta">준비 중</span><i class="my-chevron" aria-hidden="true"></i></button></li>
+                        <li><button type="button" class="my-row" onclick="openLegalNotice('개인정보처리방침')"><span class="my-row-main"><b>개인정보처리방침</b></span><span class="my-row-meta" data-legal-meta>준비 중</span><i class="my-chevron" aria-hidden="true"></i></button></li>
+                        <li><button type="button" class="my-row" onclick="openLegalNotice('이용약관')"><span class="my-row-main"><b>이용약관</b></span><span class="my-row-meta" data-legal-meta>준비 중</span><i class="my-chevron" aria-hidden="true"></i></button></li>
                     </ul>
                 </section>
                 <!-- 광고 자리 ⑤ 마이페이지 끝 -->
@@ -2484,7 +2484,18 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
         function openWithdrawDialog() { showWithdrawDialog('request'); }
         function openArchiveListModal() { document.getElementById('archiveListModal').classList.remove('hidden'); }
         function closeArchiveListModal() { document.getElementById('archiveListModal')?.classList.add('hidden'); }
-        function openLegalNotice(title) { document.getElementById('legalModalTitle').textContent = title; document.getElementById('legalModal').classList.remove('hidden'); }
+        // 12/29 약관·개인정보처리방침: 빈칸(상호 등)을 다 채우면 서버가 ready 를 준다. 그 전에는 '준비 중' 그대로.
+        let legalReady = false;
+        async function loadLegalStatus() {
+            try {
+                const res = await fetch('/api/legal', {cache: 'no-store'});
+                legalReady = res.ok && (await res.json()).ready === true;
+            } catch (_) { legalReady = false; }
+            document.querySelectorAll('[data-legal-links]').forEach(el => { el.hidden = !legalReady; });
+            if (legalReady) document.querySelectorAll('[data-legal-meta]').forEach(el => { el.textContent = ''; });
+        }
+        function openLegalNotice(title) {
+            if (legalReady) { window.open(title === '이용약관' ? '/terms' : '/privacy', '_blank', 'noopener'); return; } document.getElementById('legalModalTitle').textContent = title; document.getElementById('legalModal').classList.remove('hidden'); }
         function closeLegalNotice() { document.getElementById('legalModal').classList.add('hidden'); }
         function closeWithdrawDialog() { document.getElementById('withdrawModal').classList.add('hidden'); }
         async function submitWithdrawDialog() {
@@ -5267,6 +5278,7 @@ function renderScoreBasis(fortune) {
         }
 
         window.addEventListener('DOMContentLoaded', () => {
+            loadLegalStatus();
             initReadingInterface();
             document.getElementById('fashionV2Slides')?.addEventListener('scroll', syncFashionV2SlideTabs, {passive:true});
             document.getElementById('fashionV2Modal')?.addEventListener('keydown', event => {

@@ -25,6 +25,7 @@ from app.engine.services import (
 import wardrobe_store
 import meal_set_store as menu_store
 import tarot_service
+import legal_docs
 import account_store
 import session_store
 import wallet_store
@@ -1264,6 +1265,21 @@ def _wardrobe_response(user_id):
     except wardrobe_store.StorageUnavailable:
         # An unavailable database is not an empty wardrobe.
         return {"wardrobe_items": None, "wardrobe_error": "옷장을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."}
+
+
+@app.get("/api/legal")
+def legal_status():
+    """약관·개인정보처리방침이 공개됐는지. 빈칸이 남아 있으면 화면은 '준비 중'으로 둔다."""
+    return {"ready": legal_docs.ready()}
+
+
+@app.get("/privacy", include_in_schema=False)
+@app.get("/terms", include_in_schema=False)
+def legal_page(request: Request):
+    from fastapi.responses import HTMLResponse
+    if not legal_docs.ready():
+        raise HTTPException(status_code=404, detail='아직 준비 중이에요.')
+    return HTMLResponse(legal_docs.page(request.url.path.strip('/')))
 
 
 @app.get("/api/version")
