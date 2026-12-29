@@ -124,7 +124,7 @@ class AnnualRefreshTests(TestCase):
         with patch('urllib.request.urlopen',return_value=response):
             self.assertEqual(self.client.post('/api/auth/kakao',json=dict(kakao_id='annual-owner',profile_source='kakao',access_token='test')).status_code,200)
         self.owner='user_annual-owner'
-        self.client.post('/api/user/register-saju',json=dict(age_confirmed=True, user_id=self.owner,name='검증',gender='female',
+        self.client.post('/api/user/register-saju',json=dict(user_id=self.owner,name='검증',gender='female',
             birth_year=1992,birth_month=5,birth_day=16,calendar_type='solar',sijin_index=-1)).raise_for_status()
         self.original=dict(report_key='sinnian',report_title='2025 기존 운세',
             report_content='<div data-report-year="2025"><p>보존할 원문</p></div>',created_at='2025.02.01')

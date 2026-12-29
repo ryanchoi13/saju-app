@@ -74,7 +74,7 @@ class ReportBoundToSajuTests(TestCase):
         users_db[USER]['coin'] = amount
 
     def _save(self, profile, **change):
-        return register_saju(RegisterSajuRequest(age_confirmed=True, user_id=USER, **dict(profile, **change)))
+        return register_saju(RegisterSajuRequest(user_id=USER, **dict(profile, **change)))
 
     def _buy(self, key="business", cost=220):
         return unlock_report(UnlockReportRequest(user_id=USER, report_key=key, cost=cost, sub_option="기본"))

@@ -75,7 +75,7 @@ class WithdrawalTests(TestCase):
 
     def register(self, client=None, identity='qa-leaver'):
         c = client or self.client
-        r = c.post('/api/user/register-saju', json=dict(age_confirmed=True, 
+        r = c.post('/api/user/register-saju', json=dict(
             user_id='user_' + identity, name='가상사용자', gender='female', birth_year=1992,
             birth_month=9, birth_day=21, calendar_type='solar', sijin_index=-1))
         self.assertEqual(r.status_code, 200, r.text)

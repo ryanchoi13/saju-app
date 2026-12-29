@@ -72,9 +72,9 @@ def recently_withdrawn(conn, pg, key, now=None):
 
 
 def _ensure_stores():
-    import menu_store, meal_set_store, tarot_store, session_store, wallet_store, account_store, consent_store
+    import menu_store, meal_set_store, tarot_store, session_store, wallet_store, account_store
     from fashion_v2.outfit_day_store import production_store
-    for module in (account_store, wallet_store, session_store, menu_store, meal_set_store, tarot_store, consent_store):
+    for module in (account_store, wallet_store, session_store, menu_store, meal_set_store, tarot_store):
         module.initialize()
     production_store.initialize()
 
@@ -145,7 +145,7 @@ def purge_account(user_id, now=None, skipped=None):
         if claimed.rowcount == 0:
             return False
         for table in ('account_profiles', 'account_assets', 'menu_recommendation_days',
-                      'meal_set_days_v2', 'tarot_days', 'outfit_days_v1', 'account_consents'):
+                      'meal_set_days_v2', 'tarot_days', 'outfit_days_v1'):
             _try(conn, pg, table, f'DELETE FROM {table} WHERE owner_key=%s', (key,), skipped)
         _try(conn, pg, 'account_sessions', 'DELETE FROM account_sessions WHERE user_id=%s', (user_id,), skipped)
         kakao_id = user_id[5:]

@@ -42,7 +42,7 @@ class BirthClockProfileTests(TestCase):
         reports_db.pop(USER, None)
 
     def _register(self, **clock):
-        return register_saju(RegisterSajuRequest(age_confirmed=True, 
+        return register_saju(RegisterSajuRequest(
             user_id=USER, name="테스트", gender="male",
             birth_year=1990, birth_month=5, birth_day=15, calendar_type="solar", **clock))
 

@@ -1,8 +1,8 @@
 """개인정보처리방침·이용약관 (2026-12-29 정오님).
 
 글은 docs/legal/*.md, 비워 둔 값(상호·대표자 등)은 docs/legal/blanks.json 에 있다.
-빈칸이 하나라도 남아 있으면 공개하지 않는다(화면은 '준비 중' 그대로). 다 채우면 /privacy·/terms 가 열리고
-가입 화면에 약관 동의가 함께 나온다. 코드를 따로 고칠 필요가 없다.
+빈칸이 하나라도 남아 있으면 공개하지 않는다(화면은 '준비 중' 그대로). 다 채우면 /privacy·/terms 와
+첫 화면·나의 달하 링크가 함께 열린다. 가입 동의(만 14세·약관)는 사업자 등록 뒤 카카오싱크에서 받는다.
 """
 import json
 import re
@@ -27,11 +27,6 @@ def missing():
 
 def ready():
     return not missing()
-
-
-def version():
-    """동의 기록에 남길 약관 판. 시행일을 쓴다."""
-    return _values().get('시행일', '')
 
 
 def _inline(text):

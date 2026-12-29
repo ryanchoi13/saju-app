@@ -63,7 +63,7 @@ class AccountSecurityTests(TestCase):
 
     def register(self, client=None, identity='qa-owner'):
         c=client or self.client
-        p=dict(age_confirmed=True,user_id='user_'+identity,name='가상사용자',gender='female',birth_year=1992,
+        p=dict(user_id='user_'+identity,name='가상사용자',gender='female',birth_year=1992,
                birth_month=9,birth_day=21,calendar_type='solar',sijin_index=-1)
         r=c.post('/api/user/register-saju',json=p)
         self.assertEqual(r.status_code,200,r.text)
@@ -274,7 +274,7 @@ class AccountSecurityTests(TestCase):
         with patch.dict(os.environ,{'DALHA_ENABLE_DEBUG_ENDPOINTS':debug_flag}), \
              patch.object(main,'get_saju_pillars_and_analysis',return_value=fake):
             self.login();self.register()
-            return (self.client.post('/api/user/register-saju',json=dict(age_confirmed=True, user_id='user_qa-owner',name='가상사용자',
+            return (self.client.post('/api/user/register-saju',json=dict(user_id='user_qa-owner',name='가상사용자',
                     gender='female',birth_year=1992,birth_month=9,birth_day=21,calendar_type='solar',sijin_index=-1)
                     ).json()['saju_analysis']['daily_fortune'],
                     self.client.get('/api/auth/session').json()['saju_analysis']['daily_fortune'])

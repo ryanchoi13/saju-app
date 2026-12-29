@@ -25,7 +25,6 @@ from app.engine.services import (
 import wardrobe_store
 import meal_set_store as menu_store
 import tarot_service
-import consent_store
 import legal_docs
 import account_store
 import session_store
@@ -138,9 +137,6 @@ class RegisterSajuRequest(BaseModel):
     # 정확한 출생 시각(한국 벽시계). 있으면 sijin_index 보다 우선한다.
     birth_hour: Optional[int] = None
     birth_minute: Optional[int] = None
-    # 처음 가입할 때만 본다(12/29). 정보 수정에서는 보내지 않는다.
-    age_confirmed: bool = False
-    terms_agreed: bool = False
 
 class WardrobeItemRequest(BaseModel):
     user_id: str
@@ -1201,11 +1197,6 @@ def cancel_withdrawal(req: WithdrawRequest):
 def register_saju(req: RegisterSajuRequest):
     if req.user_id not in users_db:
         raise HTTPException(status_code=401, detail='로그인 상태를 확인해 주세요.')
-    first_time = not users_db[req.user_id].get('profile_complete')
-    if first_time and not req.age_confirmed:
-        raise HTTPException(status_code=422, detail='만 14세 이상인지 확인해 주세요. 확인 칸이 안 보이면 새로고침해 주세요.')
-    if first_time and legal_docs.ready() and not req.terms_agreed:
-        raise HTTPException(status_code=422, detail='이용약관에 동의해 주세요.')
     if not req.name.strip():
         raise HTTPException(status_code=422, detail='이름을 입력해 주세요.')
     if len(req.name.strip()) > NAME_MAX:
@@ -1237,9 +1228,7 @@ def register_saju(req: RegisterSajuRequest):
     except (ValueError, TypeError):
         raise HTTPException(status_code=422, detail='생년월일과 달력 구분을 확인해 주세요.')
     try:
-        if first_time:
-            consent_store.record(req.user_id, legal_docs.version() if legal_docs.ready() else '')
-        account_store.save(req.user_id, req.model_dump(exclude={'user_id', 'age_confirmed', 'terms_agreed'}), confirmed=True)
+        account_store.save(req.user_id, req.model_dump(exclude={'user_id'}), confirmed=True)
     except account_store.StorageUnavailable:
         raise HTTPException(status_code=503, detail='사주 정보를 저장하지 못했어요. 다시 시도해 주세요.')
     if req.user_id not in users_db:

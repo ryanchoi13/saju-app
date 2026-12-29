@@ -99,7 +99,7 @@ class ProfilePersistenceTests(TestCase):
 
     def test_registration_returns_profile_for_form_prefill(self):
         auth_kakao(KakaoAuthRequest(kakao_id="test-register"))
-        result = register_saju(RegisterSajuRequest(age_confirmed=True, 
+        result = register_saju(RegisterSajuRequest(
             user_id="user_test-register", name="최정오", gender="male",
             birth_year=1978, birth_month=3, birth_day=13,
             calendar_type="solar", sijin_index=5,
