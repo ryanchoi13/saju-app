@@ -19,6 +19,9 @@ W, H, FIX, TOP = 500, 768, 255, 1.35
 # 앱 이름이 달라도 같은 그림을 쓰는 것
 SAME = {'m-suit-open': 'm-suit', 'm-summersuit': 'm-suit'}
 FLAT = {'m-coat-turtleneck', 'm-coat-cotton-lsnk', 'm-coat-muffler'}   # 거의 검은 남색 코트: 밝은 색을 입혀도 얼룩지지 않게 바탕을 고르게
+# 구두·로퍼·플랫슈즈 안쪽: 구두 색과 상관없이 연한 베이지 가죽(12/29 정오님). 발 넣는 곳의 모양(원본 좌표)
+LINING = json.loads((ROOT / 'shoe-lining.json').read_text(encoding='utf-8'))
+LEATHER = np.array([156, 193, 220.])   # BGR
 LUM = np.array([.114, .587, .299])
 
 
@@ -42,8 +45,20 @@ def shrink(x, w):
     n = a(w); return (a(x * (w[..., None] if x.ndim == 3 else w)) / np.maximum(n, 1e-4)[..., None] if x.ndim == 3 else a(x * w) / np.maximum(n, 1e-4)), n
 
 
+def line_shoes(a, ids, lum, shapes):
+    """구두 안쪽을 베이지 가죽으로. 그린 선과 그늘의 밝기는 그대로 쓴다."""
+    a, ids = a.astype('float32'), ids.copy()
+    for shape in shapes:
+        k = np.zeros(ids.shape, 'uint8'); cv2.fillPoly(k, [np.int32(shape)], 1); k = (k > 0) & (ids > 0)
+        r = np.clip(lum / np.percentile(lum[k], 60), .2, 1.12)[k][:, None]
+        a[k] = LEATHER * np.where(r < 1, r ** .8, r); ids[k] = FIX
+    return a.clip(0, 255), ids
+
+
 def build(name, sub):
     a = cv2.imread(str(ROOT / sub / f'{name}.webp')); m = cv2.imread(str(ROOT / sub / f'{name}-map.png')); ids, grp = m[..., 2], m[..., 1]; lum = a @ LUM
+    if name in LINING:
+        a, ids = line_shoes(a, ids, lum, LINING[name])
     n, lab, st, _ = cv2.connectedComponentsWithStats((ids > 0).astype('uint8')); A = np.isin(lab, [i for i in range(1, n) if st[i, 4] > 150]); ids = np.where(A, ids, 0)
     val = np.ones(ids.shape, 'float32'); dark = np.zeros(ids.shape, 'uint8')
     for g in sorted({int(g) for g in np.unique(grp[A & (ids < FIX)])}):   # 같은 천(정장 위아래)은 밝기 기준도 하나
