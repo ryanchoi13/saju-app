@@ -76,14 +76,33 @@ def test_outer_bottom_and_suit_never_take_a_chromatic_colour():
                 assert engine.WEAR[keys[item["lucky"]]]["group"] != "color", item
 
 
-def test_leather_shoes_stay_black_and_male_ties_are_never_green():
+def test_leather_shoes_are_black_or_a_brown_that_fits_and_male_ties_are_never_green():
     for gender, *_, a, b, _, look in LOOKS:
         keys = {"A": a, "B": b}
         for item in look["items"]:
             if item["slot"] == "shoes" and item["label"] not in {"운동화", "가죽 스니커즈"}:
-                assert item["hex"] == "#22252B" and not item["lucky"]
+                assert item["hex"] in {"#22252B", "#6B4630", "#4A3429"} and not item["lucky"]
             if item["slot"] == "tie" and item["lucky"]:
                 assert keys[item["lucky"]] not in {"olive", "sage", "forest", "teal", "khaki"}
+
+
+def test_brown_shoes_only_with_clothes_they_suit():
+    """12/29 정오님: 구두가 늘 검정이라 갈색도 나오게. 검정 겉옷·바지, 차콜 정장, 검은 가방에는 검정 그대로."""
+    names, brown = [], {"브라운", "다크 브라운"}
+    for *_, look in LOOKS:
+        item = {i["slot"]: i for i in look["items"]}
+        if item["shoes"]["label"] in {"운동화", "가죽 스니커즈"}:
+            continue
+        names.append(item["shoes"]["color"])
+        if item["shoes"]["color"] in brown:
+            worn = {item[s]["color"] for s in ("over", "outer", "bottom") if s in item}
+            assert "블랙" not in worn, look["items"]
+            assert not (item["bottom"]["label"] == "정장 바지" and item["bottom"]["color"] == "차콜"), look["items"]
+        if "bag" in item:
+            assert item["bag"]["label"] != "토트백" or item["bag"]["hex"] == item["shoes"]["hex"]
+            assert item["bag"]["label"] == "토트백" or item["shoes"]["color"] == "블랙"
+    share = sum(n in brown for n in names) / len(names)
+    assert .12 < share < .45, share
 
 
 def test_sneakers_are_not_all_white():

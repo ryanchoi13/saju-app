@@ -5,7 +5,7 @@
 규칙
 1. 행운 색은 옷에 그대로 칠하지 않는다. wear_colors.json 의 옷 색으로 바꾸고, 표에 없는 옷에는 쓰지 않는다.
 2. 색 있는 색은 큰 자리(상의·카디건·겉옷·바지) 한 곳에만. 둘째는 가방·넥타이 같은 작은 자리거나 생략.
-3. 겉옷·바지·정장은 무채색이나 가라앉은 색만(표가 막는다). 구두·부츠에는 행운 색을 넣지 않는다.
+3. 겉옷·바지·정장은 무채색이나 가라앉은 색만(표가 막는다). 구두·부츠에는 행운 색을 넣지 않는다(검정이 기본, 어울리면 갈색 → 14).
 4. 튀는 색은 남성 35세 이상·누구나 50세 이상이면 겉옷 안 상의까지만.
 5. 남성 넥타이에 녹색 계열을 쓰지 않는다(표에 값이 없다).
 6. 같은 날 같은 사람은 늘 같은 결과, 이틀 연속 같은 옷은 피한다.
@@ -23,6 +23,8 @@
     5~9도에는 행운 색이 빠질 때만 한다(두 색이 다 빠지면 늘, 한 색이면 하루걸러).
 13. 같은 날 캐주얼과 오피스 캐주얼은 겉옷이 다르다. 겉옷이 같을 수밖에 없으면 바지라도 다르다(12/29 정오님).
     남성 캐주얼은 낮 최고 체감 5도 미만이면 코트 대신 패딩·무스탕, 5~8도에는 패딩·퀼팅 재킷이 주이고 코트는 가끔.
+14. 구두·부츠·로퍼는 검정이 기본이고, 옷 색과 어울리면 갈색도 나온다(12/29 정오님). 벨트와 토트백은 구두와 같은 색.
+    검정 겉옷·검정 바지·차콜 정장, 검은 가방을 드는 차림은 늘 검정. 사진 자료에서 색을 읽은 가죽 신발 35켤레 중 검정 29, 갈색 6.
 """
 from __future__ import annotations
 
@@ -91,6 +93,12 @@ SCARF_CALM = {"red": "burgundy", "pink": "burgundy", "coral": "rust", "terracott
 SCARF_NEUTRAL = ("charcoal", "gray", "navy", "burgundy", "camel")
 CHINO_KINDS = {"cotton", "chino_w"}
 LIGHT = {"white", "ivory", "light_gray", "beige"}
+
+
+BLACK_SHOE, BROWN_SHOE, DARK_BROWN_SHOE = ("블랙", "#22252B"), ("브라운", "#6B4630"), ("다크 브라운", "#4A3429")
+WARM = {"beige", "ivory", "camel", "brown", "khaki", "olive"}
+# 갈색 구두가 나오는 비율(열 번 가운데). 자료가 적어 어림한 값이다
+BROWN_BEST, BROWN_OK = 7, 4
 
 
 def _seed(*parts) -> int:
@@ -362,6 +370,25 @@ def _with_scarf(best, outfits, key_a, key_b, gender, age, tpo, day, user_seed, c
     return (best[0], by_id[SCARF_OF[best[1]["id"]]], (score, colors, names, roles)), ground, stripe
 
 
+def leather_color(outfit, colors, seed):
+    """구두·부츠·로퍼 색 (이름, 색). 바지와 겉옷 색을 보고 검정이나 갈색을 고른다."""
+    if any(p["kind"] == "bag" for p in outfit["parts"]):   # 검은 가방과 맞춘다
+        return BLACK_SHOE
+    key = {slot: value[0] for slot, value in colors.items()}
+    outer = key.get("over") or key.get("outer")
+    if "suit" in key:   # 정장: 네이비·그레이에만 짙은 갈색
+        fits = key["suit"] in {"navy", "gray", "mid_gray"} and outer != "black"
+        return DARK_BROWN_SHOE if fits and seed % 10 < BROWN_OK else BLACK_SHOE
+    bottom = key.get("bottom")
+    if "black" in (outer, bottom):
+        return BLACK_SHOE
+    if bottom in WARM or bottom == "denim" or outer in {"brown", "camel"}:
+        return BROWN_SHOE if seed % 10 < BROWN_BEST else BLACK_SHOE
+    if outer in WARM or bottom == "navy":
+        return DARK_BROWN_SHOE if seed % 10 < BROWN_OK else BLACK_SHOE
+    return BLACK_SHOE
+
+
 def _outermost(outfit):
     """맨 겉에 입는 옷의 종류(코트·패딩·퀼팅·재킷…)."""
     return next((p["kind"] for slot in ("over", "outer") for p in outfit["parts"] if p["slot"] == slot), None)
@@ -415,6 +442,11 @@ def build_look(gender, age, tpo, key_a, key_b, day, user_seed, apparent_c=None, 
         cold = apparent_c is not None and apparent_c < SCARF_MAX_C
         best, _, stripe = _with_scarf(best, wearable, key_a, key_b, gender, age, tpo, day, user_seed, cold)
     _, outfit, (_, colors, names, roles) = best
+    names, colors = dict(names), dict(colors)
+    for part in outfit["parts"]:
+        if part["kind"] == "leather":
+            names[part["slot"]], hex_ = leather_color(outfit, colors, _seed(user_seed, day.isoformat(), tpo, "leather"))
+            colors[part["slot"]] = ("leather", hex_)
     items = []
     for part in outfit["parts"]:
         seat = "suit" if part["kind"] in SUITS else part["slot"]
