@@ -103,7 +103,7 @@ const FIXTURES = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], '
     assert.ok(!doc.getElementById('chargeModal').classList.contains('hidden'), '모자라면 충전 창');
     assert.equal(doc.getElementById('chargeNeed').textContent, '재물운을 열려면 120 복채가 더 필요해요.');
     // 12/29: 버튼 아래 가진 복채 한 줄, 충전 창의 합계와 딱 맞는 상품
-    assert.equal(poor.querySelector('.d-gate-actions').children[1].textContent, '가진 복채 100');
+    assert.equal(poor.querySelector('.d-gate-actions').children[1].textContent, '내 복채 100');
     assert.equal(doc.getElementById('chargeCost').textContent, '220');
     assert.equal(doc.getElementById('chargeHave').textContent, '100');
     const lefts = [...doc.querySelectorAll('#chargeModal .charge-left')];
