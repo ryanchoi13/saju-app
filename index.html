@@ -570,10 +570,10 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&display=swap" rel="stylesheet">
-    <link id="dalhaBrandStyles" rel="stylesheet" href="/assets/brand-2026/brand.css?v=20261229-ad2">
+    <link id="dalhaBrandStyles" rel="stylesheet" href="/assets/brand-2026/brand.css?v=20261230-coin1">
     <link rel="stylesheet" href="/assets/reading-polish.css?v=20261222-why2">
     <link rel="stylesheet" href="/assets/daily-card.css?v=20261115-title">
-    <link rel="stylesheet" href="/assets/brand-2026/refine.css?v=20261208-term2">
+    <link rel="stylesheet" href="/assets/brand-2026/refine.css?v=20261230-coin1">
     <link href="https://fonts.googleapis.com/css2?family=Song+Myung&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/assets/brand-2026/ilryeok.css?v=20261210-rx1">
     <link rel="stylesheet" href="/assets/brand-2026/splash.css?v=20261121-s5">
@@ -1431,6 +1431,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
             <button id="gunghapSubmitButton" onclick="confirmUnlockGunghapOnServer()" style="width: 100%; background: var(--c-ink,#1D2129); color: white; border: none; font-size: 14.5px; font-weight: 800; padding: 13px; border-radius: 12px; cursor: pointer;">
                 <span class="btn-coin-icon-white"></span> 490 복채로 궁합 보기
             </button>
+            <p class="d-gate-balance" data-coin-balance></p>
         </div>
     </div>
 
@@ -1511,17 +1512,18 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                 <button onclick="closeChargeStore()" style="background: none; border: none; font-size: 20px; color: #59636D; cursor: pointer;">&times;</button>
             </div>
             <p id="chargeNeed" class="charge-need" role="status" hidden></p>
+            <dl id="chargeSums" class="coin-sums" hidden><div><dt>필요한 복채</dt><dd id="chargeCost"></dd></div><div><dt>가진 복채</dt><dd id="chargeHave"></dd></div></dl>
             <div style="display: flex; flex-direction: column; gap: 10px;">
-                <button onclick="openPgModal(300, 2900, '300 복채')" style="background: #F3F0E8; border: 1px solid #DEDCD4; border-radius: 16px; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; text-align: left; cursor: pointer;">
-                    <div style="display: flex; align-items: center; gap: 6px;"><span class="btn-coin-icon"></span><p style="font-size: 13px; font-weight: 800; color: var(--c-ink,#1D2129);">300 복채 체험팩</p></div>
+                <button data-pack="300" onclick="openPgModal(300, 2900, '300 복채')" style="background: #F3F0E8; border: 1px solid #DEDCD4; border-radius: 16px; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; text-align: left; cursor: pointer;">
+                    <div style="display: flex; align-items: center; gap: 6px;"><span class="btn-coin-icon"></span><div><p style="font-size: 13px; font-weight: 800; color: var(--c-ink,#1D2129);">300 복채 체험팩</p><p class="charge-left" hidden></p></div></div>
                     <span style="background: #DEDCD4; color: var(--c-ink,#1D2129); font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 6px;">₩2,900</span>
                 </button>
-                <button onclick="openPgModal(550, 4900, '550 복채 (500 + 보너스 50)')" style="background: #F8F6F1; border: 1.5px solid #DEDCD4; border-radius: 16px; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; text-align: left; cursor: pointer;">
-                    <div style="display: flex; align-items: center; gap: 6px;"><span class="btn-coin-icon"></span><div><p style="font-size: 13px; font-weight: 800; color: var(--c-ink,#1D2129);">550 복채 실속팩</p><p style="font-size: 10.5px; color: var(--c-ink,#1D2129); font-weight: 700;">500 + 보너스 50</p></div></div>
+                <button data-pack="550" onclick="openPgModal(550, 4900, '550 복채 (500 + 보너스 50)')" style="background: #F8F6F1; border: 1.5px solid #DEDCD4; border-radius: 16px; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; text-align: left; cursor: pointer;">
+                    <div style="display: flex; align-items: center; gap: 6px;"><span class="btn-coin-icon"></span><div><p style="font-size: 13px; font-weight: 800; color: var(--c-ink,#1D2129);">550 복채 실속팩</p><p style="font-size: 10.5px; color: var(--c-ink,#1D2129); font-weight: 700;">500 + 보너스 50</p><p class="charge-left" hidden></p></div></div>
                     <span style="background: var(--c-ink,#1D2129); color: white; font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 6px;">₩4,900</span>
                 </button>
-                <button onclick="openPgModal(1250, 9900, '1,250 복채 (1,000 + 보너스 250)')" style="background: #F8F6F1; border: 1.5px solid var(--c-ink,#1D2129); border-radius: 16px; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; text-align: left; cursor: pointer;">
-                    <div style="display: flex; align-items: center; gap: 6px;"><span class="btn-coin-icon-white"></span><div><p style="font-size: 13px; font-weight: 800; color: var(--c-ink,#1D2129);">1,250 복채 인기팩</p><p style="font-size: 10.5px; color: var(--c-ink,#1D2129); font-weight: 700;">1,000 + 보너스 250</p></div></div>
+                <button data-pack="1250" onclick="openPgModal(1250, 9900, '1,250 복채 (1,000 + 보너스 250)')" style="background: #F8F6F1; border: 1.5px solid var(--c-ink,#1D2129); border-radius: 16px; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; text-align: left; cursor: pointer;">
+                    <div style="display: flex; align-items: center; gap: 6px;"><span class="btn-coin-icon-white"></span><div><p style="font-size: 13px; font-weight: 800; color: var(--c-ink,#1D2129);">1,250 복채 인기팩</p><p style="font-size: 10.5px; color: var(--c-ink,#1D2129); font-weight: 700;">1,000 + 보너스 250</p><p class="charge-left" hidden></p></div></div>
                     <span style="background: var(--c-ink,#1D2129); color: white; font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 6px;">₩9,900</span>
                 </button>
             </div>
@@ -1535,6 +1537,16 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
             <div style="background: #F3F0E8; border-radius: 12px; padding: 12px; border: 1px solid #DEDCD4;"><span style="font-size: 12px; color: #59636D;">선택 상품</span><h4 id="pgItemName" style="font-size: 15px; font-weight: 800; color: var(--c-ink,#1D2129); margin: 2px 0 4px;">550 복채</h4><div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px dashed #D4D0C6; padding-top: 6px; margin-top: 4px;"><span style="font-size: 12px; font-weight: 700; color: #59636D;">최종 결제 금액</span><span id="pgItemPrice" style="font-size: 16px; font-weight: 900; color: #DC2626;">₩4,900</span></div></div>
             <p id="pgPaymentStatus" class="tarot-draw-status" role="status"></p>
             <button id="pgPaymentButton" onclick="processPgPaymentOnServer()" style="width: 100%; background: var(--c-ink,#1D2129); color: white; border: none; font-size: 14.5px; font-weight: 800; padding: 13px; border-radius: 12px; cursor: pointer; margin-top: 4px;">결제 완료하기 ✨</button>
+        </div>
+    </div>
+
+    <!-- 충전 완료 (12/29): 보던 풀이가 있으면 그 풀이로 이어 준다. 복채가 나가는 일이라 저절로 열지는 않는다 -->
+    <div id="chargeDoneModal" class="modal-bg d-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="chargeDoneTitle">
+        <div class="modal-content" style="max-width: 340px; text-align: left; gap: 12px;">
+            <h3 id="chargeDoneTitle" tabindex="-1" style="font-size: 18px; font-weight: 800; font-family: 'Noto Serif KR', serif; color: var(--c-ink,#1D2129);">충전이 완료됐어요</h3>
+            <dl class="coin-sums"><div><dt>충전한 복채</dt><dd id="chargeDoneAmount"></dd></div><div><dt>지금 가진 복채</dt><dd id="chargeDoneBalance"></dd></div></dl>
+            <p id="chargeDoneTest" class="reading-caption" hidden>테스트 충전이라 실제 결제는 없어요.</p>
+            <div id="chargeDoneActions" class="charge-done-actions"></div>
         </div>
     </div>
 
@@ -3634,7 +3646,8 @@ function renderScoreBasis(fortune) {
             const ownedIndex = perPartner ? -1 : reportKey === 'sinnian' ? ownedAnnualIndex('sale') : latestOwnedReportIndex(reportKey);
             if (ownedIndex >= 0) { openReadingReport(ownedIndex); return; }
             if (reportRequestPending) return;
-            if (!perPartner && currentCoin < cost) { openChargeStore(cost - currentCoin); return; }
+            const chargeTarget = {name: reportShortName(reportKey), cost, resume: () => handleUnlockReportOnServer(reportKey, cost, subOption, partnerName, relation, partnerProfile)};
+            if (!perPartner && currentCoin < cost) { openChargeStore(cost - currentCoin, chargeTarget); return; }
 
             reportRequestPending = true;
             setReportRequestState(true);
@@ -3650,7 +3663,7 @@ function renderScoreBasis(fortune) {
             });
             const data = await res.json();
             if (!res.ok) {
-                if (perPartner && data.detail === 'Insufficient coins') { openChargeStore(); return; }
+                if (perPartner && data.detail === 'Insufficient coins') { openChargeStore(Math.max(0, cost - currentCoin), chargeTarget); return; }
                 alert(data.detail || "풀이를 만들지 못했어요. 입력한 정보를 확인해 주세요.");
                 return;
             }
@@ -3742,6 +3755,29 @@ function renderScoreBasis(fortune) {
             else dismissReadingReport();
         }
 
+        function showChargeDone(amount, target, testOnly) {
+            const modal = document.getElementById('chargeDoneModal'), actions = document.getElementById('chargeDoneActions');
+            document.getElementById('chargeDoneAmount').textContent = coinText(amount);
+            document.getElementById('chargeDoneBalance').textContent = coinText(currentCoin);
+            document.getElementById('chargeDoneTest').hidden = !testOnly;
+            const close = () => modal.classList.add('hidden');
+            const button = (text, cls, onclick) => {
+                const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = text; b.onclick = onclick; return b;
+            };
+            actions.replaceChildren();
+            if (target && currentCoin >= target.cost) {
+                const go = gateCtaButton(target.cost, `${target.name} 보기`);
+                go.onclick = () => { close(); target.resume(); };
+                actions.append(go, button('나중에 볼게요', 'd-gate-sample', close));
+            } else if (target) {      // 모자란 상품을 골랐을 때: 남은 만큼 다시 충전
+                actions.append(button('더 충전하기', 'reading-primary', () => { close(); openChargeStore(target.cost - currentCoin, target); }), button('나중에 할게요', 'd-gate-sample', close));
+            } else {
+                actions.append(button('확인', 'reading-primary', close));
+            }
+            modal.classList.remove('hidden');
+            document.getElementById('chargeDoneTitle').focus({preventScroll: true});
+        }
+
         async function processPgPaymentOnServer() {
             if (pgPaymentBusy) return;
             const owner = currentUserId, amount = pendingCoinAmount;
@@ -3757,11 +3793,12 @@ function renderScoreBasis(fortune) {
                 currentCoin = data.new_balance; updateCoinDisplay();
                 const returnToTarot = tarotReturnAfterCharge;
                 if (returnToTarot) tarotReturnAfterCharge = false;
+                const target = chargeTargetPending;
                 pgPaymentBusy = false; closePgModal(); status.textContent = '';
                 if (returnToTarot && tarotPendingDraw) {
                     tarotMessage('충전했어요. 카드를 펼치고 있어요.');
                     await submitTarotDraw();
-                } else alert(`${amount.toLocaleString()} 복채를 테스트로 충전했어요.\n실제 결제는 없어요.`);
+                } else showChargeDone(amount, target, data.test_only === true);
             } catch (error) { status.textContent = error.message || '충전됐는지 확인하지 못했어요. 잔액을 확인해 주세요.'; }
             finally { pgPaymentBusy = false; button.disabled = false; }
         }
@@ -4567,7 +4604,7 @@ function renderScoreBasis(fortune) {
                 cta.onclick = onBuy;
                 // 12/16 정오님: 두 버튼이 크기가 달라 겨루는 모양 → 할 일은 먹색 버튼 하나(폭 전체), 샘플은 그 아래 가운데 글자 버튼
                 const row = el('div', 'd-gate-actions');
-                row.append(cta);
+                row.append(cta, coinBalanceLine());
                 if (onSample) {
                     const sample = el('button', 'd-gate-sample', '샘플 보기');
                     sample.type = 'button';
@@ -4581,6 +4618,14 @@ function renderScoreBasis(fortune) {
             gate.append(perf, sheet);
             return gate;
         }
+        // 12/29 정오님: 풀이 화면은 전체 화면이라 오른쪽 위 잔액이 가려진다 → 버튼 바로 아래 작은 글씨 한 줄로만 알린다.
+        // 모자란 양과 '충전'이라는 말은 여기 쓰지 않는다(누른 뒤 충전 창에서).
+        function coinBalanceLine() {
+            const p = document.createElement('p'); p.className = 'd-gate-balance'; p.dataset.coinBalance = '';
+            p.textContent = coinBalanceText();
+            return p;
+        }
+        function coinBalanceText() { return `가진 복채 ${Number(currentCoin || 0).toLocaleString('ko-KR')}`; }
         // 결제 버튼: 왼쪽 할 일, 오른쪽 가격. (12/16 정오님: 잔액 줄·'충전하고 보기'는 뺐다 — 잔액은 화면 오른쪽 위에 늘 있다)
         function gateCtaButton(price, label, className = 'reading-primary d-gate-cta') {
             const cta = document.createElement('button');
@@ -4683,7 +4728,7 @@ function renderScoreBasis(fortune) {
                 const head = document.createElement('p'); head.className = 'd-gate-head'; head.textContent = '내 사주로는 어떻게 나올까요?';
                 const cta = gateCtaButton(price, gateLabel(key));
                 cta.onclick = () => { sampleReturnKey = null; dismissReadingReport(); onBuy(); };
-                end.append(head, cta);
+                end.append(head, cta, coinBalanceLine());
                 body.append(end);
                 body.scrollTop = 0;
             } catch (_) {
@@ -4789,7 +4834,7 @@ function renderScoreBasis(fortune) {
                 const pr = document.createElement('span'); pr.className = 'd-cta-price'; pr.textContent = `590 ${COIN_UNIT}`;
                 cta.append(l, pr);
                 cta.onclick = () => { dismissReadingReport(); handleUnlockReportOnServer('sinnian', 590); };
-                box.append(head, cta);
+                box.append(head, cta, coinBalanceLine());
                 body.append(box);
             }
             modal.classList.remove('hidden');
@@ -5246,16 +5291,41 @@ function renderScoreBasis(fortune) {
         function updateCoinDisplay() {
             document.getElementById('coinHeader').innerText = currentCoin;
             document.getElementById('coinMypage').innerText = currentCoin;
+            document.querySelectorAll('[data-coin-balance]').forEach(el => { el.textContent = coinBalanceText(); });
         }
 
-        // 12/16 정오님: 미리보기 화면에는 잔액·모자란 복채를 적지 않는다 → 모자란 만큼은 충전 창에서 한 번만 알린다.
-        function openChargeStore(need = 0) {
-            const line = document.getElementById('chargeNeed');
-            if (line) { line.hidden = !(need > 0); line.textContent = need > 0 ? `이 풀이를 열려면 ${Number(need).toLocaleString('ko-KR')} 복채가 더 필요해요.` : ''; }
+        // 12/16·12/29 정오님: 모자란 만큼은 충전 창에서만 알린다. 필요한 복채·가진 복채와, 딱 맞는 상품의 남는 복채까지 함께.
+        // target = {name, cost, resume}: 충전이 끝나면 보던 풀이로 이어 준다.
+        let chargeTargetPending = null;
+        const coinText = n => Number(n).toLocaleString('ko-KR');
+        const reportShortName = key => key === 'sinnian' ? `${annualSaleYear()}년 흐름` : key === 'gunghap' ? '궁합' : GATE_PITCH[key]?.name || '풀이';
+        function objectParticle(word) {
+            const code = word.charCodeAt(word.length - 1) - 0xAC00;
+            return code >= 0 && code < 11172 && code % 28 ? '을' : '를';
+        }
+        function openChargeStore(need = 0, target = null) {
+            chargeTargetPending = need > 0 ? target : null;
+            const line = document.getElementById('chargeNeed'), sums = document.getElementById('chargeSums');
+            const name = target?.name || '이 풀이';
+            line.hidden = !(need > 0);
+            line.textContent = need > 0 ? `${name}${objectParticle(name)} 열려면 ${coinText(need)} 복채가 더 필요해요.` : '';
+            sums.hidden = !chargeTargetPending;
+            if (chargeTargetPending) {
+                document.getElementById('chargeCost').textContent = coinText(target.cost);
+                document.getElementById('chargeHave').textContent = coinText(currentCoin);
+            }
+            const packs = [...document.querySelectorAll('#chargeModal [data-pack]')];
+            const fit = chargeTargetPending ? packs.find(p => Number(p.dataset.pack) >= need) : null;   // 작은 상품부터 놓여 있다
+            packs.forEach(p => {
+                const left = p.querySelector('.charge-left');
+                left.hidden = p !== fit;
+                left.textContent = p === fit ? `충전하고 열면 ${coinText(Number(p.dataset.pack) - need)} 복채가 남아요` : '';
+            });
             document.getElementById('chargeModal').classList.remove('hidden');
         }
         function closeChargeStore(goingToPayment = false) {
             document.getElementById('chargeModal').classList.add('hidden');
+            if (!goingToPayment) chargeTargetPending = null;
             if (tarotReturnAfterCharge && !goingToPayment) {
                 tarotReturnAfterCharge = false; tarotPendingDraw = null;
                 saveTarotSession(); renderTarotChoices(); tarotMessage('취소했어요.');
@@ -5271,6 +5341,7 @@ function renderScoreBasis(fortune) {
         function closePgModal() {
             if (pgPaymentBusy) return;
             document.getElementById('pgModal').classList.add('hidden');
+            chargeTargetPending = null;
             if (tarotReturnAfterCharge) {
                 tarotReturnAfterCharge = false; tarotPendingDraw = null;
                 saveTarotSession(); renderTarotChoices(); tarotMessage('취소했어요.');

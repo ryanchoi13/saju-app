@@ -315,3 +315,13 @@ html[data-brand] #archiveDetailModal #readingCloseButton, #archiveDetailModal #r
 .dalha-ad-sample strong { display:block; font-size:15px; color:#1D2129; }
 .dalha-ad-sample small { display:block; margin-top:4px; font-size:12px; color:#575B62; }
 .dc3-scroll .dalha-ad { margin:16px 0 32px; }   /* 닫기 버튼과 붙으면 잘못 누른다 */
+
+/* 12/29 복채 안내: 풀이 버튼 아래 한 줄, 충전 창·충전 완료 창의 합계 */
+html body :is(#archiveModalBody, #daewoonBox, .theme-preview, #gunghapModal, .app-container, .d-gate) .d-gate-balance.d-gate-balance, .d-gate-balance { margin:8px 0 0!important; font-size:13px!important; line-height:1.5!important; color:#575B62!important; text-align:center; }
+.coin-sums { margin:0; text-align:left; } .coin-sums[hidden], .charge-left[hidden] { display:none; }
+.coin-sums div { display:flex; justify-content:space-between; gap:12px; font-size:15px; line-height:2; color:#575B62; }
+.coin-sums dd { margin:0; font-weight:700; color:#1D2129; font-variant-numeric:tabular-nums; }
+.charge-left { margin:2px 0 0; font-size:13px; line-height:1.5; font-weight:600; color:#B5341F; }
+#chargeDoneTitle:focus { outline:none; }
+.charge-done-actions { display:flex; flex-direction:column; align-items:center; gap:4px; } .charge-done-actions .reading-primary { width:100%; }
+.charge-done-actions .d-gate-sample { min-height:44px; padding:0 12px; border:0; background:none; font-size:15px; color:#1D2129; text-decoration:underline; text-underline-offset:4px; }

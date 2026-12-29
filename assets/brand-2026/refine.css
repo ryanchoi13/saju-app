@@ -423,7 +423,7 @@ html[data-brand] body #archiveModalBody .gunghap-owned-open span { font-size:12p
 html[data-brand] body #archiveModalBody .gunghap-owned-del { flex:0 0 auto; display:flex; align-items:center; justify-content:center; min-width:56px; padding:0 12px; background:transparent; border:1px solid var(--c-line,#D9D5CB); border-radius:8px; font:inherit; font-size:13px; color:var(--c-ink-60,#575B62); cursor:pointer; }
 html[data-brand] body #archiveModalBody .gunghap-owned-del:hover,html[data-brand] body #archiveModalBody .gunghap-owned-del:focus-visible { border-color:var(--c-point,#B5341F); color:var(--c-point-deep,#8F2716); }
 /* 궁합 페이지 위에서 열리는 입력·충전·결제 창이 페이지 뒤로 가려지지 않게 */
-#gunghapModal,#chargeModal,#pgModal { z-index:2100; }
+#gunghapModal,#chargeModal,#pgModal,#chargeDoneModal { z-index:2100; }
 html[data-brand] body #themeIntroModal .theme-intro-go { background:var(--c-ink); color:var(--c-paper); border-color:var(--c-ink); }
 
 /* 산 풀이의 목차 화면(풀이 팝업 안) */

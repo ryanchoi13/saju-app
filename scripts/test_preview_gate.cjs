@@ -83,13 +83,13 @@ const FIXTURES = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], '
         assert.ok(free[0].classList.contains('d-fade') && free[0].classList.contains('d-crop'), `${key}: 첫 칸은 3분의 2쯤에서 흐림`);
         assert.equal(wrap.querySelectorAll('[data-paywall-fade]').length, 0, `${key}: 다른 흐림 장치 없음`);
         assert.equal(gates[0].querySelectorAll('.d-gate-toc, .d-gate-more').length, 0, `${key}: 목차는 보여 주지 않음(12/11)`);
-        // 12/16 정오님: 개수 대신 열면 알게 되는 것, 잔액 줄 없음, 다시 보기는 보관함
+        // 12/16 정오님: 개수 대신 열면 알게 되는 것, 가진 복채 한 줄, 다시 보기는 보관함
         assert.equal(gates[0].querySelector('.d-gate-head').textContent, pitch ? pitch.head : gates[0].querySelector('.d-gate-head').textContent);
         if (!pitch) assert.match(gates[0].querySelector('.d-gate-head').textContent, /^이어서 \d+개 풀이가 더 있어요$/);
         assert.equal(gates[0].querySelector('.d-gate-sub').textContent, pitch ? pitch.sub : '열면 내 사주로 끝까지 이어서 읽어요.');
-        assert.equal(gates[0].querySelectorAll('.d-gate-balance').length, 0, `${key}: 잔액 줄 없음`);
+        assert.equal(gates[0].querySelectorAll('.d-gate-balance').length, 1, `${key}: 가진 복채는 한 줄`);   // 12/29 정오님: 전체 화면이 위쪽 잔액을 가려서
         assert.equal(actions.nextElementSibling.textContent, '한 번 열어 둔 풀이는 보관함에서 언제든 다시 볼 수 있어요.');
-        assert.ok(!/복채/.test(gates[0].textContent.replace(gates[0].querySelector('.d-cta-price').textContent, '')), `${key}: '복채'는 가격에만`);
+        assert.ok(!/복채/.test(gates[0].textContent.replace(gates[0].querySelector('.d-cta-price').textContent, '').replace(gates[0].querySelector('.d-gate-balance').textContent, '')), `${key}: '복채'는 가격과 가진 복채 한 줄에만`);
         const kids = [...gates[0].querySelector('.d-gate-sheet').children].map(e => e.className);
         assert.ok(kids.indexOf('d-gate-head') < kids.findIndex(c => c.includes('d-gate-actions')), `${key}: 안내 다음 버튼 묶음`);
     }
@@ -101,7 +101,31 @@ const FIXTURES = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], '
     assert.match(poor.querySelector('.d-gate-cta .d-cta-price').textContent, /^220 /, '가격은 그대로');
     await w.eval(`handleUnlockReportOnServer('wealth', 220)`);
     assert.ok(!doc.getElementById('chargeModal').classList.contains('hidden'), '모자라면 충전 창');
-    assert.equal(doc.getElementById('chargeNeed').textContent, '이 풀이를 열려면 120 복채가 더 필요해요.');
+    assert.equal(doc.getElementById('chargeNeed').textContent, '재물운을 열려면 120 복채가 더 필요해요.');
+    // 12/29: 버튼 아래 가진 복채 한 줄, 충전 창의 합계와 딱 맞는 상품
+    assert.equal(poor.querySelector('.d-gate-actions').children[1].textContent, '가진 복채 100');
+    assert.equal(doc.getElementById('chargeCost').textContent, '220');
+    assert.equal(doc.getElementById('chargeHave').textContent, '100');
+    const lefts = [...doc.querySelectorAll('#chargeModal .charge-left')];
+    assert.deepEqual(lefts.map(l => l.hidden), [false, true, true]);
+    assert.equal(lefts[0].textContent, '충전하고 열면 180 복채가 남아요');
+    // 충전 완료 → 보던 풀이로 잇는 버튼(저절로 열지 않음)
+    const realFetch = w.fetch, calls = [];
+    w.fetch = async (url) => { calls.push(url); return {ok: true, json: async () => ({new_balance: 400, test_only: true})}; };
+    w.eval(`openPgModal(300, 2900, '300 복채')`); await w.eval(`processPgPaymentOnServer()`);
+    assert.ok(!doc.getElementById('chargeDoneModal').classList.contains('hidden'));
+    assert.equal(doc.getElementById('chargeDoneAmount').textContent, '300');
+    assert.equal(doc.getElementById('chargeDoneBalance').textContent, '400');
+    assert.match(doc.getElementById('chargeDoneActions').textContent, /^재물운 보기220 /);
+    assert.equal(calls.length, 1, '충전만 하고 풀이는 사지 않는다');
+    // 보던 풀이 없이 충전하면 확인만
+    doc.querySelector('#chargeDoneActions .d-gate-sample').click();
+    assert.ok(doc.getElementById('chargeDoneModal').classList.contains('hidden'));
+    w.eval(`openChargeStore()`); assert.ok(doc.getElementById('chargeSums').hidden);
+    w.eval(`openPgModal(300, 2900, '300 복채')`); await w.eval(`processPgPaymentOnServer()`);
+    assert.equal(doc.getElementById('chargeDoneActions').textContent, '확인');
+    doc.querySelector('#chargeDoneActions button').click();
+    w.fetch = realFetch;
     w.eval(`closeChargeStore(); openChargeStore()`);
     assert.ok(doc.getElementById('chargeNeed').hidden, '그냥 열면 모자란 줄 없음');
     w.eval(`closeChargeStore(); currentUserId = null`);
