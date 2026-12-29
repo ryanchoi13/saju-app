@@ -570,7 +570,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&display=swap" rel="stylesheet">
-    <link id="dalhaBrandStyles" rel="stylesheet" href="/assets/brand-2026/brand.css?v=20261230-coin1">
+    <link id="dalhaBrandStyles" rel="stylesheet" href="/assets/brand-2026/brand.css?v=20261230-coin2">
     <link rel="stylesheet" href="/assets/reading-polish.css?v=20261222-why2">
     <link rel="stylesheet" href="/assets/daily-card.css?v=20261115-title">
     <link rel="stylesheet" href="/assets/brand-2026/refine.css?v=20261230-coin1">
@@ -1515,15 +1515,15 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
             <dl id="chargeSums" class="coin-sums" hidden><div><dt>필요한 복채</dt><dd id="chargeCost"></dd></div><div><dt>내 복채</dt><dd id="chargeHave"></dd></div></dl>
             <div style="display: flex; flex-direction: column; gap: 10px;">
                 <button data-pack="300" onclick="openPgModal(300, 2900, '300 복채')" style="background: #F3F0E8; border: 1px solid #DEDCD4; border-radius: 16px; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; text-align: left; cursor: pointer;">
-                    <div style="display: flex; align-items: center; gap: 6px;"><span class="btn-coin-icon"></span><div><p style="font-size: 13px; font-weight: 800; color: var(--c-ink,#1D2129);">300 복채 체험팩</p><p class="charge-left" hidden></p></div></div>
+                    <div style="display: flex; align-items: center; gap: 6px;"><span class="btn-coin-icon"></span><div><p style="font-size: 13px; font-weight: 800; color: var(--c-ink,#1D2129);">300 복채 체험팩</p></div></div>
                     <span style="background: #DEDCD4; color: var(--c-ink,#1D2129); font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 6px;">₩2,900</span>
                 </button>
                 <button data-pack="550" onclick="openPgModal(550, 4900, '550 복채 (500 + 보너스 50)')" style="background: #F8F6F1; border: 1.5px solid #DEDCD4; border-radius: 16px; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; text-align: left; cursor: pointer;">
-                    <div style="display: flex; align-items: center; gap: 6px;"><span class="btn-coin-icon"></span><div><p style="font-size: 13px; font-weight: 800; color: var(--c-ink,#1D2129);">550 복채 실속팩</p><p style="font-size: 10.5px; color: var(--c-ink,#1D2129); font-weight: 700;">500 + 보너스 50</p><p class="charge-left" hidden></p></div></div>
+                    <div style="display: flex; align-items: center; gap: 6px;"><span class="btn-coin-icon"></span><div><p style="font-size: 13px; font-weight: 800; color: var(--c-ink,#1D2129);">550 복채 실속팩</p><p style="font-size: 10.5px; color: var(--c-ink,#1D2129); font-weight: 700;">500 + 보너스 50</p></div></div>
                     <span style="background: var(--c-ink,#1D2129); color: white; font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 6px;">₩4,900</span>
                 </button>
                 <button data-pack="1250" onclick="openPgModal(1250, 9900, '1,250 복채 (1,000 + 보너스 250)')" style="background: #F8F6F1; border: 1.5px solid var(--c-ink,#1D2129); border-radius: 16px; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; text-align: left; cursor: pointer;">
-                    <div style="display: flex; align-items: center; gap: 6px;"><span class="btn-coin-icon-white"></span><div><p style="font-size: 13px; font-weight: 800; color: var(--c-ink,#1D2129);">1,250 복채 인기팩</p><p style="font-size: 10.5px; color: var(--c-ink,#1D2129); font-weight: 700;">1,000 + 보너스 250</p><p class="charge-left" hidden></p></div></div>
+                    <div style="display: flex; align-items: center; gap: 6px;"><span class="btn-coin-icon-white"></span><div><p style="font-size: 13px; font-weight: 800; color: var(--c-ink,#1D2129);">1,250 복채 인기팩</p><p style="font-size: 10.5px; color: var(--c-ink,#1D2129); font-weight: 700;">1,000 + 보너스 250</p></div></div>
                     <span style="background: var(--c-ink,#1D2129); color: white; font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 6px;">₩9,900</span>
                 </button>
             </div>
@@ -5294,7 +5294,7 @@ function renderScoreBasis(fortune) {
             document.querySelectorAll('[data-coin-balance]').forEach(el => { el.textContent = coinBalanceText(); });
         }
 
-        // 12/16·12/29 정오님: 모자란 만큼은 충전 창에서만 알린다. 필요한 복채·가진 복채와, 딱 맞는 상품의 남는 복채까지 함께.
+        // 12/16·12/29 정오님: 모자란 만큼은 충전 창에서만 알린다. 필요한 복채와 내 복채만 함께(남는 복채 안내는 12/30에 뺌).
         // target = {name, cost, resume}: 충전이 끝나면 보던 풀이로 이어 준다.
         let chargeTargetPending = null;
         const coinText = n => Number(n).toLocaleString('ko-KR');
@@ -5314,13 +5314,6 @@ function renderScoreBasis(fortune) {
                 document.getElementById('chargeCost').textContent = coinText(target.cost);
                 document.getElementById('chargeHave').textContent = coinText(currentCoin);
             }
-            const packs = [...document.querySelectorAll('#chargeModal [data-pack]')];
-            const fit = chargeTargetPending ? packs.find(p => Number(p.dataset.pack) >= need) : null;   // 작은 상품부터 놓여 있다
-            packs.forEach(p => {
-                const left = p.querySelector('.charge-left');
-                left.hidden = p !== fit;
-                left.textContent = p === fit ? `충전하고 열면 ${coinText(Number(p.dataset.pack) - need)} 복채가 남아요` : '';
-            });
             document.getElementById('chargeModal').classList.remove('hidden');
         }
         function closeChargeStore(goingToPayment = false) {

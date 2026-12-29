@@ -102,13 +102,11 @@ const FIXTURES = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], '
     await w.eval(`handleUnlockReportOnServer('wealth', 220)`);
     assert.ok(!doc.getElementById('chargeModal').classList.contains('hidden'), '모자라면 충전 창');
     assert.equal(doc.getElementById('chargeNeed').textContent, '재물운을 열려면 120 복채가 더 필요해요.');
-    // 12/29: 버튼 아래 가진 복채 한 줄, 충전 창의 합계와 딱 맞는 상품
+    // 12/29: 버튼 아래 내 복채 한 줄, 충전 창의 합계
     assert.equal(poor.querySelector('.d-gate-actions').children[1].textContent, '내 복채 100');
     assert.equal(doc.getElementById('chargeCost').textContent, '220');
     assert.equal(doc.getElementById('chargeHave').textContent, '100');
-    const lefts = [...doc.querySelectorAll('#chargeModal .charge-left')];
-    assert.deepEqual(lefts.map(l => l.hidden), [false, true, true]);
-    assert.equal(lefts[0].textContent, '충전하고 열면 180 복채가 남아요');
+    assert.doesNotMatch(doc.getElementById('chargeModal').textContent, /남아요/, '남는 복채는 적지 않는다(12/30)');
     // 충전 완료 → 보던 풀이로 잇는 버튼(저절로 열지 않음)
     const realFetch = w.fetch, calls = [];
     w.fetch = async (url) => { calls.push(url); return {ok: true, json: async () => ({new_balance: 400, test_only: true})}; };
