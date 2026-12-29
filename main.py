@@ -25,6 +25,8 @@ from app.engine.services import (
 import wardrobe_store
 import meal_set_store as menu_store
 import tarot_service
+import consent_store
+import legal_docs
 import account_store
 import session_store
 import wallet_store
@@ -136,6 +138,9 @@ class RegisterSajuRequest(BaseModel):
     # 정확한 출생 시각(한국 벽시계). 있으면 sijin_index 보다 우선한다.
     birth_hour: Optional[int] = None
     birth_minute: Optional[int] = None
+    # 처음 가입할 때만 본다(12/29). 정보 수정에서는 보내지 않는다.
+    age_confirmed: bool = False
+    terms_agreed: bool = False
 
 class WardrobeItemRequest(BaseModel):
     user_id: str
@@ -1196,6 +1201,11 @@ def cancel_withdrawal(req: WithdrawRequest):
 def register_saju(req: RegisterSajuRequest):
     if req.user_id not in users_db:
         raise HTTPException(status_code=401, detail='로그인 상태를 확인해 주세요.')
+    first_time = not users_db[req.user_id].get('profile_complete')
+    if first_time and not req.age_confirmed:
+        raise HTTPException(status_code=422, detail='만 14세 이상인지 확인해 주세요. 확인 칸이 안 보이면 새로고침해 주세요.')
+    if first_time and legal_docs.ready() and not req.terms_agreed:
+        raise HTTPException(status_code=422, detail='이용약관에 동의해 주세요.')
     if not req.name.strip():
         raise HTTPException(status_code=422, detail='이름을 입력해 주세요.')
     if len(req.name.strip()) > NAME_MAX:
@@ -1227,7 +1237,9 @@ def register_saju(req: RegisterSajuRequest):
     except (ValueError, TypeError):
         raise HTTPException(status_code=422, detail='생년월일과 달력 구분을 확인해 주세요.')
     try:
-        account_store.save(req.user_id, req.model_dump(exclude={'user_id'}), confirmed=True)
+        if first_time:
+            consent_store.record(req.user_id, legal_docs.version() if legal_docs.ready() else '')
+        account_store.save(req.user_id, req.model_dump(exclude={'user_id', 'age_confirmed', 'terms_agreed'}), confirmed=True)
     except account_store.StorageUnavailable:
         raise HTTPException(status_code=503, detail='사주 정보를 저장하지 못했어요. 다시 시도해 주세요.')
     if req.user_id not in users_db:
@@ -1264,6 +1276,21 @@ def _wardrobe_response(user_id):
     except wardrobe_store.StorageUnavailable:
         # An unavailable database is not an empty wardrobe.
         return {"wardrobe_items": None, "wardrobe_error": "옷장을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."}
+
+
+@app.get("/api/legal")
+def legal_status():
+    """약관·개인정보처리방침이 공개됐는지. 빈칸이 남아 있으면 화면은 '준비 중'으로 둔다."""
+    return {"ready": legal_docs.ready()}
+
+
+@app.get("/privacy", include_in_schema=False)
+@app.get("/terms", include_in_schema=False)
+def legal_page(request: Request):
+    from fastapi.responses import HTMLResponse
+    if not legal_docs.ready():
+        raise HTTPException(status_code=404, detail='아직 준비 중이에요.')
+    return HTMLResponse(legal_docs.page(request.url.path.strip('/')))
 
 
 @app.get("/api/version")

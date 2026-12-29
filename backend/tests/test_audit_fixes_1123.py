@@ -53,7 +53,7 @@ class AccountCase(TestCase):
 
     def save(self, **change):
         profile = {k: v for k, v in dict(ME, **change).items() if v is not None}
-        return register_saju(RegisterSajuRequest(user_id=USER, **profile))
+        return register_saju(RegisterSajuRequest(age_confirmed=True, user_id=USER, **profile))
 
 
 class LongNameTests(AccountCase):
