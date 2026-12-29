@@ -1512,7 +1512,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                 <button onclick="closeChargeStore()" style="background: none; border: none; font-size: 20px; color: #59636D; cursor: pointer;">&times;</button>
             </div>
             <p id="chargeNeed" class="charge-need" role="status" hidden></p>
-            <dl id="chargeSums" class="coin-sums" hidden><div><dt>필요한 복채</dt><dd id="chargeCost"></dd></div><div><dt>가진 복채</dt><dd id="chargeHave"></dd></div></dl>
+            <dl id="chargeSums" class="coin-sums" hidden><div><dt>필요한 복채</dt><dd id="chargeCost"></dd></div><div><dt>내 복채</dt><dd id="chargeHave"></dd></div></dl>
             <div style="display: flex; flex-direction: column; gap: 10px;">
                 <button data-pack="300" onclick="openPgModal(300, 2900, '300 복채')" style="background: #F3F0E8; border: 1px solid #DEDCD4; border-radius: 16px; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; text-align: left; cursor: pointer;">
                     <div style="display: flex; align-items: center; gap: 6px;"><span class="btn-coin-icon"></span><div><p style="font-size: 13px; font-weight: 800; color: var(--c-ink,#1D2129);">300 복채 체험팩</p><p class="charge-left" hidden></p></div></div>
@@ -1544,7 +1544,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
     <div id="chargeDoneModal" class="modal-bg d-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="chargeDoneTitle">
         <div class="modal-content" style="max-width: 340px; text-align: left; gap: 12px;">
             <h3 id="chargeDoneTitle" tabindex="-1" style="font-size: 18px; font-weight: 800; font-family: 'Noto Serif KR', serif; color: var(--c-ink,#1D2129);">충전이 완료됐어요</h3>
-            <dl class="coin-sums"><div><dt>충전한 복채</dt><dd id="chargeDoneAmount"></dd></div><div><dt>지금 가진 복채</dt><dd id="chargeDoneBalance"></dd></div></dl>
+            <dl class="coin-sums"><div><dt>충전한 복채</dt><dd id="chargeDoneAmount"></dd></div><div><dt>내 복채</dt><dd id="chargeDoneBalance"></dd></div></dl>
             <p id="chargeDoneTest" class="reading-caption" hidden>테스트 충전이라 실제 결제는 없어요.</p>
             <div id="chargeDoneActions" class="charge-done-actions"></div>
         </div>
@@ -4625,7 +4625,7 @@ function renderScoreBasis(fortune) {
             p.textContent = coinBalanceText();
             return p;
         }
-        function coinBalanceText() { return `가진 복채 ${Number(currentCoin || 0).toLocaleString('ko-KR')}`; }
+        function coinBalanceText() { return `내 복채 ${Number(currentCoin || 0).toLocaleString('ko-KR')}`; }
         // 결제 버튼: 왼쪽 할 일, 오른쪽 가격. (12/16 정오님: 잔액 줄·'충전하고 보기'는 뺐다 — 잔액은 화면 오른쪽 위에 늘 있다)
         function gateCtaButton(price, label, className = 'reading-primary d-gate-cta') {
             const cta = document.createElement('button');
