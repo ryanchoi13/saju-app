@@ -395,7 +395,29 @@ def _menu_curation_uncached(core, target_date, account_key, lucky_element, opera
             picked[meal] = pick(meal, hour, day, before.get(meal, frozenset()), used)
             used |= frozenset(picked[meal])
         _prefer_breakfast_native(picked, before)
+        _settle_lunch_dinner(picked, before)
         return picked
+
+    def _settle_lunch_dinner(picked: dict[str, list[str]], before: dict[str, frozenset[str]]) -> None:
+        """12/29 정오님: 점심에 저녁다운 메뉴, 저녁에 점심다운 메뉴가 나오면 서로 바꾼다.
+        (예: 점심 양념치킨 + 저녁 알리오 올리오 → 점심 알리오 올리오, 저녁 양념치킨)"""
+        lunch, dinner = picked["lunch"], picked["dinner"]
+        kind = (lambda n: _SIMILAR.get(menu_category(n), menu_category(n)))
+        for _ in lunch:
+            swaps = []
+            for i, l in enumerate(lunch):
+                for j, d in enumerate(dinner):
+                    gain = menu_state.dinner_lean(l) - menu_state.dinner_lean(d)
+                    if (gain >= _MEAL_SWAP_GAIN
+                            and l not in daily_menu_copy.LUNCH_ONLY and d not in daily_menu_copy.DINNER_ONLY
+                            and l not in before.get("dinner", frozenset()) and d not in before.get("lunch", frozenset())
+                            and kind(d) not in {kind(x) for n, x in enumerate(lunch) if n != i}
+                            and kind(l) not in {kind(x) for n, x in enumerate(dinner) if n != j}):
+                        swaps.append((gain, -i, -j))
+            if not swaps:
+                return
+            _, i, j = max(swaps)
+            lunch[-i], dinner[-j] = dinner[-j], lunch[-i]
 
     def _prefer_breakfast_native(picked: dict[str, list[str]], before: dict[str, frozenset[str]]) -> None:
         """12/17 정오님: 같은 날 아침에 점심형 메뉴, 점심에 아침형 메뉴가 나오면 서로 바꾼다.
@@ -435,6 +457,7 @@ _MEAL_EXCLUDED = {
     "lunch": daily_menu_copy.DINNER_ONLY,
     "dinner": daily_menu_copy.LUNCH_ONLY,
 }
+_MEAL_SWAP_GAIN = 2   # 바꿨을 때 끼니 선호 합이 이만큼 이상 좋아질 때만
 _MENU_LOOKBACK_DAYS = 4   # 2일이면 어제 중복 3.8%, 4일이면 0.7% (25명 × 10일 × 점심·저녁)
 
 
