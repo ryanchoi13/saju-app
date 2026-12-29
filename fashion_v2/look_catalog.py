@@ -6,6 +6,8 @@
 from __future__ import annotations
 
 TPOS = ("casual", "business_casual", "business_formal")
+# 캐주얼 숏패딩은 낮 체감 8도까지(12/29 정오님: 추운데 캐주얼은 패딩을 입어도 된다). 낮이 5~7도면 아침저녁은 영하에 가깝다
+CASUAL_PUFFER = (None, 8)
 LONG, PUFFER, COAT, QUILTED, JACKET = (None, 0), (None, 5), (None, 9), (5, 12), (5, 12)
 LIGHT = (8, 12)   # 블루종·블레이저·카디건(12/21 0차: 9~12도에 퀼팅 재킷만 있던 칸을 채움)
 
@@ -20,9 +22,9 @@ OUTFITS = (
     # 여성 캐주얼 — 20·30대는 청바지와 운동화, 40대부터는 코트·미들 패딩과 긴 바지
     _look("f-shearling-denim", PUFFER, "female", {"casual": (20, 30)},
           [("outer", "무스탕", "shearling"), ("top", "니트", "knit"), ("bottom", "청바지", "denim_raw"), ("shoes", "운동화", "sneaker")], wet_ok=False),
-    _look("f-shortpuffer-denim", PUFFER, "female", {"casual": (20, 30)},
+    _look("f-shortpuffer-denim", CASUAL_PUFFER, "female", {"casual": (20, 30)},
           [("outer", "숏패딩", "puffer"), ("top", "니트", "knit"), ("bottom", "청바지", "denim_mid"), ("shoes", "운동화", "sneaker")]),
-    _look("f-shortpuffer-cotton", PUFFER, "female", {"casual": (20, 30, 40)},
+    _look("f-shortpuffer-cotton", CASUAL_PUFFER, "female", {"casual": (20, 30, 40)},
           [("outer", "숏패딩", "puffer"), ("top", "니트", "knit"), ("bottom", "면바지", "cotton"), ("shoes", "운동화", "sneaker")]),
     _look("f-midpuffer-cotton", PUFFER, "female", {"casual": (40, 50)},
           [("outer", "미들 패딩", "puffer"), ("top", "니트", "knit"), ("bottom", "면바지", "cotton"), ("shoes", "운동화", "sneaker")]),
@@ -49,15 +51,15 @@ OUTFITS = (
     _look("f-dress-jacket", JACKET, "female", {"business_formal": (40, 50)},
           [("outer", "재킷", "jacket"), ("top", "원피스", "dress"), ("shoes", "플랫슈즈", "leather"), ("bag", "가방", "bag")], wet_ok=False),
     # 남성 캐주얼
-    _look("m-shortpuffer-hood", PUFFER, "male", {"casual": (20, 30)},
+    _look("m-shortpuffer-hood", CASUAL_PUFFER, "male", {"casual": (20, 30)},
           [("outer", "숏패딩", "puffer"), ("top", "후드티", "hood"), ("bottom", "면바지", "cotton"), ("shoes", "운동화", "sneaker")]),
     _look("m-longpuffer-hood", LONG, "male", {"casual": (20, 30)},
           [("outer", "롱패딩", "puffer"), ("top", "후드티", "hood"), ("bottom", "면바지", "cotton"), ("shoes", "운동화", "sneaker")]),
     _look("m-shearling-denim", PUFFER, "male", {"casual": (20, 30, 40)},
           [("outer", "무스탕", "shearling"), ("top", "니트", "knit"), ("bottom", "청바지", "denim_raw"), ("shoes", "첼시부츠", "leather")], wet_ok=False),
-    _look("m-puffer-cardigan-denim", PUFFER, "male", {"casual": (40, 50)},
+    _look("m-puffer-cardigan-denim", CASUAL_PUFFER, "male", {"casual": (40, 50)},
           [("over", "숏패딩", "puffer"), ("outer", "카디건", "cardigan"), ("top", "셔츠", "shirt"), ("bottom", "청바지", "denim_mid"), ("shoes", "운동화", "sneaker")]),
-    _look("m-puffer-cardigan-cotton", PUFFER, "male", {"casual": (40, 50)},
+    _look("m-puffer-cardigan-cotton", CASUAL_PUFFER, "male", {"casual": (40, 50)},
           [("over", "숏패딩", "puffer"), ("outer", "카디건", "cardigan"), ("top", "셔츠", "shirt"), ("bottom", "면바지", "cotton"), ("shoes", "운동화", "sneaker")]),
     _look("m-quilted-denim", QUILTED, "male", {"casual": (20, 30, 40)},
           [("outer", "퀼팅 재킷", "quilted"), ("top", "니트", "knit"), ("bottom", "청바지", "denim_raw"), ("shoes", "첼시부츠", "leather")]),
@@ -113,9 +115,9 @@ OUTFITS = (
     _look("f-cardigan-skirt", LIGHT, "female", {"business_casual": (30, 40, 50), "casual": (40, 50)},
           [("outer", "카디건", "cardigan"), ("top", "니트", "knit"), ("bottom", "미디 스커트", "slacks"), ("shoes", "플랫슈즈", "leather")]),
     # 1차(12/21): 새로 그린 6장. 와이드(M1, 20·30대) · 롱코트 · 머플러(40·50대, 색 자리 규칙은 look_engine 8) · 캡(20대)
-    _look("m-shortpuffer-wide", PUFFER, "male", {"casual": (20, 30)},
+    _look("m-shortpuffer-wide", CASUAL_PUFFER, "male", {"casual": (20, 30)},
           [("outer", "숏패딩", "puffer"), ("top", "후드티", "hood"), ("bottom", "와이드 팬츠", "cotton"), ("shoes", "운동화", "sneaker")]),
-    _look("m-shortpuffer-cap", PUFFER, "male", {"casual": (20,)},
+    _look("m-shortpuffer-cap", CASUAL_PUFFER, "male", {"casual": (20,)},
           [("cap", "캡", "cap"), ("outer", "숏패딩", "puffer"), ("top", "후드티", "hood"), ("bottom", "면바지", "cotton"), ("shoes", "운동화", "sneaker")]),
     _look("m-coat-wideslacks", COAT, "male", {"business_casual": (20, 30)},
           [("outer", "코트", "coat"), ("top", "니트", "knit"), ("bottom", "와이드 슬랙스", "slacks"), ("shoes", "더비 구두", "leather")]),

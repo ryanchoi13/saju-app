@@ -324,3 +324,32 @@ def test_muffler_colour_is_lucky_when_it_suits_else_plain():
     for look in _suits("navy", "gray", 3):
         assert set(REGISTRY[look["drawing"]]["slots"]) <= set(look["colors"])
         assert engine._far(look["colors"]["scarf"], look["colors"]["over"]) >= 30
+
+
+def _day(gender, age, temp, n, u):
+    pairs = all_daily_pairs()
+    a, b = pairs[(n * 37 + u * 13) % len(pairs)]
+    looks = engine.build_codi_looks(gender, age, a, b, date(2027, 1, 11) + timedelta(n), f"u{u}", {"daytime_apparent_high": temp})["looks"]
+    by_id = {o["id"]: o for o in OUTFITS}
+    return {t: by_id[l["id"]] for t, l in looks.items()}
+
+
+def test_casual_and_office_casual_never_look_the_same():
+    """12/29 정오님: 같은 날 캐주얼과 오피스 캐주얼이 똑같이 나오지 않게."""
+    for gender, age in PEOPLE + [("male", 48)]:
+        for temp in (-3, 3, 6, 10):
+            for n in (0, 1, 2, 3, 4, 7, 8, 9, 10, 11):
+                for u in range(2):
+                    day = _day(gender, age, temp, n, u)
+                    a, b = day["casual"], day["business_casual"]
+                    assert a["drawing"] != b["drawing"]
+                    assert (engine._outermost(a), engine._bottom(a)) != (engine._outermost(b), engine._bottom(b)), (gender, age, temp, a["id"], b["id"])
+
+
+def test_men_wear_padding_in_casual_when_cold():
+    """12/29 정오님: 추운 날 캐주얼은 패딩."""
+    for age in (25, 35, 48):
+        kinds = [engine._outermost(_day("male", age, 3, n, u)["casual"]) for n in range(5) for u in range(4)]
+        assert set(kinds) <= {"puffer", "shearling"} and kinds.count("puffer") > len(kinds) / 2
+        mild = [engine._outermost(_day("male", age, 6, n, u)["casual"]) for n in range(5) for u in range(4)]
+        assert mild.count("coat") <= len(mild) / 2 and "puffer" in mild

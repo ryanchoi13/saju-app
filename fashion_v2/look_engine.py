@@ -21,6 +21,8 @@
 12. 남성 정장 코트는 낮 최고 체감 5도 미만이면 늘 헤링본 머플러를 한다. 길게 늘어뜨린다(12/29 정오님).
     색: 옷에 못 넣은 행운 색이 먼저(튀는 색은 SCARF_CALM 의 비슷한 차분한 색으로), 없으면 무난한 색(차콜·그레이·네이비·와인·카멜).
     5~9도에는 행운 색이 빠질 때만 한다(두 색이 다 빠지면 늘, 한 색이면 하루걸러).
+13. 같은 날 캐주얼과 오피스 캐주얼은 겉옷이 다르다. 겉옷이 같을 수밖에 없으면 바지라도 다르다(12/29 정오님).
+    남성 캐주얼은 낮 최고 체감 5도 미만이면 코트 대신 패딩·무스탕, 5~8도에는 패딩·퀼팅 재킷이 주이고 코트는 가끔.
 """
 from __future__ import annotations
 
@@ -30,7 +32,7 @@ import json
 import os
 from pathlib import Path
 
-from fashion_v2.look_catalog import TPOS, age_band, outfits_for
+from fashion_v2.look_catalog import CASUAL_PUFFER, TPOS, age_band, outfits_for
 
 VERSION = "codi-looks-winter-1"
 WEAR = {k: v for k, v in json.loads(Path(__file__).with_name("wear_colors.json").read_text(encoding="utf-8")).items()
@@ -81,7 +83,8 @@ CAP_CROWN = "#EAE3D3"   # 투톤 캡 앞판 크림(12/22 정오님 검토: 챙�
 BEIGE_PANTS = 7   # 베이지를 면바지에 먼저 넣는 비율(열 번 가운데)
 SCARF_OF = {"m-suit-coat": "m-suit-coat-scarf", "m-suit-coat-derby": "m-suit-coat-derby-scarf"}   # 머플러를 한 판
 COAT_MAX_C = 9   # 코트를 입는 온도(look_catalog.COAT)
-SCARF_MAX_C = 5   # 이보다 추우면 늘 머플러(옷차림 안내의 '4도 이하 목도리'와 패딩 기준에 맞춤)
+COLD_C = 5   # 패딩·머플러를 꺼내는 추위
+SCARF_MAX_C = COLD_C   # 이보다 추우면 늘 머플러(옷차림 안내의 '4도 이하 목도리'와 패딩 기준에 맞춤)
 # 정장 머플러로 튀는 색은 비슷한 차분한 색으로 바꾼다(12/29 정오님). 오행이 같은 색끼리만
 SCARF_CALM = {"red": "burgundy", "pink": "burgundy", "coral": "rust", "terracotta": "brown", "lavender": "plum", "sky": "denim",
               "butter": "camel", "mustard": "camel", "white": "light_gray"}
@@ -359,9 +362,40 @@ def _with_scarf(best, outfits, key_a, key_b, gender, age, tpo, day, user_seed, c
     return (best[0], by_id[SCARF_OF[best[1]["id"]]], (score, colors, names, roles)), ground, stripe
 
 
-def build_look(gender, age, tpo, key_a, key_b, day, user_seed, apparent_c=None, wet=False):
+def _outermost(outfit):
+    """맨 겉에 입는 옷의 종류(코트·패딩·퀼팅·재킷…)."""
+    return next((p["kind"] for slot in ("over", "outer") for p in outfit["parts"] if p["slot"] == slot), None)
+
+
+def _bottom(outfit):
+    return next((p["label"] for p in outfit["parts"] if p["slot"] == "bottom"), None)
+
+
+def _narrow(today, every, *rules):
+    """앞의 조건부터 맞는 옷만 남긴다. 오늘 차례에서 먼저 찾고(이틀 연속 같은 옷을 막으려고), 없으면 다른 옷까지 본다."""
+    for group in (today, every):
+        for rule in rules:
+            kept = [o for o in group if rule(o)]
+            if kept:
+                return kept, [o for o in every if rule(o)]
+    return today, every
+
+
+def build_look(gender, age, tpo, key_a, key_b, day, user_seed, apparent_c=None, wet=False, beside=None):
+    """beside: 같은 날 먼저 고른 다른 차림. 그것과 겹치지 않게 고른다."""
     wearable = outfits_for(gender, tpo, age)
     every, today = _pool([o for o in wearable if o["id"] not in SCARF_OF.values()], apparent_c, wet, day, f"{user_seed}|{tpo}")
+    if gender == "male" and tpo == "casual" and apparent_c is not None and apparent_c < CASUAL_PUFFER[1]:
+        plain = [o for o in every if _outermost(o) != "coat"]
+        coat_day = _seed(user_seed, day.isoformat(), "coat") % 4 == 0   # 5~8도에는 코트도 가끔
+        if len(plain) > 2 and (apparent_c < COLD_C or not coat_day):
+            today, every = _narrow(today, plain, lambda o: _outermost(o) != "coat")
+    if beside:
+        other = next(o for o in outfits_for(gender, "casual", age) if o["id"] == beside["id"])
+        today, every = _narrow(today, every, lambda o: _outermost(o) != _outermost(other),
+                               lambda o: _bottom(o) != _bottom(other))
+        if len(every) > 1:
+            today, every = _narrow(today, every, lambda o: o["drawing"] != other["drawing"])
     best = None
     if gender == "male" and "beige" in (key_a, key_b) and _seed(user_seed, day.isoformat(), tpo, "beige") % 10 < BEIGE_PANTS:
         for group in (today, every):   # 오늘 차례인 옷에 면바지가 없으면 다른 옷까지 본다
@@ -412,7 +446,10 @@ def build_codi_looks(gender, age, tone_a, tone_b, day, user_seed, weather=None):
     off = is_day_off(day)
     tpos = ("casual",) if off else TPOS
     wet = bool(weather.get("rainy") or weather.get("snowy"))
-    looks = {t: build_look(gender, age, t, tone_a["id"], tone_b["id"], day, user_seed, apparent, wet) for t in tpos}
+    looks = {}
+    for t in tpos:   # 캐주얼을 먼저 고르고 오피스 캐주얼은 그것과 다르게
+        looks[t] = build_look(gender, age, t, tone_a["id"], tone_b["id"], day, user_seed, apparent, wet,
+                              beside=looks.get("casual") if t == "business_casual" else None)
     return dict(version=VERSION, day_kind="day_off" if off else "weekday", options=list(tpos),
                 default="casual" if off else DEFAULT_WEEKDAY_TPO, age_band=age_band(age),
                 apparent_high=apparent,
