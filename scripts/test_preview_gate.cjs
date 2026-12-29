@@ -106,6 +106,7 @@ const FIXTURES = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], '
     assert.equal(poor.querySelector('.d-gate-actions').children[1].textContent, '내 복채 100');
     assert.equal(doc.getElementById('chargeCost').textContent, '220');
     assert.equal(doc.getElementById('chargeHave').textContent, '100');
+    assert.match(doc.getElementById('chargeModal').textContent.replace(/\s+/g, ' '), /내 복채 ?100 ?필요한 복채 ?220 ?재물운을 열려면 120 복채가 더 필요해요\. ?C?300 복채/, '내 복채 → 필요한 복채 → 모자란 만큼 → 상품(12/30)');
     assert.doesNotMatch(doc.getElementById('chargeModal').textContent, /남아요/, '남는 복채는 적지 않는다(12/30)');
     // 충전 완료 → 보던 풀이로 잇는 버튼(저절로 열지 않음)
     const realFetch = w.fetch, calls = [];

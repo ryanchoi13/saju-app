@@ -1511,8 +1511,8 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                 <div style="display: flex; align-items: center; gap: 6px;"><span id="chargeModalHeaderCoinSvg"></span><h3 style="font-size: 15px; font-weight: 800; color: var(--c-ink,#1D2129); font-family: 'Noto Serif KR', serif;">복채 충전소</h3></div>
                 <button onclick="closeChargeStore()" style="background: none; border: none; font-size: 20px; color: #59636D; cursor: pointer;">&times;</button>
             </div>
+            <dl id="chargeSums" class="coin-sums" hidden><div><dt>내 복채</dt><dd id="chargeHave"></dd></div><div><dt>필요한 복채</dt><dd id="chargeCost"></dd></div></dl>
             <p id="chargeNeed" class="charge-need" role="status" hidden></p>
-            <dl id="chargeSums" class="coin-sums" hidden><div><dt>필요한 복채</dt><dd id="chargeCost"></dd></div><div><dt>내 복채</dt><dd id="chargeHave"></dd></div></dl>
             <div style="display: flex; flex-direction: column; gap: 10px;">
                 <button data-pack="300" onclick="openPgModal(300, 2900, '300 복채')" style="background: #F3F0E8; border: 1px solid #DEDCD4; border-radius: 16px; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; text-align: left; cursor: pointer;">
                     <div style="display: flex; align-items: center; gap: 6px;"><span class="btn-coin-icon"></span><div><p style="font-size: 13px; font-weight: 800; color: var(--c-ink,#1D2129);">300 복채 체험팩</p></div></div>
