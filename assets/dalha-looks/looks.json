@@ -507,6 +507,21 @@
   "tone": "ratio"
  },
  {
+  "id": "m-suit-coat-derby-scarf",
+  "source": "winter1/m-suit-coat-derby-scarf",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes",
+   "over",
+   "tie",
+   "scarf",
+   "scarf_stripe"
+  ],
+  "tone": "ratio"
+ },
+ {
   "id": "m-suit-longpuffer",
   "source": "winter1/m-suit-longpuffer",
   "slots": [

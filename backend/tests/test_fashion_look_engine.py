@@ -287,25 +287,40 @@ def test_casual_chinos_for_every_male_age():
         assert (("코트", "면바지") in pairs) == (age < 50), age
 
 
-def test_suit_muffler_takes_colours_that_have_no_seat():
-    """12/29 정오님: 정장에 못 넣는 행운 색은 길게 늘어뜨린 머플러로. 코트를 입는 날만."""
-    for age in (28, 48, 55):
-        for n in range(14):
-            day = date(2027, 1, 4) + timedelta(n)
-            look = engine.build_look("male", age, "business_formal", "teal", "sage", day, "u", 3)
-            items = {i["slot"]: i for i in look["items"]}
-            assert look["id"] == engine.SCARF_ONLY and not look["omitted"]
-            assert {items["scarf"]["lucky"], items["scarf_stripe"]["lucky"]} == {"A", "B"} and not items["tie"]["lucky"]
-            assert items["tie"]["color"] in {"네이비", "차콜"}
-            assert engine._lum(items["scarf"]["hex"]) < engine._lum(items["scarf_stripe"]["hex"])
-            assert set(REGISTRY[look["drawing"]]["slots"]) <= set(look["colors"])
-            warm = engine.build_look("male", age, "business_formal", "teal", "sage", day, "u", 10)
-            assert warm["id"] != engine.SCARF_ONLY
-    looks = list(_men(48, "business_formal", "burgundy", "sage", temps=(3,)))
-    share = sum(l["id"] == engine.SCARF_ONLY for l in looks) / len(looks)
-    assert .3 < share < .7
-    for look in looks:
+def _suits(a, b, temp, age=48, days=28, users=4):
+    return [engine.build_look("male", age, "business_formal", a, b, date(2027, 1, 4) + timedelta(n), f"u{u}", temp)
+            for u in range(users) for n in range(days)]
+
+
+SCARVES = set(engine.SCARF_OF.values())
+
+
+def test_suit_coat_always_has_a_muffler_when_cold():
+    """12/29 정오님: 추우면 늘 머플러. 체감 5도 미만, 롱패딩은 깃이 목을 덮어 뺀다."""
+    for a, b in (("burgundy", "beige"), ("navy", "gray"), ("teal", "sage"), ("pink", "sky")):
+        assert all(l["id"] in SCARVES for l in _suits(a, b, 4))
+        assert all(l["id"] in SCARVES | {"m-suit-longpuffer"} for l in _suits(a, b, -3))
+        assert not any(l["id"] in SCARVES for l in _suits(a, b, 10))
+    assert not any(l["id"] in SCARVES for l in _suits("navy", "burgundy", 7))
+
+
+def test_muffler_colour_is_lucky_when_it_suits_else_plain():
+    plain = {engine.wear_color(k, "scarf", "male", 48)[0] for k in engine.SCARF_NEUTRAL}
+    for look in _suits("navy", "burgundy", 3):
         items = {i["slot"]: i for i in look["items"]}
-        if look["id"] == engine.SCARF_ONLY:
-            assert items["tie"]["lucky"] == "A" and items["scarf"]["lucky"] == "B"
-    assert not any(l["id"] == engine.SCARF_ONLY for l in _men(48, "business_formal", "burgundy", "navy", temps=(3,)))
+        assert not items["scarf"]["lucky"] and items["scarf"]["color"] in plain - {"와인"}
+    for look in _suits("teal", "sage", 3) + _suits("teal", "sage", 7):
+        items = {i["slot"]: i for i in look["items"]}
+        assert items["scarf"]["lucky"] == "A" and items["scarf_stripe"]["lucky"] == "B" and not look["omitted"]
+        assert items["tie"]["color"] in {"네이비", "차콜"}
+    for look in _suits("burgundy", "lavender", 3):   # 튀는 색은 비슷한 차분한 색으로: 연보라 → 딥 플럼
+        items = {i["slot"]: i for i in look["items"]}
+        assert items["scarf"]["lucky"] == "B" and items["scarf"]["color"] == "딥 플럼" and not look["omitted"]
+    element = {tone: e for e, tones in ELEMENT_WEAR_TONES.items() for tone in tones}
+    assert all(v not in engine.SCARF_CALM and element[k] == element[v] for k, v in engine.SCARF_CALM.items())   # 오행은 그대로
+    for look in _suits("burgundy", "beige", 3):   # 베이지 코트에 카멜 머플러는 묻힌다
+        items = {i["slot"]: i for i in look["items"]}
+        assert not (items["over"]["color"] == "샌드 베이지" and items["scarf"]["color"] == "카멜")
+    for look in _suits("navy", "gray", 3):
+        assert set(REGISTRY[look["drawing"]]["slots"]) <= set(look["colors"])
+        assert engine._far(look["colors"]["scarf"], look["colors"]["over"]) >= 30

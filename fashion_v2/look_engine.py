@@ -18,8 +18,9 @@
 10. 남성 겨울에 베이지가 행운 색이면 열 번에 일곱 번쯤은 면바지에 먼저 넣고 겉옷은 짙은 색으로 둔다(12/29 정오님).
     나머지는 예전처럼 베이지 코트도 나온다. 슬랙스에는 베이지를 쓰지 않는다. 일곱 번은 자료가 아니라 어림한 값이다.
 11. 남성 겨울 바지는 차림마다 다르다: 캐주얼은 청바지·면바지, 오피스 캐주얼은 면바지·슬랙스, 정장은 정장 바지(12/29 정오님).
-12. 남성 정장에 행운 색이 들어갈 자리가 모자라고 코트를 입는 날이면 길게 늘어뜨린 머플러에 넣는다(12/29 정오님).
-    두 색이 다 남으면 짙은 색이 바탕, 다른 색이 끝의 줄무늬다. 한 색만 남으면 줄무늬는 무채색이다.
+12. 남성 정장 코트는 낮 최고 체감 5도 미만이면 늘 헤링본 머플러를 한다. 길게 늘어뜨린다(12/29 정오님).
+    색: 옷에 못 넣은 행운 색이 먼저(튀는 색은 SCARF_CALM 의 비슷한 차분한 색으로), 없으면 무난한 색(차콜·그레이·네이비·와인·카멜).
+    5~9도에는 행운 색이 빠질 때만 한다(두 색이 다 빠지면 늘, 한 색이면 하루걸러).
 """
 from __future__ import annotations
 
@@ -78,7 +79,13 @@ LOUD_TO_SMALL = 30
 SUIT_LIKE = 300   # 재킷과 바지가 정장처럼 붙는 배치는 다른 길이 있는 한 고르지 않는다
 CAP_CROWN = "#EAE3D3"   # 투톤 캡 앞판 크림(12/22 정오님 검토: 챙만 색, 앞판 크림이 요즘 유행)     # 튀는 색은 머플러·캡에 먼저(큰 옷보다 앞서게)
 BEIGE_PANTS = 7   # 베이지를 면바지에 먼저 넣는 비율(열 번 가운데)
-SCARF_ONLY = "m-suit-coat-scarf"   # 평소 차례에는 넣지 않는 옷
+SCARF_OF = {"m-suit-coat": "m-suit-coat-scarf", "m-suit-coat-derby": "m-suit-coat-derby-scarf"}   # 머플러를 한 판
+COAT_MAX_C = 9   # 코트를 입는 온도(look_catalog.COAT)
+SCARF_MAX_C = 5   # 이보다 추우면 늘 머플러(옷차림 안내의 '4도 이하 목도리'와 패딩 기준에 맞춤)
+# 정장 머플러로 튀는 색은 비슷한 차분한 색으로 바꾼다(12/29 정오님). 오행이 같은 색끼리만
+SCARF_CALM = {"red": "burgundy", "pink": "burgundy", "coral": "rust", "terracotta": "brown", "lavender": "plum", "sky": "denim",
+              "butter": "camel", "mustard": "camel", "white": "light_gray"}
+SCARF_NEUTRAL = ("charcoal", "gray", "navy", "burgundy", "camel")
 CHINO_KINDS = {"cotton", "chino_w"}
 LIGHT = {"white", "ivory", "light_gray", "beige"}
 
@@ -216,7 +223,7 @@ def _looks_like_suit(colors, seats):
     return _far(colors["outer"][1], colors["bottom"][1]) < (25 if seats["bottom"].startswith("denim") else 45)
 
 
-def compose(outfit, key_a, key_b, gender, age, seed, beige_pants=False, scarf_role=None):
+def compose(outfit, key_a, key_b, gender, age, seed, beige_pants=False):
     """한 벌에 두 색을 놓는다. 점수가 가장 높은 배치 하나를 돌려준다. beige_pants 면 베이지는 바지에만 놓는다."""
     seats = _seats(outfit)
     season = any(kind in SEASON_KINDS for kind in seats.values())
@@ -226,8 +233,6 @@ def compose(outfit, key_a, key_b, gender, age, seed, beige_pants=False, scarf_ro
             if ca and cb and ca[0] == cb[0]:
                 continue
             if beige_pants and any(k == "beige" and (not c or c[0] != "bottom") for k, c in ((key_a, ca), (key_b, cb))):
-                continue
-            if scarf_role and [r for r, c in (("A", ca), ("B", cb)) if c and c[0] == "scarf"] != [scarf_role]:
                 continue
             placed = {}
             score = 0
@@ -261,8 +266,6 @@ def compose(outfit, key_a, key_b, gender, age, seed, beige_pants=False, scarf_ro
                     continue
                 pick = None
                 for order, key, value in _base_options(kind, gender, age, seed):
-                    if scarf_role and kind == "tie" and WEAR[key]["group"] == "color":
-                        continue   # 머플러가 색을 맡으니 넥타이는 무난한 색으로
                     trial = {**colors, slot: (key, value[1])}
                     spread = _seed(seed, slot, key) % (30 if kind in SUITS else 17 if kind in SEASON_KINDS else 7)
                     value_score = _adjacent(trial, season) - (0 if kind in SUITS else order * 4) - spread
@@ -310,37 +313,55 @@ def _best(outfits, key_a, key_b, gender, age, tpo, day, user_seed, beige_pants=F
     return best
 
 
-def _with_scarf(best, scarf, key_a, key_b, gender, age, tpo, day, user_seed):
-    """정장에 못 넣은 행운 색을 머플러로. 돌려주는 값은 (한 벌, 줄무늬(이름, 색, 역할))."""
-    placed = len(best[2][3])
-    if placed == 2 or (placed == 1 and (day.toordinal() + _seed(user_seed, "scarf")) % 2):
-        return best, None   # 한 색만 빠진 날은 하루걸러 쓴다(그림이 한 장이라 너무 자주 나오지 않게)
-    seed = _seed(user_seed, day.isoformat(), tpo, scarf["id"])
-    options = []
-    for on in ("A", "B"):   # 머플러 바탕에 어느 색을 둘지
-        made = compose(scarf, key_a, key_b, gender, age, seed, scarf_role=on)
-        if not made:
-            continue
-        roles, colors = set(made[3].values()), made[1]
-        other = "B" if on == "A" else "A"
-        left = wear_color(key_b if other == "B" else key_a, "scarf", gender, age) if other not in roles else None
-        stripe = (*left, other) if left else None
-        options.append((len(roles) + bool(stripe), len(roles), -_lum(colors["scarf"][1]), made, stripe))
-    if not options:
-        return best, None
-    count, _, _, made, stripe = max(options, key=lambda o: o[:3])   # 제자리에 들어간 색이 많은 쪽, 그다음 짙은 바탕
-    if count <= len(best[2][3]):
-        return best, None
-    if not stripe:
-        name, value = ("라이트 그레이", "#C9C9C5") if _lum(made[1]["scarf"][1]) < 130 else ("차콜", "#46484E")
-        stripe = (name, value, None)
-    return (made[0], scarf, made), stripe
+def _scarf_colors(colors, roles, key_a, key_b, gender, age, seed):
+    """헤링본 머플러의 바탕과 빗살 (이름, 색, 역할)."""
+    left = [(*wear_color(SCARF_CALM.get(k, k), "scarf", gender, age), r) for r, k in (("A", key_a), ("B", key_b)) if r not in roles.values()]
+    left.sort(key=lambda x: _lum(x[1]))   # 짙은 색이 바탕
+    if len(left) == 2:
+        return left[0], left[1]
+    if left:
+        ground = left[0]
+    else:   # 무난한 색: 코트·정장과 구분되는 것. 넥타이에 색이 있으면 와인은 뺀다
+        coloured = WEAR[colors["tie"][0]]["group"] == "color"
+        def score(key):
+            value = wear_color(key, "scarf", gender, age)[1]
+            near = 100 * (_far(value, colors["over"][1]) < 75) + 40 * (_far(value, colors["suit"][1]) < 30)
+            near += 80 * (_far(value, colors["tie"][1]) < 45 and coloured)
+            return near + 200 * (coloured and key == "burgundy") + _seed(seed, "scarf", key) % 30
+        ground = (*wear_color(min(SCARF_NEUTRAL, key=score), "scarf", gender, age), None)
+    # 색이 하나면 빗살은 같은 색의 옅은(밝은 색이면 짙은) 톤
+    dark = _lum(ground[1]) < 130
+    tone = "#" + "".join(f"{round(v + ((235 if dark else 60) - v) * .2):02X}" for v in _rgb(ground[1]))
+    return ground, (ground[0], tone, None)
+
+
+def _with_scarf(best, outfits, key_a, key_b, gender, age, tpo, day, user_seed, cold):
+    """머플러를 할 날이면 (머플러를 한 한 벌, 바탕, 줄무늬), 아니면 (best, None, None)."""
+    by_id = {o["id"]: o for o in outfits}
+    left = 2 - len(best[2][3])
+    turn = (day.toordinal() + _seed(user_seed, "scarf")) % 2
+    if not cold and (left == 0 or (left == 1 and turn)):
+        return best, None, None
+    if best[1]["id"] not in SCARF_OF:   # 롱패딩은 깃이 목을 덮는다. 행운 색이 빠질 때만 코트로 바꾼다
+        coats = [by_id[i] for i in SCARF_OF if i in by_id]
+        if left == 0 or not coats:
+            return best, None, None
+        best = _best([coats[day.toordinal() % len(coats)]], key_a, key_b, gender, age, tpo, day, user_seed)
+    score, colors, names, roles = best[2]
+    colors, names = dict(colors), dict(names)
+    ground, stripe = _scarf_colors(colors, roles, key_a, key_b, gender, age, _seed(user_seed, day.isoformat()))
+    if "tie" not in roles and WEAR[colors["tie"][0]]["group"] == "color" and (ground[2] or stripe[2]):   # 머플러가 색을 맡으면 넥타이는 무난하게
+        key = max(("navy", "charcoal"), key=lambda k: _far(wear_color(k, "tie", gender, age)[1], colors["suit"][1]))
+        names["tie"], value = wear_color(key, "tie", gender, age)
+        colors["tie"] = (key, value)
+    colors["scarf"], names["scarf"] = ("scarf", ground[1]), ground[0]
+    roles = {**roles, **({"scarf": ground[2]} if ground[2] else {})}
+    return (best[0], by_id[SCARF_OF[best[1]["id"]]], (score, colors, names, roles)), ground, stripe
 
 
 def build_look(gender, age, tpo, key_a, key_b, day, user_seed, apparent_c=None, wet=False):
     wearable = outfits_for(gender, tpo, age)
-    scarf = next((o for o in wearable if o["id"] == SCARF_ONLY), None)
-    every, today = _pool([o for o in wearable if o is not scarf], apparent_c, wet, day, f"{user_seed}|{tpo}")
+    every, today = _pool([o for o in wearable if o["id"] not in SCARF_OF.values()], apparent_c, wet, day, f"{user_seed}|{tpo}")
     best = None
     if gender == "male" and "beige" in (key_a, key_b) and _seed(user_seed, day.isoformat(), tpo, "beige") % 10 < BEIGE_PANTS:
         for group in (today, every):   # 오늘 차례인 옷에 면바지가 없으면 다른 옷까지 본다
@@ -356,8 +377,9 @@ def build_look(gender, age, tpo, key_a, key_b, day, user_seed, apparent_c=None, 
     if best is None:
         return None
     stripe = None
-    if scarf and (apparent_c is None or apparent_c < scarf["temp"][1]):
-        best, stripe = _with_scarf(best, scarf, key_a, key_b, gender, age, tpo, day, user_seed)
+    if any(o["id"] in SCARF_OF for o in wearable) and (apparent_c is None or apparent_c < COAT_MAX_C):
+        cold = apparent_c is not None and apparent_c < SCARF_MAX_C
+        best, _, stripe = _with_scarf(best, wearable, key_a, key_b, gender, age, tpo, day, user_seed, cold)
     _, outfit, (_, colors, names, roles) = best
     items = []
     for part in outfit["parts"]:
@@ -366,10 +388,10 @@ def build_look(gender, age, tpo, key_a, key_b, day, user_seed, apparent_c=None, 
                           lucky=roles.get(seat)))
     used = set(roles.values())
     paint = {i["slot"]: i["hex"] for i in items}
-    if stripe:   # 줄무늬에 넣은 행운 색도 쓴 것으로 친다
+    if stripe:   # 빗살에 넣은 행운 색도 쓴 것으로 친다
         paint["scarf_stripe"] = stripe[1]
         if stripe[2]:
-            items.append(dict(slot="scarf_stripe", label="머플러 줄무늬", color=stripe[0], hex=stripe[1], lucky=stripe[2]))
+            items.append(dict(slot="scarf_stripe", label="머플러 무늬", color=stripe[0], hex=stripe[1], lucky=stripe[2]))
             used.add(stripe[2])
     if "cap" in colors:   # 투톤 캡: 색 있는 캡은 앞판을 크림으로(요즘 유행), 무채색 캡은 한 색
         paint["cap_crown"] = CAP_CROWN if WEAR[colors["cap"][0]]["group"] != "base" else colors["cap"][1]
