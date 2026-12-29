@@ -76,14 +76,34 @@ def test_outer_bottom_and_suit_never_take_a_chromatic_colour():
                 assert engine.WEAR[keys[item["lucky"]]]["group"] != "color", item
 
 
-def test_leather_shoes_stay_black_and_male_ties_are_never_green():
+def test_leather_shoes_are_black_or_a_brown_that_fits_and_male_ties_are_never_green():
     for gender, *_, a, b, _, look in LOOKS:
         keys = {"A": a, "B": b}
         for item in look["items"]:
             if item["slot"] == "shoes" and item["label"] not in {"운동화", "가죽 스니커즈"}:
-                assert item["hex"] == "#22252B" and not item["lucky"]
+                assert item["hex"] in {"#22252B", "#6B4630", "#5E3F2D"} and not item["lucky"]
             if item["slot"] == "tie" and item["lucky"]:
                 assert keys[item["lucky"]] not in {"olive", "sage", "forest", "teal", "khaki"}
+
+
+def test_brown_shoes_fit_the_clothes_and_follow_red_lucky_colours():
+    """12/29 정오님: 갈색 구두는 서너 번에 한 번, 붉은 계열이 행운 색이면 웬만하면 갈색. 검정 바지에는 검정."""
+    brown, red, plain = {"브라운", "다크 브라운"}, [], []
+    for *_, a, b, _, look in LOOKS:
+        item = {i["slot"]: i for i in look["items"]}
+        if item["shoes"]["label"] in {"운동화", "가죽 스니커즈"}:
+            continue
+        is_brown = item["shoes"]["color"] in brown
+        lower = item.get("bottom", {}).get("color")
+        if lower == "블랙":
+            assert not is_brown, look["items"]
+        elif engine.RED_FAMILY & {a, b}:
+            red.append(is_brown)
+        plain.append(is_brown)
+        if "bag" in item and not item["bag"]["lucky"]:   # 가방은 구두와 같은 색
+            assert item["bag"]["hex"] == item["shoes"]["hex"], look["items"]
+    assert sum(red) / len(red) > .8
+    assert .2 < sum(plain) / len(plain) < .45, sum(plain) / len(plain)
 
 
 def test_sneakers_are_not_all_white():
