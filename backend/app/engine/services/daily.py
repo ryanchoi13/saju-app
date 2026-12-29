@@ -10,7 +10,7 @@ from datetime import date
 from app.engine.constants import GAN_KO, ZHI_KO
 from app.engine.core.models import MyeongriCoreResult
 from app.engine.semantic.queries import build_service_query
-from app.engine.services.simple_menu import daily_choices
+from app.engine.services.simple_menu import DINNER_CHICKEN, daily_choices
 from app.engine.services.daily_menu import BREAKFAST_BAPSANG, BREAKFAST_SIMPLE, BREAKFAST_WIDENED, MENU_POOL, NOT_A_MEAL, _SIMILAR, recommend_daily_menus
 from app.engine.services.menu_categories import menu_category
 from app.engine.services.daily_guidance import build_daily_guidance
@@ -395,7 +395,32 @@ def _menu_curation_uncached(core, target_date, account_key, lucky_element, opera
             picked[meal] = pick(meal, hour, day, before.get(meal, frozenset()), used)
             used |= frozenset(picked[meal])
         _prefer_breakfast_native(picked, before)
+        _move_chicken_to_dinner(picked, before, day)
         return picked
+
+    def _move_chicken_to_dinner(picked: dict[str, list[str]], before: dict[str, frozenset[str]], day: date) -> None:
+        """12/29 정오님: 치킨이 점심에 나오면 같은 날 저녁 메뉴와 서로 바꾼다.
+        (예: 점심 양념치킨 + 저녁 알리오 올리오 → 점심 알리오 올리오, 저녁 양념치킨)
+        바꿀 만한 저녁 메뉴가 없으면 점심 그 자리만 다시 고른다."""
+        lunch, dinner = picked["lunch"], picked["dinner"]
+        i = next((n for n, name in enumerate(lunch) if name in DINNER_CHICKEN), None)
+        if i is None:
+            return
+        kind = (lambda n: _SIMILAR.get(menu_category(n), menu_category(n)))
+        chicken = lunch[i]
+        lunch_kinds = {kind(x) for n, x in enumerate(lunch) if n != i}
+        if chicken not in before.get("dinner", frozenset()):
+            for j, d in enumerate(dinner):
+                if (d not in daily_menu_copy.DINNER_ONLY and d not in DINNER_CHICKEN
+                        and d not in before.get("lunch", frozenset()) and kind(d) not in lunch_kinds
+                        and kind(chicken) not in {kind(x) for n, x in enumerate(dinner) if n != j}):
+                    lunch[i], dinner[j] = d, chicken
+                    return
+        same_kind = frozenset(m.name for m in MENU_POOL if kind(m.name) in lunch_kinds)
+        used = frozenset(x for menus in picked.values() for x in menus)
+        again = pick_one("lunch", 12, day, before.get("lunch", frozenset()), used, 1, DINNER_CHICKEN | same_kind)
+        if again:
+            lunch[i] = again[0]
 
     def _prefer_breakfast_native(picked: dict[str, list[str]], before: dict[str, frozenset[str]]) -> None:
         """12/17 정오님: 같은 날 아침에 점심형 메뉴, 점심에 아침형 메뉴가 나오면 서로 바꾼다.
