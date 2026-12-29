@@ -17,7 +17,7 @@ assert.throws(()=>paint(src,px(0,2,0,0,0),['#3B3C42']),/Missing region/);
 const one=Math.round(255/1.35),ratio=paintRatio(new Uint8ClampedArray(12).fill(200),new Uint8ClampedArray([0,0,0,255,1,one,0,255,1,60,0,255]),['#3B6C42']);
 assert.deepEqual([...ratio.slice(0,3)],[200,200,200]);assert.ok(Math.abs(ratio[4]-0x3B)<=1&&Math.abs(ratio[5]-0x6C)<=1);assert.ok(ratio[9]<ratio[5]*.5);
 assert.throws(()=>paintRatio(new Uint8ClampedArray(4),new Uint8ClampedArray([2,one,0,255]),['#3B3C42']),/Missing region/);
-const fresh=registry.filter(e=>e.tone==='ratio');assert.equal(fresh.length,36);assert.ok(fresh.every(e=>e.source.startsWith('winter1/')));
+const fresh=registry.filter(e=>e.tone==='ratio');assert.equal(fresh.length,53);assert.ok(fresh.every(e=>/^winter[12]\//.test(e.source)));
 assert.equal(painterFor({drawing:fresh[0].id},registry),paintRatio);assert.equal(painterFor({drawing:registry.find(e=>!e.tone).id},registry),paint);
 assert.deepEqual(coloursFor({drawing:registry[0].id,colors:Object.fromEntries(registry[0].slots.map((s,i)=>[s,'#00000'+i]))},registry),registry[0].slots.map((s,i)=>'#00000'+i));
 assert.throws(()=>coloursFor({drawing:'none',colors:{}},registry),/Unknown drawing/);

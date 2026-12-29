@@ -1,6 +1,6 @@
-"""겨울 1차 새 그림(2026-12-28 정오님 확정)을 앱 그림으로 바꾼다.
+"""겨울 새 그림(1차 2026-12-28, 2차 2026-12-29 정오님 확정)을 앱 그림으로 바꾼다.
 
-원본: assets/dalha-looks/sources/winter1/<이름>.webp (1024×1536) 와 <이름>-map.png
+원본: assets/dalha-looks/sources/winter1(1차)·winter2(2차)/<이름>.webp (1024×1536) 와 <이름>-map.png
       (빨강 = 칸 번호, 255 = 그린 색 그대로 두는 곳: 단추·버클·가방 장식·양털·코듀로이 깃 / 초록 = 밝기 기준을 같이 쓰는 묶음)
 결과: <이름>.webp (500×768, 투명 배경) 와 <이름>-layers.png
       빨강 = 칸 번호(0 = 그대로), 초록 = 천 바탕보다 얼마나 밝은지(0~1.35 를 0~255 로), 파랑 = 1 이면 원래 어두운 천
@@ -13,7 +13,8 @@ import cv2
 import numpy as np
 
 OUT = Path(__file__).resolve().parents[1] / 'assets/dalha-looks'
-SRC = OUT / 'sources/winter1'
+ROOT = OUT / 'sources'
+SETS = ('winter1', 'winter2')
 W, H, FIX, TOP = 500, 768, 255, 1.35
 # 앱 이름이 달라도 같은 그림을 쓰는 것
 SAME = {'m-suit-open': 'm-suit', 'm-summersuit': 'm-suit'}
@@ -41,8 +42,8 @@ def shrink(x, w):
     n = a(w); return (a(x * (w[..., None] if x.ndim == 3 else w)) / np.maximum(n, 1e-4)[..., None] if x.ndim == 3 else a(x * w) / np.maximum(n, 1e-4)), n
 
 
-def build(name):
-    a = cv2.imread(str(SRC / f'{name}.webp')); m = cv2.imread(str(SRC / f'{name}-map.png')); ids, grp = m[..., 2], m[..., 1]; lum = a @ LUM
+def build(name, sub):
+    a = cv2.imread(str(ROOT / sub / f'{name}.webp')); m = cv2.imread(str(ROOT / sub / f'{name}-map.png')); ids, grp = m[..., 2], m[..., 1]; lum = a @ LUM
     n, lab, st, _ = cv2.connectedComponentsWithStats((ids > 0).astype('uint8')); A = np.isin(lab, [i for i in range(1, n) if st[i, 4] > 150]); ids = np.where(A, ids, 0)
     val = np.ones(ids.shape, 'float32'); dark = np.zeros(ids.shape, 'uint8')
     for g in sorted({int(g) for g in np.unique(grp[A & (ids < FIX)])}):   # 같은 천(정장 위아래)은 밝기 기준도 하나
@@ -70,13 +71,13 @@ def build(name):
 
 def main(only=()):
     from PIL import Image
-    path = OUT / 'looks.json'; reg = json.loads(path.read_text(encoding='utf-8')); have = {p.stem for p in SRC.glob('*.webp')}
+    path = OUT / 'looks.json'; reg = json.loads(path.read_text(encoding='utf-8')); have = {p.stem: sub for sub in SETS for p in (ROOT / sub).glob('*.webp')}
     for e in reg:
         src = SAME.get(e['id'], e['id'])
         if src not in have: continue
-        e['source'] = f'winter1/{src}'; e['tone'] = 'ratio'
+        e['source'] = f'{have[src]}/{src}'; e['tone'] = 'ratio'
         if only and e['id'] not in only: continue
-        im, lay = build(src); Image.fromarray(im, 'RGBA').save(OUT / f"{e['id']}.webp", quality=92, method=6); Image.fromarray(lay).save(OUT / f"{e['id']}-layers.png", optimize=True); print(e['id'], flush=True)
+        im, lay = build(src, have[src]); Image.fromarray(im, 'RGBA').save(OUT / f"{e['id']}.webp", quality=92, method=6); Image.fromarray(lay).save(OUT / f"{e['id']}-layers.png", optimize=True); print(e['id'], flush=True)
     path.write_text(json.dumps(reg, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
 
 
