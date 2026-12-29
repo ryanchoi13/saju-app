@@ -325,7 +325,7 @@ def _scarf_colors(colors, roles, key_a, key_b, gender, age, seed):
         coloured = WEAR[colors["tie"][0]]["group"] == "color"
         def score(key):
             value = wear_color(key, "scarf", gender, age)[1]
-            near = 60 * (_far(value, colors["over"][1]) < 75) + 40 * (_far(value, colors["suit"][1]) < 30)
+            near = 100 * (_far(value, colors["over"][1]) < 75) + 40 * (_far(value, colors["suit"][1]) < 30)
             near += 80 * (_far(value, colors["tie"][1]) < 45 and coloured)
             return near + 200 * (coloured and key == "burgundy") + _seed(seed, "scarf", key) % 30
         ground = (*wear_color(min(SCARF_NEUTRAL, key=score), "scarf", gender, age), None)
