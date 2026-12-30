@@ -4,6 +4,7 @@
       (빨강 = 칸 번호, 255 = 그린 색 그대로 두는 곳: 단추·버클·가방 장식·양털·코듀로이 깃 / 초록 = 밝기 기준을 같이 쓰는 묶음)
 결과: <이름>.webp (1000×1536, 투명 배경) 와 <이름>-layers.png  (12/30 정오님 "선이 까칠까칠": 500×768 → 원본 크기, 경계는 섞고 선은 결을 따라 다듬는다)
       빨강 = 칸 번호(0 = 그대로), 초록 = 천 바탕보다 얼마나 밝은지(0~1.35 를 0~255 로), 파랑 = 1의 자리 비트: 원래 어두운 천 / 다음 3비트: 옆 칸이 섞인 정도(0~7 → 0~0.5) / 위 4비트: 섞이는 옆 칸 번호(0 = 그린 색 그대로)
+체크 줄(12/30): sources/<묶음>/<이름>-line.png 가 있으면 줄의 진하기(0~255)로 읽어 'check_line' 칸의 색을 겉옷에 섞는다. 줄 색은 앱이 겉옷 색을 보고 고른다.
 looks.json 에는 "tone": "ratio" 를 적는다. 이 표시가 있는 그림만 renderer.js 의 새 칠하기(paintRatio)를 쓴다.
 실행: python scripts/build_winter1_looks.py [이름 ...]
 """
@@ -113,6 +114,10 @@ def build(name, sub, slots):
     cut = lambda q: np.pad(q, [(0, 0), (pad, pad)] + [(0, 0)] * (q.ndim - 2))[:, x0 + pad:x0 + pad + W]
     one, two, mix, V, D, fixed, cov, show = map(cut, (one, two, mix, V, D, fixed, cov, show)); num = lambda z: np.where(z == FIX, 0, z)
     lay = np.dstack([num(one), np.rint(V / TOP * 85) * 3, D * (one != FIX) + mix * 2 + np.where(mix > 0, num(two), 0) * 16]).astype('uint8')
+    line = ROOT / sub / f'{name}-line.png'
+    if line.exists():
+        o, c = slots.index('outer') + 1, slots.index('check_line') + 1; q = np.rint(cut(cv2.imread(str(line), 0)) / 255 * 14).astype('uint8'); u = (one == o) & (mix == 0) & (q > 0); t = u & (q > 7)
+        lay[u, 2] = (lay[u, 2] & 1) + q[u] * 2 + c * 16; lay[t, 0] = c; lay[t, 2] = (14 - q[t]) * 2 + o * 16      # 줄이 반 넘게 진한 곳은 줄 칸이 주인
     # 그림자는 예전 그림과 같은 방식·같은 세기(build_vertical_looks.finish)
     s = cv2.GaussianBlur(cv2.warpAffine(cov, np.float32([[1, 0, 8], [0, 1, 12]]), (W, H)), (0, 0), 9) * .20; al = cov + s * (1 - cov)
     rgb = np.where(((one == FIX) | ((two == FIX) & (mix > 0)))[..., None], fixed, 128); shade = np.array([92, 80, 52.])

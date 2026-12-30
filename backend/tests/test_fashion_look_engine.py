@@ -42,7 +42,7 @@ def test_every_daily_colour_has_a_wear_table():
 def test_every_outfit_has_a_drawing_with_the_same_slots():
     assert {o["drawing"] for o in OUTFITS + SEASON_OUTFITS} == set(REGISTRY)
     for outfit in OUTFITS + SEASON_OUTFITS:
-        assert set(REGISTRY[outfit["drawing"]]["slots"]) - {"cap_crown", "scarf_stripe"} == {p["slot"] for p in outfit["parts"]}, outfit["id"]
+        assert set(REGISTRY[outfit["drawing"]]["slots"]) - {"cap_crown", "scarf_stripe", "check_line"} == {p["slot"] for p in outfit["parts"]}, outfit["id"]
         art, mask = ASSETS / f"{outfit['drawing']}.webp", ASSETS / f"{outfit['drawing']}-layers.png"
         assert webp_size(art) == png_size(mask) == ((1000, 1536) if REGISTRY[outfit["drawing"]].get("tone") else (500, 768))
 
@@ -431,3 +431,19 @@ def test_fleece_is_never_dark():
     assert not {"black", "charcoal", "navy"} & {k for k, v in engine.WEAR.items() if v.get("fleece")}
     for outfit in OUTFITS:
         assert all(p["kind"] == "fleece" for p in outfit["parts"] if p["label"] == "플리스")
+
+
+def test_check_jacket_only_in_winter_and_lines_follow_its_colour():
+    """12/30 정오님: 작은 체크 재킷은 겨울에만. 줄은 갈색·카멜·회색이면 진하게, 카키·남색·차콜이면 밝게."""
+    lum = engine._lum
+    for value in ("#6B5444", "#9A7C58", "#7C7F84"):
+        assert lum(engine.check_line(value)) < lum(value) * .6
+    for value in ("#5F5C49", "#2F354A", "#46484E"):
+        assert lum(engine.check_line(value)) > lum(value) * 1.4
+    seen = {}
+    for month, day in ((1, 4), (3, 8), (11, 8)):
+        for n in range(60):
+            look = engine.build_look("male", 45, "business_casual", "olive", "navy", date(2027, month, day) + timedelta(n % 14), f"u{n}", 10)
+            seen.setdefault(month, set()).add(look["drawing"])
+            assert ("check_line" in look["colors"]) == (look["drawing"] == "m-checkblazer-slacks")
+    assert "m-checkblazer-slacks" in seen[1] and "m-checkblazer-slacks" not in seen[3] | seen[11]

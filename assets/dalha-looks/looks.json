@@ -1138,7 +1138,8 @@
    "outer",
    "top",
    "bottom",
-   "shoes"
+   "shoes",
+   "check_line"
   ],
   "tone": "ratio"
  },

@@ -407,6 +407,19 @@ def leather_color(colors, lucky, seed):
     return BROWN_SHOE if light else DARK_BROWN_SHOE
 
 
+def check_line(value):
+    """체크 재킷의 줄 색(12/30 정오님, dalha-research 체크 재킷 조사와 상품 사진).
+    갈색·카멜·회색은 같은 색의 진한 줄, 카키는 베이지 줄, 남색·차콜은 연회색 줄."""
+    r, g, b = _rgb(value)
+    if _lum(value) >= 100 or r - g > 10:
+        line, part = (0, 0, 0), .50
+    elif g > b + 8:
+        line, part = (198, 184, 150), .62
+    else:
+        line, part = (195, 194, 192), .80 if b - r > 12 else .62
+    return "#" + "".join(f"{round(v + (w - v) * part):02X}" for v, w in zip((r, g, b), line))
+
+
 def _outermost(outfit):
     """맨 겉에 입는 옷의 종류(코트·패딩·퀼팅·재킷…)."""
     return next((p["kind"] for slot in ("over", "outer") for p in outfit["parts"] if p["slot"] == slot), None)
@@ -477,6 +490,10 @@ def build_look(gender, age, tpo, key_a, key_b, day, user_seed, apparent_c=None, 
         if stripe[2]:
             items.append(dict(slot="scarf_stripe", label="머플러 무늬", color=stripe[0], hex=stripe[1], lucky=stripe[2]))
             used.add(stripe[2])
+    if outfit.get("check"):
+        plain = paint["outer"]; paint["check_line"] = check_line(plain)
+        if _lum(paint["check_line"]) < _lum(plain):   # 진한 줄이 덮는 만큼 바탕을 살짝 밝혀, 멀리서 본 색이 이름과 같게
+            paint["outer"] = "#" + "".join(f"{min(255, round(v * 1.13)):02X}" for v in _rgb(plain))
     if "cap" in colors:   # 투톤 캡: 색 있는 캡은 앞판을 크림으로(요즘 유행), 무채색 캡은 한 색
         paint["cap_crown"] = CAP_CROWN if WEAR[colors["cap"][0]]["group"] != "base" else colors["cap"][1]
     return dict(id=outfit["id"], drawing=outfit["drawing"], tpo=tpo, tpo_label=TPO_LABELS[tpo], items=items,
