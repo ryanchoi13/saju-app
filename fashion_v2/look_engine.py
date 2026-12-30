@@ -87,6 +87,7 @@ PREFER = {
 }
 LOUD_TO_SMALL = 30
 SUIT_LIKE = 300   # 재킷과 바지가 정장처럼 붙는 배치는 다른 길이 있는 한 고르지 않는다
+SAME_TONE = 22    # 겉옷과 바지 색이 이보다 가까우면 같은 색으로 본다
 CAP_CROWN = "#EAE3D3"   # 투톤 캡 앞판 크림(12/22 정오님 검토: 챙만 색, 앞판 크림이 요즘 유행)     # 튀는 색은 머플러·캡에 먼저(큰 옷보다 앞서게)
 BEIGE_PANTS = 7   # 베이지를 면바지에 먼저 넣는 비율(열 번 가운데)
 SCARF_OF = {"m-suit-coat": "m-suit-coat-scarf", "m-suit-coat-derby": "m-suit-coat-derby-scarf"}   # 머플러를 한 판
@@ -243,7 +244,12 @@ def _adjacent(colors, season=False):
 
 def _looks_like_suit(colors, seats):
     """정장이 아닌데 재킷과 바지가 한 벌처럼 보이면 True. 청바지는 천이 달라 조금 가까워도 된다."""
-    if seats.get("outer") not in {"jacket", "check"} or "outer" not in colors or "bottom" not in colors:
+    if "bottom" not in colors or "suit" in colors:
+        return False
+    outer = "over" if "over" in colors else "outer"
+    if outer in colors and _far(colors[outer][1], colors["bottom"][1]) < SAME_TONE:
+        return True   # 12/30 정오님: 코트든 패딩이든 겉옷과 바지가 똑같은 색이면 이상하다
+    if seats.get("outer") not in {"jacket", "check"} or "outer" not in colors:
         return False
     return _far(colors["outer"][1], colors["bottom"][1]) < (25 if seats["bottom"].startswith("denim") else 45)
 
@@ -311,6 +317,7 @@ def _pool(outfits, apparent_c, wet, day, user_seed):
     def allowed(o):
         low, high = o["temp"]
         return apparent_c is None or ((low is None or apparent_c >= low) and (high is None or apparent_c < high))
+    outfits = [o for o in outfits if not o.get("months") or day.month in o["months"]] or outfits
     pool = [o for o in outfits if allowed(o)]
     if not pool:   # 정책 온도에 맞는 옷이 없으면(9~12도 정장 등) 가장 얇은 겉옷을 쓴다
         top = max((o["temp"][1] for o in outfits), default=None)
@@ -406,6 +413,61 @@ def leather_color(colors, lucky, seed):
     return BROWN_SHOE if light else DARK_BROWN_SHOE
 
 
+# 플리스 가슴 주머니(12/30 정오님): 털이 아닌 매끈한 천, 몸판보다 진한 색. 표에 없는 색은 짙은 회색
+FLEECE_POCKET = {"ivory": "#2F5444", "white": "#2F5444", "sage": "#2F5444", "beige": "#33405A", "camel": "#33405A", "brown": "#3F4A5E"}
+POCKET_GRAY = "#45484E"
+
+
+# 블레이저에 두르는 무늬 스카프(12/30 정오님: 칙칙하지 않게 화려하고 컬러풀하게). (바탕 이름, 바탕, 넓은 띠, 가는 띠, 밝은 띠)
+SCARF_PRINTS = (("블루", "#2E4A78", "#D9654F", "#E3A83C", "#F6EFE0"), ("먹색", "#2B2E3A", "#C8622F", "#D9A441", "#F1E8D8"),
+                ("그린", "#1F6E68", "#EB8558", "#F2C14E", "#FBF1DF"), ("와인", "#A8304A", "#EFAE48", "#2C5A9A", "#FBF0E2"))
+# 행운 색은 스카프에서만 옷보다 맑은 색으로 쓴다
+SCARF_BRIGHT = {"red": ("레드", "#C23B3F"), "coral": ("코랄", "#E0705A"), "pink": ("핑크", "#E79AAE"), "burgundy": ("와인", "#8E2F47"), "plum": ("플럼", "#7A4372"),
+                "lavender": ("라벤더", "#B79AD6"), "sky": ("하늘색", "#8FC0E0"), "denim": ("블루", "#3E6C9E"), "navy": ("네이비", "#263A66"), "teal": ("청록", "#1F6E78"),
+                "forest": ("그린", "#1F6650"), "sage": ("세이지", "#8FAE86"), "olive": ("올리브", "#6F6D38"), "khaki": ("카키", "#B4A06A"), "mustard": ("머스터드", "#DFA53A"),
+                "butter": ("크림 옐로", "#F2DC94"), "camel": ("카멜", "#C79A5C"), "rust": ("브릭", "#B4532F"), "terracotta": ("테라코타", "#C9653F"), "brown": ("브라운", "#6B4630"),
+                "beige": ("베이지", "#E3CFA8"), "ivory": ("아이보리", "#F6EFE0"), "white": ("화이트", "#FBF8F0"), "charcoal": ("먹색", "#3A3D46"), "black": ("블랙", "#2B2E3A"),
+                "gray": ("그레이", "#9B9DA1"), "mid_gray": ("그레이", "#85888C"), "light_gray": ("연회색", "#C9CBCD")}
+
+
+def scarf_print(lucky, outer, top, seed):
+    """무늬 스카프의 네 색. lucky: 스카프에 넣을 [(행운 색, 역할)] → (칸별 색, [(이름, 색, 역할)], 바탕 이름)
+    짙은 행운 색은 바탕, 밝은 색은 넓은 띠, 아주 옅은 색은 밝은 띠. 바탕은 재킷과 뚜렷이 다른 것으로 고른다."""
+    slots, used = {}, []
+    for key, role in lucky:
+        name, value = SCARF_BRIGHT[key]
+        first = "scarf" if _lum(value) < 115 else "print_c" if _lum(value) > 212 else "print_a"
+        slot = next(s for s in (first, "print_a", "print_b") if s not in slots)
+        slots[slot] = value; used.append((name, value, role))
+    def score(item):
+        n, (_, ground, *bands) = item
+        ground = slots.get("scarf", ground)
+        near = 100 * (_far(ground, outer) < 60) + 40 * (_far(ground, top) < 45)
+        rest = [slots.get(s, v) for s, v in zip(("print_a", "print_b", "print_c"), bands)]
+        near += sum(60 * (_far(v, w) < 60) for i, v in enumerate([ground, *rest]) for w in rest[i:])
+        return near + _seed(seed, "print", n) % 30
+    name, *values = min(enumerate(SCARF_PRINTS), key=score)[1]
+    return {s: slots.get(s, v) for s, v in zip(("scarf", "print_a", "print_b", "print_c"), values)}, used, name
+
+
+def cotton_belt(value):
+    """면바지에 매는 벨트: 밝은 바지엔 갈색, 어두운 바지엔 검정(운동화 색은 따르지 않는다)"""
+    return "#5A3724" if _lum(value) >= 130 else "#26282D"
+
+
+def check_line(value):
+    """체크 재킷의 줄 색(12/30 정오님, dalha-research 체크 재킷 조사와 상품 사진).
+    갈색·카멜·회색은 같은 색의 진한 줄, 카키는 베이지 줄, 남색·차콜은 연회색 줄."""
+    r, g, b = _rgb(value)
+    if _lum(value) >= 100 or r - g > 10:
+        line, part = (0, 0, 0), .50
+    elif g > b + 8:
+        line, part = (198, 184, 150), .62
+    else:
+        line, part = (195, 194, 192), .80 if b - r > 12 else .62
+    return "#" + "".join(f"{round(v + (w - v) * part):02X}" for v, w in zip((r, g, b), line))
+
+
 def _outermost(outfit):
     """맨 겉에 입는 옷의 종류(코트·패딩·퀼팅·재킷…)."""
     return next((p["kind"] for slot in ("over", "outer") for p in outfit["parts"] if p["slot"] == slot), None)
@@ -476,6 +538,22 @@ def build_look(gender, age, tpo, key_a, key_b, day, user_seed, apparent_c=None, 
         if stripe[2]:
             items.append(dict(slot="scarf_stripe", label="머플러 무늬", color=stripe[0], hex=stripe[1], lucky=stripe[2]))
             used.add(stripe[2])
+    if outfit.get("check"):
+        plain = paint["outer"]; paint["check_line"] = check_line(plain)
+        if _lum(paint["check_line"]) < _lum(plain):   # 진한 줄이 덮는 만큼 바탕을 살짝 밝혀, 멀리서 본 색이 이름과 같게
+            paint["outer"] = "#" + "".join(f"{min(255, round(v * 1.13)):02X}" for v in _rgb(plain))
+    if "print" in outfit.get("trim", ()):   # 무늬 스카프: 스카프 자리에 온 행운 색과, 다른 옷에 못 넣은 행운 색을 무늬에 넣는다
+        lucky = [(k, r) for r, k in (("A", key_a), ("B", key_b)) if roles.get("scarf") == r or r not in used]
+        bands, shown, ground = scarf_print(lucky, paint["outer"], paint["top"], f"{user_seed}|{day.isoformat()}")
+        paint.update(bands); item = next(i for i in items if i["slot"] == "scarf")
+        item.update(color="·".join(n for n, *_ in shown) + " 무늬" if shown else f"{ground} 무늬", hex=shown[0][1] if shown else bands["scarf"], lucky=shown[0][2] if shown else None)
+        for name, value, role in shown[1:]:
+            items.append(dict(slot="scarf_stripe", label="스카프 무늬", color=name, hex=value, lucky=role))
+        used.update(r for *_, r in shown)
+    if "belt" in outfit.get("trim", ()):
+        paint["belt"] = cotton_belt(paint["bottom"])
+    if "pocket" in outfit.get("trim", ()):
+        paint["pocket"] = FLEECE_POCKET.get(colors["outer"][0], POCKET_GRAY)
     if "cap" in colors:   # 투톤 캡: 색 있는 캡은 앞판을 크림으로(요즘 유행), 무채색 캡은 한 색
         paint["cap_crown"] = CAP_CROWN if WEAR[colors["cap"][0]]["group"] != "base" else colors["cap"][1]
     return dict(id=outfit["id"], drawing=outfit["drawing"], tpo=tpo, tpo_label=TPO_LABELS[tpo], items=items,

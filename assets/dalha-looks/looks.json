@@ -575,7 +575,9 @@
    "outer",
    "top",
    "bottom",
-   "shoes"
+   "shoes",
+   "belt",
+   "pocket"
   ],
   "tone": "ratio"
  },
@@ -586,7 +588,8 @@
    "outer",
    "top",
    "bottom",
-   "shoes"
+   "shoes",
+   "pocket"
   ],
   "tone": "ratio"
  },
@@ -598,7 +601,10 @@
    "outer",
    "top",
    "bottom",
-   "shoes"
+   "shoes",
+   "print_a",
+   "print_b",
+   "print_c"
   ],
   "tone": "ratio"
  },
@@ -1138,19 +1144,8 @@
    "outer",
    "top",
    "bottom",
-   "shoes"
-  ],
-  "tone": "ratio"
- },
- {
-  "id": "m-coat-checkblazer-cotton",
-  "source": "winter2/m-coat-checkblazer-cotton",
-  "slots": [
-   "outer",
-   "top",
-   "bottom",
    "shoes",
-   "over"
+   "check_line"
   ],
   "tone": "ratio"
  },

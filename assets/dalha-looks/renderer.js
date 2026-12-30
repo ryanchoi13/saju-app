@@ -10,10 +10,12 @@ const pens=t=>{const L=t[0]*.2126+t[1]*.7152+t[2]*.0722,k=Math.min(1,Math.max(0,
  * 칸 지도 초록 = 원래 그림에서 그 천의 바탕보다 얼마나 밝은지(0~1.35 를 0~255 로), 파랑 = 1 이면 원래 어두운 천.
  * 선·주름·그늘이 그린 그대로 옷 색에 얹힌다. 짙은 옷은 그늘을 덜 어둡게, 밝은 옷은 조금 또렷하게. */
 const ramp=(x,a,b,c)=>x<=25?a:x<90?a+(b-a)*(x-25)/65:x<200?b+(c-b)*(x-90)/110:c;
-export function paintRatio(original,layers,colours){
+export function paintRatio(original,layers,colours,shoes=0){
  if(original.length!==layers.length||original.length%4)throw new Error('RGBA buffers must have matching lengths');
- const pens=colours.map(hex=>{const t=rgb(hex),L=t[0]*.299+t[1]*.587+t[2]*.114;
-  return [ramp(L,.72,1,1.12),ramp(L,.8,.8,.75)].map(k=>Array.from({length:256},(_,g)=>{const r=g/255*1.35,m=r<1?r**k:1+(r-1)*.55;return t.map(v=>Math.min(255,Math.round(v*m)));}));});
+ const pens=colours.map((hex,i)=>{const t=rgb(hex),L=t[0]*.299+t[1]*.587+t[2]*.114;
+  const F=L<=40?.12:L<90?.12+.3*(L-40)/50:L<200?.42+.1*(L-90)/110:.52;   // 12/30 정오님(검정 테두리가 오려 붙인 것 같다): 선을 검정이 아니라 그 옷의 진한 색으로. 밝은 옷일수록 더 부드럽게
+  const soft=i+1===shoes?Math.min(1,Math.max(0,(L-110)/70)):0;   // 12/30 정오님(신발 선이 너무 강하다): 밝은 신발은 선을 더 연하고 가늘게
+  return [ramp(L,.72,1,1.12),ramp(L,.8,.8,.75)].map(k=>Array.from({length:256},(_,g)=>{const r=g/255*1.35,n=r<1?r**k:1+(r-1)*.55;let m=n<.64?.64-(.64-n)*(.64-F)/.54:n;if(soft&&n<1){const s=.58+.42*Math.min(1,Math.max(0,(n-.1)/.9))**.72;m+=(s-m)*soft;}return t.map(v=>Math.min(255,Math.round(v*m)));}));});
  // 12/30 정오님(선이 까칠까칠): 옷과 옷의 경계는 옆 칸 색을 조금 섞는다. 파랑 = 어두운 천 1비트 + 섞는 정도 3비트 + 옆 칸 번호 4비트(0 = 그린 색 그대로)
  const out=new Uint8ClampedArray(original),dark=[];
  for(let p=0;p<out.length;p+=4)if(layers[p])dark[layers[p]]=layers[p+2]&1;
@@ -22,7 +24,7 @@ export function paintRatio(original,layers,colours){
   const c=pick(id,p),d=mix?pick(layers[p+2]>>4,p):c;for(let i=0;i<3;i++)out[p+i]=Math.round(c[i]*(1-mix)+d[i]*mix);}
  return out;
 }
-export const painterFor=(look,registry)=>registry.find(e=>e.id===look.drawing)?.tone==='ratio'?paintRatio:paint;
+export const painterFor=(look,registry)=>{const e=registry.find(e=>e.id===look.drawing);return e?.tone==='ratio'?(o,l,c)=>paintRatio(o,l,c,e.slots.indexOf('shoes')+1):paint;};
 export function paint(original,layers,colours){
  if(original.length!==layers.length||original.length%4)throw new Error('RGBA buffers must have matching lengths');
  const table=new Map([[99,rgb(LINING)],[98,rgb(INSOLE)],[97,rgb(BUTTON)]]);

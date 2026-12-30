@@ -12,8 +12,9 @@ LONG, PUFFER, COAT, QUILTED, JACKET = (None, 0), (None, 5), (None, 9), (5, 12), 
 LIGHT = (8, 12)   # 블루종·블레이저·카디건(12/21 0차: 9~12도에 퀼팅 재킷만 있던 칸을 채움)
 
 
-def _look(drawing, temp, gender, uses, parts, wet_ok=True):
-    return dict(id=drawing, drawing=drawing, temp=temp, gender=gender, uses=uses, wet_ok=wet_ok,
+def _look(drawing, temp, gender, uses, parts, wet_ok=True, months=None, check=False, trim=()):
+    """months: 이 달에만 나온다(없으면 온도만 본다). check: 줄 색을 따로 칠하는 작은 체크 그림. trim: 앱이 색을 정해 주는 칸(면바지 벨트 belt, 플리스 가슴 주머니 pocket, 무늬 스카프 print)"""
+    return dict(months=months, check=check, trim=trim, id=drawing, drawing=drawing, temp=temp, gender=gender, uses=uses, wet_ok=wet_ok,
                 parts=[dict(slot=s, label=n, kind=k) for s, n, k in parts])
 
 
@@ -21,7 +22,7 @@ def _look(drawing, temp, gender, uses, parts, wet_ok=True):
 OUTFITS = (
     # 여성 캐주얼 — 20·30대는 청바지와 운동화, 40대부터는 코트·미들 패딩과 긴 바지
     _look("f-shearling-denim", PUFFER, "female", {"casual": (20, 30)},
-          [("outer", "무스탕", "shearling"), ("top", "니트", "knit"), ("bottom", "청바지", "denim_raw"), ("shoes", "운동화", "sneaker")], wet_ok=False),
+          [("outer", "무스탕", "shearling"), ("top", "니트", "knit"), ("bottom", "청바지", "denim_mid"), ("shoes", "운동화", "sneaker")], wet_ok=False),
     _look("f-shortpuffer-denim", CASUAL_PUFFER, "female", {"casual": (20, 30)},
           [("outer", "숏패딩", "puffer"), ("top", "니트", "knit"), ("bottom", "청바지", "denim_mid"), ("shoes", "운동화", "sneaker")]),
     _look("f-shortpuffer-cotton", CASUAL_PUFFER, "female", {"casual": (20, 30, 40)},
@@ -54,13 +55,13 @@ OUTFITS = (
     _look("m-longpuffer-hood", LONG, "male", {"casual": (20, 30)},
           [("outer", "롱패딩", "puffer"), ("top", "후드티", "hood"), ("bottom", "면바지", "cotton"), ("shoes", "운동화", "sneaker")]),
     _look("m-shearling-denim", PUFFER, "male", {"casual": (20, 30, 40)},
-          [("outer", "무스탕", "shearling"), ("top", "니트", "knit"), ("bottom", "청바지", "denim_raw"), ("shoes", "첼시부츠", "leather")], wet_ok=False),
+          [("outer", "무스탕", "shearling"), ("top", "니트", "knit"), ("bottom", "청바지", "denim_mid"), ("shoes", "첼시부츠", "leather")], wet_ok=False),
     _look("m-puffer-cardigan-denim", CASUAL_PUFFER, "male", {"casual": (40, 50)},
           [("over", "숏패딩", "puffer"), ("outer", "카디건", "cardigan"), ("top", "셔츠", "shirt"), ("bottom", "청바지", "denim_mid"), ("shoes", "운동화", "sneaker")]),
     _look("m-puffer-cardigan-cotton", CASUAL_PUFFER, "male", {"casual": (40, 50)},
           [("over", "숏패딩", "puffer"), ("outer", "카디건", "cardigan"), ("top", "셔츠", "shirt"), ("bottom", "면바지", "cotton"), ("shoes", "운동화", "sneaker")]),
     _look("m-quilted-denim", QUILTED, "male", {"casual": (20, 30, 40)},
-          [("outer", "퀼팅 재킷", "quilted"), ("top", "니트", "knit"), ("bottom", "청바지", "denim_raw"), ("shoes", "첼시부츠", "leather")]),
+          [("outer", "퀼팅 재킷", "quilted"), ("top", "니트", "knit"), ("bottom", "청바지", "denim_mid"), ("shoes", "첼시부츠", "leather")]),
     # 12/20 정오님 기준 8: 50대 남성 캐주얼에는 부츠를 쓰지 않는다 → 같은 그림의 운동화 판
     _look("m-quilted-denim-snk", QUILTED, "male", {"casual": (50,)},
           [("outer", "퀼팅 재킷", "quilted"), ("top", "니트", "knit"), ("bottom", "청바지", "denim_mid"), ("shoes", "운동화", "sneaker")]),
@@ -115,8 +116,9 @@ OUTFITS = (
           [("outer", "숏패딩", "puffer"), ("top", "후드티", "hood"), ("bottom", "와이드 팬츠", "cotton"), ("shoes", "운동화", "sneaker")]),
     _look("m-shortpuffer-cap", CASUAL_PUFFER, "male", {"casual": (20,)},
           [("cap", "캡", "cap"), ("outer", "숏패딩", "puffer"), ("top", "후드티", "hood"), ("bottom", "면바지", "cotton"), ("shoes", "운동화", "sneaker")]),
+    # 12/30 정오님: 통 넓은 바지 대신 다른 코트 차림과 같은 슬랙스로(그림 이름은 그대로 둔다)
     _look("m-coat-wideslacks", COAT, "male", {"business_casual": (20, 30)},
-          [("outer", "코트", "coat"), ("top", "니트", "knit"), ("bottom", "와이드 슬랙스", "slacks"), ("shoes", "더비 구두", "leather")]),
+          [("outer", "코트", "coat"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "더비 구두", "leather")]),
     _look("m-longcoat-slacks", COAT, "male", {"business_casual": (30, 40, 50)},
           [("outer", "롱코트", "coat"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "더비 구두", "leather")]),
     _look("m-coat-muffler", COAT, "male", {"business_casual": (40, 50)},
@@ -127,22 +129,22 @@ OUTFITS = (
     _look("m-coat-tote", COAT, "male", {"business_casual": (20, 30, 40, 50)},
           [("outer", "코트", "coat"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "로퍼", "leather"), ("bag", "토트백", "leather")]),
     _look("f-blazer-scarf", LIGHT, "female", {"business_casual": (40, 50)},
-          [("scarf", "스카프", "scarf"), ("outer", "블레이저", "jacket"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "로퍼", "leather")]),
+          [("scarf", "스카프", "scarf"), ("outer", "블레이저", "jacket"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "로퍼", "leather")], trim=("print",)),
     _look("f-coat-wideslacks", COAT, "female", {"business_casual": (20, 30)},
           [("outer", "롱코트", "coat"), ("top", "터틀넥 니트", "turtleneck"), ("bottom", "와이드 슬랙스", "slacks"), ("shoes", "로퍼", "leather")], wet_ok=False),
     _look("f-coat-longskirt", COAT, "female", {"business_casual": (20, 30, 40, 50), "casual": (40, 50)},
           [("outer", "숏코트", "coat"), ("top", "니트", "knit"), ("bottom", "롱스커트", "slacks"), ("shoes", "롱부츠", "leather")], wet_ok=False),
     # 플리스는 체감 7~11도, 비·눈 제외(10/19 확정)
     _look("m-fleece-cotton", (7, 11), "male", {"casual": (20, 30, 40, 50)},
-          [("outer", "플리스", "fleece"), ("top", "셔츠", "shirt"), ("bottom", "면바지", "cotton"), ("shoes", "운동화", "sneaker")], wet_ok=False),
+          [("outer", "플리스", "fleece"), ("top", "셔츠", "shirt"), ("bottom", "면바지", "cotton"), ("shoes", "운동화", "sneaker")], wet_ok=False, trim=("belt", "pocket")),
     _look("f-fleece-denim", (7, 11), "female", {"casual": (20, 30, 40, 50)},
-          [("outer", "플리스", "fleece"), ("top", "티셔츠", "knit"), ("bottom", "청바지", "denim_mid"), ("shoes", "운동화", "sneaker")], wet_ok=False),
+          [("outer", "플리스", "fleece"), ("top", "티셔츠", "knit"), ("bottom", "청바지", "denim_mid"), ("shoes", "운동화", "sneaker")], wet_ok=False, trim=("pocket",)),
     # 12/24 정오님: 남성 오피스 캐주얼이 정장과 너무 비슷하다 → 체크 재킷, 로퍼, 가죽 스니커즈.
     # 청바지와 블루종은 20·30대만, 40대부터는 재킷(체크 재킷 포함)
     _look("m-checkblazer-slacks", LIGHT, "male", {"business_casual": (30, 40, 50)},
-          [("outer", "체크 재킷", "check"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "로퍼", "leather")]),
-    _look("m-coat-checkblazer-cotton", COAT, "male", {"business_casual": (30, 40, 50)},
-          [("over", "코트", "coat"), ("outer", "체크 재킷", "check"), ("top", "터틀넥 니트", "turtleneck"), ("bottom", "면바지", "chino_w"), ("shoes", "로퍼", "leather")]),
+          [("outer", "체크 재킷", "check"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "로퍼", "leather")],
+          months=(12, 1, 2), check=True),   # 12/30 정오님: 겨울에만, 겉에 코트를 안 입으니 살짝 추운 날(8~11도)
+    # 코트 안에 체크 재킷을 입던 차림은 뺐다(12/30 정오님: 체크 재킷 위에는 코트를 안 입는다)
     _look("m-blazer-denim", LIGHT, "male", {"business_casual": (20, 30)},
           [("outer", "블레이저", "jacket"), ("top", "니트", "knit"), ("bottom", "청바지", "denim_raw"), ("shoes", "로퍼", "leather")]),
     _look("m-coat-denim-loafer", COAT, "male", {"business_casual": (20, 30)},

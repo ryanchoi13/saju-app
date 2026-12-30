@@ -15,12 +15,15 @@ assert.ok(out[12]>out[4]&&out[16]>out[4]);                                 // �
 assert.throws(()=>paint(src,px(0,2,0,0,0),['#3B3C42']),/Missing region/);
 // 12/28 겨울 1차 새 그림: 초록 = 천 바탕 대비 밝기. 1 이면 옷 색 그대로, 어두우면 어둡게, 0번 칸은 그대로
 const one=Math.round(255/1.35),ratio=paintRatio(new Uint8ClampedArray(12).fill(200),new Uint8ClampedArray([0,0,0,255,1,one,0,255,1,60,0,255]),['#3B6C42']);
-assert.deepEqual([...ratio.slice(0,3)],[200,200,200]);assert.ok(Math.abs(ratio[4]-0x3B)<=1&&Math.abs(ratio[5]-0x6C)<=1);assert.ok(ratio[9]<ratio[5]*.5);
+assert.deepEqual([...ratio.slice(0,3)],[200,200,200]);assert.ok(Math.abs(ratio[4]-0x3B)<=1&&Math.abs(ratio[5]-0x6C)<=1);assert.ok(ratio[9]<ratio[5]*.6);
+// 선은 검정이 아니라 그 옷의 진한 색(12/30 정오님): 밝은 옷은 바탕의 절반쯤, 아주 짙은 옷은 여전히 바탕보다 어둡게
+{const line=h=>{const o=paintRatio(new Uint8ClampedArray(8).fill(200),new Uint8ClampedArray([1,one,0,255,1,20,0,255]),[h]);return o[4]/o[0];};assert.ok(line('#EFE8D9')>.45&&line('#EFE8D9')<.62);assert.ok(line('#22252B')<.6);}
 assert.throws(()=>paintRatio(new Uint8ClampedArray(4),new Uint8ClampedArray([2,one,0,255]),['#3B3C42']),/Missing region/);
 // 12/30 경계 섞기: 파랑의 3비트가 섞는 정도(7 = 절반), 위 4비트가 옆 칸 번호(0 = 그린 색)
 {const o=paintRatio(new Uint8ClampedArray(8).fill(200),new Uint8ClampedArray([1,one,7*2+2*16,255,1,one,7*2,255]),['#000000','#646464']);assert.ok(Math.abs(o[0]-50)<=1);assert.ok(Math.abs(o[4]-100)<=1);}
-const fresh=registry.filter(e=>e.tone==='ratio');assert.equal(fresh.length, 93);assert.ok(fresh.every(e=>/^(winter[123]|spring1)\//.test(e.source)));
-assert.equal(painterFor({drawing:fresh[0].id},registry),paintRatio);assert.equal(painterFor({drawing:registry.find(e=>!e.tone).id},registry),paint);
+const fresh=registry.filter(e=>e.tone==='ratio');assert.equal(fresh.length, 92);assert.ok(fresh.every(e=>/^(winter[123]|spring1)\//.test(e.source)));
+{const e=fresh.find(e=>e.slots.includes('shoes')),n=e.slots.indexOf('shoes')+1,cs=e.slots.map(()=>'#F2EFE8'),px=new Uint8ClampedArray([n,20,0,255]),o=painterFor({drawing:e.id},registry)(new Uint8ClampedArray(4),px,cs),plain=paintRatio(new Uint8ClampedArray(4),px,cs);assert.ok(o[0]>plain[0]);   // 밝은 신발 선은 더 연하게(12/30)
+ const dark=e.slots.map(()=>'#22252B');assert.deepEqual([...painterFor({drawing:e.id},registry)(new Uint8ClampedArray(4),px,dark)],[...paintRatio(new Uint8ClampedArray(4),px,dark)]);}assert.equal(painterFor({drawing:registry.find(e=>!e.tone).id},registry),paint);
 assert.deepEqual(coloursFor({drawing:registry[0].id,colors:Object.fromEntries(registry[0].slots.map((s,i)=>[s,'#00000'+i]))},registry),registry[0].slots.map((s,i)=>'#00000'+i));
 assert.throws(()=>coloursFor({drawing:'none',colors:{}},registry),/Unknown drawing/);
 // 화면: 마지막 선택 기억, 행운 색이 쓰인 자리 안내
