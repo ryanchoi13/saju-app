@@ -139,6 +139,19 @@ def test_temperature_policy():
         assert (low is None or temp >= low) and temp < high
 
 
+def test_formal_always_has_a_coat_below_15():
+    """12/30 정오님: 더 추운 날에 외투가 빠지고 더 따뜻한 날에 외투가 나오면 이상하다."""
+    for outfit in OUTFITS + SEASON_OUTFITS:
+        slots = {part["slot"] for part in outfit["parts"]}
+        if "business_formal" not in outfit["uses"]:
+            continue
+        low = outfit["temp"][0]
+        assert "over" in slots or (low is not None and low >= 15), outfit["id"]
+    for outfit in OUTFITS + SEASON_OUTFITS:   # 트렌치·코트는 어느 차림이든 15도부터 나오지 않는다
+        if any(part["label"] in ("트렌치코트", "코트", "롱코트") for part in outfit["parts"]):
+            assert outfit["temp"][1] <= 15, outfit["id"]
+
+
 def test_same_day_is_stable_and_next_day_changes():
     for gender, age in PEOPLE:
         for tpo in TPOS:

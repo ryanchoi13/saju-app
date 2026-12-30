@@ -3,13 +3,14 @@
 지금 엔진(look_engine)은 낮 체감 12도 미만만 다룬다. 이 묶음을 켜려면 봄여름 옷 색 표(wear_colors.json 의 트렌치·티셔츠·
 폴로·반바지·치마 칸)를 먼저 정해야 한다. 그림과 칸 지도는 assets/dalha-looks 에 준비돼 있다.
 
-온도(낮 최고 체감)는 12/30 다시 잡았다: 12도부터 트렌치·바람막이·데님 재킷, 16도부터 맨투맨, 17도부터 얇은 니트, 19도부터 셔츠 한 장, 트렌치는 18도까지. 근거: 10/15 확정 목록(여름 정장 = 재킷+넥타이, 여름 오피스 = 반팔 셔츠+슬랙스),
+온도(낮 최고 체감)는 12/30 다시 잡았다: 12도부터 트렌치·바람막이·데님 재킷, 16도부터 맨투맨, 17도부터 얇은 니트, 19도부터 셔츠 한 장, 트렌치는 15도 밑에서만, 카디건만 걸치는 차림은 15도부터. 근거: 10/15 확정 목록(여름 정장 = 재킷+넥타이, 여름 오피스 = 반팔 셔츠+슬랙스),
 공식집 v1.7 의 SS 칸(반바지는 주말·캐주얼만, 출근에는 쓰지 않음 · 여성 40대 이상은 긴 하의가 기본).
 """
 from __future__ import annotations
 
-SPRING, WARM, SUMMER = (12, 18), (15, 23), (23, None)
-FORMAL = (12, None)   # 여름 정장도 재킷과 넥타이를 갖춘다(10/15)
+SPRING, WARM, SUMMER = (12, 15), (15, 23), (23, None)   # SPRING = 트렌치. 15도부터는 어느 차림에도 외투가 없다
+FORMAL_COAT = SPRING   # 12/30 정오님: 추운 날 정장에 외투가 빠지면 이상하다. 15도 밑은 늘 트렌치, 15도부터 정장만
+FORMAL = (15, None)   # 여름 정장도 재킷과 넥타이를 갖춘다(10/15)
 ALL, YOUNG, OLDER = (20, 30, 40, 50), (20, 30), (40, 50)
 
 
@@ -30,7 +31,7 @@ def _s(drawing, temp, uses, *parts, wet_ok=True):
             return "shirt_ss"
         if slot == "shoes":
             return "sneaker" if label == "운동화" else "leather"
-        if slot == "top" and drawing in ("f-suit-knit", "f-trench-denim", "f-trench-slacks", "f-tweed-slacks", "m-trench-slacks", "m-shirtknit-cotton", "m-blazer-chino"):
+        if slot == "top" and drawing in ("f-suit-knit", "f-cardigan-skirt", "f-trench-denim", "f-trench-slacks", "f-tweed-slacks", "m-trench-slacks", "m-shirtknit-cotton", "m-blazer-chino"):
             return "tee"   # 얇은 니트는 티셔츠와 같은 봄여름 색을 쓴다
         if KIND[label] == "denim_raw":   # 바랜 청바지(캐주얼): 여름·바람막이는 연하게, 맨투맨은 중간 파랑. 나머지는 바래지 않은 청바지
             return {"m-tee-denim": "denim_light", "f-tee-denim": "denim_light", "f-windbreaker-denim": "denim_mid", "m-sweatshirt-denim": "denim_mid"}.get(drawing, "denim_raw")
@@ -47,16 +48,16 @@ _h = lambda n: ("shoes", n)
 SEASON_OUTFITS = (
     # 남성 봄·가을
     _s("m-trench-slacks", SPRING, {"business_casual": ALL}, _o("트렌치코트"), _t("니트"), _b("슬랙스"), _h("더비 구두")),
-    _s("m-suit-trench", SPRING, {"business_formal": ALL}, ("over", "트렌치코트"), _o("정장 재킷"), _t("셔츠"), ("tie", "넥타이"), _b("정장 바지"), _h("구두")),
-    _s("m-cardigan-denim", (12, 21), {"casual": ALL, "business_casual": YOUNG}, _o("카디건"), _t("셔츠"), _b("청바지"), _h("로퍼")),
-    _s("m-cardigan-slacks", (12, 21), {"business_casual": ALL}, _o("카디건"), _t("셔츠"), _b("슬랙스"), _h("로퍼")),
+    _s("m-suit-trench", FORMAL_COAT, {"business_formal": ALL}, ("over", "트렌치코트"), _o("정장 재킷"), _t("셔츠"), ("tie", "넥타이"), _b("정장 바지"), _h("구두")),
+    _s("m-cardigan-denim", (15, 21), {"casual": ALL, "business_casual": YOUNG}, _o("카디건"), _t("셔츠"), _b("청바지"), _h("로퍼")),
+    _s("m-cardigan-slacks", (15, 21), {"business_casual": ALL}, _o("카디건"), _t("셔츠"), _b("슬랙스"), _h("로퍼")),
     _s("m-windbreaker-cotton", (12, 20), {"casual": ALL}, _o("바람막이"), _t("티셔츠"), _b("와이드 팬츠"), _h("운동화")),
     _s("m-shirtjacket-cotton", (14, 23), {"casual": ALL}, _o("셔츠 재킷"), _t("티셔츠"), _b("면바지"), _h("운동화")),
     _s("m-denimjacket-cotton", (12, 20), {"casual": (20, 30, 40)}, _o("데님 재킷"), _t("티셔츠"), _b("면바지"), _h("운동화")),
     _s("m-shirtknit-cotton", (17, 23), {"business_casual": ALL}, _t("니트"), _b("면바지"), _h("로퍼")),
     _s("m-suit", FORMAL, {"business_formal": ALL}, _o("정장 재킷"), _t("셔츠"), ("tie", "넥타이"), _b("정장 바지"), _h("구두")),
-    _s("m-suit-open", SPRING, {"business_formal": ALL}, _o("정장 재킷"), _t("셔츠"), ("tie", "넥타이"), _b("정장 바지"), _h("구두")),
-    _s("m-blazer-chino", (14, 23), {"business_casual": ALL}, _o("블레이저"), _t("니트"), _b("면바지"), _h("로퍼")),
+    _s("m-suit-open", (15, 18), {"business_formal": ALL}, _o("정장 재킷"), _t("셔츠"), ("tie", "넥타이"), _b("정장 바지"), _h("구두")),
+    _s("m-blazer-chino", (12, 23), {"business_casual": ALL}, _o("블레이저"), _t("니트"), _b("면바지"), _h("로퍼")),
     _s("m-sweatshirt-denim", (16, 21), {"casual": (20, 30, 40)}, _t("맨투맨"), _b("청바지"), _h("운동화")),
     _s("m-shirt-cotton", (19, 23), {"casual": ALL}, _t("셔츠"), _b("면바지"), _h("로퍼")),
     _s("m-summersuit", (18, None), {"business_formal": ALL}, _o("정장 재킷"), _t("셔츠"), ("tie", "넥타이"), _b("정장 바지"), _h("구두")),
@@ -73,15 +74,18 @@ SEASON_OUTFITS = (
     _s("f-trench-slacks", SPRING, {"business_casual": ALL}, _o("트렌치코트"), _t("니트"), _b("슬랙스"), _h("로퍼")),
     _s("f-blazer-denim", (12, 23), {"casual": ALL, "business_casual": YOUNG}, _o("블레이저"), _t("티셔츠"), _b("청바지"), _h("로퍼")),
     _s("f-tweed-slacks", (12, 20), {"business_casual": (30, 40, 50)}, _o("트위드 재킷"), _t("니트"), _b("슬랙스"), _h("로퍼")),
-    _s("f-cardigan-slacks", (12, 23), {"business_casual": ALL}, _o("카디건"), _t("블라우스"), _b("슬랙스"), _h("플랫슈즈")),
-    _s("f-suit-knit", (12, 23), {"business_formal": ALL}, _o("정장 재킷"), _t("니트"), _b("정장 바지"), _h("구두"), ("bag", "가방")),
+    _s("f-cardigan-slacks", (15, 23), {"business_casual": ALL}, _o("카디건"), _t("블라우스"), _b("슬랙스"), _h("플랫슈즈")),
+    _s("f-suit-knit", (15, 23), {"business_formal": ALL}, _o("정장 재킷"), _t("니트"), _b("정장 바지"), _h("구두"), ("bag", "가방")),
+    # 겨울 묶음(5~12도)에 있던 두 벌. 코트 없이 입기엔 추워 15도부터로 옮겼다(12/30)
+    _s("f-cardigan-skirt", (15, 20), {"business_casual": (30, 40, 50), "casual": (40, 50)}, _o("카디건"), _t("니트"), _b("미디 스커트"), _h("플랫슈즈")),
+    _s("f-dress-jacket", (15, 20), {"business_formal": OLDER}, _o("블레이저"), _t("원피스"), _h("플랫슈즈"), ("bag", "가방"), wet_ok=False),
     _s("f-suit-skirt", WARM, {"business_formal": ALL}, _o("정장 재킷"), _t("블라우스"), _b("정장 치마"), _h("구두"), ("bag", "가방")),
     _s("f-shirt-denim", (19, 23), {"casual": ALL, "business_casual": YOUNG}, _t("셔츠"), _b("와이드 청바지"), _h("플랫슈즈")),
     _s("f-denimjacket-dress", (16, 23), {"casual": YOUNG}, _o("데님 재킷"), _t("원피스"), _h("운동화")),
     _s("f-blouse-skirt", (18, 23), {"business_casual": ALL}, _t("블라우스"), _b("미디 스커트"), _h("플랫슈즈")),
     _s("f-sweatshirt-cotton", (16, 21), {"casual": ALL}, _t("맨투맨"), _b("와이드 팬츠"), _h("운동화")),
-    _s("f-suit-trench", SPRING, {"business_formal": ALL}, ("over", "트렌치코트"), _o("정장 재킷"), _t("블라우스"), _b("정장 바지"), _h("구두"), ("bag", "가방")),
-    _s("f-cardigan-denim", (12, 21), {"casual": ALL, "business_casual": YOUNG}, _o("카디건"), _t("티셔츠"), _b("청바지"), _h("운동화")),
+    _s("f-suit-trench", FORMAL_COAT, {"business_formal": ALL}, ("over", "트렌치코트"), _o("정장 재킷"), _t("블라우스"), _b("정장 바지"), _h("구두"), ("bag", "가방")),
+    _s("f-cardigan-denim", (15, 21), {"casual": ALL, "business_casual": YOUNG}, _o("카디건"), _t("티셔츠"), _b("청바지"), _h("운동화")),
     _s("f-windbreaker-denim", (12, 20), {"casual": (20, 30)}, _o("바람막이"), _t("티셔츠"), _b("와이드 청바지"), _h("운동화")),
     _s("f-formaldress", (20, None), {"business_formal": ALL}, _t("원피스"), _h("구두"), ("bag", "가방")),
     # 여성 여름
