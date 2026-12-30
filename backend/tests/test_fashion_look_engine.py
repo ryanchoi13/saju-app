@@ -42,7 +42,7 @@ def test_every_daily_colour_has_a_wear_table():
 def test_every_outfit_has_a_drawing_with_the_same_slots():
     assert {o["drawing"] for o in OUTFITS + SEASON_OUTFITS} == set(REGISTRY)
     for outfit in OUTFITS + SEASON_OUTFITS:
-        assert set(REGISTRY[outfit["drawing"]]["slots"]) - {"cap_crown", "scarf_stripe", "check_line", "belt", "pocket"} == {p["slot"] for p in outfit["parts"]}, outfit["id"]
+        assert set(REGISTRY[outfit["drawing"]]["slots"]) - {"cap_crown", "scarf_stripe", "check_line", "belt", "pocket", "print_a", "print_b", "print_c"} == {p["slot"] for p in outfit["parts"]}, outfit["id"]
         art, mask = ASSETS / f"{outfit['drawing']}.webp", ASSETS / f"{outfit['drawing']}-layers.png"
         assert webp_size(art) == png_size(mask) == ((1000, 1536) if REGISTRY[outfit["drawing"]].get("tone") else (500, 768))
 
@@ -448,6 +448,29 @@ def test_fleece_pocket_is_darker_than_the_fleece_and_belt_follows_the_trousers()
             seen += 1
             assert look["colors"]["belt"] == engine.cotton_belt(look["colors"]["bottom"])
     assert seen
+
+
+def test_blazer_scarf_is_colourful_and_carries_the_lucky_colours():
+    """12/30 정오님: 스카프는 칙칙하지 않게 화려한 무늬로. 바탕은 재킷과 달라 보이고, 옷에 못 넣은 행운 색은 무늬에 들어간다"""
+    assert set(engine.SCARF_BRIGHT) == set(engine.WEAR)
+    seen = 0
+    keys = sorted(engine.WEAR)
+    for n in range(240):
+        a, b = keys[n % len(keys)], keys[(n * 7 + 3) % len(keys)]
+        if a == b:
+            continue
+        look = engine.build_look("female", 52, "business_casual", a, b, date(2027, 1, 4) + timedelta(n % 14), f"u{n}", 10)
+        if look["drawing"] != "f-blazer-scarf":
+            assert "print_a" not in look["colors"]
+            continue
+        seen += 1
+        c = look["colors"]
+        assert not look["omitted"] and len({c[s] for s in ("scarf", "print_a", "print_b", "print_c")}) == 4
+        assert engine._far(c["scarf"], c["outer"]) >= 30, (a, b, c)
+        for item in look["items"]:
+            if item["slot"] in {"scarf", "scarf_stripe"} and item["lucky"]:
+                assert item["hex"] in c.values()
+    assert seen > 10
 
 
 def test_check_jacket_only_in_winter_and_lines_follow_its_colour():

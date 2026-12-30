@@ -88,11 +88,11 @@ def build(name, sub, slots):
     # 맨 가장자리 두 줄은 배경색이 섞여 있으니 바로 안쪽의 짙은 선을 이어 쓴다
     rim = A & ~(cv2.erode(A.astype('uint8'), np.ones((3, 3), 'uint8'), iterations=2) > 0); val[rim] = cv2.erode(val, np.ones((5, 5), 'uint8'))[rim]
     # 칸 경계를 매끈하게: 칸마다 살짝 번지게 해 가장 짙은 칸과 그다음 칸을 고른다. 머플러 무늬는 가늘어서 거의 그대로 둔다
-    codes = [int(c) for c in np.unique(ids) if c]; soft = lambda z, q: cv2.GaussianBlur(z.astype('float32'), (0, 0), q); fine = [c for c in codes if c < FIX and slots[c - 1] in ('scarf', 'scarf_stripe')]
+    codes = [int(c) for c in np.unique(ids) if c]; soft = lambda z, q: cv2.GaussianBlur(z.astype('float32'), (0, 0), q); fine = [c for c in codes if c < FIX and slots[c - 1] in ('scarf', 'scarf_stripe', 'print_a', 'print_b', 'print_c')]
     filled = nearest(ids, A); group = np.where(np.isin(filled, fine), fine[0], filled) if len(fine) > 1 else filled
     near = np.stack([soft(group == c, 1.5) for c in codes])
     if len(fine) > 1:
-        both = near[codes.index(fine[0])].copy(); part = np.stack([soft(np.where(np.isin(filled, fine), filled == c, 0), .6) for c in fine]); part /= part.sum(0) + 1e-4
+        both = near[codes.index(fine[0])].copy(); part = np.stack([soft(np.where(np.isin(filled, fine), filled == c, 0), 1. if 'print_a' in slots else .6) for c in fine]); part /= part.sum(0) + 1e-4
         for c, q in zip(fine, part): near[codes.index(c)] = both * q
     order = np.argsort(-near, 0); one = np.array(codes)[order[0]]; w1 = np.take_along_axis(near, order[:1], 0)[0]
     two = np.array(codes)[order[1]] if len(codes) > 1 else one; w2 = np.take_along_axis(near, order[1:2], 0)[0] if len(codes) > 1 else w1 * 0

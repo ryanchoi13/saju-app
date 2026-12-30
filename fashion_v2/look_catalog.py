@@ -13,7 +13,7 @@ LIGHT = (8, 12)   # 블루종·블레이저·카디건(12/21 0차: 9~12도에 �
 
 
 def _look(drawing, temp, gender, uses, parts, wet_ok=True, months=None, check=False, trim=()):
-    """months: 이 달에만 나온다(없으면 온도만 본다). check: 줄 색을 따로 칠하는 작은 체크 그림. trim: 앱이 색을 정해 주는 칸(면바지 벨트 belt, 플리스 가슴 주머니 pocket)"""
+    """months: 이 달에만 나온다(없으면 온도만 본다). check: 줄 색을 따로 칠하는 작은 체크 그림. trim: 앱이 색을 정해 주는 칸(면바지 벨트 belt, 플리스 가슴 주머니 pocket, 무늬 스카프 print)"""
     return dict(months=months, check=check, trim=trim, id=drawing, drawing=drawing, temp=temp, gender=gender, uses=uses, wet_ok=wet_ok,
                 parts=[dict(slot=s, label=n, kind=k) for s, n, k in parts])
 
@@ -129,7 +129,7 @@ OUTFITS = (
     _look("m-coat-tote", COAT, "male", {"business_casual": (20, 30, 40, 50)},
           [("outer", "코트", "coat"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "로퍼", "leather"), ("bag", "토트백", "leather")]),
     _look("f-blazer-scarf", LIGHT, "female", {"business_casual": (40, 50)},
-          [("scarf", "스카프", "scarf"), ("outer", "블레이저", "jacket"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "로퍼", "leather")]),
+          [("scarf", "스카프", "scarf"), ("outer", "블레이저", "jacket"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "로퍼", "leather")], trim=("print",)),
     _look("f-coat-wideslacks", COAT, "female", {"business_casual": (20, 30)},
           [("outer", "롱코트", "coat"), ("top", "터틀넥 니트", "turtleneck"), ("bottom", "와이드 슬랙스", "slacks"), ("shoes", "로퍼", "leather")], wet_ok=False),
     _look("f-coat-longskirt", COAT, "female", {"business_casual": (20, 30, 40, 50), "casual": (40, 50)},

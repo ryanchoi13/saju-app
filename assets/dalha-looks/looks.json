@@ -600,7 +600,10 @@
    "outer",
    "top",
    "bottom",
-   "shoes"
+   "shoes",
+   "print_a",
+   "print_b",
+   "print_c"
   ],
   "tone": "ratio"
  },
