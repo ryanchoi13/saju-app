@@ -26,6 +26,7 @@
 14. 구두·부츠·로퍼는 검정과 갈색 가운데 옷 색과 어울리는 쪽(12/29 정오님). 갈색은 서너 번에 한 번쯤이다(사진 자료 35켤레 중 6켤레보다 조금 자주).
     행운 색에 붉은 계열이나 갈색 계열(RED_FAMILY)이 있으면 웬만하면 갈색. 검정 바지·검정 정장에는 늘 검정.
     벨트와 토트백은 구두와 같은 색이고, 행운 색이 아닌 가방도 구두에 맞춘다.
+15. 플리스는 아이보리·베이지 같은 밝은 색이 기본이다. 차콜·네이비·검정은 털 느낌이 안 보여 쓰지 않는다(12/30 정오님).
 """
 from __future__ import annotations
 
@@ -59,6 +60,7 @@ HOLIDAYS = {
 # 행운 색이 아닌 자리의 바탕색. 앞에 있을수록 먼저 쓴다. (옷 색 표의 색 이름)
 BASES = {
     "coat": ("charcoal", "black", "navy", "gray"), "puffer": ("black", "charcoal", "navy"), "shearling": ("brown",),
+    "fleece": ("ivory", "beige", "light_gray", "brown"),
     "quilted": ("charcoal", "navy", "black"), "jacket": ("charcoal", "navy"), "suit": ("charcoal", "navy", "gray"),
     "cardigan": ("charcoal", "gray", "navy"), "dress": ("charcoal", "black"),
     "knit": ("white", "ivory", "light_gray"), "turtleneck": ("ivory", "light_gray", "charcoal"), "hood": ("light_gray", "white"),
@@ -280,7 +282,7 @@ def compose(outfit, key_a, key_b, gender, age, seed, beige_pants=False):
                 pick = None
                 for order, key, value in _base_options(kind, gender, age, seed):
                     trial = {**colors, slot: (key, value[1])}
-                    spread = _seed(seed, slot, key) % (30 if kind in SUITS else 17 if kind in SEASON_KINDS else 7)
+                    spread = _seed(seed, slot, key) % (30 if kind in SUITS else 17 if kind in SEASON_KINDS or kind == "fleece" else 7)
                     value_score = _adjacent(trial, season) - (0 if kind in SUITS else order * 4) - spread
                     value_score -= SUIT_LIKE * _looks_like_suit(trial, seats)
                     if pick is None or value_score > pick[0]:

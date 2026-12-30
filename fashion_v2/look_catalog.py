@@ -138,9 +138,9 @@ OUTFITS = (
           [("outer", "숏코트", "coat"), ("top", "니트", "knit"), ("bottom", "롱스커트", "slacks"), ("shoes", "롱부츠", "leather")], wet_ok=False),
     # 플리스는 체감 7~11도, 비·눈 제외(10/19 확정)
     _look("m-fleece-cotton", (7, 11), "male", {"casual": (20, 30, 40, 50)},
-          [("outer", "플리스", "quilted"), ("top", "셔츠", "shirt"), ("bottom", "면바지", "cotton"), ("shoes", "운동화", "sneaker")], wet_ok=False),
+          [("outer", "플리스", "fleece"), ("top", "셔츠", "shirt"), ("bottom", "면바지", "cotton"), ("shoes", "운동화", "sneaker")], wet_ok=False),
     _look("f-fleece-denim", (7, 11), "female", {"casual": (20, 30, 40, 50)},
-          [("outer", "플리스", "quilted"), ("top", "티셔츠", "knit"), ("bottom", "청바지", "denim_mid"), ("shoes", "운동화", "sneaker")], wet_ok=False),
+          [("outer", "플리스", "fleece"), ("top", "티셔츠", "knit"), ("bottom", "청바지", "denim_mid"), ("shoes", "운동화", "sneaker")], wet_ok=False),
     # 12/24 정오님: 남성 오피스 캐주얼이 정장과 너무 비슷하다 → 체크 재킷, 로퍼, 가죽 스니커즈.
     # 청바지와 블루종은 20·30대만, 40대부터는 재킷(체크 재킷 포함)
     _look("m-checkblazer-slacks", LIGHT, "male", {"business_casual": (30, 40, 50)},
