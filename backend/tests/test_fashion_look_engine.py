@@ -447,3 +447,19 @@ def test_check_jacket_only_in_winter_and_lines_follow_its_colour():
             seen.setdefault(month, set()).add(look["drawing"])
             assert ("check_line" in look["colors"]) == (look["drawing"] == "m-checkblazer-slacks")
     assert "m-checkblazer-slacks" in seen[1] and "m-checkblazer-slacks" not in seen[3] | seen[11]
+
+
+def test_outerwear_and_trousers_are_never_the_same_colour():
+    """12/30 정오님: 코트와 바지 색이 똑같으면 이상하다. 모든 겉옷에 적용(정장 한 벌은 제외)."""
+    seen = 0
+    for n, (a, b) in enumerate(all_daily_pairs()):
+        for gender, age in PEOPLE:
+            for tpo in ("casual", "business_casual"):
+                for temp in (3, 7, 10, 14, 18):
+                    look = engine.build_look(gender, age, tpo, a["id"], b["id"], MONDAY + timedelta(n % 9), "s", temp)
+                    items = {i["slot"]: i["hex"] for i in look["items"]}
+                    outer = items.get("over") or items.get("outer")
+                    if outer and "bottom" in items and "suit" not in items:
+                        seen += 1
+                        assert engine._far(outer, items["bottom"]) >= engine.SAME_TONE, (look["drawing"], outer, items["bottom"])
+    assert seen > 500

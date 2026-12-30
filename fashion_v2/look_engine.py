@@ -87,6 +87,7 @@ PREFER = {
 }
 LOUD_TO_SMALL = 30
 SUIT_LIKE = 300   # 재킷과 바지가 정장처럼 붙는 배치는 다른 길이 있는 한 고르지 않는다
+SAME_TONE = 22    # 겉옷과 바지 색이 이보다 가까우면 같은 색으로 본다
 CAP_CROWN = "#EAE3D3"   # 투톤 캡 앞판 크림(12/22 정오님 검토: 챙만 색, 앞판 크림이 요즘 유행)     # 튀는 색은 머플러·캡에 먼저(큰 옷보다 앞서게)
 BEIGE_PANTS = 7   # 베이지를 면바지에 먼저 넣는 비율(열 번 가운데)
 SCARF_OF = {"m-suit-coat": "m-suit-coat-scarf", "m-suit-coat-derby": "m-suit-coat-derby-scarf"}   # 머플러를 한 판
@@ -243,7 +244,12 @@ def _adjacent(colors, season=False):
 
 def _looks_like_suit(colors, seats):
     """정장이 아닌데 재킷과 바지가 한 벌처럼 보이면 True. 청바지는 천이 달라 조금 가까워도 된다."""
-    if seats.get("outer") not in {"jacket", "check"} or "outer" not in colors or "bottom" not in colors:
+    if "bottom" not in colors or "suit" in colors:
+        return False
+    outer = "over" if "over" in colors else "outer"
+    if outer in colors and _far(colors[outer][1], colors["bottom"][1]) < SAME_TONE:
+        return True   # 12/30 정오님: 코트든 패딩이든 겉옷과 바지가 똑같은 색이면 이상하다
+    if seats.get("outer") not in {"jacket", "check"} or "outer" not in colors:
         return False
     return _far(colors["outer"][1], colors["bottom"][1]) < (25 if seats["bottom"].startswith("denim") else 45)
 
