@@ -373,3 +373,10 @@ def test_men_wear_padding_in_casual_when_cold():
         assert set(kinds) <= {"puffer", "shearling"} and kinds.count("puffer") > len(kinds) / 2
         mild = [engine._outermost(_day("male", age, 6, n, u)["casual"]) for n in range(5) for u in range(4)]
         assert mild.count("coat") <= len(mild) / 2 and "puffer" in mild
+
+
+def test_fleece_is_never_dark():
+    """12/30 정오님: 플리스는 털 느낌이 보이게 밝은 색으로"""
+    assert not {"black", "charcoal", "navy"} & {k for k, v in engine.WEAR.items() if v.get("fleece")}
+    for outfit in OUTFITS:
+        assert all(p["kind"] == "fleece" for p in outfit["parts"] if p["label"] == "플리스")
