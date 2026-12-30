@@ -172,13 +172,14 @@
  },
  {
   "id": "m-longpuffer-hood",
-  "source": "vertical/m-longpuffer-hood+shoe-msnk",
+  "source": "winter3/m-longpuffer-hood",
   "slots": [
    "outer",
    "top",
    "bottom",
    "shoes"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "m-puffer-cardigan-denim",
@@ -366,13 +367,14 @@
  },
  {
   "id": "m-blouson-hood",
-  "source": "vertical/m-blouson-hood+shoe-msnk",
+  "source": "winter3/m-blouson-hood",
   "slots": [
    "outer",
    "top",
    "bottom",
    "shoes"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "m-blazer-slacks",
@@ -408,13 +410,14 @@
  },
  {
   "id": "f-blouson-denim",
-  "source": "vertical/f-blouson-denim+shoe-fsnk",
+  "source": "winter3/f-blouson-denim",
   "slots": [
    "outer",
    "top",
    "bottom",
    "shoes"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "f-blazer-slacks",
@@ -451,23 +454,25 @@
  },
  {
   "id": "m-coat-wideslacks",
-  "source": "vertical/m-coat-wideslacks+shoe-derby",
+  "source": "winter3/m-coat-wideslacks",
   "slots": [
    "outer",
    "top",
    "bottom",
    "shoes"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "m-longcoat-slacks",
-  "source": "vertical/m-longcoat-slacks+shoe-derby",
+  "source": "winter3/m-longcoat-slacks",
   "slots": [
    "outer",
    "top",
    "bottom",
    "shoes"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "m-coat-muffler",
@@ -1059,13 +1064,14 @@
  },
  {
   "id": "m-checkblazer-slacks",
-  "source": "vertical/m-checkblazer-slacks+shoe-loafer",
+  "source": "winter3/m-checkblazer-slacks",
   "slots": [
    "outer",
    "top",
    "bottom",
    "shoes"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "m-coat-checkblazer-cotton",
@@ -1081,13 +1087,14 @@
  },
  {
   "id": "m-blazer-denim",
-  "source": "vertical/m-blazer-denim+shoe-loafer",
+  "source": "winter3/m-blazer-denim",
   "slots": [
    "outer",
    "top",
    "bottom",
    "shoes"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "m-blazer-cotton-lsnk",
