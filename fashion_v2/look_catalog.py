@@ -116,8 +116,9 @@ OUTFITS = (
           [("outer", "숏패딩", "puffer"), ("top", "후드티", "hood"), ("bottom", "와이드 팬츠", "cotton"), ("shoes", "운동화", "sneaker")]),
     _look("m-shortpuffer-cap", CASUAL_PUFFER, "male", {"casual": (20,)},
           [("cap", "캡", "cap"), ("outer", "숏패딩", "puffer"), ("top", "후드티", "hood"), ("bottom", "면바지", "cotton"), ("shoes", "운동화", "sneaker")]),
+    # 12/30 정오님: 통 넓은 바지 대신 다른 코트 차림과 같은 슬랙스로(그림 이름은 그대로 둔다)
     _look("m-coat-wideslacks", COAT, "male", {"business_casual": (20, 30)},
-          [("outer", "코트", "coat"), ("top", "니트", "knit"), ("bottom", "와이드 슬랙스", "slacks"), ("shoes", "더비 구두", "leather")]),
+          [("outer", "코트", "coat"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "더비 구두", "leather")]),
     _look("m-longcoat-slacks", COAT, "male", {"business_casual": (30, 40, 50)},
           [("outer", "롱코트", "coat"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "더비 구두", "leather")]),
     _look("m-coat-muffler", COAT, "male", {"business_casual": (40, 50)},
