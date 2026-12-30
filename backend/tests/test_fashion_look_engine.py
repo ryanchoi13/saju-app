@@ -173,8 +173,26 @@ def test_weekday_offers_three_and_days_off_only_casual():
         assert off["options"] == ["casual"] == list(off["looks"]) and off["day_kind"] == "day_off"
 
 
-def test_not_used_outside_winter_weather():
-    assert _build(MONDAY, {"daytime_apparent_high": 14}) is None
+def test_spring_looks_from_12_to_23():
+    """12/30 정오님: 봄·가을 새 그림을 켰다. 모든 성별·나이·온도·행운 색에서 그 온도에 맞는 옷이 나온다."""
+    temps = {o["id"]: o["temp"] for o in SEASON_OUTFITS}
+    pairs = all_daily_pairs()
+    n = 0
+    for gender, age in PEOPLE:
+        for degree in range(12, 23):
+            for a, b in pairs[n % 5::5]:
+                n += 1
+                got = engine.build_codi_looks(gender, age, a, b, MONDAY, "u", {"daytime_apparent_high": degree, "rainy": bool(n % 2)})
+                assert set(got["looks"]) == set(TPOS)
+                for look in got["looks"].values():
+                    low, high = temps[look["id"]]
+                    assert low <= degree and (high is None or degree < high), (look["id"], degree)
+                    assert REGISTRY[look["drawing"]].get("tone") == "ratio", look["drawing"]
+
+
+def test_not_used_in_summer_weather():
+    assert _build(MONDAY, {"daytime_apparent_high": 14}) is not None
+    assert _build(MONDAY, {"daytime_apparent_high": 23}) is None
     assert _build(date(2027, 5, 10)) is None
     assert _build(MONDAY) is not None
 

@@ -49,7 +49,7 @@ SEASON_KINDS = {"trench", "light", "jacket_ss", "suit_ss", "slacks_ss", "chino",
 BIG = {"over", "outer", "top", "bottom", "suit"}
 WINTER_MAX_C = 12   # 낮 최고 체감온도가 이보다 높으면 겨울 묶음 대신 봄·가을 묶음을 쓴다
 SPRING_MAX_C = 23   # 이보다 높으면 여름 묶음(아직 켜지 않음)
-SPRING_ON = False   # 봄·가을 새 그림이 준비되고 정오님이 확인하면 켠다
+SPRING_ON = True    # 12/30 정오님 확인: 봄·가을 새 그림 23장을 켰다
 
 # 우주항공청 월력요항(2026, 2027)의 공휴일과 대체공휴일. 임시공휴일이 정해지면 여기에 더한다.
 HOLIDAYS = {
@@ -483,7 +483,7 @@ def build_look(gender, age, tpo, key_a, key_b, day, user_seed, apparent_c=None, 
 
 
 def build_codi_looks(gender, age, tone_a, tone_b, day, user_seed, weather=None):
-    """화면에 줄 값. 겨울 날씨가 아니거나 모르는 색이면 None."""
+    """화면에 줄 값. 여름 날씨(체감 23도 이상)이거나 모르는 색이면 None."""
     weather = weather or {}
     apparent = weather.get("daytime_apparent_high")
     if apparent is None and day.month not in (12, 1, 2):
