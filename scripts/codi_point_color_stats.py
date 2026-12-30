@@ -112,7 +112,7 @@ def parse_file(path):
     else:
         # 2차 조사 파일(r2-<번호>-<이름>.md)은 첫 줄 <!-- stats: <나라> <집단> <시즌> --> 으로 읽는다(2026-11-25).
         # 3차 조사 파일(r3-<번호>-<이름>.md)도 같은 방식으로 읽는다. 3차에서 연 40대 여성 집단 f40을 더함(2026-12-17).
-        m2 = re.match(r"(r[234])-(\d+)-[a-z0-9-]+\.md", path.name)  # r4 = 4차 나이 차이 조사(12/18)
+        m2 = re.match(r"(r[2345])-(\d+)-[a-z0-9-]+\.md", path.name)  # r4 = 4차 나이 차이 조사(12/18), r5 = 5차(12/31)
         meta = re.search(r"<!--\s*stats:\s*(kr|us|eu|jp)\s+(f20-30|m20-30|f20|f30|f40|f50|m20|m30|m40|m50|f-na|m-na)\s+(fw|ss)\s*-->", path.read_text(encoding="utf-8")) if m2 else None
         if not meta:
             return []
