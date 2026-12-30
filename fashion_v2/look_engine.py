@@ -413,6 +413,16 @@ def leather_color(colors, lucky, seed):
     return BROWN_SHOE if light else DARK_BROWN_SHOE
 
 
+# 플리스 가슴 주머니(12/30 정오님): 털이 아닌 매끈한 천, 몸판보다 진한 색. 표에 없는 색은 짙은 회색
+FLEECE_POCKET = {"ivory": "#2F5444", "white": "#2F5444", "sage": "#2F5444", "beige": "#33405A", "camel": "#33405A", "brown": "#3F4A5E"}
+POCKET_GRAY = "#45484E"
+
+
+def cotton_belt(value):
+    """면바지에 매는 벨트: 밝은 바지엔 갈색, 어두운 바지엔 검정(운동화 색은 따르지 않는다)"""
+    return "#5A3724" if _lum(value) >= 130 else "#26282D"
+
+
 def check_line(value):
     """체크 재킷의 줄 색(12/30 정오님, dalha-research 체크 재킷 조사와 상품 사진).
     갈색·카멜·회색은 같은 색의 진한 줄, 카키는 베이지 줄, 남색·차콜은 연회색 줄."""
@@ -500,6 +510,10 @@ def build_look(gender, age, tpo, key_a, key_b, day, user_seed, apparent_c=None, 
         plain = paint["outer"]; paint["check_line"] = check_line(plain)
         if _lum(paint["check_line"]) < _lum(plain):   # 진한 줄이 덮는 만큼 바탕을 살짝 밝혀, 멀리서 본 색이 이름과 같게
             paint["outer"] = "#" + "".join(f"{min(255, round(v * 1.13)):02X}" for v in _rgb(plain))
+    if "belt" in outfit.get("trim", ()):
+        paint["belt"] = cotton_belt(paint["bottom"])
+    if "pocket" in outfit.get("trim", ()):
+        paint["pocket"] = FLEECE_POCKET.get(colors["outer"][0], POCKET_GRAY)
     if "cap" in colors:   # 투톤 캡: 색 있는 캡은 앞판을 크림으로(요즘 유행), 무채색 캡은 한 색
         paint["cap_crown"] = CAP_CROWN if WEAR[colors["cap"][0]]["group"] != "base" else colors["cap"][1]
     return dict(id=outfit["id"], drawing=outfit["drawing"], tpo=tpo, tpo_label=TPO_LABELS[tpo], items=items,

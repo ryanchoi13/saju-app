@@ -575,7 +575,9 @@
    "outer",
    "top",
    "bottom",
-   "shoes"
+   "shoes",
+   "belt",
+   "pocket"
   ],
   "tone": "ratio"
  },

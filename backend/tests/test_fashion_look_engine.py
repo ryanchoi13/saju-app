@@ -42,7 +42,7 @@ def test_every_daily_colour_has_a_wear_table():
 def test_every_outfit_has_a_drawing_with_the_same_slots():
     assert {o["drawing"] for o in OUTFITS + SEASON_OUTFITS} == set(REGISTRY)
     for outfit in OUTFITS + SEASON_OUTFITS:
-        assert set(REGISTRY[outfit["drawing"]]["slots"]) - {"cap_crown", "scarf_stripe", "check_line"} == {p["slot"] for p in outfit["parts"]}, outfit["id"]
+        assert set(REGISTRY[outfit["drawing"]]["slots"]) - {"cap_crown", "scarf_stripe", "check_line", "belt", "pocket"} == {p["slot"] for p in outfit["parts"]}, outfit["id"]
         art, mask = ASSETS / f"{outfit['drawing']}.webp", ASSETS / f"{outfit['drawing']}-layers.png"
         assert webp_size(art) == png_size(mask) == ((1000, 1536) if REGISTRY[outfit["drawing"]].get("tone") else (500, 768))
 
@@ -431,6 +431,23 @@ def test_fleece_is_never_dark():
     assert not {"black", "charcoal", "navy"} & {k for k, v in engine.WEAR.items() if v.get("fleece")}
     for outfit in OUTFITS:
         assert all(p["kind"] == "fleece" for p in outfit["parts"] if p["label"] == "플리스")
+
+
+def test_fleece_pocket_is_darker_than_the_fleece_and_belt_follows_the_trousers():
+    """12/30 정오님: 플리스 주머니는 몸판보다 진한 천, 면바지 벨트는 바지 밝기에 맞춘다"""
+    lum = engine._lum
+    for key, wear in engine.WEAR.items():
+        if wear.get("fleece"):
+            assert lum(engine.FLEECE_POCKET.get(key, engine.POCKET_GRAY)) < lum(wear["fleece"][1])
+    seen = 0
+    for n in range(80):
+        look = engine.build_look("male", 45, "casual", *(("camel", "white"), ("ivory", "sky"))[n % 2], date(2027, 1, 4) + timedelta(n % 14), f"u{n}", 9)
+        trims = {"belt", "pocket"} & set(look["colors"])
+        assert trims == ({"belt", "pocket"} if look["drawing"] == "m-fleece-cotton" else set())
+        if trims:
+            seen += 1
+            assert look["colors"]["belt"] == engine.cotton_belt(look["colors"]["bottom"])
+    assert seen
 
 
 def test_check_jacket_only_in_winter_and_lines_follow_its_colour():

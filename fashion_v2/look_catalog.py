@@ -12,9 +12,9 @@ LONG, PUFFER, COAT, QUILTED, JACKET = (None, 0), (None, 5), (None, 9), (5, 12), 
 LIGHT = (8, 12)   # 블루종·블레이저·카디건(12/21 0차: 9~12도에 퀼팅 재킷만 있던 칸을 채움)
 
 
-def _look(drawing, temp, gender, uses, parts, wet_ok=True, months=None, check=False):
-    """months: 이 달에만 나온다(없으면 온도만 본다). check: 줄 색을 따로 칠하는 작은 체크 그림"""
-    return dict(months=months, check=check, id=drawing, drawing=drawing, temp=temp, gender=gender, uses=uses, wet_ok=wet_ok,
+def _look(drawing, temp, gender, uses, parts, wet_ok=True, months=None, check=False, trim=()):
+    """months: 이 달에만 나온다(없으면 온도만 본다). check: 줄 색을 따로 칠하는 작은 체크 그림. trim: 앱이 색을 정해 주는 칸(면바지 벨트 belt, 플리스 가슴 주머니 pocket)"""
+    return dict(months=months, check=check, trim=trim, id=drawing, drawing=drawing, temp=temp, gender=gender, uses=uses, wet_ok=wet_ok,
                 parts=[dict(slot=s, label=n, kind=k) for s, n, k in parts])
 
 
@@ -136,7 +136,7 @@ OUTFITS = (
           [("outer", "숏코트", "coat"), ("top", "니트", "knit"), ("bottom", "롱스커트", "slacks"), ("shoes", "롱부츠", "leather")], wet_ok=False),
     # 플리스는 체감 7~11도, 비·눈 제외(10/19 확정)
     _look("m-fleece-cotton", (7, 11), "male", {"casual": (20, 30, 40, 50)},
-          [("outer", "플리스", "fleece"), ("top", "셔츠", "shirt"), ("bottom", "면바지", "cotton"), ("shoes", "운동화", "sneaker")], wet_ok=False),
+          [("outer", "플리스", "fleece"), ("top", "셔츠", "shirt"), ("bottom", "면바지", "cotton"), ("shoes", "운동화", "sneaker")], wet_ok=False, trim=("belt", "pocket")),
     _look("f-fleece-denim", (7, 11), "female", {"casual": (20, 30, 40, 50)},
           [("outer", "플리스", "fleece"), ("top", "티셔츠", "knit"), ("bottom", "청바지", "denim_mid"), ("shoes", "운동화", "sneaker")], wet_ok=False),
     # 12/24 정오님: 남성 오피스 캐주얼이 정장과 너무 비슷하다 → 체크 재킷, 로퍼, 가죽 스니커즈.
