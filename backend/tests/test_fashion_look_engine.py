@@ -14,6 +14,8 @@ from fashion_v2.svg_recommendation import PALETTE
 
 ASSETS = Path(__file__).resolve().parents[2] / "assets" / "dalha-looks"
 REGISTRY = {e["id"]: e for e in json.loads((ASSETS / "looks.json").read_text(encoding="utf-8"))}
+PAINTED_JEANS = {"m-shearling-denim", "m-puffer-cardigan-denim", "m-quilted-denim", "m-quilted-denim-snk", "m-sweatshirt-denim", "f-shearling-denim", "f-shortpuffer-denim",
+                 "f-blouson-denim", "f-fleece-denim", "f-windbreaker-denim", "f-cardigan-denim", "f-shirt-denim"}
 MONDAY = date(2026, 12, 21)
 PEOPLE = [(g, a) for g in ("female", "male") for a in (25, 35, 45, 55)]
 
@@ -51,7 +53,17 @@ def test_masks_only_use_known_codes():
         codes = {c for _, c in image.open(ASSETS / f"{entry['id']}-layers.png").getchannel("R").getcolors()}
         slots = range(1, len(entry["slots"]) + 1)
         assert codes <= {0, 98, 97, 99} | {base + n for base in (0, 100, 200, 230) for n in slots}, entry["id"]
-        assert set(slots) <= codes, entry["id"]
+        # 캐주얼 청바지는 물빠짐과 박음질까지 그린 완성 그림이라 바지 칸을 칠하지 않는다(12/30 정오님)
+        painted = {entry["slots"].index("bottom") + 1} if entry["id"] in PAINTED_JEANS else set()
+        assert set(slots) - painted <= codes, entry["id"]
+
+
+def test_casual_jeans_are_painted_in_one_colour():
+    """물 빠진 청바지 그림은 색이 정해져 있으니, 화면에 적는 바지 색도 늘 한 가지(미디엄 블루)여야 한다."""
+    outfits = [o for o in OUTFITS + SEASON_OUTFITS if o["drawing"] in PAINTED_JEANS]
+    assert {o["drawing"] for o in outfits} == PAINTED_JEANS
+    assert {p["kind"] for o in outfits for p in o["parts"] if p["slot"] == "bottom"} == {"denim_mid"}
+    assert engine.BASES["denim_mid"] == ("denim",)
 
 
 def test_always_returns_a_look_and_places_a_colour_for_casual_and_office():

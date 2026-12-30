@@ -31,7 +31,7 @@ def _s(drawing, temp, uses, *parts, wet_ok=True):
         if slot == "top" and drawing in ("f-suit-knit", "f-cardigan-skirt", "f-trench-denim", "f-trench-slacks", "f-tweed-slacks", "m-trench-slacks", "m-shirtknit-cotton", "m-blazer-chino"):
             return "tee"   # 얇은 니트는 티셔츠와 같은 봄여름 색을 쓴다
         if KIND[label] == "denim_raw":   # 바랜 청바지(캐주얼): 여름·바람막이는 연하게, 맨투맨은 중간 파랑. 나머지는 바래지 않은 청바지
-            return {"m-tee-denim": "denim_light", "f-tee-denim": "denim_light", "f-windbreaker-denim": "denim_mid", "m-sweatshirt-denim": "denim_mid"}.get(drawing, "denim_raw")
+            return {"m-tee-denim": "denim_light", "f-tee-denim": "denim_light", "f-windbreaker-denim": "denim_mid", "m-sweatshirt-denim": "denim_mid", "f-cardigan-denim": "denim_mid", "f-shirt-denim": "denim_mid"}.get(drawing, "denim_raw")
         return KIND[label]
     return dict(id=drawing, drawing=drawing, temp=temp, gender="male" if drawing[0] == "m" else "female", uses=uses, wet_ok=wet_ok,
                 parts=[dict(slot=s, label=n, kind=kind(s, n)) for s, n in parts])

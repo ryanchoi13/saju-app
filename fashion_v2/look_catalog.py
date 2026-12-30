@@ -21,7 +21,7 @@ def _look(drawing, temp, gender, uses, parts, wet_ok=True):
 OUTFITS = (
     # 여성 캐주얼 — 20·30대는 청바지와 운동화, 40대부터는 코트·미들 패딩과 긴 바지
     _look("f-shearling-denim", PUFFER, "female", {"casual": (20, 30)},
-          [("outer", "무스탕", "shearling"), ("top", "니트", "knit"), ("bottom", "청바지", "denim_raw"), ("shoes", "운동화", "sneaker")], wet_ok=False),
+          [("outer", "무스탕", "shearling"), ("top", "니트", "knit"), ("bottom", "청바지", "denim_mid"), ("shoes", "운동화", "sneaker")], wet_ok=False),
     _look("f-shortpuffer-denim", CASUAL_PUFFER, "female", {"casual": (20, 30)},
           [("outer", "숏패딩", "puffer"), ("top", "니트", "knit"), ("bottom", "청바지", "denim_mid"), ("shoes", "운동화", "sneaker")]),
     _look("f-shortpuffer-cotton", CASUAL_PUFFER, "female", {"casual": (20, 30, 40)},
@@ -54,13 +54,13 @@ OUTFITS = (
     _look("m-longpuffer-hood", LONG, "male", {"casual": (20, 30)},
           [("outer", "롱패딩", "puffer"), ("top", "후드티", "hood"), ("bottom", "면바지", "cotton"), ("shoes", "운동화", "sneaker")]),
     _look("m-shearling-denim", PUFFER, "male", {"casual": (20, 30, 40)},
-          [("outer", "무스탕", "shearling"), ("top", "니트", "knit"), ("bottom", "청바지", "denim_raw"), ("shoes", "첼시부츠", "leather")], wet_ok=False),
+          [("outer", "무스탕", "shearling"), ("top", "니트", "knit"), ("bottom", "청바지", "denim_mid"), ("shoes", "첼시부츠", "leather")], wet_ok=False),
     _look("m-puffer-cardigan-denim", CASUAL_PUFFER, "male", {"casual": (40, 50)},
           [("over", "숏패딩", "puffer"), ("outer", "카디건", "cardigan"), ("top", "셔츠", "shirt"), ("bottom", "청바지", "denim_mid"), ("shoes", "운동화", "sneaker")]),
     _look("m-puffer-cardigan-cotton", CASUAL_PUFFER, "male", {"casual": (40, 50)},
           [("over", "숏패딩", "puffer"), ("outer", "카디건", "cardigan"), ("top", "셔츠", "shirt"), ("bottom", "면바지", "cotton"), ("shoes", "운동화", "sneaker")]),
     _look("m-quilted-denim", QUILTED, "male", {"casual": (20, 30, 40)},
-          [("outer", "퀼팅 재킷", "quilted"), ("top", "니트", "knit"), ("bottom", "청바지", "denim_raw"), ("shoes", "첼시부츠", "leather")]),
+          [("outer", "퀼팅 재킷", "quilted"), ("top", "니트", "knit"), ("bottom", "청바지", "denim_mid"), ("shoes", "첼시부츠", "leather")]),
     # 12/20 정오님 기준 8: 50대 남성 캐주얼에는 부츠를 쓰지 않는다 → 같은 그림의 운동화 판
     _look("m-quilted-denim-snk", QUILTED, "male", {"casual": (50,)},
           [("outer", "퀼팅 재킷", "quilted"), ("top", "니트", "knit"), ("bottom", "청바지", "denim_mid"), ("shoes", "운동화", "sneaker")]),
