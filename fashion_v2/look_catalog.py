@@ -12,8 +12,9 @@ LONG, PUFFER, COAT, QUILTED, JACKET = (None, 0), (None, 5), (None, 9), (5, 12), 
 LIGHT = (8, 12)   # 블루종·블레이저·카디건(12/21 0차: 9~12도에 퀼팅 재킷만 있던 칸을 채움)
 
 
-def _look(drawing, temp, gender, uses, parts, wet_ok=True):
-    return dict(id=drawing, drawing=drawing, temp=temp, gender=gender, uses=uses, wet_ok=wet_ok,
+def _look(drawing, temp, gender, uses, parts, wet_ok=True, months=None):
+    """months: 이 달에만 나온다(없으면 온도만 본다)"""
+    return dict(months=months, id=drawing, drawing=drawing, temp=temp, gender=gender, uses=uses, wet_ok=wet_ok,
                 parts=[dict(slot=s, label=n, kind=k) for s, n, k in parts])
 
 
@@ -140,7 +141,8 @@ OUTFITS = (
     # 12/24 정오님: 남성 오피스 캐주얼이 정장과 너무 비슷하다 → 체크 재킷, 로퍼, 가죽 스니커즈.
     # 청바지와 블루종은 20·30대만, 40대부터는 재킷(체크 재킷 포함)
     _look("m-checkblazer-slacks", LIGHT, "male", {"business_casual": (30, 40, 50)},
-          [("outer", "체크 재킷", "check"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "로퍼", "leather")]),
+          [("outer", "체크 재킷", "check"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "로퍼", "leather")],
+          months=(12, 1, 2)),   # 12/30 정오님: 겨울에만, 겉에 코트를 안 입으니 살짝 추운 날(8~11도)
     _look("m-coat-checkblazer-cotton", COAT, "male", {"business_casual": (30, 40, 50)},
           [("over", "코트", "coat"), ("outer", "체크 재킷", "check"), ("top", "터틀넥 니트", "turtleneck"), ("bottom", "면바지", "chino_w"), ("shoes", "로퍼", "leather")]),
     _look("m-blazer-denim", LIGHT, "male", {"business_casual": (20, 30)},

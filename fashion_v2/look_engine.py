@@ -311,6 +311,7 @@ def _pool(outfits, apparent_c, wet, day, user_seed):
     def allowed(o):
         low, high = o["temp"]
         return apparent_c is None or ((low is None or apparent_c >= low) and (high is None or apparent_c < high))
+    outfits = [o for o in outfits if not o.get("months") or day.month in o["months"]] or outfits
     pool = [o for o in outfits if allowed(o)]
     if not pool:   # 정책 온도에 맞는 옷이 없으면(9~12도 정장 등) 가장 얇은 겉옷을 쓴다
         top = max((o["temp"][1] for o in outfits), default=None)
