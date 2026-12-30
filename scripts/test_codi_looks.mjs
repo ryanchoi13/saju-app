@@ -22,7 +22,8 @@ assert.throws(()=>paintRatio(new Uint8ClampedArray(4),new Uint8ClampedArray([2,o
 // 12/30 경계 섞기: 파랑의 3비트가 섞는 정도(7 = 절반), 위 4비트가 옆 칸 번호(0 = 그린 색)
 {const o=paintRatio(new Uint8ClampedArray(8).fill(200),new Uint8ClampedArray([1,one,7*2+2*16,255,1,one,7*2,255]),['#000000','#646464']);assert.ok(Math.abs(o[0]-50)<=1);assert.ok(Math.abs(o[4]-100)<=1);}
 const fresh=registry.filter(e=>e.tone==='ratio');assert.equal(fresh.length, 93);assert.ok(fresh.every(e=>/^(winter[123]|spring1)\//.test(e.source)));
-assert.equal(painterFor({drawing:fresh[0].id},registry),paintRatio);assert.equal(painterFor({drawing:registry.find(e=>!e.tone).id},registry),paint);
+{const e=fresh.find(e=>e.slots.includes('shoes')),n=e.slots.indexOf('shoes')+1,cs=e.slots.map(()=>'#F2EFE8'),px=new Uint8ClampedArray([n,20,0,255]),o=painterFor({drawing:e.id},registry)(new Uint8ClampedArray(4),px,cs),plain=paintRatio(new Uint8ClampedArray(4),px,cs);assert.ok(o[0]>plain[0]);   // 밝은 신발 선은 더 연하게(12/30)
+ const dark=e.slots.map(()=>'#22252B');assert.deepEqual([...painterFor({drawing:e.id},registry)(new Uint8ClampedArray(4),px,dark)],[...paintRatio(new Uint8ClampedArray(4),px,dark)]);}assert.equal(painterFor({drawing:registry.find(e=>!e.tone).id},registry),paint);
 assert.deepEqual(coloursFor({drawing:registry[0].id,colors:Object.fromEntries(registry[0].slots.map((s,i)=>[s,'#00000'+i]))},registry),registry[0].slots.map((s,i)=>'#00000'+i));
 assert.throws(()=>coloursFor({drawing:'none',colors:{}},registry),/Unknown drawing/);
 // 화면: 마지막 선택 기억, 행운 색이 쓰인 자리 안내
