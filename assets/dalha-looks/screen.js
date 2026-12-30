@@ -1,8 +1,8 @@
 /** 오늘의 코디 화면(2026-12-20). daily_fortune.codi_looks 를 받아 카드 안을 그린다.
  * 평일: 캐주얼·오피스 캐주얼·정장 중 선택(처음 오피스 캐주얼, 마지막 선택 기억). 주말·공휴일: 캐주얼 하나.
  * 값이 없으면 화면은 예전처럼 행운 색 두 개만 보여 준다(index.html renderOutfitTrack). */
-import {painterFor,coloursFor} from './renderer.js?v=20261228-1';
-const VERSION='20261229-4';
+import {painterFor,coloursFor} from './renderer.js?v=20261230-1';
+const VERSION='20261230-1';
 const DEFAULT_BASE=new URL('./',import.meta.url).href;
 const pictures=new Map();let registry=null;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -36,7 +36,7 @@ export async function draw(img,look,base=DEFAULT_BASE){
  const want=Math.round((img.clientWidth||0)*(window.devicePixelRatio||1));
  const size=want>0&&want<art.width?want:art.width,ratio=art.height/art.width;   // 12/23 세로 그림(500×768)
  let src=full,w=art.width;
- while(w/2>=size*1.5){const [half,hx]=sheet(Math.round(w/2),Math.round(w/2*ratio));hx.drawImage(src,0,0,half.width,half.height);src=half;w=half.width;}
+ while(w/2>=size*(w>=1000?1:1.5)){const [half,hx]=sheet(Math.round(w/2),Math.round(w/2*ratio));hx.drawImage(src,0,0,half.width,half.height);src=half;w=half.width;}
  const [last,cx]=sheet(size,Math.round(size*ratio));cx.drawImage(src,0,0,last.width,last.height);
  if(isBlank(cx.getImageData(0,0,last.width,last.height).data))throw new Error('blank picture '+look.drawing);
  await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error('picture '+look.drawing));img.src=last.toDataURL('image/png');});

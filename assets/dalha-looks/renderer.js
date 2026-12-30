@@ -14,9 +14,12 @@ export function paintRatio(original,layers,colours){
  if(original.length!==layers.length||original.length%4)throw new Error('RGBA buffers must have matching lengths');
  const pens=colours.map(hex=>{const t=rgb(hex),L=t[0]*.299+t[1]*.587+t[2]*.114;
   return [ramp(L,.72,1,1.12),ramp(L,.8,.8,.75)].map(k=>Array.from({length:256},(_,g)=>{const r=g/255*1.35,m=r<1?r**k:1+(r-1)*.55;return t.map(v=>Math.min(255,Math.round(v*m)));}));});
- const out=new Uint8ClampedArray(original);
- for(let p=0;p<out.length;p+=4){const id=layers[p];if(!id)continue;const pen=pens[id-1];if(!pen)throw new Error('Missing region colour');
-  const c=pen[layers[p+2]?1:0][layers[p+1]];out[p]=c[0];out[p+1]=c[1];out[p+2]=c[2];}
+ // 12/30 정오님(선이 까칠까칠): 옷과 옷의 경계는 옆 칸 색을 조금 섞는다. 파랑 = 어두운 천 1비트 + 섞는 정도 3비트 + 옆 칸 번호 4비트(0 = 그린 색 그대로)
+ const out=new Uint8ClampedArray(original),dark=[];
+ for(let p=0;p<out.length;p+=4)if(layers[p])dark[layers[p]]=layers[p+2]&1;
+ const pick=(id,p)=>{if(!id)return [original[p],original[p+1],original[p+2]];const pen=pens[id-1];if(!pen)throw new Error('Missing region colour');return pen[dark[id]?1:0][layers[p+1]];};
+ for(let p=0;p<out.length;p+=4){const id=layers[p],mix=(layers[p+2]>>1&7)/14;if(!id&&!mix)continue;
+  const c=pick(id,p),d=mix?pick(layers[p+2]>>4,p):c;for(let i=0;i<3;i++)out[p+i]=Math.round(c[i]*(1-mix)+d[i]*mix);}
  return out;
 }
 export const painterFor=(look,registry)=>registry.find(e=>e.id===look.drawing)?.tone==='ratio'?paintRatio:paint;

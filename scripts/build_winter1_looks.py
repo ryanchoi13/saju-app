@@ -2,8 +2,8 @@
 
 원본: assets/dalha-looks/sources/winter1(1차)·winter2(2차)/<이름>.webp (1024×1536) 와 <이름>-map.png
       (빨강 = 칸 번호, 255 = 그린 색 그대로 두는 곳: 단추·버클·가방 장식·양털·코듀로이 깃 / 초록 = 밝기 기준을 같이 쓰는 묶음)
-결과: <이름>.webp (500×768, 투명 배경) 와 <이름>-layers.png
-      빨강 = 칸 번호(0 = 그대로), 초록 = 천 바탕보다 얼마나 밝은지(0~1.35 를 0~255 로), 파랑 = 1 이면 원래 어두운 천
+결과: <이름>.webp (1000×1536, 투명 배경) 와 <이름>-layers.png  (12/30 정오님 "선이 까칠까칠": 500×768 → 원본 크기, 경계는 섞고 선은 결을 따라 다듬는다)
+      빨강 = 칸 번호(0 = 그대로), 초록 = 천 바탕보다 얼마나 밝은지(0~1.35 를 0~255 로), 파랑 = 1의 자리 비트: 원래 어두운 천 / 다음 3비트: 옆 칸이 섞인 정도(0~7 → 0~0.5) / 위 4비트: 섞이는 옆 칸 번호(0 = 그린 색 그대로)
 looks.json 에는 "tone": "ratio" 를 적는다. 이 표시가 있는 그림만 renderer.js 의 새 칠하기(paintRatio)를 쓴다.
 실행: python scripts/build_winter1_looks.py [이름 ...]
 """
@@ -11,17 +11,21 @@ from pathlib import Path
 import json, sys
 import cv2
 import numpy as np
+from scipy.ndimage import distance_transform_edt
 
 OUT = Path(__file__).resolve().parents[1] / 'assets/dalha-looks'
 ROOT = OUT / 'sources'
-SETS = ('winter1', 'winter2')
-W, H, FIX, TOP = 500, 768, 255, 1.35
+SETS = ('winter1', 'winter2', 'winter3')
+W, H, FIX, TOP = 1000, 1536, 255, 1.35
 # 앱 이름이 달라도 같은 그림을 쓰는 것
 SAME = {'m-suit-open': 'm-suit', 'm-summersuit': 'm-suit'}
 FLAT = {'m-coat-turtleneck', 'm-coat-cotton-lsnk', 'm-coat-muffler'}   # 거의 검은 남색 코트: 밝은 색을 입혀도 얼룩지지 않게 바탕을 고르게
 # 구두·로퍼·플랫슈즈 안쪽: 구두 색과 상관없이 연한 베이지 가죽(12/29 정오님). 발 넣는 곳의 모양(원본 좌표)
 LINING = json.loads((ROOT / 'shoe-lining.json').read_text(encoding='utf-8'))
 LEATHER = np.array([156, 193, 220.])   # BGR
+# 패딩 칸 사이 그늘이 너무 진한 그림(12/30 정오님): 그린 밝기 → 앱에서 쓸 밝기. 가는 박음선은 짙게 남긴다
+_DEEP, _MILD = ((0, .22, .33, .43, .51, .60, .76, .95, TOP), (0, .24, .42, .70, .78, .82, .89, .97, TOP)), ((0, .3, .5, .57, .68, .86, .97, TOP), (0, .32, .55, .69, .79, .91, .98, TOP))
+PADDING = {**{n: _DEEP for n in ('m-shortpuffer-wide', 'm-puffer-cardigan-denim', 'm-puffer-cardigan-cotton', 'm-puffer-cardigan-slacks', 'm-puffer-cardigan-lsnk')}, 'm-shortpuffer-hood': _MILD, 'm-shortpuffer-cap': _MILD}
 LUM = np.array([.114, .587, .299])
 
 
@@ -39,10 +43,25 @@ def ratio(lum, k, flat):
     return np.clip(f / ref, 0, TOP), ref <= 70
 
 
-def shrink(x, w):
-    """w 로 무게를 둔 2×2 평균"""
-    a = lambda z: cv2.resize(z.astype('float32'), (H * 2 // 3, H), interpolation=cv2.INTER_AREA)
-    n = a(w); return (a(x * (w[..., None] if x.ndim == 3 else w)) / np.maximum(n, 1e-4)[..., None] if x.ndim == 3 else a(x * w) / np.maximum(n, 1e-4)), n
+def nearest(x, k):
+    """k 가 아닌 자리를 가장 가까운 k 의 값으로 채운다"""
+    if not k.any(): return x
+    i = distance_transform_edt(~k, return_distances=False, return_indices=True)
+    return x[i[0], i[1]]
+
+
+def along(v, n=5):
+    """선이 흐르는 방향으로만 고르게 한다. 선의 굵기와 또렷함은 그대로 두고 계단만 없앤다."""
+    g = cv2.GaussianBlur(v, (0, 0), 1.); gx, gy = cv2.Sobel(g, cv2.CV_32F, 1, 0), cv2.Sobel(g, cv2.CV_32F, 0, 1); b = lambda z: cv2.GaussianBlur(z, (0, 0), 2.6)
+    a, c, d = b(gx * gx), b(gx * gy), b(gy * gy); t = .5 * np.arctan2(2 * c, a - d) + np.pi / 2; root = np.sqrt((a - d) ** 2 + 4 * c * c); sure = root / (a + d + 1e-4)
+    yy, xx = np.mgrid[:v.shape[0], :v.shape[1]].astype('float32'); ux, uy = np.cos(t).astype('float32'), np.sin(t).astype('float32'); total, weight = v.copy(), 1.
+    for sign in (1, -1):
+        x, y, px, py = xx.copy(), yy.copy(), ux * sign, uy * sign
+        for step in range(1, n + 1):
+            x, y = x + px, y + py; w = np.exp(-(step / n) ** 2 * 1.4); total += cv2.remap(v, x, y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE) * w; weight += w
+            nx, ny = cv2.remap(ux, x, y, cv2.INTER_NEAREST), cv2.remap(uy, x, y, cv2.INTER_NEAREST); f = np.where(nx * px + ny * py < 0, -1, 1).astype('float32'); px, py = nx * f, ny * f
+    m = np.clip((sure - .35) / .35, 0, 1) * np.clip(np.sqrt(a + d) / .12, 0, 1)      # 뚜렷한 선에만
+    return v * (1 - m) + total / weight * m
 
 
 def line_shoes(a, ids, lum, shapes):
@@ -55,7 +74,7 @@ def line_shoes(a, ids, lum, shapes):
     return a.clip(0, 255), ids
 
 
-def build(name, sub):
+def build(name, sub, slots):
     a = cv2.imread(str(ROOT / sub / f'{name}.webp')); m = cv2.imread(str(ROOT / sub / f'{name}-map.png')); ids, grp = m[..., 2], m[..., 1]; lum = a @ LUM
     if name in LINING:
         a, ids = line_shoes(a, ids, lum, LINING[name])
@@ -67,20 +86,38 @@ def build(name, sub):
         r, d = ratio(lum, k, name in FLAT and g == 1); val[k] = r[k]; dark[k] = d
     # 맨 가장자리 두 줄은 배경색이 섞여 있으니 바로 안쪽의 짙은 선을 이어 쓴다
     rim = A & ~(cv2.erode(A.astype('uint8'), np.ones((3, 3), 'uint8'), iterations=2) > 0); val[rim] = cv2.erode(val, np.ones((5, 5), 'uint8'))[rim]
-    codes = [int(c) for c in np.unique(ids) if c]; best = np.zeros((H, H * 2 // 3)); I = best.astype('uint8'); V = best + 0.; D = I.copy(); C = np.zeros(I.shape + (3,))
+    # 칸 경계를 매끈하게: 칸마다 살짝 번지게 해 가장 짙은 칸과 그다음 칸을 고른다. 머플러 무늬는 가늘어서 거의 그대로 둔다
+    codes = [int(c) for c in np.unique(ids) if c]; soft = lambda z, q: cv2.GaussianBlur(z.astype('float32'), (0, 0), q); fine = [c for c in codes if c < FIX and slots[c - 1] in ('scarf', 'scarf_stripe')]
+    filled = nearest(ids, A); group = np.where(np.isin(filled, fine), fine[0], filled) if len(fine) > 1 else filled
+    near = np.stack([soft(group == c, 1.5) for c in codes])
+    if len(fine) > 1:
+        both = near[codes.index(fine[0])].copy(); part = np.stack([soft(np.where(np.isin(filled, fine), filled == c, 0), .6) for c in fine]); part /= part.sum(0) + 1e-4
+        for c, q in zip(fine, part): near[codes.index(c)] = both * q
+    order = np.argsort(-near, 0); one = np.array(codes)[order[0]]; w1 = np.take_along_axis(near, order[:1], 0)[0]
+    two = np.array(codes)[order[1]] if len(codes) > 1 else one; w2 = np.take_along_axis(near, order[1:2], 0)[0] if len(codes) > 1 else w1 * 0
+    mix = np.rint(np.clip(.5 - (w1 - w2) * 1.3, 0, .5) * 14).astype('uint8'); b, q = soft(A, 1.4), soft(A, 3.2)
+    legs = soft(cv2.erode((filled == slots.index('bottom') + 1).astype('uint8'), np.ones((9, 9), 'uint8')), 3) if 'bottom' in slots else b * 0      # 바짓가랑이 옆선은 곧으니 더 매끈하게
+    cov = np.clip(.5 + (b - .5) * 2.4, 0, 1) * (1 - legs) + np.clip(.5 + (q - .5) * 5.4, 0, 1) * legs
+    V = np.ones(ids.shape, 'float32'); D = np.zeros(ids.shape, 'uint8'); fixed = nearest(a[..., ::-1], (ids == FIX) & (cv2.erode(A.astype('uint8'), np.ones((3, 3), 'uint8')) > 0)) if FIX in codes else np.full(a.shape, 128.)
     for c in codes:
-        k = (ids == c).astype('float32'); v, w = shrink(val, k); up = w > best; best[up] = w[up]; I[up] = c; V[up] = v[up]
-        D[up] = (shrink(dark, k)[0] > .5)[up]
-        if c == FIX: C[up] = shrink(a[..., ::-1], k)[0][up]
-    cov = cv2.resize(A.astype('float32'), I.shape[::-1], interpolation=cv2.INTER_AREA); xs = np.where(cov.max(0) > .1)[0]; cx = (xs[0] + xs[-1]) // 2
-    assert xs[-1] - xs[0] < W - 14, (name, xs[-1] - xs[0]); x0 = cx - W // 2; pad = max(0, -x0, x0 + W - I.shape[1])
+        if c == FIX: continue
+        k = ids == c; v = nearest(val, k); u = one == c; V[u] = v[u]; D[u] = np.median(dark[k]); t = (one == FIX) & (two == c); V[t] = v[t]
+    if name in PADDING: u = one == slots.index('over' if 'over' in slots else 'outer') + 1; V[u] = np.interp(V[u], *PADDING[name])
+    # 끊기거나 울퉁불퉁한 바깥 테두리를 고른 선으로 잇는다. 바탕을 고르게 한 겉옷(FLAT)은 안쪽 경계도
+    inside = cov > .5; edge = np.clip((distance_transform_edt(inside) - 1.7) / 1.7, 0, 1) * 1.35 + .24
+    if name in FLAT: u = (one == 1) & inside; edge = np.where(u, np.minimum(edge, np.clip((distance_transform_edt(u) - 1.6) / 1.6, 0, 1) * 1.35 + .22), edge)
+    V = np.where(inside, np.minimum(V, edge), V).astype('float32')
+    V = along(cv2.bilateralFilter(V, 5, .05, 2.)).clip(0, TOP); show = cov > .02
+    xs = np.where(cov.max(0) > .1)[0]; cx = (xs[0] + xs[-1]) // 2
+    assert xs[-1] - xs[0] < W - 28, (name, xs[-1] - xs[0]); x0 = cx - W // 2; pad = max(0, -x0, x0 + W - ids.shape[1])
     cut = lambda q: np.pad(q, [(0, 0), (pad, pad)] + [(0, 0)] * (q.ndim - 2))[:, x0 + pad:x0 + pad + W]
-    I, V, D, C, cov = map(cut, (I, V, D, C, cov)); fix = I == FIX
-    lay = np.dstack([np.where(fix, 0, I), np.where(fix | (I == 0), 0, np.rint(V / TOP * 255)), np.where(fix, 0, D)]).astype('uint8')
+    one, two, mix, V, D, fixed, cov, show = map(cut, (one, two, mix, V, D, fixed, cov, show)); num = lambda z: np.where(z == FIX, 0, z)
+    lay = np.dstack([num(one), np.rint(V / TOP * 85) * 3, D * (one != FIX) + mix * 2 + np.where(mix > 0, num(two), 0) * 16]).astype('uint8')
     # 그림자는 예전 그림과 같은 방식·같은 세기(build_vertical_looks.finish)
-    s = cv2.GaussianBlur(cv2.warpAffine(cov, np.float32([[1, 0, 4], [0, 1, 6]]), (W, H)), (0, 0), 4.5) * .20; al = cov + s * (1 - cov)
-    rgb = np.where(fix[..., None], C, 128); col = (rgb * cov[..., None] + np.array([92, 80, 52.]) * (s * (1 - cov))[..., None]) / np.maximum(al, 1e-4)[..., None]
-    lay[cov < .02] = 0
+    s = cv2.GaussianBlur(cv2.warpAffine(cov, np.float32([[1, 0, 8], [0, 1, 12]]), (W, H)), (0, 0), 9) * .20; al = cov + s * (1 - cov)
+    rgb = np.where(((one == FIX) | ((two == FIX) & (mix > 0)))[..., None], fixed, 128); shade = np.array([92, 80, 52.])
+    col = (rgb * cov[..., None] + shade * (s * (1 - cov))[..., None]) / np.maximum(al, 1e-4)[..., None]
+    lay[~show] = 0
     return np.dstack([np.clip(np.rint(col), 0, 255), np.rint(al * 255)]).astype('uint8'), lay
 
 
@@ -92,7 +129,7 @@ def main(only=()):
         if src not in have: continue
         e['source'] = f'{have[src]}/{src}'; e['tone'] = 'ratio'
         if only and e['id'] not in only: continue
-        im, lay = build(src, have[src]); Image.fromarray(im, 'RGBA').save(OUT / f"{e['id']}.webp", quality=92, method=6); Image.fromarray(lay).save(OUT / f"{e['id']}-layers.png", optimize=True); print(e['id'], flush=True)
+        im, lay = build(src, have[src], e['slots']); Image.fromarray(im, 'RGBA').save(OUT / f"{e['id']}.webp", quality=92, method=6); Image.fromarray(lay).save(OUT / f"{e['id']}-layers.png", optimize=True); print(e['id'], flush=True)
     path.write_text(json.dumps(reg, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
 
 
