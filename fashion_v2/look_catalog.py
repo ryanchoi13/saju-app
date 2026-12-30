@@ -143,8 +143,7 @@ OUTFITS = (
     _look("m-checkblazer-slacks", LIGHT, "male", {"business_casual": (30, 40, 50)},
           [("outer", "체크 재킷", "check"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "로퍼", "leather")],
           months=(12, 1, 2), check=True),   # 12/30 정오님: 겨울에만, 겉에 코트를 안 입으니 살짝 추운 날(8~11도)
-    _look("m-coat-checkblazer-cotton", COAT, "male", {"business_casual": (30, 40, 50)},
-          [("over", "코트", "coat"), ("outer", "체크 재킷", "check"), ("top", "터틀넥 니트", "turtleneck"), ("bottom", "면바지", "chino_w"), ("shoes", "로퍼", "leather")]),
+    # 코트 안에 체크 재킷을 입던 차림은 뺐다(12/30 정오님: 체크 재킷 위에는 코트를 안 입는다)
     _look("m-blazer-denim", LIGHT, "male", {"business_casual": (20, 30)},
           [("outer", "블레이저", "jacket"), ("top", "니트", "knit"), ("bottom", "청바지", "denim_raw"), ("shoes", "로퍼", "leather")]),
     _look("m-coat-denim-loafer", COAT, "male", {"business_casual": (20, 30)},

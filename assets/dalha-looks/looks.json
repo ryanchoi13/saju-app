@@ -1144,18 +1144,6 @@
   "tone": "ratio"
  },
  {
-  "id": "m-coat-checkblazer-cotton",
-  "source": "winter2/m-coat-checkblazer-cotton",
-  "slots": [
-   "outer",
-   "top",
-   "bottom",
-   "shoes",
-   "over"
-  ],
-  "tone": "ratio"
- },
- {
   "id": "m-blazer-denim",
   "source": "winter3/m-blazer-denim",
   "slots": [
