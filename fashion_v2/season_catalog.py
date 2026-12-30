@@ -30,7 +30,7 @@ def _s(drawing, temp, uses, *parts, wet_ok=True):
             return "shirt_ss"
         if slot == "shoes":
             return "sneaker" if label == "운동화" else "leather"
-        if slot == "top" and drawing in ("f-suit-knit", "f-trench-denim", "f-trench-slacks", "f-tweed-slacks", "m-trench-slacks", "m-shirtknit-cotton"):
+        if slot == "top" and drawing in ("f-suit-knit", "f-trench-denim", "f-trench-slacks", "f-tweed-slacks", "m-trench-slacks", "m-shirtknit-cotton", "m-blazer-chino"):
             return "tee"   # 얇은 니트는 티셔츠와 같은 봄여름 색을 쓴다
         if KIND[label] == "denim_raw":   # 바랜 청바지(캐주얼): 여름·바람막이는 연하게, 맨투맨은 중간 파랑. 나머지는 바래지 않은 청바지
             return {"m-tee-denim": "denim_light", "f-tee-denim": "denim_light", "f-windbreaker-denim": "denim_mid", "m-sweatshirt-denim": "denim_mid"}.get(drawing, "denim_raw")
@@ -56,7 +56,7 @@ SEASON_OUTFITS = (
     _s("m-shirtknit-cotton", (17, 23), {"business_casual": ALL}, _t("니트"), _b("면바지"), _h("로퍼")),
     _s("m-suit", FORMAL, {"business_formal": ALL}, _o("정장 재킷"), _t("셔츠"), ("tie", "넥타이"), _b("정장 바지"), _h("구두")),
     _s("m-suit-open", SPRING, {"business_formal": ALL}, _o("정장 재킷"), _t("셔츠"), ("tie", "넥타이"), _b("정장 바지"), _h("구두")),
-    _s("m-blazer-chino", (14, 23), {"business_casual": ALL}, _o("블레이저"), _t("티셔츠"), _b("면바지"), _h("로퍼")),
+    _s("m-blazer-chino", (14, 23), {"business_casual": ALL}, _o("블레이저"), _t("니트"), _b("면바지"), _h("로퍼")),
     _s("m-sweatshirt-denim", (16, 21), {"casual": (20, 30, 40)}, _t("맨투맨"), _b("청바지"), _h("운동화")),
     _s("m-shirt-cotton", (19, 23), {"casual": ALL}, _t("셔츠"), _b("면바지"), _h("로퍼")),
     _s("m-summersuit", (18, None), {"business_formal": ALL}, _o("정장 재킷"), _t("셔츠"), ("tie", "넥타이"), _b("정장 바지"), _h("구두")),

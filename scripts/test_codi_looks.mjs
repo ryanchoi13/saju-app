@@ -19,7 +19,7 @@ assert.deepEqual([...ratio.slice(0,3)],[200,200,200]);assert.ok(Math.abs(ratio[4
 assert.throws(()=>paintRatio(new Uint8ClampedArray(4),new Uint8ClampedArray([2,one,0,255]),['#3B3C42']),/Missing region/);
 // 12/30 경계 섞기: 파랑의 3비트가 섞는 정도(7 = 절반), 위 4비트가 옆 칸 번호(0 = 그린 색)
 {const o=paintRatio(new Uint8ClampedArray(8).fill(200),new Uint8ClampedArray([1,one,7*2+2*16,255,1,one,7*2,255]),['#000000','#646464']);assert.ok(Math.abs(o[0]-50)<=1);assert.ok(Math.abs(o[4]-100)<=1);}
-const fresh=registry.filter(e=>e.tone==='ratio');assert.equal(fresh.length,67);assert.ok(fresh.every(e=>/^winter[123]\//.test(e.source)));
+const fresh=registry.filter(e=>e.tone==='ratio');assert.equal(fresh.length,74);assert.ok(fresh.every(e=>/^(winter[123]|spring1)\//.test(e.source)));
 assert.equal(painterFor({drawing:fresh[0].id},registry),paintRatio);assert.equal(painterFor({drawing:registry.find(e=>!e.tone).id},registry),paint);
 assert.deepEqual(coloursFor({drawing:registry[0].id,colors:Object.fromEntries(registry[0].slots.map((s,i)=>[s,'#00000'+i]))},registry),registry[0].slots.map((s,i)=>'#00000'+i));
 assert.throws(()=>coloursFor({drawing:'none',colors:{}},registry),/Unknown drawing/);

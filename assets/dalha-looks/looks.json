@@ -626,13 +626,14 @@
  },
  {
   "id": "m-trench-slacks",
-  "source": "vertical/m-trench-slacks+shoe-derby",
+  "source": "spring1/m-trench-slacks",
   "slots": [
    "outer",
    "top",
    "bottom",
    "shoes"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "m-suit-trench",
@@ -649,23 +650,25 @@
  },
  {
   "id": "m-cardigan-denim",
-  "source": "vertical/m-cardigan-denim+shoe-loafer",
+  "source": "spring1/m-cardigan-denim",
   "slots": [
    "outer",
    "top",
    "bottom",
    "shoes"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "m-cardigan-slacks",
-  "source": "vertical/m-cardigan-slacks+shoe-loafer",
+  "source": "spring1/m-cardigan-slacks",
   "slots": [
    "outer",
    "top",
    "bottom",
    "shoes"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "m-windbreaker-cotton",
@@ -732,13 +735,14 @@
  },
  {
   "id": "m-blazer-chino",
-  "source": "vertical/m-blazer-chino+shoe-loafer",
+  "source": "spring1/m-blazer-chino",
   "slots": [
    "outer",
    "top",
    "bottom",
    "shoes"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "m-sweatshirt-denim",
@@ -751,33 +755,36 @@
  },
  {
   "id": "f-trench-denim",
-  "source": "vertical/f-trench-denim+shoe-fsnk",
+  "source": "spring1/f-trench-denim",
   "slots": [
    "outer",
    "top",
    "bottom",
    "shoes"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "f-trench-slacks",
-  "source": "vertical/f-trench-slacks+shoe-floafer",
+  "source": "spring1/f-trench-slacks",
   "slots": [
    "outer",
    "top",
    "bottom",
    "shoes"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "f-blazer-denim",
-  "source": "vertical/f-blazer-denim+shoe-floafer",
+  "source": "spring1/f-blazer-denim",
   "slots": [
    "outer",
    "top",
    "bottom",
    "shoes"
-  ]
+  ],
+  "tone": "ratio"
  },
  {
   "id": "f-tweed-slacks",
