@@ -36,7 +36,8 @@ import json
 import os
 from pathlib import Path
 
-from fashion_v2.look_catalog import CASUAL_PUFFER, TPOS, age_band, outfits_for
+from fashion_v2.look_catalog import CASUAL_PUFFER, TPOS, age_band, outfits_for as winter_outfits_for
+from fashion_v2.season_catalog import SEASON_OUTFITS
 
 VERSION = "codi-looks-winter-1"
 WEAR = {k: v for k, v in json.loads(Path(__file__).with_name("wear_colors.json").read_text(encoding="utf-8")).items()
@@ -46,7 +47,9 @@ DEFAULT_WEEKDAY_TPO = "business_casual"
 SUITS = {"suit", "suit_ss"}
 SEASON_KINDS = {"trench", "light", "jacket_ss", "suit_ss", "slacks_ss", "chino", "shorts", "tee", "polo", "shirt_ss", "skirt", "dress_ss"}
 BIG = {"over", "outer", "top", "bottom", "suit"}
-WINTER_MAX_C = 12   # 낮 최고 체감온도가 이보다 높으면 겨울 묶음을 쓰지 않는다
+WINTER_MAX_C = 12   # 낮 최고 체감온도가 이보다 높으면 겨울 묶음 대신 봄·가을 묶음을 쓴다
+SPRING_MAX_C = 23   # 이보다 높으면 여름 묶음(아직 켜지 않음)
+SPRING_ON = True    # 12/30 정오님 확인: 봄·가을 새 그림 23장을 켰다
 
 # 우주항공청 월력요항(2026, 2027)의 공휴일과 대체공휴일. 임시공휴일이 정해지면 여기에 더한다.
 HOLIDAYS = {
@@ -103,6 +106,13 @@ WARM = {"beige", "ivory", "camel", "brown", "khaki", "olive"}
 RED_FAMILY = {"brown", "red", "burgundy", "plum", "rust", "terracotta"}   # 이 행운 색이면 구두는 웬만하면 갈색
 # 갈색 구두가 나오는 비율(열 번 가운데): 붉은 계열 행운 색, 잘 어울리는 옷, 어울리는 옷, 무난한 차콜·그레이
 BROWN_LUCKY, BROWN_BEST, BROWN_OK, BROWN_PLAIN = 9, 5, 2, 0
+
+
+def outfits_for(gender, tpo, age, apparent_c=None):
+    if apparent_c is None or apparent_c < WINTER_MAX_C:
+        return winter_outfits_for(gender, tpo, age)
+    band = age_band(age)
+    return [o for o in SEASON_OUTFITS if o["gender"] == gender and band in o["uses"].get(tpo, ())]
 
 
 def _seed(*parts) -> int:
@@ -417,7 +427,7 @@ def _narrow(today, every, *rules):
 
 def build_look(gender, age, tpo, key_a, key_b, day, user_seed, apparent_c=None, wet=False, beside=None):
     """beside: 같은 날 먼저 고른 다른 차림. 그것과 겹치지 않게 고른다."""
-    wearable = outfits_for(gender, tpo, age)
+    wearable = outfits_for(gender, tpo, age, apparent_c)
     every, today = _pool([o for o in wearable if o["id"] not in SCARF_OF.values()], apparent_c, wet, day, f"{user_seed}|{tpo}")
     if gender == "male" and tpo == "casual" and apparent_c is not None and apparent_c < CASUAL_PUFFER[1]:
         plain = [o for o in every if _outermost(o) != "coat"]
@@ -425,7 +435,7 @@ def build_look(gender, age, tpo, key_a, key_b, day, user_seed, apparent_c=None, 
         if len(plain) > 2 and (apparent_c < COLD_C or not coat_day):
             today, every = _narrow(today, plain, lambda o: _outermost(o) != "coat")
     if beside:
-        other = next(o for o in outfits_for(gender, "casual", age) if o["id"] == beside["id"])
+        other = next(o for o in outfits_for(gender, "casual", age, apparent_c) if o["id"] == beside["id"])
         today, every = _narrow(today, every, lambda o: _outermost(o) != _outermost(other),
                                lambda o: _bottom(o) != _bottom(other))
         if len(every) > 1:
@@ -473,12 +483,12 @@ def build_look(gender, age, tpo, key_a, key_b, day, user_seed, apparent_c=None, 
 
 
 def build_codi_looks(gender, age, tone_a, tone_b, day, user_seed, weather=None):
-    """화면에 줄 값. 겨울 날씨가 아니거나 모르는 색이면 None."""
+    """화면에 줄 값. 여름 날씨(체감 23도 이상)이거나 모르는 색이면 None."""
     weather = weather or {}
     apparent = weather.get("daytime_apparent_high")
     if apparent is None and day.month not in (12, 1, 2):
         return None
-    if apparent is not None and apparent >= WINTER_MAX_C:
+    if apparent is not None and apparent >= (SPRING_MAX_C if SPRING_ON else WINTER_MAX_C):
         return None
     if tone_a["id"] not in WEAR or tone_b["id"] not in WEAR:
         return None

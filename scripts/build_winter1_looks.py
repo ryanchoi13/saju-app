@@ -15,7 +15,7 @@ from scipy.ndimage import distance_transform_edt
 
 OUT = Path(__file__).resolve().parents[1] / 'assets/dalha-looks'
 ROOT = OUT / 'sources'
-SETS = ('winter1', 'winter2', 'winter3')
+SETS = ('winter1', 'winter2', 'winter3', 'spring1')
 W, H, FIX, TOP = 1000, 1536, 255, 1.35
 # 앱 이름이 달라도 같은 그림을 쓰는 것
 SAME = {'m-suit-open': 'm-suit', 'm-summersuit': 'm-suit'}

@@ -48,8 +48,6 @@ OUTFITS = (
           [("over", "코트", "coat"), ("outer", "정장 재킷", "suit"), ("top", "블라우스", "blouse"), ("bottom", "정장 바지", "suit"), ("shoes", "로퍼", "leather"), ("bag", "가방", "bag")]),
     _look("f-suit-coat-pumps", COAT, "female", {"business_formal": (40, 50)},
           [("over", "코트", "coat"), ("outer", "정장 재킷", "suit"), ("top", "블라우스", "blouse"), ("bottom", "정장 바지", "suit"), ("shoes", "구두", "leather"), ("bag", "가방", "bag")], wet_ok=False),
-    _look("f-dress-jacket", JACKET, "female", {"business_formal": (40, 50)},
-          [("outer", "재킷", "jacket"), ("top", "원피스", "dress"), ("shoes", "플랫슈즈", "leather"), ("bag", "가방", "bag")], wet_ok=False),
     # 남성 캐주얼
     _look("m-shortpuffer-hood", CASUAL_PUFFER, "male", {"casual": (20, 30)},
           [("outer", "숏패딩", "puffer"), ("top", "후드티", "hood"), ("bottom", "면바지", "cotton"), ("shoes", "운동화", "sneaker")]),
@@ -112,8 +110,6 @@ OUTFITS = (
           [("outer", "블루종", "quilted"), ("top", "니트", "knit"), ("bottom", "청바지", "denim_mid"), ("shoes", "운동화", "sneaker")]),
     _look("f-blazer-slacks", LIGHT, "female", {"business_casual": (20, 30, 40, 50)},
           [("outer", "블레이저", "jacket"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "로퍼", "leather")]),
-    _look("f-cardigan-skirt", LIGHT, "female", {"business_casual": (30, 40, 50), "casual": (40, 50)},
-          [("outer", "카디건", "cardigan"), ("top", "니트", "knit"), ("bottom", "미디 스커트", "slacks"), ("shoes", "플랫슈즈", "leather")]),
     # 1차(12/21): 새로 그린 6장. 와이드(M1, 20·30대) · 롱코트 · 머플러(40·50대, 색 자리 규칙은 look_engine 8) · 캡(20대)
     _look("m-shortpuffer-wide", CASUAL_PUFFER, "male", {"casual": (20, 30)},
           [("outer", "숏패딩", "puffer"), ("top", "후드티", "hood"), ("bottom", "와이드 팬츠", "cotton"), ("shoes", "운동화", "sneaker")]),
@@ -157,15 +153,9 @@ OUTFITS = (
           [("outer", "코트", "coat"), ("top", "터틀넥 니트", "turtleneck"), ("bottom", "면바지", "chino_w"), ("shoes", "가죽 스니커즈", "leather_sneaker")]),
     _look("m-puffer-cardigan-lsnk", PUFFER, "male", {"business_casual": (20, 30)},
           [("over", "숏패딩", "puffer"), ("outer", "카디건", "cardigan"), ("top", "셔츠", "shirt"), ("bottom", "면바지", "chino_w"), ("shoes", "가죽 스니커즈", "leather_sneaker")]),
-    # 8~12도 정장(12/23): 코트를 벗을 날씨에 맞는 옷이 없던 칸. 봄·가을 묶음의 그림을 같이 쓴다
-    _look("m-suit", LIGHT, "male", {"business_formal": (20, 30, 40, 50)},
-          [("outer", "정장 재킷", "suit"), ("top", "셔츠", "shirt"), ("tie", "넥타이", "tie"), ("bottom", "정장 바지", "suit"), ("shoes", "구두", "leather")]),
-    _look("m-suit-open", LIGHT, "male", {"business_formal": (20, 30, 40, 50)},
-          [("outer", "정장 재킷", "suit"), ("top", "셔츠", "shirt"), ("tie", "넥타이", "tie"), ("bottom", "정장 바지", "suit"), ("shoes", "구두", "leather")]),
+    # 8~12도 정장은 늘 트렌치(12/30 정오님: 추운 날 정장에 외투가 빠지면 이상하다). 정장만 입는 차림은 15도부터 season_catalog 에서
     _look("m-suit-trench", LIGHT, "male", {"business_formal": (20, 30, 40, 50)},
           [("over", "트렌치코트", "coat"), ("outer", "정장 재킷", "suit"), ("top", "셔츠", "shirt"), ("tie", "넥타이", "tie"), ("bottom", "정장 바지", "suit"), ("shoes", "구두", "leather")]),
-    _look("f-suit-knit", LIGHT, "female", {"business_formal": (20, 30, 40, 50)},
-          [("outer", "정장 재킷", "suit"), ("top", "니트", "knit"), ("bottom", "정장 바지", "suit"), ("shoes", "구두", "leather"), ("bag", "가방", "bag")]),
     _look("f-suit-trench", LIGHT, "female", {"business_formal": (20, 30, 40, 50)},
           [("over", "트렌치코트", "coat"), ("outer", "정장 재킷", "suit"), ("top", "블라우스", "blouse"), ("bottom", "정장 바지", "suit"), ("shoes", "구두", "leather"), ("bag", "가방", "bag")]),
 )
