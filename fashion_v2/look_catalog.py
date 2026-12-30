@@ -156,6 +156,13 @@ OUTFITS = (
     # 8~12도 정장은 늘 트렌치(12/30 정오님: 추운 날 정장에 외투가 빠지면 이상하다). 정장만 입는 차림은 15도부터 season_catalog 에서
     _look("m-suit-trench", LIGHT, "male", {"business_formal": (20, 30, 40, 50)},
           [("over", "트렌치코트", "coat"), ("outer", "정장 재킷", "suit"), ("top", "셔츠", "shirt"), ("tie", "넥타이", "tie"), ("bottom", "정장 바지", "suit"), ("shoes", "구두", "leather")]),
+    # 12/30 정오님·말랑이: 외투 정장이 한 벌뿐이라 더했다. 50세 미만은 어깨 좁은 단추 3개, 50세부터는 품 넉넉한 단추 4개
+    _look("m-suit-maccoat", LIGHT, "male", {"business_formal": (20, 30, 40)},
+          [("over", "싱글 코트", "coat"), ("outer", "정장 재킷", "suit"), ("top", "셔츠", "shirt"), ("tie", "넥타이", "tie"), ("bottom", "정장 바지", "suit"), ("shoes", "구두", "leather")]),
+    _look("m-suit-maccoat-box", LIGHT, "male", {"business_formal": (50,)},
+          [("over", "싱글 코트", "coat"), ("outer", "정장 재킷", "suit"), ("top", "셔츠", "shirt"), ("tie", "넥타이", "tie"), ("bottom", "정장 바지", "suit"), ("shoes", "구두", "leather")]),
+    _look("f-suit-skirt-trench", LIGHT, "female", {"business_formal": (20, 30, 40, 50)},
+          [("over", "트렌치코트", "coat"), ("outer", "정장 재킷", "suit"), ("top", "블라우스", "blouse"), ("bottom", "정장 치마", "suit"), ("shoes", "구두", "leather"), ("bag", "가방", "bag")]),
     _look("f-suit-trench", LIGHT, "female", {"business_formal": (20, 30, 40, 50)},
           [("over", "트렌치코트", "coat"), ("outer", "정장 재킷", "suit"), ("top", "블라우스", "blouse"), ("bottom", "정장 바지", "suit"), ("shoes", "구두", "leather"), ("bag", "가방", "bag")]),
 )

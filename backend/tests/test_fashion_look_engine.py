@@ -148,8 +148,16 @@ def test_formal_always_has_a_coat_below_15():
         low = outfit["temp"][0]
         assert "over" in slots or (low is not None and low >= 15), outfit["id"]
     for outfit in OUTFITS + SEASON_OUTFITS:   # 트렌치·코트는 어느 차림이든 15도부터 나오지 않는다
-        if any(part["label"] in ("트렌치코트", "코트", "롱코트") for part in outfit["parts"]):
+        if any(part["label"] in ("트렌치코트", "싱글 코트", "코트", "롱코트") for part in outfit["parts"]):
             assert outfit["temp"][1] <= 15, outfit["id"]
+
+
+def test_single_coat_suit_by_age():
+    """12/30 정오님: 싱글 코트 정장은 50세 미만이 단추 3개(슬림), 50세부터 단추 4개(박시)."""
+    for degree in (10, 13):
+        for age in (25, 35, 49, 50, 55, 63):
+            ids = {o["id"] for o in engine.outfits_for("male", "business_formal", age, degree)}
+            assert ("m-suit-maccoat" in ids, "m-suit-maccoat-box" in ids) == (age < 50, age >= 50), age
 
 
 def test_same_day_is_stable_and_next_day_changes():

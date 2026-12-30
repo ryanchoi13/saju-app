@@ -649,6 +649,32 @@
   "tone": "ratio"
  },
  {
+  "id": "m-suit-maccoat",
+  "source": "spring1/m-suit-maccoat",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes",
+   "over",
+   "tie"
+  ],
+  "tone": "ratio"
+ },
+ {
+  "id": "m-suit-maccoat-box",
+  "source": "spring1/m-suit-maccoat-box",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes",
+   "over",
+   "tie"
+  ],
+  "tone": "ratio"
+ },
+ {
   "id": "m-cardigan-denim",
   "source": "spring1/m-cardigan-denim",
   "slots": [
@@ -880,6 +906,19 @@
  {
   "id": "f-suit-trench",
   "source": "winter1/f-suit-trench",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes",
+   "bag",
+   "over"
+  ],
+  "tone": "ratio"
+ },
+ {
+  "id": "f-suit-skirt-trench",
+  "source": "spring1/f-suit-skirt-trench",
   "slots": [
    "outer",
    "top",
