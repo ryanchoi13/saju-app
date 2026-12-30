@@ -23,6 +23,9 @@ FLAT = {'m-coat-turtleneck', 'm-coat-cotton-lsnk', 'm-coat-muffler'}   # 거의 
 # 구두·로퍼·플랫슈즈 안쪽: 구두 색과 상관없이 연한 베이지 가죽(12/29 정오님). 발 넣는 곳의 모양(원본 좌표)
 LINING = json.loads((ROOT / 'shoe-lining.json').read_text(encoding='utf-8'))
 LEATHER = np.array([156, 193, 220.])   # BGR
+# 패딩 칸 사이 그늘이 너무 진한 그림(12/30 정오님): 그린 밝기 → 앱에서 쓸 밝기. 가는 박음선은 짙게 남긴다
+_DEEP, _MILD = ((0, .22, .33, .43, .51, .60, .76, .95, TOP), (0, .24, .42, .70, .78, .82, .89, .97, TOP)), ((0, .3, .5, .57, .68, .86, .97, TOP), (0, .32, .55, .69, .79, .91, .98, TOP))
+PADDING = {**{n: _DEEP for n in ('m-shortpuffer-wide', 'm-puffer-cardigan-denim', 'm-puffer-cardigan-cotton', 'm-puffer-cardigan-slacks', 'm-puffer-cardigan-lsnk')}, 'm-shortpuffer-hood': _MILD, 'm-shortpuffer-cap': _MILD}
 LUM = np.array([.114, .587, .299])
 
 
@@ -99,6 +102,7 @@ def build(name, sub, slots):
     for c in codes:
         if c == FIX: continue
         k = ids == c; v = nearest(val, k); u = one == c; V[u] = v[u]; D[u] = np.median(dark[k]); t = (one == FIX) & (two == c); V[t] = v[t]
+    if name in PADDING: u = one == slots.index('over' if 'over' in slots else 'outer') + 1; V[u] = np.interp(V[u], *PADDING[name])
     # 끊기거나 울퉁불퉁한 바깥 테두리를 고른 선으로 잇는다. 바탕을 고르게 한 겉옷(FLAT)은 안쪽 경계도
     inside = cov > .5; edge = np.clip((distance_transform_edt(inside) - 1.7) / 1.7, 0, 1) * 1.35 + .24
     if name in FLAT: u = (one == 1) & inside; edge = np.where(u, np.minimum(edge, np.clip((distance_transform_edt(u) - 1.6) / 1.6, 0, 1) * 1.35 + .22), edge)
