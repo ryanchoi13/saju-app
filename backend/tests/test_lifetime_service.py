@@ -65,7 +65,7 @@ class LifetimeNextCycleNoLinkTests(TestCase):
             target_date=date(2026, 11, 20),
         )
         content = build_lifetime_overall_report(core, "검증")["content"]
-        self.assertIn('data-lifetime-section="upcoming"', content)
+        self.assertNotIn('data-lifetime-section="upcoming"', content)   # 12/27: 다음 대운 글 자체를 뺐다
         self.assertNotIn("data-paywall-cta", content)
         self.assertNotIn("열어보기", content)
         self.assertNotIn("따로 열립니다", content)

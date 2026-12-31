@@ -1,4 +1,4 @@
-"""평생운세 6 '앞으로 운이 바뀌는 때'(12/24): 고르는 기준과 문장."""
+"""평생운세 6 '앞으로 눈여겨볼 해'(12/24, 12/27): 고르는 기준과 문장."""
 import random
 import re
 from datetime import date, time
@@ -33,13 +33,8 @@ def test_every_sentence_passes_the_reading_rules(key, lines):
     assert not re.search(r"\d+월", " ".join(lines)), key
 
 
-@pytest.mark.parametrize("group", list(turns.PREPARE))
-def test_prepare_lines_pass(group):
-    assert check_paragraph(turns.PREPARE[group]) == []
-
-
 def test_same_bar_for_both_tones_and_no_mixed_good_years():
-    rng, seen = random.Random(1224), {"watch": 0, "good": 0}
+    rng, seen, scopes = random.Random(1224), {"watch": 0, "good": 0}, set()
     for _ in range(120):
         birth = date.fromordinal(date(1945, 1, 1).toordinal() + rng.randrange(27000))
         report = _report(birth, None if rng.random() < .15 else time(rng.randrange(24), 30), rng.choice(("male", "female")))
@@ -48,16 +43,21 @@ def test_same_bar_for_both_tones_and_no_mixed_good_years():
         if not meta:
             continue
         years = meta["years"]
+        section = report["content"].split('data-lifetime-section="turns"')[1].split("</section>")[0]
+        assert "다음 대운" not in section and "시작돼요" not in section
+        scopes.add(meta["scope"])
+        end = meta["last_year"] if meta["scope"] != "near" else date.today().year + turns.MIN_SPAN
+        assert all(y["year"] <= end for y in years), birth          # 지금 대운(또는 앞으로 5년) 안의 해만
         assert len(years) <= turns.LIMIT and len({y["reason"] for y in years}) == len(years)
         assert [y["year"] for y in years] == sorted(y["year"] for y in years)
         for y in years:
-            assert y["year"] > date.today().year and y["year"] != meta["turn_year"] and y["score"] >= turns.THRESHOLD
+            assert y["year"] > date.today().year and y["score"] >= turns.THRESHOLD
             seen[y["tone"]] += 1
-    assert min(seen.values()) > 30
+    assert min(seen.values()) > 30 and {"current", "near"} <= scopes
 
 
 def test_known_chart():
-    """1978-03-13 사시 남성: 2035년에 대운이 바뀌고, 그 전 2029·2030년이 걸린다."""
+    """1978-03-13 사시 남성: 지금 대운(2034년까지)에서 2029·2030년이 걸린다."""
     natal = {"year": "午", "month": "卯", "day": "戌", "hour": "巳"}
     elements = {e: {"state": s} for e, s in zip("木火土金水", ("many", "many", "some", "none", "none"))}
     profile = {"elements": elements, "strength": "strong"}

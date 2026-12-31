@@ -9,7 +9,7 @@ class Pricing1214Tests(unittest.TestCase):
     def test_report_prices(self):
         p = report_access.REPORT_PRICES
         self.assertEqual((p["daewoon"], p["sinnian"], p["gunghap"]), (990, 590, 490))
-        for key in ("wealth", "business", "venture", "love", "health", "study"):
+        for key in ("wealth", "business", "venture", "love", "health", "study", "family"):
             self.assertEqual(p[key], 390, key)
 
     def test_signup_gift_opens_one_theme_but_not_lifetime_or_year(self):

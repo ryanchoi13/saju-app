@@ -40,8 +40,8 @@ class LifetimeV3Tests(unittest.TestCase):
         found = re.findall(r'data-lifetime-section="([a-z-]+)"', report["content"])
         top = [s for s in found if s in ORDER]
         self.assertEqual(top, ORDER)
-        self.assertEqual(report["narrative_version"], "lifetime-v3.11")
-        for n, title in enumerate(["나는 어떤 그림으로 태어났을까", "나를 움직이는 진짜 성격", "남들 눈에 먼저 보이는 나", "돈·사랑·일·사람·쉼, 다섯 자리의 나", "내 인생의 계절, 지나온 길과 지금", "앞으로 운이 바뀌는 때", "한마디"], 1):
+        self.assertEqual(report["narrative_version"], "lifetime-v3.14")
+        for n, title in enumerate(["나는 어떤 그림으로 태어났을까", "나를 움직이는 진짜 성격", "남들 눈에 먼저 보이는 나", "돈·사랑·일·사람·쉼, 다섯 자리의 나", "내 인생의 계절, 지나온 길과 지금", "앞으로 눈여겨볼 해", "한마디"], 1):
             self.assertIn(f"<h3>{n}. {title}</h3>", report["content"])
 
     def test_every_reading_block_has_a_folded_why(self):
@@ -50,14 +50,14 @@ class LifetimeV3Tests(unittest.TestCase):
         subs = html.count('class="lifetime-sub" data-now-me-row=')
         past = html.count('data-cycle-state="past"')
         self.assertGreaterEqual(subs, 3)
-        # 성격 행 + 원국 지도 + 지나온 대운 하나하나 + 지금 + 운이 바뀌는 해 + 눈여겨볼 해
-        self.assertEqual(html.count('<div class="lifetime-why">'), subs + 1 + past + 1 + 1 + html.count("lifetime-turn-year"))
+        # 성격 행 + 원국 지도 + 지나온 대운 하나하나 + 지금 + 눈여겨볼 해
+        self.assertEqual(html.count('<div class="lifetime-why">'), subs + 1 + past + 1 + html.count("lifetime-turn-year"))
 
     def test_past_cycles_each_get_a_line_and_next_cycle_body_is_not_written(self):
         result, past, now, future = _v3(_core(date(1978, 3, 13), time(11, 0)))
         html = result["html"]
         self.assertEqual(html.count('data-cycle-state="past"'), len(past))
-        self.assertEqual(html.count('data-turn-year='), 1)
+        self.assertNotIn("다음 대운", html)
         nxt = future[0]["ten_god"]
         if nxt != now["ten_god"]:                     # 다음 대운의 본문(지금용 문장)은 싣지 않는다
             for sentence in v3copy.THEME_NOW[nxt] + (v3copy.TIP_NOW[nxt],):
@@ -191,3 +191,30 @@ class LifetimeVoiceV2Tests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CycleTableThemeTests(unittest.TestCase):
+    """12/25 정오님: 대운 표 셋째 칸이 '지나온 길'만 되풀이 → 그 10년의 주제를 짧게."""
+
+    def test_every_row_has_a_theme_and_no_past_label(self):
+        rng = random.Random(1225)
+        for _ in range(40):
+            birth = date(rng.randint(1950, 2008), rng.randint(1, 12), rng.randint(1, 28))
+            html = _v3(_core(birth, time(rng.randint(0, 23), 0), rng.choice(["male", "female"])))[0]["html"]
+            table = re.search(r'<table class="lifetime-cycles">.*?</table>', html, re.S).group(0)
+            self.assertIn(v3copy.TABLE_HEAD[2], table)
+            self.assertNotIn("지나온 길", table)
+            themes = set(v3copy.CYCLE_THEME.values()) | set(v3copy.CYCLE_THEME_YOUNG.values())
+            for row in re.findall(r"<tr[^>]*>(.*?)</tr>", table, re.S)[1:]:
+                self.assertIn(re.findall(r"<td>(.*?)</td>", row)[-1], themes)
+            self.assertEqual(table.count("(지금)"), 1 if "is-now" in table else 0)   # 12/25: 괄호로 같은 줄
+            self.assertNotIn("cycle-mark", table)
+
+
+class VersionPairTests(unittest.TestCase):
+    """12/25: 문구 은행 버전(COPY_VERSION)만 올리고 LIFETIME_NARRATIVE_VERSION을 안 올려서 산 풀이가 안 바뀐 일이 있었다.
+    문구 버전을 올리면 이 짝도 같이 고쳐야 통과한다 → 산 풀이를 바꾸는 번호를 잊지 않게."""
+
+    def test_copy_version_moves_with_narrative_version(self):
+        from app.engine.services.lifetime import LIFETIME_NARRATIVE_VERSION
+        self.assertEqual((v3copy.COPY_VERSION, LIFETIME_NARRATIVE_VERSION), ("dalha-lifetime-v3-15", "lifetime-v3.14"))

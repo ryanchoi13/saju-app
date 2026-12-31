@@ -37,7 +37,8 @@ class AnnualDepthTests(unittest.TestCase):
 
     def test_new_sections_and_area_tips(self):
         for r in self.reports:
-            self.assertEqual([e["key"] for e in r["reading"]["extras"]], ["people", "shinsal", "gaewoon"])
+            keys = [e["key"] for e in r["reading"]["extras"]]
+            self.assertIn(keys, (["contract", "people", "shinsal", "gaewoon"], ["people", "shinsal", "gaewoon"]))  # 미성년은 contract 없음
             html = r["content"]
             self.assertEqual(html.count('data-annual-tip="do"'), 5)
             self.assertEqual(html.count('data-annual-tip="watch"'), 5)

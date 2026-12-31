@@ -60,8 +60,8 @@ const current={report_key:'sinnian',report_title:generated.title,report_content:
         const card=doc.querySelector('#annualMonthPanel [data-report-month]:not([hidden])') || doc.querySelector('#annualMonthPanel [data-report-month]');
         assert.ok(card, button.textContent);
         assert.match(card.textContent,/이달의 초점/);
-        assert.match(card.textContent,/이달의 기운/);
-        assert.match(card.textContent,/이달은 이렇게/);
+        assert.match(card.textContent,/할 일/);           // 12/25: 라벨 칸(이달의 기운·이달은 이렇게)은 흐름 문단에 합침
+        assert.doesNotMatch(card.textContent,/이달의 기운|이달은 이렇게/);
     }
     const printed = new JSDOM('',{url:'https://dalha.test/'});
     let printCalls=0;

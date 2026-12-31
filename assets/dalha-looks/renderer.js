@@ -6,6 +6,25 @@ const rgb=hex=>{if(!/^#[0-9a-f]{6}$/i.test(hex||''))throw new Error('Invalid col
 const mix=(a,b,t)=>a.map((v,c)=>v+(b[c]-v)*t);
 // 연한 옷일수록 그림자와 안쪽 주름을 약하게(12/23 정오님). 밝기 120 이하는 그대로, 185 이상은 절반쯤
 const pens=t=>{const L=t[0]*.2126+t[1]*.7152+t[2]*.0722,k=Math.min(1,Math.max(0,(L-120)/65));return {shade:.13-.07*k,edge:t.map(v=>L>=100?v*.67:Math.max(v*.5,13)),detail:t.map(v=>L>=100?v*(.77+.08*k):Math.max(v*.63,18))};};
+/** 겨울 1차 새 그림(12/28 정오님 확정, looks.json 의 tone:'ratio').
+ * 칸 지도 초록 = 원래 그림에서 그 천의 바탕보다 얼마나 밝은지(0~1.35 를 0~255 로), 파랑 = 1 이면 원래 어두운 천.
+ * 선·주름·그늘이 그린 그대로 옷 색에 얹힌다. 짙은 옷은 그늘을 덜 어둡게, 밝은 옷은 조금 또렷하게. */
+const ramp=(x,a,b,c)=>x<=25?a:x<90?a+(b-a)*(x-25)/65:x<200?b+(c-b)*(x-90)/110:c;
+export function paintRatio(original,layers,colours,shoes=0){
+ if(original.length!==layers.length||original.length%4)throw new Error('RGBA buffers must have matching lengths');
+ const pens=colours.map((hex,i)=>{const t=rgb(hex),L=t[0]*.299+t[1]*.587+t[2]*.114;
+  const F=L<=40?.12:L<90?.12+.3*(L-40)/50:L<200?.42+.1*(L-90)/110:.52;   // 12/30 정오님(검정 테두리가 오려 붙인 것 같다): 선을 검정이 아니라 그 옷의 진한 색으로. 밝은 옷일수록 더 부드럽게
+  const soft=i+1===shoes?Math.min(1,Math.max(0,(L-110)/70)):0;   // 12/30 정오님(신발 선이 너무 강하다): 밝은 신발은 선을 더 연하고 가늘게
+  return [ramp(L,.72,1,1.12),ramp(L,.8,.8,.75)].map(k=>Array.from({length:256},(_,g)=>{const r=g/255*1.35,n=r<1?r**k:1+(r-1)*.55;let m=n<.64?.64-(.64-n)*(.64-F)/.54:n;if(soft&&n<1){const s=.58+.42*Math.min(1,Math.max(0,(n-.1)/.9))**.72;m+=(s-m)*soft;}return t.map(v=>Math.min(255,Math.round(v*m)));}));});
+ // 12/30 정오님(선이 까칠까칠): 옷과 옷의 경계는 옆 칸 색을 조금 섞는다. 파랑 = 어두운 천 1비트 + 섞는 정도 3비트 + 옆 칸 번호 4비트(0 = 그린 색 그대로)
+ const out=new Uint8ClampedArray(original),dark=[];
+ for(let p=0;p<out.length;p+=4)if(layers[p])dark[layers[p]]=layers[p+2]&1;
+ const pick=(id,p)=>{if(!id)return [original[p],original[p+1],original[p+2]];const pen=pens[id-1];if(!pen)throw new Error('Missing region colour');return pen[dark[id]?1:0][layers[p+1]];};
+ for(let p=0;p<out.length;p+=4){const id=layers[p],mix=(layers[p+2]>>1&7)/14;if(!id&&!mix)continue;
+  const c=pick(id,p),d=mix?pick(layers[p+2]>>4,p):c;for(let i=0;i<3;i++)out[p+i]=Math.round(c[i]*(1-mix)+d[i]*mix);}
+ return out;
+}
+export const painterFor=(look,registry)=>{const e=registry.find(e=>e.id===look.drawing);return e?.tone==='ratio'?(o,l,c)=>paintRatio(o,l,c,e.slots.indexOf('shoes')+1):paint;};
 export function paint(original,layers,colours){
  if(original.length!==layers.length||original.length%4)throw new Error('RGBA buffers must have matching lengths');
  const table=new Map([[99,rgb(LINING)],[98,rgb(INSOLE)],[97,rgb(BUTTON)]]);

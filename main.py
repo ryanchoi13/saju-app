@@ -25,6 +25,7 @@ from app.engine.services import (
 import wardrobe_store
 import meal_set_store as menu_store
 import tarot_service
+import legal_docs
 import account_store
 import session_store
 import wallet_store
@@ -278,7 +279,8 @@ def _partner_clock_fields(req) -> Dict[str, Any] | None:
 
 
 def _partner_identity(req, partner_clock) -> str:
-    """궁합: 같은 상대·같은 관계인지 알아보는 지문. 생년월일 원본은 저장하지 않고 해시만 남긴다.
+    """궁합: 같은 상대·같은 관계인지 알아보는 지문. (12/25 정오님: 화면에 풀이 대상을 보이려고 상대 정보는
+    풀이에 partner_basis 로 따로 저장한다. 이 지문은 같은 상대를 알아보는 데만 쓴다.)
 
     이름은 넣지 않는다(같은 사람을 이름만 바꿔 다시 사는 일을 막는다). 관계는 넣는다(연인/동업은 풀이가 다르다).
     """
@@ -294,7 +296,7 @@ def _partner_identity(req, partner_clock) -> str:
 # 이름은 사주가 아니므로 지문에 넣지 않는다. basis·saju_key 는 서버에만 두고 화면에는 표시용 한 줄만 보낸다.
 SAJU_FIELDS = ('gender', 'birth_year', 'birth_month', 'birth_day',
                'calendar_type', 'sijin_index', 'birth_hour', 'birth_minute')
-SAJU_BOUND_KEYS = ('sinnian', 'daewoon', 'wealth', 'business', 'venture', 'love', 'health', 'study')
+SAJU_BOUND_KEYS = ('sinnian', 'daewoon', 'wealth', 'business', 'venture', 'love', 'health', 'study', 'family')
 
 
 def _saju_key(user: Dict[str, Any]) -> str:
@@ -309,6 +311,24 @@ def _report_basis(user: Dict[str, Any]) -> Dict[str, Any]:
 def _basis_label(basis: Dict[str, Any]) -> str:
     calendar = {'lunar': ' (음력)', 'leap': ' (음력 윤달)'}.get(basis.get('calendar_type'), '')
     return f"{basis.get('name')} · {basis.get('birth_year')}.{basis.get('birth_month')}.{basis.get('birth_day')}{calendar}"
+
+
+SIJIN_NAMES = ('자시', '축시', '인시', '묘시', '진시', '사시', '오시', '미시', '신시', '유시', '술시', '해시')
+
+
+def _basis_detail(basis: Dict[str, Any]) -> str:
+    """풀이 대상 한 줄(12/25 정오님: 테마운 위에 이름·생년월일시). 예) 정오 · 남성 · 1974년 3월 15일(양력) · 오전 8시 30분"""
+    gender = {'male': '남성', 'female': '여성'}.get(basis.get('gender'), '')
+    calendar = {'lunar': '음력', 'leap': '음력 윤달'}.get(basis.get('calendar_type'), '양력')
+    day = f"{basis.get('birth_year')}년 {basis.get('birth_month')}월 {basis.get('birth_day')}일({calendar})"
+    hour, minute, sijin = basis.get('birth_hour'), basis.get('birth_minute'), basis.get('sijin_index')
+    if isinstance(hour, int) and 0 <= hour <= 23:
+        clock = f"{'오전' if hour < 12 else '오후'} {hour % 12 or 12}시" + (f" {minute}분" if isinstance(minute, int) and minute else "")
+    elif isinstance(sijin, int) and 0 <= sijin < 12:
+        clock = SIJIN_NAMES[sijin]
+    else:
+        clock = '태어난 시 모름'
+    return ' · '.join(x for x in (basis.get('name') or '회원', gender, day, clock) if x)
 
 
 def _kst_today():
@@ -636,7 +656,7 @@ def get_saju_pillars_and_analysis(name: str, gender: str, y: int, m: int, d: int
         if guidance is not None:
             result["daily_fortune"]["weather_outfit"]["guidance"] = guidance
         result["daily_fortune"]["weather_outfit"]["selector_applied"] = True
-    if look_engine.enabled(menu_account_id):   # 새 코디 엔진(겨울). 기본 꺼짐. 값이 있으면 오늘 탭 카드가 '오늘의 코디'로 바뀐다.
+    if look_engine.enabled(menu_account_id):   # 새 코디 엔진(겨울). 12/29 전체 공개. 값이 있으면 오늘 탭 카드가 '오늘의 코디'로 바뀐다.
         try:
             codi_looks = look_engine.build_codi_looks(
                 gender, style_age, tone_a, tone_b, today_date, f"{y}-{m}-{d}-{gender}", selected_weather)
@@ -729,7 +749,7 @@ def _outfit_tracks_from_look(fashion_v2: Dict[str, Any], fallback: Dict[str, Any
 # --- Detailed Report Generator Engine ---
 # 나이에 맞지 않는 풀이(11/23 점검: 7살에게 '배우자 자리'·'월급', 갓난아기에게 '재테크').
 # 풀이 은행을 나이별로 다시 쓰는 대신, 어린 나이라는 점과 읽는 법을 맨 위 한 줄로 먼저 알린다.
-AGE_NOTE_KEYS = ('daewoon', 'sinnian', 'business', 'venture', 'love', 'wealth')
+AGE_NOTE_KEYS = ('daewoon', 'sinnian', 'business', 'venture', 'love', 'wealth', 'family')
 AGE_NOTE_CHILD = "{name}님은 아직 어린 나이예요. 일·돈·사랑 이야기는 어른이 되어 펼쳐질 모습으로, 지금은 타고난 기질을 먼저 봐 주세요."
 AGE_NOTE_TEEN = "{name}님은 아직 자라는 나이예요. 일·돈·사랑 이야기는 어른이 되어 만날 모습으로 읽어 주세요."
 
@@ -877,6 +897,15 @@ def _build_detailed_report(
             target_date=_kst_today(),
         )
         return build_venture_report(core, user_name, **tier)
+    elif report_key == "family":
+        if not user:
+            raise ValueError("부모·형제운 생성에 사용자 사주 정보가 필요합니다.")
+        from app.engine.services.family import build_family_report
+        core = calculate_myeongri_core(
+            _birth_input_from_user(user, user_name),
+            target_date=_kst_today(),
+        )
+        return build_family_report(core, user_name, **tier)
     raise ValueError(f"지원하지 않는 리포트입니다: {report_key}")
 
 # --- API Endpoints ---
@@ -1238,6 +1267,21 @@ def _wardrobe_response(user_id):
         return {"wardrobe_items": None, "wardrobe_error": "옷장을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."}
 
 
+@app.get("/api/legal")
+def legal_status():
+    """약관·개인정보처리방침이 공개됐는지. 빈칸이 남아 있으면 화면은 '준비 중'으로 둔다."""
+    return {"ready": legal_docs.ready()}
+
+
+@app.get("/privacy", include_in_schema=False)
+@app.get("/terms", include_in_schema=False)
+def legal_page(request: Request):
+    from fastapi.responses import HTMLResponse
+    if not legal_docs.ready():
+        raise HTTPException(status_code=404, detail='아직 준비 중이에요.')
+    return HTMLResponse(legal_docs.page(request.url.path.strip('/')))
+
+
 @app.get("/api/version")
 def deployed_version(response: Response):
     """어느 서버·어느 커밋이 응답하는지 확인용(개인정보 없음). Render 기본 환경변수를 읽는다."""
@@ -1398,6 +1442,13 @@ def unlock_report(req: UnlockReportRequest):
                       reading_context=dict(sub_option=req.sub_option, relation=req.relation))
     if partner_key:
         new_report['partner_key'] = partner_key
+        # 12/25 정오님: 궁합 화면 위에 두 사람(풀이 대상)을 보이려고 산 때의 내 사주와 상대 정보를 저장한다.
+        # 궁합은 사주에 묶이지 않으므로 saju_key 는 두지 않는다(다시 쓰기·잠금 판단에 쓰이지 않음).
+        new_report['basis'] = _report_basis(user)
+        new_report['partner_basis'] = dict(name=req.partner_name, gender=req.partner_gender,
+                                           birth_year=req.partner_birth_year, birth_month=req.partner_birth_month,
+                                           birth_day=req.partner_birth_day, calendar_type=req.partner_calendar_type,
+                                           **partner_clock)
     else:
         new_report.update(saju_key=_saju_key(user), basis=_report_basis(user))
     if req.report_key == 'sinnian':
@@ -1491,6 +1542,7 @@ SAMPLE_PROFILES = {
     'health': dict(name='민준', gender='male', birth_year=1988, birth_month=12, birth_day=24, sijin_index=1),
     'wealth': dict(name='수아', gender='female', birth_year=1979, birth_month=3, birth_day=8, sijin_index=5),
     'study': dict(name='하은', gender='female', birth_year=1989, birth_month=8, birth_day=8, sijin_index=11),
+    'family': dict(name='수진', gender='female', birth_year=1993, birth_month=8, birth_day=5, sijin_index=8),
     'daewoon': dict(name='지아', gender='female', birth_year=1983, birth_month=12, birth_day=1, sijin_index=8),
 }
 _SAMPLE_CACHE: Dict[tuple, Dict[str, Any]] = {}
@@ -1586,7 +1638,7 @@ def preview_report(req: PreviewReportRequest):
 # 바꿀 수 없는 경우(궁합처럼 상대 정보가 없음, 상황 선택값이 없음, 연도를 모름, 생성·저장 실패)는
 # 기존 풀이를 그대로 두고 다음에 다시 시도한다. 결제일·잔액·다른 풀이는 건드리지 않는다.
 logger = logging.getLogger('dalha.reports')
-AUTO_UPDATE_KEYS = ('sinnian', 'daewoon', 'wealth', 'business', 'venture', 'love', 'health', 'study')
+AUTO_UPDATE_KEYS = ('sinnian', 'daewoon', 'wealth', 'business', 'venture', 'love', 'health', 'study', 'family')
 
 
 def _report_target_version(report_key):
@@ -1597,6 +1649,7 @@ def _report_target_version(report_key):
     from app.engine.services.wealth import WEALTH_NARRATIVE_VERSION
     from app.engine.services.study import STUDY_NARRATIVE_VERSION
     from app.engine.services.venture import VENTURE_NARRATIVE_VERSION
+    from app.engine.services.family import FAMILY_NARRATIVE_VERSION
     from app.engine.services.lifetime import LIFETIME_NARRATIVE_VERSION
     if report_key not in AUTO_UPDATE_KEYS:
         return None
@@ -1604,7 +1657,7 @@ def _report_target_version(report_key):
         'sinnian': ANNUAL_NARRATIVE_VERSION, 'daewoon': LIFETIME_NARRATIVE_VERSION,
         'business': CAREER_NARRATIVE_VERSION, 'love': LOVE_NARRATIVE_VERSION,
         'health': HEALTH_NARRATIVE_VERSION, 'wealth': WEALTH_NARRATIVE_VERSION, 'study': STUDY_NARRATIVE_VERSION,
-        'venture': VENTURE_NARRATIVE_VERSION,
+        'venture': VENTURE_NARRATIVE_VERSION, 'family': FAMILY_NARRATIVE_VERSION,
     }.get(report_key, THEME_VERSION)
 
 
@@ -1702,7 +1755,7 @@ def bring_reports_up_to_date(user_id):
     return reports_db.get(user_id, [])
 
 
-SERVER_ONLY_REPORT_FIELDS = ('previous_versions', 'partner_key', 'saju_key', 'basis')
+SERVER_ONLY_REPORT_FIELDS = ('previous_versions', 'partner_key', 'saju_key', 'basis', 'partner_basis')
 
 
 def _client_report(report, current_saju):
@@ -1718,6 +1771,12 @@ def _client_report(report, current_saju):
                                 'current' if year == today.year else 'past')
     if bound and report.get('basis'):
         shown['basis_label'] = _basis_label(report['basis'])
+        shown['basis_detail'] = _basis_detail(report['basis'])
+    if report.get('report_key') == 'gunghap' and report.get('partner_basis'):
+        # 12/25: 궁합 풀이 대상 두 사람. 이 규칙 전에 산 궁합은 상대 정보가 없어 보이지 않는다.
+        if report.get('basis'):
+            shown['basis_detail'] = _basis_detail(report['basis'])
+        shown['partner_detail'] = _basis_detail(dict(report['partner_basis'], name=report['partner_basis'].get('name') or '상대'))
     return shown
 
 

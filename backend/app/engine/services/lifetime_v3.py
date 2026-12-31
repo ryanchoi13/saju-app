@@ -1,9 +1,9 @@
 """평생운세 v3 조립기 (B안 v3, 2026-10-23 결정).
 
-원국표 → 1. 원국 지도 → 2. 타고난 결 → 3. 먼저 보는 것 → 4. 분야별 → 5. 인생의 흐름 → 6. 앞으로 운이 바뀌는 때 → 7. 한마디.
+원국표 → 1. 원국 지도 → 2. 타고난 결 → 3. 먼저 보는 것 → 4. 분야별 → 5. 인생의 흐름 → 6. 앞으로 눈여겨볼 해 → 7. 한마디.
 - 성격 행 선택·장면·검증은 '지금의 나'(now_me) 를 그대로 쓴다.
 - 풀이가 먼저, 근거는 문단 끝 '풀이 근거' 접힘으로.
-- 다음 대운은 6번 칸에서 바뀌는 해와 전후 차이만 말한다(10년 전체 본문은 만들지 않는다). 표에는 나이·간지·십성 이름만 싣는다.
+- 다음 대운은 풀이하지 않는다(12/27 정오님). 6번 칸은 지금 대운에서 눈여겨볼 해만 말한다. 표에는 나이·간지·십성 이름만 싣는다.
 - 문단마다 validate_paragraph 를 거친다. 통과하지 못하면 ValueError — lifetime.py 가 옛 v4 로 되돌린다.
 """
 
@@ -882,50 +882,39 @@ def _now_article(now, info, profile, missing, day_stem: str, seen=None) -> tuple
 
 
 def _turns(core, profile, now, nxt, this_year: int) -> tuple[str, dict]:
-    """6. 앞으로 운이 바뀌는 때 — 다음 대운이 시작되는 해 + 눈여겨볼 해 최대 3개(lifetime_turns)."""
+    """6. 앞으로 눈여겨볼 해 — 지금 대운 안에서 눈여겨볼 해 최대 3개(lifetime_turns).
+
+    다음 대운 이야기는 하지 않는다(12/27 정오님). 지금 대운이 5년도 안 남은 사람은 '앞으로 5년'으로 본다.
+    """
     ctx = _flow_ctx(core, profile)
     natal, day_stem, birth_year = ctx["natal"], ctx["day_stem"], ctx["birth_year"]
-    info = flow.classify_cycle(nxt, profile, natal, day_stem)
-    now_info = flow.classify_cycle(now, profile, natal, day_stem) if now else {}
-    year, age = nxt["start_year"], nxt["start_age"]
-    group = copy.GOD_GROUP.get(nxt.get("ten_god"), "비겁")
-    now_group = copy.GOD_GROUP.get(now.get("ten_god"), "비겁") if now else None
-    focus = turns.FOCUS[group]
-    if now is None:
-        first = copy.TURN_FIRST
-    elif group == now_group:
-        first = copy.TURN_SAME.format(focus=focus, ja=_j(focus, "이/가"))
+    last = nxt["start_year"] - 1                      # 지금 대운의 마지막 해
+    if last < this_year + turns.MIN_SPAN:
+        scope, heading = "near", copy.TURN_HEADING_NEAR.format(n=turns.MIN_SPAN)
+    elif now is None:
+        scope, heading = "before", copy.TURN_HEADING_BEFORE.format(last=last)
     else:
-        first = copy.TURN_SHIFT.format(now=turns.FOCUS[now_group], ja=_j(turns.FOCUS[now_group], "이/가"), year=year, nxt=focus)
-    lead_tpl = copy.TURN_LEAD_SAME if group == now_group else copy.TURN_LEAD
-    lines = [first, lead_tpl.format(year=year, lead=cycle_lead(nxt, info, profile, day_stem)[0])]
-    if info["fills"]:
-        e = info["fills"][0]
-        nm = copy.ELEMENT[e]["name"]
-        lines.append(copy.NEXT_FILL_CONT.format(name=nm) if e in now_info.get("fills", [])
-                     else copy.NEXT_FILL.format(name=nm, ja=_j(nm, "이/가")))
-    p1 = _p(lines, where="turns.1")
-    p2 = _p([copy.TURN_SLOW, turns.PREPARE[group]], where="turns.2")
-    pillar = nxt["pillar"]
-    html = (f'<article class="lifetime-sub" data-lifetime-section="upcoming" data-turn-year="{year}" '
-            f'data-report-cycle="{nxt["index"]}" data-cycle-ages="{age}~{nxt["end_age"]}세">'
-            f'<h4>{escape(copy.TURN_HEADING.format(year=year, age=age))}</h4>'
-            f'<p>{escape(p1)}</p><p>{escape(p2)}</p>'
-            + _why(f"다음 대운 {pillar['ganji']} — 천간 {pillar['stem']}({copy.GOD_KO.get(nxt.get('ten_god'), '')}) · 지지 {pillar['branch']}.",
-                   _relation_text(info)) + '</article>')
+        scope, heading = "current", copy.TURN_HEADING.format(ages=f'{now["start_age"]}~{now["end_age"]}세', last=last)
+    html = f'<h4>{escape(heading)}</h4>'
     years = turns.pick_years(this_year, now, nxt, natal, day_stem, profile) if birth_year else []
-    if years:
-        wide = year - 1 < this_year + turns.MIN_SPAN
-        html += f'<h4>{escape(copy.TURN_YEARS_WIDE if wide else copy.TURN_YEARS)}</h4>'
-        for row in years:
-            row["age"] = row["year"] - birth_year + 1
-            text = _p(turns.lines_for(row, row["age"]), where=f"turns.{row['reason']}")
-            head = copy.TURN_YEAR_HEAD.format(year=row["year"], age=row["age"], tone=copy.TURN_TONE[row["tone"]])
-            html += (f'<article class="lifetime-sub lifetime-turn-year" data-turn-tone="{row["tone"]}">'
-                     f'<h5>{escape(head)}</h5><p>{escape(text)}</p>' + _why(turns.why_for(row)) + '</article>')
-    elif birth_year and year > this_year + 1:
+    for row in years:
+        row["age"] = row["year"] - birth_year + 1
+        text = _p(turns.lines_for(row, row["age"]), where=f"turns.{row['reason']}")
+        head = copy.TURN_YEAR_HEAD.format(year=row["year"], age=row["age"], tone=copy.TURN_TONE[row["tone"]])
+        html += (f'<article class="lifetime-sub lifetime-turn-year" data-turn-tone="{row["tone"]}">'
+                 f'<h5>{escape(head)}</h5><p>{escape(text)}</p>' + _why(turns.why_for(row)) + '</article>')
+    if not years:
         html += f"<p>{escape(copy.TURN_YEARS_NONE)}</p>"
-    return html, {"turn_year": year, "years": [{k: r[k] for k in ("year", "tone", "reason", "score")} for r in years]}
+    return html, {"scope": scope, "last_year": last,
+                  "years": [{k: r[k] for k in ("year", "tone", "reason", "score")} for r in years]}
+
+
+def _cycle_theme(c) -> str:
+    """대운 표 셋째 칸: 그 10년의 주제(대운 천간 십성). 첫 구간이 어린 시절이면 어린 시절 말."""
+    god = c.get("ten_god")
+    if c.get("start_age", 99) <= 10:
+        return copy.CYCLE_THEME_YOUNG.get(copy.GOD_GROUP.get(god), "")
+    return copy.CYCLE_THEME.get(god, "")
 
 
 def _flow(core, profile, past, now, future, missing) -> tuple[str, str | None, dict]:
@@ -937,10 +926,12 @@ def _flow(core, profile, past, now, future, missing) -> tuple[str, str | None, d
     for c in shown:
         is_now = now is not None and c.get("index") == now.get("index")
         is_next = bool(future) and c.get("index") == future[0].get("index")
-        mark = copy.NOW_MARK if is_now else (copy.NEXT_MARK if is_next else (copy.PAST_MARK if c in past else ""))
+        mark = copy.NOW_MARK if is_now else (copy.NEXT_MARK if is_next else "")
         cls = ' class="is-now"' if is_now else ""
-        rows.append(f'<tr{cls}><td>{c["start_age"]}~{c["end_age"]}</td>'
-                    f'<td>{escape(c["pillar"]["ganji"])}</td><td>{escape(mark)}</td></tr>')
+        # 12/25 정오님: '지금'이 어두운 줄에서 안 보였다 → 따로 꾸미지 않고 괄호로 같은 줄에(칸 글씨 색을 따름)
+        age = f'{c["start_age"]}~{c["end_age"]}' + (f' ({escape(mark)})' if mark else "")
+        rows.append(f'<tr{cls}><td>{age}</td>'
+                    f'<td>{escape(c["pillar"]["ganji"])}</td><td>{escape(_cycle_theme(c))}</td></tr>')
     head = "".join(f"<th>{h}</th>" for h in copy.TABLE_HEAD)
     table = f'<table class="lifetime-cycles"><thead><tr>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table>'
 
@@ -1037,7 +1028,7 @@ def build_lifetime_v3(core: MyeongriCoreResult, user_name: str, *, past, now, fu
     flow_html, now_kind, flow_meta = _flow(core, profile, past, now, future, map_meta["missing"])
     html += _section("flow", next(numbering), flow_html)
 
-    # 6. 앞으로 운이 바뀌는 때(12/24). 다음 대운이 없거나 아주 먼 나이면 칸을 만들지 않는다
+    # 6. 앞으로 눈여겨볼 해(12/24, 12/27). 다음 대운이 없거나 아주 먼 나이면 칸을 만들지 않는다
     turns_meta = None
     if future and future[0].get("start_age", 0) < 90 and isinstance(future[0].get("start_year"), int):
         turns_html, turns_meta = _turns(core, profile, now, future[0], date.today().year)

@@ -332,7 +332,7 @@ class BuilderStructureTests(TestCase):
             r = run_builder(fake_core())
         card = r["content"][r["content"].index('data-report-month="10"'):]
         card = card[:card.index("</article>")]
-        for token in ('data-term="한로"', "10월 8일 ~ 11월 6일", "annual-month-flow", "올해 흐름 속 이번 달", "이달의 초점 · ",
+        for token in ('data-term="한로"', "10월 8일 ~ 11월 6일", "annual-month-flow", "이달의 초점 · ",
                       "분야별 한 줄", "<strong>할 일</strong>", "<strong>피할 일</strong>"):
             self.assertIn(token, card)
 
@@ -405,7 +405,10 @@ class MonthGradeTests(TestCase):
         html = annual._render_month_card(11, r)
         self.assertIn("<h4>11월 · 주의</h4>", html)
         self.assertIn('data-grade="caution"', html)
-        self.assertIn("<strong>이달은 이렇게</strong>", html)
+        # 12/25: 라벨 칸 대신, 자리·관계 신호(여기선 일지 충)가 있는 달만 이유+처방 한 문단
+        self.assertIn(f'<p class="annual-month-signal">{grade["reason"]} {grade["advice"]}</p>', html)
+        self.assertNotIn("이달은 이렇게", html)
+        self.assertNotIn("올해 흐름 속", html)
 
 import unittest  # noqa: E402
 
@@ -473,3 +476,40 @@ class AnnualVoiceV2Tests(unittest.TestCase):
             for flow in flows:
                 self.assertEqual(len(split_sentences(flow)), 3, flow)
 
+
+
+
+class MonthOverlapTests(unittest.TestCase):
+    """12/25 정오님: 짧게 보이는 게 목적이 아니라 겹치는 조언을 없애는 것. 분야별 한 줄 다섯은 모든 달 그대로."""
+
+    def _year(self):
+        from datetime import date as d, time as tm
+        from app.engine.core.models import BirthInput
+        from app.engine.orchestrator import calculate_myeongri_core
+        core = calculate_myeongri_core(BirthInput(name="테스트", gender="male", birth_date=d(1974, 3, 15), birth_time=tm(9, 0)),
+                                       target_date=d(2027, 1, 1))
+        return annual.build_annual_overall_report(core, "테스트", 2027)["content"]
+
+    def test_every_month_keeps_five_lines_and_drops_the_extra_advice(self):
+        content = self._year()
+        cards = re.findall(r"<article data-report-month.*?</article>", content, re.S)
+        self.assertEqual(len(cards), 12)
+        for card in cards:
+            self.assertEqual(card.count("<li>"), 5)
+            for gone in ("올해 흐름 속", "이달의 기운", "이달은 이렇게"):
+                self.assertNotIn(gone, card)
+        for a in [a for pool in v2.ADVICE.values() for p in pool.values() for a in p]:
+            self.assertLessEqual(content.count(a), 1, a)
+
+    def test_generic_reason_is_not_shown(self):
+        r = v2.compose_month(CopyLedger(1), 2, month_god="direct_officer", year_god="peer", focus_area="work",
+                             grade=v2.month_grade("주의", [("일간 천간극", -20)]))
+        self.assertNotIn("annual-month-signal", annual._render_month_card(2, r))
+
+
+class IdeaOverlapTests(unittest.TestCase):
+    def test_same_advice_in_other_words_is_caught(self):
+        from app.engine.services.annual_copy import same_idea
+        self.assertTrue(same_idea("하던 일 하나를 끝내고 다음으로 넘어가요.", "하던 일 하나를 끝까지 마무리하기"))
+        self.assertTrue(same_idea("계약처럼 큰 변화는 조건을 두 번 확인해요.", "계약이나 약속은 조건이 바뀌었는지 살펴보세요."))
+        self.assertFalse(same_idea("약속 시간을 꼭 지키기", "고정 지출부터 점검해요."))

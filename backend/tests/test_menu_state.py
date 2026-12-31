@@ -30,10 +30,22 @@ class MenuStateTests(unittest.TestCase):
         for name in S.TAGS:
             for period in ("breakfast", "lunch", "dinner"):
                 for state in (None, *S.STATES):
-                    self.assertTrue(-3 <= S.bonus(name, period, state) <= 4)
+                    value = S.bonus(name, period, state)
+                    # 가점은 작게(+4까지). 12/29 부터 안 어울리는 끼니만 기운 만큼 더 깎는다.
+                    out = 0 if period == "dinner" and name.endswith("죽") else S.misfit(name, period)
+                    self.assertTrue(-3 - out <= value <= 4, (name, period, state))
         # 죽 저녁은 표의 선호를 쓰지 않는다(엔진 −6 하나만)
         self.assertEqual(S.bonus("전복죽", "dinner", None), 0)
         self.assertGreater(S.bonus("전복죽", "breakfast", "gentle"), S.bonus("전복죽", "breakfast", None))
+
+    def test_misplaced_menus_lose_clearly_at_the_wrong_meal(self):
+        # 12/29 정오님: 점심다운 메뉴·저녁다운 메뉴에 가중치. 오행(+5/+3)을 받아도 밀릴 만큼 벌어져야 한다.
+        for dinnerish in ("후라이드치킨", "양념치킨", "간장치킨", "탕수육", "깐풍기", "닭강정"):
+            self.assertGreaterEqual(S.bonus("알리오 올리오", "lunch", None) - S.bonus(dinnerish, "lunch", None), 8, dinnerish)
+            self.assertEqual(S.misfit(dinnerish, "dinner"), 0)
+        for lunchish in ("물냉면", "짜장면", "김치볶음밥"):
+            self.assertEqual(S.misfit(lunchish, "lunch"), 0)
+            self.assertGreater(S.misfit(lunchish, "dinner"), 0)
 
     def test_new_only_on_sanggwan_days(self):
         self.assertEqual(S._ten_god_kind("甲", "丁"), "상관")

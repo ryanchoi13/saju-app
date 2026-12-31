@@ -405,14 +405,14 @@ BLT 샌드위치|light,new|2/1/·
 브로콜리 수프|gentle,warm,light,new|2/1/·
 토마토 수프|gentle,warm,light,new|2/1/·
 탕수육|heavy|·/-2/3
-깐풍기|heavy|·/-1/2
-꿔바로우|heavy|·/-1/2
-유린기|heavy|·/-1/2
-깐쇼새우|heavy|·/-1/2
-고추잡채와 꽃빵|heavy|·/-1/2
-양장피|heavy|·/-1/2
+깐풍기|heavy|·/-2/3
+꿔바로우|heavy|·/-2/3
+유린기|heavy|·/-2/3
+깐쇼새우|heavy|·/-2/3
+고추잡채와 꽃빵|heavy|·/-2/3
+양장피|heavy|·/-2/3
 마라샹궈|heavy|·/-1/3
-누룽지탕|heavy|·/-1/2
+누룽지탕|heavy|·/-2/3
 시금치오믈렛|gentle,light|2/1/·
 토마토 에그스크램블|gentle,light|2/·/·
 간장계란밥|gentle,light|2/1/·
@@ -429,14 +429,14 @@ BLT 샌드위치|light,new|2/1/·
 군고구마와 우유|gentle,light|2/·/·
 시리얼과 우유|gentle,light|2/·/·
 베리 그릭요거트|gentle,light|3/·/·
-오븐구이 치킨|hearty,heavy|·/-1/3
-탄두리치킨|hearty,heavy|·/-1/2
-후라이드치킨|hearty,heavy|·/-1/2
-양념치킨|hearty,heavy|·/-1/2
-간장치킨|hearty,heavy|·/-1/2
+오븐구이 치킨|hearty,heavy|·/-3/3
+탄두리치킨|hearty,heavy|·/-3/3
+후라이드치킨|hearty,heavy|·/-3/3
+양념치킨|hearty,heavy|·/-3/3
+간장치킨|hearty,heavy|·/-3/3
 안동찜닭|hearty,heavy|·/-1/3
-가라아게 정식|hearty,heavy|·/-1/2
-닭강정|hearty,heavy|·/-1/2
+가라아게 정식|hearty,heavy|·/2/1
+닭강정|hearty,heavy|·/-2/3
 소고기카레|hearty|1/2/1
 치킨카레|hearty|1/2/1
 야채카레||1/2/1

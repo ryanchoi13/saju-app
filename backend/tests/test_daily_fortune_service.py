@@ -242,3 +242,31 @@ class DailyFortuneServiceTests(TestCase):
                      for c in build_daily_fortune(self._core(target), "테스트", target, current_hour=12)["menu_curation"]}
             self.assertFalse(set(meals["lunch"]) & DINNER_ONLY, (target, meals["lunch"]))
             self.assertFalse(set(meals["dinner"]) & LUNCH_ONLY, (target, meals["dinner"]))
+
+    def test_lunch_and_dinner_menus_settle_where_they_fit(self):
+        # 2026-12-29 정오님: 점심 양념치킨 + 저녁 알리오 올리오처럼 자리가 뒤바뀐 짝은 서로 바꾼다(치킨만이 아니라 전체).
+        from app.engine.services import daily as daily_module
+        from unittest.mock import patch
+        target = date(2026, 12, 29)
+        real = daily_module.recommend_daily_menus
+
+        def run(lunch, dinner):
+            def fake(**kw):
+                if kw["target_date"] == target and kw["count"] == 2 and kw["current_hour"] in (12, 19):
+                    return {"menus": list(lunch if kw["current_hour"] == 12 else dinner)}
+                return real(**kw)
+            daily_module._MENU_CACHE.clear()
+            with patch.object(daily_module, "recommend_daily_menus", fake):
+                cards = build_daily_fortune(self._core(target), "테스트", target, current_hour=12)["menu_curation"]
+            daily_module._MENU_CACHE.clear()
+            meals = {c["mode"]: c["menus"] for c in cards}
+            return meals["lunch"], meals["dinner"]
+
+        self.assertEqual(run(["양념치킨", "비빔냉면"], ["알리오 올리오", "김치찌개"]),
+                         (["알리오 올리오", "비빔냉면"], ["양념치킨", "김치찌개"]))
+        self.assertEqual(run(["탕수육", "소고기카레"], ["짜장면", "김치찌개"]),
+                         (["짜장면", "소고기카레"], ["탕수육", "김치찌개"]))
+        fine = (["비빔냉면", "소고기카레"], ["후라이드치킨", "김치찌개"])
+        self.assertEqual(run(*fine), fine)                                  # 이미 어울리면 그대로
+        only = (["비빔냉면", "후라이드치킨"], ["족발", "곱창전골"])
+        self.assertEqual(run(*only), only)                                  # 저녁 전용은 점심으로 옮기지 않는다
