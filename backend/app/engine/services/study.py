@@ -55,7 +55,7 @@ def _uncertainty(core: MyeongriCoreResult) -> str:
             '여러 시주에서 공통으로 유지되는 원국과 대운 흐름을 중심으로 설명했어요.</p></div>')
 
 
-STUDY_NARRATIVE_VERSION = "study-v3.1"   # 11/15: 12달 보통 달에도 한 줄.  11/13: 공부 머리·방해하는 습관 무료 + 유료 8칸(옛 공통 안내 걷어 냄)
+STUDY_NARRATIVE_VERSION = "study-v3.2"   # 11/15: 12달 보통 달에도 한 줄.  11/13: 공부 머리·방해하는 습관 무료 + 유료 8칸(옛 공통 안내 걷어 냄)
 
 _BOX = "border:1px solid #E2E8F0;border-radius:12px;padding:12px 14px;background:#FFFFFF;"
 _SKELETON = (
@@ -146,7 +146,7 @@ def _analyse(core: MyeongriCoreResult, query: dict) -> dict:
              "tense": off if off >= 2 else 0,
              "skip": 1.5 if res == 0 else 0}
     leaks = [k for k, v in sorted(score.items(), key=lambda kv: -kv[1]) if v][:3]
-    for extra in ("cram", "skip", "scatter", "compare"):
+    for extra in ("cram", "alone", "sit"):      # 12/24: 원국에 근거가 없는 습관(기초 건너뜀·흩어짐·비교)으로 채우지 않는다
         if len(leaks) >= 3:
             break
         if extra not in leaks:
@@ -169,6 +169,29 @@ def _analyse(core: MyeongriCoreResult, query: dict) -> dict:
     return dict(counts=counts, n=n, res=res, off=off, out=out, wea=wea, pee=pee, strength=strength, weak=weak,
                 strong=strong, mind=mind, style=style, literary=literary, literary_branch=literary_branch,
                 leaks=leaks, method=method, exam=exam, dm=dm)
+
+
+def _leak_text(a: dict, key: str) -> tuple[str, str, str]:
+    """공부 머리·공부법·시험운에서 한 말과 반대로 들리지 않는 습관 문장(12/24)."""
+    from app.engine.services import study_sections as sec
+    if key == "tense" and a["exam"] in ("exam", "pressure", "written"):
+        return sec.LEAK_TENSE_READY
+    if key == "compare" and (a["mind"] == "rival" or "peer" in a["method"]):
+        return sec.LEAK_COMPARE_TOGETHER
+    return sec.LEAK[key]
+
+
+def _school_text(core: MyeongriCoreResult, a: dict, level: str) -> str:
+    from app.engine.services import study_sections as sec
+    from app.engine.services.work_type import work_type
+    written = a["exam"] in ("exam", "written")
+    if level == "high" and a["exam"] in ("clash", "practical"):
+        return sec.SCHOOL_HIGH_MAKER
+    if level == "mid" and written:
+        return sec.SCHOOL_MID_WRITTEN
+    if level == "other" and (written or work_type(core)["lead"] == "resource"):
+        return sec.SCHOOL_OTHER_UNEVEN
+    return sec.SCHOOL[level]
 
 
 def _compose_paid(core: MyeongriCoreResult, name: str, a: dict, seed: int, fixed_year: int | None) -> dict:
@@ -201,7 +224,7 @@ def _compose_paid(core: MyeongriCoreResult, name: str, a: dict, seed: int, fixed
                             else "busy" if g == "wealth" else "plain")
     fit += 1 if school_cycle == "good" else -1 if school_cycle == "busy" else 0
     school_level = "high" if fit >= 3 else "mid" if fit >= 1 else "other"
-    school = [sec.SCHOOL[school_level]] + ([sec.SCHOOL_CYCLE[school_cycle].format(span=school_span)] if school_span else [])
+    school = [_school_text(core, a, school_level)] + ([sec.SCHOOL_CYCLE[school_cycle].format(span=school_span)] if school_span else [])
 
     # 2-3 진로 방향 (학문 · 기술 · 예체능)
     n = a["n"]
@@ -371,7 +394,7 @@ def build_lifetime_study_report(core: MyeongriCoreResult, user_name: str, *, is_
     leaks_html = '<div style="display:grid;gap:8px;">' + "".join(
         f'<div data-study-trap="{k}" style="{_BOX}"><strong>{escape(t)}</strong>'
         f'<p style="margin:4px 0 0;">{escape(x)}</p><p data-study-trap-fix="{k}" style="margin:4px 0 0;">{escape(f)}</p></div>'
-        for k, (t, x, f) in ((k, sec.LEAK[k]) for k in a["leaks"])) + "</div>"
+        for k, (t, x, f) in ((k, _leak_text(a, k)) for k in a["leaks"])) + "</div>"
     free = (_sec_html("mind", "타고난 공부 머리", mind_html, "free", "1")
             + _sec_html("leaks", f"공부를 방해하는 습관 {len(a['leaks'])}가지", leaks_html, "free", "2")
             + '<hr data-paywall-boundary="study" style="border:0;border-top:1px dashed #94A3B8;margin:18px 0;">')

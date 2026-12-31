@@ -24,6 +24,8 @@ from app.engine.services import lifetime_v3_copy as copy
 from app.engine.services import now_me_copy as bank
 from app.engine.services import lifetime_flow as flow
 from app.engine.services import lifetime_turns as turns
+from app.engine.services.health import constitution
+from app.engine.services.health_copy import climate_key
 from app.engine.services.love_type import charm_facts
 from app.engine.services.money_type import lifetime_neutral_key, money_type
 from app.engine.services.work_type import LEAD_KO, work_type
@@ -480,7 +482,7 @@ def _domains(core, profile, climate, number: int, name: str = "회원") -> tuple
     # 몸과 쉼 — 의학 표현 없이 생활 리듬으로만
     if els["水"]["state"] == "none":
         k = "lack_water"
-    elif els["火"]["state"] == "many" or (climate in HOT and els["火"]["main"] >= 1):
+    elif (els["火"]["state"] == "many" and climate_key(climate) not in ("cold", "cool")) or (climate in HOT and els["火"]["main"] >= 1):
         k = "hot"
     elif climate in COLD and els["火"]["state"] != "many":
         k = "cold"
@@ -489,7 +491,8 @@ def _domains(core, profile, climate, number: int, name: str = "회원") -> tuple
     elif els["土"]["state"] == "many":
         k = "earth"
     else:
-        k = "neutral"
+        _, excess, weak = constitution(core)      # 12/24: 건강운 '타고난 체질'과 같은 판정
+        k = "lean" if excess or weak else "neutral"
     chosen["rest"] = (list(copy.REST[k]), f"水 {els['水']['main']} · 火 {els['火']['main']} · 인성 {g['인성']['main']} · "
                       + CLIMATE_KO.get(climate or "", "조후 판정 보류"), k)
 
