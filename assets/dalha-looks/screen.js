@@ -1,8 +1,8 @@
 /** 오늘의 코디 화면(2026-12-20). daily_fortune.codi_looks 를 받아 카드 안을 그린다.
  * 평일: 캐주얼·오피스 캐주얼·정장 중 선택(처음 오피스 캐주얼, 마지막 선택 기억). 주말·공휴일: 캐주얼 하나.
  * 값이 없으면 화면은 예전처럼 행운 색 두 개만 보여 준다(index.html renderOutfitTrack). */
-import {painterFor,coloursFor} from './renderer.js?v=20261231-29';
-const VERSION='20261231-29';
+import {painterFor,coloursFor} from './renderer.js?v=20261231-31';
+const VERSION='20261231-31';
 const DEFAULT_BASE=new URL('./',import.meta.url).href;
 const pictures=new Map();let registry=null;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -50,10 +50,6 @@ export function describe(look){return look.items.map(i=>`${i.color} ${i.label}`)
 /** 받침 조사: pair = '은/는' | '을/를' | '과/와' | '이/가' | '으로/로' */
 const jo=(w,pair)=>{const c=String(w||'').trim().slice(-1).charCodeAt(0)-0xAC00,has=c>=0&&c<11172&&c%28,[x,y]=pair.split('/');
  if(pair==='으로/로')return w+(has&&c%28!==8?x:y);return w+(has?x:y);};
-const eunNeun=w=>jo(w,'은/는');
-// 행운 색을 넣은 옷 한 벌일 때 끝맺는 꼴 / 두 번째 옷일 때(앞의 옷에 ○○을 ~)
-const WEAR_AS={over:'걸쳐 보세요',outer:'걸쳐 보세요',suit:'갖춰 입어 보세요',top:'받쳐 입어 보세요',bottom:'맞춰 입어 보세요',
- scarf:'둘러 보세요',cap:'써 보세요',bag:'들어 보세요',shoes:'신어 보세요',tie:'매 보세요'};
 const ORDER=['over','outer','suit','top','bottom','scarf','scarf_stripe','cap','tie','bag','shoes'];
 /** 행운 색이 실제로 들어간 옷의 색 이름·색값(12/22 정오님: '러스트'보다 옷에 쓴 '브릭 브라운'이 낫다). 안 쓰였으면 행운 색 그대로 */
 export function worn(payload,look,role){
@@ -61,46 +57,55 @@ export function worn(payload,look,role){
  const hit=(look.items||[]).filter(i=>i.lucky===role).sort((a,b)=>ORDER.indexOf(a.slot)-ORDER.indexOf(b.slot))[0];
  return hit?{name:hit.color,hex:hit.hex||c.hex,used:true}:{name:c.name,hex:c.hex,used:false};
 }
-/** 설명(12/23 정오님: 절반으로 줄이고 되풀이 없이). 색을 어디에 쓰는지 → 왜 어울리는지 → 오행 한 줄 */
-export function colourNote(payload,look,tpo,reasons=[]){
- const stripe=(look.items||[]).find(i=>i.slot==='scarf_stripe'),items=(look.items||[]).filter(i=>i!==stripe),drape=/^m-suit-.*-scarf$/.test(look.drawing||'');const suit=items.filter(i=>/^정장 (재킷|바지)$/.test(i.label));
- const lucky=[];const seen=new Set();
- for(const i of items){if(!i.lucky)continue;
-  let slot=i.slot,label=i.label;
-  if(suit.length===2&&suit.includes(i)&&suit.every(x=>x.lucky===i.lucky)){slot='suit';label='정장';}
-  const key=i.lucky+label;if(seen.has(key))continue;seen.add(key);
-  lucky.push({slot:WEAR_AS[slot]?slot:'top',text:`${i.color} ${label}`});}
- lucky.sort((a,b)=>ORDER.indexOf(a.slot)-ORDER.indexOf(b.slot));
- const out=[],[first,second]=lucky;
- const muffler=drape&&items.find(i=>i.slot==='scarf'),worn2=lucky.find(x=>x.slot!=='scarf'),long='헤링본 머플러를 길게 늘어뜨려 보세요.';
- // 12/29 정오님: 정장 머플러는 말지 않고 길게 늘어뜨린다. 헤링본 빗살(stripe)은 행운 색일 때만 온다
- if(muffler&&stripe)out.push(`${jo(muffler.color,'과/와')} ${jo(stripe.color,'이/가')} 섞인 ${long}`);
- else if(muffler&&muffler.lucky)out.push(`${worn2?worn2.text+'에 ':''}${muffler.color} ${long}`);
- else if(second)out.push(`${first.text}에 ${jo(second.text,'을/를')} ${second.slot==='outer'||second.slot==='suit'?'받쳐 입어 보세요':WEAR_AS[second.slot]}.`);
- else if(first)out.push(`${jo(first.text,'을/를')} ${WEAR_AS[first.slot]}.`);
- // 행운 색이 없는 옷: 맨 겉옷(12/29 정오님) → 바지 → 신발. 위아래가 같은 색 정장은 '정장'으로 묶는다
- const plain=s=>items.find(i=>i.slot===s&&!i.lucky),name=i=>`${i.color} ${i.label}`;
- const whole=suit.length===2&&suit.every(i=>!i.lucky)&&suit[0].color===suit[1].color;
- const coat=whole?plain('over'):plain('over')||plain('outer');
- const rest=[coat&&name(coat),whole?`${suit[0].color} 정장`:plain('bottom')&&name(plain('bottom')),plain('shoes')&&name(plain('shoes'))].filter(Boolean);
- if(rest.length){const last=jo(rest.pop(),'으로/로');if(rest.length)rest.push(jo(rest.pop(),'과/와'));
-  out.push(`${rest.length?rest.join(', ')+' ':''}${last} 맞추면 ${lucky.length?'그 색이 깔끔하게 살아나요':'깔끔해요'}.`);}
- if(muffler&&!muffler.lucky&&!stripe)out.push(`추우니 ${muffler.color} 헤링본 머플러도 길게 늘어뜨려 보세요.`);
- const unused=payload.lucky.filter(c=>!(look.items||[]).some(i=>i.lucky===c.role)).map(c=>c.name);
- if(unused.length)out.push(`${eunNeun(unused.join('·'))} 이 차림에는 넣지 않았어요.`);
- const why=payload.lucky.map((c,n)=>reasons[n]&&!unused.includes(c.name)?[eunNeun(worn(payload,look,c.role).name),reasons[n]]:null).filter(Boolean);
- if(why.length===2&&why[0][0]===why[1][0]&&why[0][1]!==why[1][1]&&why.every(w=>/의 기운$/.test(w[1])))out.push(`${jo(worn(payload,look,'A').name,'이/가')} ${jo(why[0][1].replace(/의 기운$/,'').replace(/\(.*/,''),'과/와').slice(-1)==='과'?why[0][1].replace(/의 기운$/,'')+'과':why[0][1].replace(/의 기운$/,'')+'와'} ${why[1][1]}을 채워 줘요.`);
- else if(why.length===2&&why.every(w=>/의 기운$/.test(w[1])))out.push(why[0][1]===why[1][1]?`두 색 모두 ${why[0][1]}을 채워 줘요.`:`${why[0][0]} ${why[0][1].replace(/의 기운$/,'')}, ${why[1][0]} ${why[1][1]}을 채워 줘요.`);
- else if(why.length)out.push(why.map(w=>`${w[0]} ${jo(w[1],'을/를')}`).join(', ')+' 채워 줘요.');
+const SUIT=/^정장 (재킷|바지|치마)$/;
+/** 행운 색 이름 아래 작은 글씨: 어느 옷에 있는지와 오행. 예) 넥타이 · 토(土) */
+export function whereNote(look,role,reason=''){
+ const labels=[...new Set((look.items||[]).filter(i=>i.lucky===role).map(i=>i.slot==='scarf_stripe'?'머플러':i.label.replace(SUIT,'정장')))].slice(0,2);
+ const element=/의 기운$/.test(reason)?reason.replace(/의 기운$/,''):'';
+ return [labels.join(', ')||'이 차림엔 없어요',element].filter(Boolean).join(' · ');
+}
+/** 글 두 문장(12/31 정오님 말투): 무엇을 맞출지 → 그러면 어떤 하루인지. 같은 차림이면 늘 같은 글이 나온다. */
+const WEAR_AS={over:'걸쳐 보세요',outer:'걸쳐 보세요',suit:'갖춰 입어 보세요',top:'받쳐 입어 보세요',bottom:'맞춰 입어 보세요',scarf:'둘러 보세요',cap:'써 보세요',bag:'들어 보세요',shoes:'신어 보세요',tie:'매 보세요'};
+const SMALL=['tie','scarf','cap','bag'];
+const rgb=v=>[1,3,5].map(i=>parseInt(String(v||'#000000').slice(i,i+2),16));
+const isBrown=v=>{const [r,g,b]=rgb(v);return r<140&&r-b>=22&&g-b>=8&&r-g<=55;};   // 붉은색은 갈색이 아니다
+// 정확한 색 이름은 바로 위에 있으니 글에서는 짧게 부른다
+const plainName=c=>String(c||'').replace(/^(톤 다운|회색빛|연한|짙은|다크|딥|라이트|미디엄|샌드) /,'');
+const pickBy=(look,list,salt)=>{let n=salt;for(const c of describe(look))n=(n*31+c.charCodeAt(0))>>>0;return list[n%list.length];};
+export function codiTip(payload,look){
+ const list=[],text=i=>`${plainName(i.color)} ${i.label}`,raw=(look.items||[]).filter(i=>i.slot!=='scarf_stripe');
+ const parts=raw.filter(i=>SUIT.test(i.label)),whole=parts.length===2&&parts[0].color===parts[1].color&&parts[0].lucky===parts[1].lucky;
+ for(const i of raw){if(whole&&parts.includes(i)){if(i===parts[0])list.push({...i,slot:'suit',label:'정장'});}else list.push(i);}
+ const find=s=>list.find(i=>i.slot===s),lucky=list.filter(i=>i.lucky).sort((x,y)=>ORDER.indexOf(x.slot)-ORDER.indexOf(y.slot));
+ const shoes=find('shoes'),said=new Set(),out=[];
+ // 첫 문장: 행운 색을 어떻게 맞출지
+ const match=shoes&&isBrown(shoes.hex)&&lucky.find(i=>i!==shoes&&isBrown(i.hex)),small=lucky.find(i=>SMALL.includes(i.slot));
+ if(match){out.push(`${text(match)}에 ${shoes.label} 색을 맞춰 보세요.`);said.add(match).add(shoes);}
+ else if(small){const i=small;out.push(`${jo(text(i),'으로/로')} 포인트를 주세요.`);said.add(i);}
+ else if(lucky.length>1){const [x,y]=lucky;out.push(`${text(x)}에 ${jo(text(y),'을/를')} ${y.slot==='outer'||y.slot==='suit'?'받쳐 입어 보세요':WEAR_AS[y.slot]}.`);said.add(x).add(y);}
+ else if(lucky.length){const [x]=lucky;out.push(`${jo(text(x),'을/를')} ${WEAR_AS[x.slot]||'골라 보세요'}.`);said.add(x);}
+ const missing=payload.lucky.find(c=>!raw.some(i=>i.lucky===c.role)&&!(look.items||[]).some(i=>i.lucky===c.role));
+ if(missing){out.push(`${jo(plainName(missing.name),'은/는')} 양말이나 소품으로 더해도 좋아요.`);return out.join(' ');}
+ // 둘째 문장: 나머지 옷을 맞추면 어떤 하루인지
+ const left=s=>{const i=find(s);return i&&!said.has(i)?i:null;},base=left('suit')||left('bottom'),coat=left('over')||left('outer')||left('top');
+ const cold=raw.some(i=>/^(코트|숏패딩|롱패딩|미들 패딩|무스탕|머플러|플리스)$/.test(i.label)),hot=!cold&&raw.some(i=>/반팔|반바지|린넨|민소매|샌들/.test(i.label));
+ const kind=look.tpo||'casual',air=cold?0:hot?2:1;
+ const feel=pickBy(look,({casual:[['편안하고 따뜻한','포근하고 편안한'],['가볍고 편안한','산뜻하고 편안한'],['시원하고 가벼운','시원하고 산뜻한']],
+  business_casual:[['단정하고 따뜻한','차분하고 포근한'],['단정하고 편안한','깔끔하고 가벼운'],['시원하고 단정한','산뜻하고 깔끔한']],
+  business_formal:[['깔끔하고 따뜻한','단정하고 포근한'],['깔끔하고 단정한','차분하고 단정한'],['시원하고 깔끔한','산뜻하고 단정한']]}[kind]||[['편안하고 따뜻한'],['가볍고 편안한'],['시원하고 가벼운']])[air],7);
+ const end=`${feel} 하루가 될 거예요.`;
+ if(base&&coat)out.push(`${text(base)}에 ${jo(text(coat),'을/를')} ${coat.slot==='top'?'입으면':'걸치면'} ${end}`);
+ else if(base||coat){const i=base||coat;out.push(`${jo(text(i),'을/를')} ${i.slot==='top'?'받쳐 입으면':['over','outer'].includes(i.slot)?'걸치면':'맞추면'} ${end}`);}
+ else if(left('shoes'))out.push(`${jo(text(shoes),'을/를')} 신으면 ${end}`);
+ else out.push(end);
  return out.join(' ');
 }
-function lookHtml(payload,look,reasons=[],tpo=''){
- const colours=payload.lucky.map(c=>{const w=worn(payload,look,c.role);return `<li><i style="background:${hex(w.hex)}"></i><strong>${esc(w.name)}</strong></li>`;}).join('');
- // 12/22 정오님 레이아웃 기준(dalha-research outbox/2026-12-22-13): 그림 왼쪽 약 55%, 오른쪽 패널(제목·행운 색). 설명은 길어서 그림 아래 전체 폭.
- // '옷과 색 자세히 보기'는 설명과 겹쳐 뺐다(12/22 정오님)
- return `<div class="codi-card"><figure class="codi-figure"><img class="codi-picture" alt="${esc(look.tpo_label)} 코디. ${esc(describe(look))}" width="500" height="768"><p class="codi-status" role="status">그림을 불러오고 있어요</p></figure>
- <div class="codi-panel"><h4 class="codi-label codi-title">오늘의 추천 코디</h4><p class="codi-value">${esc(look.tpo_label)}</p>
- <p class="codi-label">오늘의 행운 색상</p><ul class="codi-lucky" aria-label="오늘의 행운 색">${colours}</ul></div><p class="codi-desc codi-desc-wide">${esc(colourNote(payload,look,tpo,reasons))}</p></div>`;
+function lookHtml(payload,look,reasons=[]){
+ const colours=payload.lucky.map((c,n)=>{const w=worn(payload,look,c.role);return `<li><i style="background:${hex(w.hex)}"></i><span><strong>${esc(w.name)}</strong><small>${esc(whereNote(look,c.role,reasons[n]))}</small></span></li>`;}).join('');
+ const tip=codiTip(payload,look);
+ // 12/31 정오님: 제목은 다른 카드처럼 왼쪽 위(index.html .dh-head). 왼쪽에 행운 색상과 한마디, 오른쪽에 그림
+ return `<div class="codi-card"><div class="codi-panel"><p class="codi-label">오늘의 행운 색상</p><ul class="codi-lucky" aria-label="오늘의 행운 색">${colours}</ul>${tip?`<p class="codi-desc">${esc(tip)}</p>`:''}</div>
+ <figure class="codi-figure"><img class="codi-picture" alt="${esc(look.tpo_label)} 코디. ${esc(describe(look))}" width="500" height="768"><p class="codi-status" role="status">그림을 불러오고 있어요</p></figure></div>`;
 }
 export function mount(root,payload,{owner=null,reasons=[],base=DEFAULT_BASE}={}){
  if(!root)return;
@@ -119,7 +124,7 @@ export function mount(root,payload,{owner=null,reasons=[],base=DEFAULT_BASE}={})
  function show(){
   const look=payload.looks[choice];
   tabs.forEach(b=>{const on=b.dataset.tpo===choice;b.setAttribute('aria-checked',String(on));b.tabIndex=on?0:-1;});
-  body.innerHTML=lookHtml(payload,look,reasons,choice);
+  body.innerHTML=lookHtml(payload,look,reasons);
   picture(look,++turn);
  }
  function pick(value,focus){choice=value;remember(owner,value);show();if(focus)tabs.find(b=>b.dataset.tpo===value)?.focus();}
