@@ -245,6 +245,42 @@ def main():
                     label = "" if season == "fw" else " (SS)"
                     print(f"- {group} {tag} 실착{label}: {s['n']}착장 · 색 있음 {pct(s['with_color'], s['n'])} · {top} · 신발 {s['shoe']}")
     Path("/tmp/codi_point_stats.json").write_text(json.dumps(out, ensure_ascii=False, indent=1))
+    args = sys.argv[1:]
+    if "--save" in args:  # 2026-12-31 PR #590 리뷰: 전후 비교를 다시 해 볼 수 있게
+        Path(args[args.index("--save") + 1]).write_text(json.dumps(out, ensure_ascii=False, indent=1, sort_keys=True))
+    if "--compare" in args:
+        compare(json.loads(Path(args[args.index("--compare") + 1]).read_text(encoding="utf-8")), out)
+
+
+def compare(old, new):
+    """전후 숫자 비교 — 차례만 바뀐 것은 같다고 본다(사전 비교). 새 줄·없어진 줄·숫자가 바뀐 줄만 찍는다.
+
+    쓰는 법(조사 파일을 더하기 전후):
+      git worktree add /tmp/codi-base <앞 커밋> && (cd /tmp/codi-base && python3 scripts/codi_point_color_stats.py --exclude-test --save /tmp/before.json)
+      python3 scripts/codi_point_color_stats.py --exclude-test --compare /tmp/before.json
+    """
+    old = json.loads(json.dumps(old))  # 키 차례를 버리고 값만 비교
+    new = json.loads(json.dumps(new))
+    def table(d):
+        t = {"rows": d.get("rows")}
+        for g in d.get("groups", []):
+            t["groups:" + g["label"]] = g
+        for part in ("styles", "situations"):
+            for k, v in d.get(part, {}).items():
+                t[part + ":" + k] = v
+        return t
+    a, b = table(old), table(new)
+    added = sorted(set(b) - set(a))
+    removed = sorted(set(a) - set(b))
+    changed = sorted(k for k in set(a) & set(b) if a[k] != b[k])
+    print("\n## 전후 비교(--compare, 차례만 바뀐 것은 같음)")
+    print(f"- 새 줄 {len(added)} · 없어진 줄 {len(removed)} · 숫자가 바뀐 줄 {len(changed)}")
+    for k in added:
+        print(f"  + {k}")
+    for k in removed:
+        print(f"  - {k}")
+    for k in changed:
+        print(f"  * {k}")
 
 
 if __name__ == "__main__":
