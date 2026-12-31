@@ -119,12 +119,17 @@
   };
 
   // 지금 절기 카드: 서버가 한국 날짜로 계산한 절기를 받아 그림·한 줄·다음 절기를 채운다. 실패하면 카드는 숨긴 채로 둔다.
+  // 앱을 닫지 않고 며칠씩 띄워 두면 옛 절기가 남는다(12/31 정오님: 동지인데 '지금은 상강'). 한국 날짜가 바뀌면 다시 받는다.
+  const kstDay = () => new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+  let seasonDay = '', seasonBusy = false;
   const renderSeason = async () => {
     const card = document.getElementById('seasonCard');
-    if (!card) return;
+    const day = kstDay();
+    if (!card || seasonBusy || seasonDay === day) return;
+    seasonBusy = true;
     try {
-      const res = await fetch('/api/season');
-      if (!res.ok) return;
+      const res = await fetch('/api/season', {cache:'no-store'});
+      if (!res.ok) throw new Error('season');
       const s = await res.json();
       const [, m, d] = s.next_date.split('-').map(Number);
       document.getElementById('seasonArt').src = s.art;
@@ -142,8 +147,14 @@
         part(s.days_to_next === 1 ? `내일(${m}월 ${d}일)` : `${m}월 ${d}일, ${s.days_to_next}일 뒤`));
       card.classList.toggle('is-today', !!s.is_today);
       card.hidden = false;
-    } catch (_) { /* 절기 카드는 없어도 되는 칸 */ }
+      seasonDay = day;
+    } catch (_) { card.hidden = true; /* 절기 카드는 없어도 되는 칸: 틀린 절기를 보이느니 숨긴다 */ }
+    finally { seasonBusy = false; }
   };
+  const refreshSeason = () => { if (document.visibilityState === 'visible') renderSeason(); };
+  document.addEventListener('visibilitychange', refreshSeason);
+  window.addEventListener('pageshow', refreshSeason);
+  setInterval(refreshSeason, 60000);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderSeason);
   else renderSeason();
 })();
