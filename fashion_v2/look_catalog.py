@@ -19,6 +19,7 @@ def _look(drawing, temp, gender, uses, parts, wet_ok=True, months=None, check=Fa
 
 
 # uses: 차림 -> 나이대. parts: (칸, 화면에 쓰는 이름, 옷 색 표의 옷 종류)
+# 코트 이름(12/31 정오님): 겨울용은 길이와 상관없이 "코트", 봄·가을용은 "트렌치코트"와 "싱글 코트" 두 가지
 OUTFITS = (
     # 여성 캐주얼 — 20·30대는 청바지와 운동화, 40대부터는 코트·미들 패딩과 긴 바지
     _look("f-shearling-denim", PUFFER, "female", {"casual": (20, 30)},
@@ -44,7 +45,7 @@ OUTFITS = (
           [("outer", "코트", "coat"), ("top", "니트 원피스", "dress"), ("shoes", "앵클부츠", "leather"), ("bag", "크로스백", "bag")]),
     # 여성 정장
     _look("f-suit-longcoat", COAT, "female", {"business_formal": (20, 30)},
-          [("over", "롱코트", "coat"), ("outer", "정장 재킷", "suit"), ("top", "니트", "knit"), ("bottom", "정장 바지", "suit"), ("shoes", "구두", "leather"), ("bag", "가방", "bag")], wet_ok=False),
+          [("over", "코트", "coat"), ("outer", "정장 재킷", "suit"), ("top", "니트", "knit"), ("bottom", "정장 바지", "suit"), ("shoes", "구두", "leather"), ("bag", "가방", "bag")], wet_ok=False),
     _look("f-suit-coat-loafer", COAT, "female", {"business_formal": (20, 30, 40, 50)},
           [("over", "코트", "coat"), ("outer", "정장 재킷", "suit"), ("top", "블라우스", "blouse"), ("bottom", "정장 바지", "suit"), ("shoes", "로퍼", "leather"), ("bag", "가방", "bag")]),
     _look("f-suit-coat-pumps", COAT, "female", {"business_formal": (40, 50)},
@@ -120,7 +121,7 @@ OUTFITS = (
     _look("m-coat-wideslacks", COAT, "male", {"business_casual": (20, 30)},
           [("outer", "코트", "coat"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "더비 구두", "leather")]),
     _look("m-longcoat-slacks", COAT, "male", {"business_casual": (30, 40, 50)},
-          [("outer", "롱코트", "coat"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "더비 구두", "leather")]),
+          [("outer", "코트", "coat"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "더비 구두", "leather")]),
     _look("m-coat-muffler", COAT, "male", {"business_casual": (40, 50)},
           [("scarf", "머플러", "scarf"), ("outer", "코트", "coat"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "로퍼", "leather")]),
     _look("f-coat-muffler", COAT, "female", {"casual": (40, 50), "business_casual": (40, 50)},
@@ -131,9 +132,9 @@ OUTFITS = (
     _look("f-blazer-scarf", LIGHT, "female", {"business_casual": (40, 50)},
           [("scarf", "스카프", "scarf"), ("outer", "블레이저", "jacket"), ("top", "니트", "knit"), ("bottom", "슬랙스", "slacks"), ("shoes", "로퍼", "leather")], trim=("print",)),
     _look("f-coat-wideslacks", COAT, "female", {"business_casual": (20, 30)},
-          [("outer", "롱코트", "coat"), ("top", "터틀넥 니트", "turtleneck"), ("bottom", "와이드 슬랙스", "slacks"), ("shoes", "로퍼", "leather")], wet_ok=False),
+          [("outer", "코트", "coat"), ("top", "터틀넥 니트", "turtleneck"), ("bottom", "와이드 슬랙스", "slacks"), ("shoes", "로퍼", "leather")], wet_ok=False),
     _look("f-coat-longskirt", COAT, "female", {"business_casual": (20, 30, 40, 50), "casual": (40, 50)},
-          [("outer", "숏코트", "coat"), ("top", "니트", "knit"), ("bottom", "롱스커트", "slacks"), ("shoes", "롱부츠", "leather")], wet_ok=False),
+          [("outer", "코트", "coat"), ("top", "니트", "knit"), ("bottom", "롱스커트", "slacks"), ("shoes", "롱부츠", "leather")], wet_ok=False),
     # 플리스는 체감 7~11도, 비·눈 제외(10/19 확정)
     _look("m-fleece-cotton", (7, 11), "male", {"casual": (20, 30, 40, 50)},
           [("outer", "플리스", "fleece"), ("top", "셔츠", "shirt"), ("bottom", "면바지", "cotton"), ("shoes", "운동화", "sneaker")], wet_ok=False, trim=("belt", "pocket")),

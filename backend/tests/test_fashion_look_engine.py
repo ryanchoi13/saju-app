@@ -8,7 +8,7 @@ import pytest
 from fashion_v2 import look_engine as engine
 from fashion_v2.daily_colors import ELEMENT_WEAR_TONES, all_daily_pairs
 from fashion_v2.illustration_assets import png_size, webp_size
-from fashion_v2.look_catalog import OUTFITS, TPOS
+from fashion_v2.look_catalog import COAT, OUTFITS, TPOS
 from fashion_v2.season_catalog import SEASON_OUTFITS
 from fashion_v2.svg_recommendation import PALETTE
 
@@ -160,7 +160,7 @@ def test_formal_always_has_a_coat_below_15():
         low = outfit["temp"][0]
         assert "over" in slots or (low is not None and low >= 15), outfit["id"]
     for outfit in OUTFITS + SEASON_OUTFITS:   # 트렌치·코트는 어느 차림이든 15도부터 나오지 않는다
-        if any(part["label"] in ("트렌치코트", "싱글 코트", "코트", "롱코트") for part in outfit["parts"]):
+        if any(part["label"] in ("트렌치코트", "싱글 코트", "코트") for part in outfit["parts"]):
             assert outfit["temp"][1] <= 15, outfit["id"]
 
 
@@ -503,3 +503,12 @@ def test_outerwear_and_trousers_are_never_the_same_colour():
                         seen += 1
                         assert engine._far(outer, items["bottom"]) >= engine.SAME_TONE, (look["drawing"], outer, items["bottom"])
     assert seen > 500
+
+
+def test_coat_names_are_three_only():
+    """12/31 정오님: 겨울용은 모두 코트, 봄·가을용은 트렌치코트와 싱글 코트."""
+    for outfit in OUTFITS + SEASON_OUTFITS:
+        for part in outfit["parts"]:
+            if "코트" in part["label"]:
+                cold = outfit["temp"] == COAT
+                assert part["label"] in (("코트",) if cold else ("트렌치코트", "싱글 코트")), outfit["id"]
