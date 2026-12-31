@@ -476,10 +476,11 @@ def test_blazer_scarf_is_colourful_and_carries_the_lucky_colours():
 def test_check_jacket_only_in_winter_and_lines_follow_its_colour():
     """12/30 정오님: 작은 체크 재킷은 겨울에만. 줄은 갈색·카멜·회색이면 진하게, 카키·남색·차콜이면 밝게."""
     lum = engine._lum
-    for value in ("#6B5444", "#9A7C58", "#7C7F84"):
-        assert lum(engine.check_line(value)) < lum(value) * .6
-    for value in ("#5F5C49", "#2F354A", "#46484E"):
-        assert lum(engine.check_line(value)) > lum(value) * 1.4
+    # 12/31 정오님: 색이 너무 튄다. 모든 체크 색에 줄 색이 있고, 줄은 보이되 바탕과 세게 부딪히지 않는다
+    checks = {k: v["check"][1] for k, v in engine.WEAR.items() if v.get("check")}
+    assert set(checks) == set(engine.CHECK_LINE)
+    for key, value in checks.items():
+        assert 25 < abs(lum(engine.CHECK_LINE[key]) - lum(value)) < 65, key
     seen = {}
     for month, day in ((1, 4), (3, 8), (11, 8)):
         for n in range(60):
@@ -502,6 +503,21 @@ def test_outerwear_and_trousers_are_never_the_same_colour():
                     if outer and "bottom" in items and "suit" not in items:
                         seen += 1
                         assert engine._far(outer, items["bottom"]) >= engine.SAME_TONE, (look["drawing"], outer, items["bottom"])
+    assert seen > 500
+
+
+def test_coat_over_a_suit_is_clearly_another_colour():
+    """12/31 정오님: 코트와 수트 색이 겹쳐 보인다. 정장 위 코트는 정장과 눈에 띄게 다른 색."""
+    seen = 0
+    for n, (a, b) in enumerate(all_daily_pairs()):
+        for gender, age in PEOPLE:
+            for temp in (-4, 3, 7, 14, 18):
+                look = engine.build_look(gender, age, "business_formal", a["id"], b["id"], MONDAY + timedelta(n % 9), "s", temp)
+                items = {i["slot"]: i for i in look["items"]}
+                if "over" in items:
+                    seen += 1
+                    near = engine.PUFFER_SUIT if "패딩" in items["over"]["label"] else engine.COAT_SUIT
+                    assert engine._far(items["over"]["hex"], items["bottom"]["hex"]) >= near, (look["drawing"], items["over"], items["bottom"])
     assert seen > 500
 
 

@@ -27,6 +27,7 @@
     행운 색에 붉은 계열이나 갈색 계열(RED_FAMILY)이 있으면 웬만하면 갈색. 검정 바지·검정 정장에는 늘 검정.
     벨트와 토트백은 구두와 같은 색이고, 행운 색이 아닌 가방도 구두에 맞춘다.
 15. 플리스는 아이보리·베이지 같은 밝은 색이 기본이다. 차콜·네이비·검정은 털 느낌이 안 보여 쓰지 않는다(12/30 정오님).
+16. 정장 위 코트는 정장과 눈에 띄게 다른 색으로 입는다. 짙은 정장에는 그레이·카멜·베이지 코트, 그레이 정장에는 블랙·차콜·네이비 코트(12/31 정오님).
 """
 from __future__ import annotations
 
@@ -88,6 +89,8 @@ PREFER = {
 LOUD_TO_SMALL = 30
 SUIT_LIKE = 300   # 재킷과 바지가 정장처럼 붙는 배치는 다른 길이 있는 한 고르지 않는다
 SAME_TONE = 22    # 겉옷과 바지 색이 이보다 가까우면 같은 색으로 본다
+COAT_SUIT = 50    # 코트와 정장 색은 이만큼은 달라야 한 덩어리로 안 보인다(블랙 코트와 차콜 정장이 39)
+PUFFER_SUIT = 30  # 롱패딩은 어두운 색뿐이고 천이 달라 블랙과 차콜까지는 둔다
 CAP_CROWN = "#EAE3D3"   # 투톤 캡 앞판 크림(12/22 정오님 검토: 챙만 색, 앞판 크림이 요즘 유행)     # 튀는 색은 머플러·캡에 먼저(큰 옷보다 앞서게)
 BEIGE_PANTS = 7   # 베이지를 면바지에 먼저 넣는 비율(열 번 가운데)
 SCARF_OF = {"m-suit-coat": "m-suit-coat-scarf", "m-suit-coat-derby": "m-suit-coat-derby-scarf"}   # 머플러를 한 판
@@ -243,8 +246,12 @@ def _adjacent(colors, season=False):
 
 
 def _looks_like_suit(colors, seats):
-    """정장이 아닌데 재킷과 바지가 한 벌처럼 보이면 True. 청바지는 천이 달라 조금 가까워도 된다."""
-    if "bottom" not in colors or "suit" in colors:
+    """정장이 아닌데 재킷과 바지가 한 벌처럼 보이면 True. 청바지는 천이 달라 조금 가까워도 된다.
+    정장은 위에 입은 코트가 정장 색과 가까우면 True(12/31 정오님: 코트와 수트 색이 겹쳐 보인다)."""
+    if "suit" in colors:
+        near = PUFFER_SUIT if seats.get("over") == "puffer" else COAT_SUIT
+        return "over" in colors and _far(colors["over"][1], colors["suit"][1]) < near
+    if "bottom" not in colors:
         return False
     outer = "over" if "over" in colors else "outer"
     if outer in colors and _far(colors[outer][1], colors["bottom"][1]) < SAME_TONE:
@@ -301,6 +308,8 @@ def compose(outfit, key_a, key_b, gender, age, seed, beige_pants=False):
                     spread = _seed(seed, slot, key) % (30 if kind in SUITS else 17 if kind in SEASON_KINDS or kind == "fleece" else 7)
                     value_score = _adjacent(trial, season) - (0 if kind in SUITS else order * 4) - spread
                     value_score -= SUIT_LIKE * _looks_like_suit(trial, seats)
+                    if slot == "suit" and "over" in seats and "over" not in colors:   # 어떤 겉옷과도 겹치는 정장 색은 고르지 않는다
+                        value_score -= SUIT_LIKE * all(_looks_like_suit({**trial, "over": (k, v[1])}, seats) for _, k, v in _base_options(seats["over"], gender, age, seed))
                     if pick is None or value_score > pick[0]:
                         pick = (value_score, key, value)
                 colors[slot] = (pick[1], pick[2][1])
@@ -455,17 +464,8 @@ def cotton_belt(value):
     return "#5A3724" if _lum(value) >= 130 else "#26282D"
 
 
-def check_line(value):
-    """체크 재킷의 줄 색(12/30 정오님, dalha-research 체크 재킷 조사와 상품 사진).
-    갈색·카멜·회색은 같은 색의 진한 줄, 카키는 베이지 줄, 남색·차콜은 연회색 줄."""
-    r, g, b = _rgb(value)
-    if _lum(value) >= 100 or r - g > 10:
-        line, part = (0, 0, 0), .50
-    elif g > b + 8:
-        line, part = (198, 184, 150), .62
-    else:
-        line, part = (195, 194, 192), .80 if b - r > 12 else .62
-    return "#" + "".join(f"{round(v + (w - v) * part):02X}" for v, w in zip((r, g, b), line))
+# 체크 재킷의 줄 색(12/31 정오님: 색이 너무 튄다 → 아이비리그 재킷 사진처럼 가라앉은 색끼리). 밝은 천은 짙은 줄, 짙은 천은 탁한 베이지·브라운 줄
+CHECK_LINE = {"brown": "#92785F", "camel": "#574230", "gray": "#4E4B4B", "mid_gray": "#464444", "navy": "#75675A", "charcoal": "#7A756F", "olive": "#38372B"}
 
 
 def _outermost(outfit):
@@ -539,9 +539,7 @@ def build_look(gender, age, tpo, key_a, key_b, day, user_seed, apparent_c=None, 
             items.append(dict(slot="scarf_stripe", label="머플러 무늬", color=stripe[0], hex=stripe[1], lucky=stripe[2]))
             used.add(stripe[2])
     if outfit.get("check"):
-        plain = paint["outer"]; paint["check_line"] = check_line(plain)
-        if _lum(paint["check_line"]) < _lum(plain):   # 진한 줄이 덮는 만큼 바탕을 살짝 밝혀, 멀리서 본 색이 이름과 같게
-            paint["outer"] = "#" + "".join(f"{min(255, round(v * 1.13)):02X}" for v in _rgb(plain))
+        paint["check_line"] = CHECK_LINE[colors["outer"][0]]
     if "print" in outfit.get("trim", ()):   # 무늬 스카프: 스카프 자리에 온 행운 색과, 다른 옷에 못 넣은 행운 색을 무늬에 넣는다
         lucky = [(k, r) for r, k in (("A", key_a), ("B", key_b)) if roles.get("scarf") == r or r not in used]
         bands, shown, ground = scarf_print(lucky, paint["outer"], paint["top"], f"{user_seed}|{day.isoformat()}")
