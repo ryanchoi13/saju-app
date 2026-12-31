@@ -27,7 +27,7 @@
     행운 색에 붉은 계열이나 갈색 계열(RED_FAMILY)이 있으면 웬만하면 갈색. 검정 바지·검정 정장에는 늘 검정.
     벨트와 토트백은 구두와 같은 색이고, 행운 색이 아닌 가방도 구두에 맞춘다.
 15. 플리스는 아이보리·베이지 같은 밝은 색이 기본이다. 차콜·네이비·검정은 털 느낌이 안 보여 쓰지 않는다(12/30 정오님).
-16. 정장 위 코트는 정장과 눈에 띄게 다른 색으로 입는다. 짙은 정장에는 그레이·카멜·베이지 코트, 그레이 정장에는 블랙·차콜·네이비 코트(12/31 정오님).
+16. 정장 위 코트는 정장과 눈에 띄게 다른 색으로 입는다. 짙은 정장에는 그레이·카멜·베이지 코트, 그레이 정장에는 블랙·차콜·네이비 코트. 행운 색이 코트에 없는 날은 COAT_FOR 비율로 고른다(12/31 정오님).
     블랙 코트에는 그레이 정장, 차콜도 조금(차콜은 한 단계 연하게). 네이비 정장에는 그레이·카멜 코트, 블랙은 안 쓴다.
 """
 from __future__ import annotations
@@ -95,8 +95,13 @@ COAT_SUIT = 50    # 코트와 정장 색은 이만큼은 달라야 한 덩어리
 # 블랙 코트에는 그레이 정장, 차콜도 조금(12/31 정오님: 네이비 정장에 블랙 코트는 안 어울린다). 차콜은 한 단계 연하게 칠해 코트와 구분한다
 UNDER_BLACK = {"charcoal": "#4D4F56"}
 UNDER_BLACK_TURN = ("gray",) * 4 + ("charcoal",)   # 다섯 번 가운데 나오는 몫
-BLACK_COAT = 4        # 그레이 정장이 먼저 정해졌을 때 블랙 코트가 차콜 코트보다 앞서는 정도
-NAVY_SUIT_CAMEL = 3   # 네이비 정장에는 그레이 코트가 기본, 열 번에 세 번은 카멜 코트
+# 행운 색이 코트에 가지 않은 날, 정장 색마다 걸치는 코트 색의 비율(%). 12/31 정오님: 자료를 모아 비율대로.
+# 실제 차림을 센 것이 바탕이고, 그림에서 정장과 겹쳐 보이는 짝(네이비+블랙·네이비·차콜 등)은 뺐다. 표본이 작아 5% 단위로 다듬었다
+COAT_FOR = {
+    "navy": {"gray": 45, "camel": 20, "beige": 15, "brown": 15, "olive": 5},
+    "gray": {"black": 35, "charcoal": 30, "navy": 20, "beige": 10, "brown": 5},
+    "charcoal": {"gray": 50, "beige": 20, "black": 15, "camel": 15},
+}
 PUFFER_SUIT = 30  # 롱패딩은 어두운 색뿐이고 천이 달라 블랙과 차콜까지는 둔다
 CAP_CROWN = "#EAE3D3"   # 투톤 캡 앞판 크림(12/22 정오님 검토: 챙만 색, 앞판 크림이 요즘 유행)     # 튀는 색은 머플러·캡에 먼저(큰 옷보다 앞서게)
 BEIGE_PANTS = 7   # 베이지를 면바지에 먼저 넣는 비율(열 번 가운데)
@@ -260,6 +265,19 @@ def _suit_shade(colors, seats):
     return {**colors, "suit": (key, UNDER_BLACK[key])}
 
 
+def _coat_for(colors, seats, seed):
+    """행운 색이 코트에 가지 않은 날, 정장 위에 걸칠 코트 색. COAT_FOR 의 비율로 뽑는다."""
+    used = {key for key, _ in colors.values()}
+    share = {key: part for key, part in COAT_FOR.get(colors["suit"][0], COAT_FOR["gray"]).items()
+             if not (key == "camel" and used & {"gray", "mid_gray"})   # 카멜과 그레이는 한 벌에 같이 안 쓴다
+             and not _looks_like_suit({**colors, "over": (key, WEAR[key]["coat"][1])}, seats)}
+    roll = _seed(seed, "coat for") % sum(share.values())
+    for key, part in share.items():
+        roll -= part
+        if roll < 0:
+            return key
+
+
 def _looks_like_suit(colors, seats):
     """정장이 아닌데 재킷과 바지가 한 벌처럼 보이면 True. 청바지는 천이 달라 조금 가까워도 된다.
     정장은 위에 입은 코트가 정장 색과 가까우면 True(12/31 정오님: 코트와 수트 색이 겹쳐 보인다)."""
@@ -321,16 +339,16 @@ def compose(outfit, key_a, key_b, gender, age, seed, beige_pants=False):
                     continue
                 pick = None
                 options = list(_base_options(kind, gender, age, seed))
-                if slot == "over" and kind == "coat" and colors.get("suit", ("",))[0] == "navy" and _seed(seed, "navy suit") % 10 < NAVY_SUIT_CAMEL \
-                        and "gray" not in {k for k, _ in colors.values()}:   # 카멜과 그레이는 한 벌에 같이 안 쓴다
-                    options = [(0, "camel", WEAR["camel"]["coat"])]
+                if slot == "over" and kind == "coat" and "suit" in colors:
+                    key = _coat_for(colors, seats, seed)
+                    options = [(0, key, wear_color(key, kind, gender, age))]
                 for order, key, value in options:
                     trial = _suit_shade({**colors, slot: (key, value[1])}, seats)
                     spread = _seed(seed, slot, key) % (30 if kind in SUITS else 17 if kind in SEASON_KINDS or kind == "fleece" else 7)
                     value_score = _adjacent(trial, season) - (0 if kind in SUITS else order * 4) - spread
                     value_score -= SUIT_LIKE * _looks_like_suit(trial, seats)
                     if "suit" in trial and seats.get("over") != "puffer" and trial.get("over", ("",))[0] == "black":
-                        value_score += 60 * (trial["suit"][0] == turn) if slot == "suit" else BLACK_COAT if trial["suit"][0] != "charcoal" else 0 if turn == "charcoal" else -60
+                        value_score += 60 * (trial["suit"][0] == turn) if slot == "suit" else 0
                     if slot == "suit" and "over" in seats and "over" not in colors:   # 어떤 겉옷과도 겹치는 정장 색은 고르지 않는다
                         value_score -= SUIT_LIKE * all(_looks_like_suit({**trial, "over": (k, v[1])}, seats) for _, k, v in _base_options(seats["over"], gender, age, seed))
                     if pick is None or value_score > pick[0]:

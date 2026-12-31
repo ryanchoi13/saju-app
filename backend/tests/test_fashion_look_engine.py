@@ -550,6 +550,32 @@ def test_black_coat_and_navy_suit_partners():
     assert navy["그레이"] > navy["카멜"] > sum(navy.values()) * .1, navy
 
 
+def test_plain_coat_follows_the_survey_share():
+    """12/31 정오님: 코트 색은 자료를 모아 비율대로. 행운 색이 코트에 없는 날만 해당하고, 행운 색은 여전히 큰 옷에 먼저 간다."""
+    names = {key: engine.WEAR[key]["coat"][0] for share in engine.COAT_FOR.values() for key in share}
+    suits = {engine.WEAR[key]["suit"][0]: key for key in engine.COAT_FOR}
+    plain, lucky = {key: {} for key in engine.COAT_FOR}, [0, 0]
+    for n in range(6000):
+        a, b = [("sky", "burgundy"), ("navy", "red"), ("charcoal", "teal"), ("gray", "forest"), ("camel", "sky"), ("brown", "pink")][n % 6]
+        look = engine.build_look("male", 45, "business_formal", a, b, MONDAY + timedelta(n % 5), f"c{n}", 7)
+        items = {i["slot"]: i for i in look["items"]}
+        if items.get("over", {}).get("label") != "코트":
+            continue
+        if n % 6 > 3:
+            lucky[0] += 1
+            lucky[1] += items["over"]["lucky"] is not None
+        if items["over"]["lucky"] is None:
+            count = plain[suits[items["bottom"]["color"]]]
+            count[items["over"]["color"]] = count.get(items["over"]["color"], 0) + 1
+    for suit, share in engine.COAT_FOR.items():
+        assert sum(share.values()) == 100
+        total = sum(plain[suit].values())
+        assert total > 200 and set(plain[suit]) <= {names[key] for key in share}
+        for key, part in share.items():
+            assert abs(100 * plain[suit].get(names[key], 0) / total - part) < 8, (suit, key, plain[suit])
+    assert lucky[1] > lucky[0] * .75, lucky
+
+
 def test_coat_names_are_three_only():
     """12/31 정오님: 겨울용은 모두 코트, 봄·가을용은 트렌치코트와 싱글 코트."""
     for outfit in OUTFITS + SEASON_OUTFITS:
