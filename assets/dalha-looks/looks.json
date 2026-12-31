@@ -1150,6 +1150,18 @@
   "tone": "ratio"
  },
  {
+  "id": "m-checkblazer-slacks-glen",
+  "source": "winter3/m-checkblazer-slacks-glen",
+  "slots": [
+   "outer",
+   "top",
+   "bottom",
+   "shoes",
+   "check_line"
+  ],
+  "tone": "ratio"
+ },
+ {
   "id": "m-blazer-denim",
   "source": "winter3/m-blazer-denim",
   "slots": [

@@ -27,6 +27,8 @@
     행운 색에 붉은 계열이나 갈색 계열(RED_FAMILY)이 있으면 웬만하면 갈색. 검정 바지·검정 정장에는 늘 검정.
     벨트와 토트백은 구두와 같은 색이고, 행운 색이 아닌 가방도 구두에 맞춘다.
 15. 플리스는 아이보리·베이지 같은 밝은 색이 기본이다. 차콜·네이비·검정은 털 느낌이 안 보여 쓰지 않는다(12/30 정오님).
+16. 정장 위 코트는 정장과 눈에 띄게 다른 색으로 입는다. 짙은 정장에는 그레이·카멜·베이지 코트, 그레이 정장에는 블랙·차콜·네이비 코트. 행운 색이 코트에 없는 날은 COAT_FOR 비율로 고른다(12/31 정오님).
+    블랙 코트에는 그레이 정장, 차콜도 조금(차콜은 한 단계 연하게). 네이비 정장에는 그레이·카멜 코트, 블랙은 안 쓴다.
 """
 from __future__ import annotations
 
@@ -88,6 +90,19 @@ PREFER = {
 LOUD_TO_SMALL = 30
 SUIT_LIKE = 300   # 재킷과 바지가 정장처럼 붙는 배치는 다른 길이 있는 한 고르지 않는다
 SAME_TONE = 22    # 겉옷과 바지 색이 이보다 가까우면 같은 색으로 본다
+JACKET_APART = 45   # 재킷과 슬랙스는 이만큼 달라야 정장 한 벌로 안 보인다
+COAT_SUIT = 50    # 코트와 정장 색은 이만큼은 달라야 한 덩어리로 안 보인다(블랙 코트와 차콜 정장이 39)
+# 블랙 코트에는 그레이 정장, 차콜도 조금(12/31 정오님: 네이비 정장에 블랙 코트는 안 어울린다). 차콜은 한 단계 연하게 칠해 코트와 구분한다
+UNDER_BLACK = {"charcoal": "#4D4F56"}
+UNDER_BLACK_TURN = ("gray",) * 4 + ("charcoal",)   # 다섯 번 가운데 나오는 몫
+# 행운 색이 코트에 가지 않은 날, 정장 색마다 걸치는 코트 색의 비율(%). 12/31 정오님: 자료를 모아 비율대로.
+# 실제 차림을 센 것이 바탕이고, 그림에서 정장과 겹쳐 보이는 짝(네이비+블랙·네이비·차콜 등)은 뺐다. 표본이 작아 5% 단위로 다듬었다
+COAT_FOR = {
+    "navy": {"gray": 45, "camel": 20, "beige": 15, "brown": 15, "olive": 5},
+    "gray": {"black": 35, "charcoal": 30, "navy": 20, "beige": 10, "brown": 5},
+    "charcoal": {"gray": 50, "beige": 20, "black": 15, "camel": 15},
+}
+PUFFER_SUIT = 30  # 롱패딩은 어두운 색뿐이고 천이 달라 블랙과 차콜까지는 둔다
 CAP_CROWN = "#EAE3D3"   # 투톤 캡 앞판 크림(12/22 정오님 검토: 챙만 색, 앞판 크림이 요즘 유행)     # 튀는 색은 머플러·캡에 먼저(큰 옷보다 앞서게)
 BEIGE_PANTS = 7   # 베이지를 면바지에 먼저 넣는 비율(열 번 가운데)
 SCARF_OF = {"m-suit-coat": "m-suit-coat-scarf", "m-suit-coat-derby": "m-suit-coat-derby-scarf"}   # 머플러를 한 판
@@ -242,23 +257,50 @@ def _adjacent(colors, season=False):
     return score
 
 
+def _suit_shade(colors, seats):
+    """블랙 코트를 걸치면 차콜 정장을 한 단계 연하게."""
+    if seats.get("over") == "puffer" or colors.get("over", ("",))[0] != "black" or colors.get("suit", ("",))[0] not in UNDER_BLACK:
+        return colors
+    key = colors["suit"][0]
+    return {**colors, "suit": (key, UNDER_BLACK[key])}
+
+
+def _coat_for(colors, seats, seed):
+    """행운 색이 코트에 가지 않은 날, 정장 위에 걸칠 코트 색. COAT_FOR 의 비율로 뽑는다."""
+    used = {key for key, _ in colors.values()}
+    share = {key: part for key, part in COAT_FOR.get(colors["suit"][0], COAT_FOR["gray"]).items()
+             if not (key == "camel" and used & {"gray", "mid_gray"})   # 카멜과 그레이는 한 벌에 같이 안 쓴다
+             and not _looks_like_suit({**colors, "over": (key, WEAR[key]["coat"][1])}, seats)}
+    roll = _seed(seed, "coat for") % sum(share.values())
+    for key, part in share.items():
+        roll -= part
+        if roll < 0:
+            return key
+
+
 def _looks_like_suit(colors, seats):
-    """정장이 아닌데 재킷과 바지가 한 벌처럼 보이면 True. 청바지는 천이 달라 조금 가까워도 된다."""
-    if "bottom" not in colors or "suit" in colors:
+    """정장이 아닌데 재킷과 바지가 한 벌처럼 보이면 True. 청바지는 천이 달라 조금 가까워도 된다.
+    정장은 위에 입은 코트가 정장 색과 가까우면 True(12/31 정오님: 코트와 수트 색이 겹쳐 보인다)."""
+    if "suit" in colors:
+        if _suit_shade(colors, seats) is not colors:
+            return False   # 연하게 칠해서 구분된다
+        near = PUFFER_SUIT if seats.get("over") == "puffer" else COAT_SUIT
+        return "over" in colors and _far(colors["over"][1], colors["suit"][1]) < near
+    if "bottom" not in colors:
         return False
     outer = "over" if "over" in colors else "outer"
     if outer in colors and _far(colors[outer][1], colors["bottom"][1]) < SAME_TONE:
         return True   # 12/30 정오님: 코트든 패딩이든 겉옷과 바지가 똑같은 색이면 이상하다
     if seats.get("outer") not in {"jacket", "check"} or "outer" not in colors:
         return False
-    return _far(colors["outer"][1], colors["bottom"][1]) < (25 if seats["bottom"].startswith("denim") else 45)
+    return _far(colors["outer"][1], colors["bottom"][1]) < (25 if seats["bottom"].startswith("denim") else JACKET_APART)
 
 
 def compose(outfit, key_a, key_b, gender, age, seed, beige_pants=False):
     """한 벌에 두 색을 놓는다. 점수가 가장 높은 배치 하나를 돌려준다. beige_pants 면 베이지는 바지에만 놓는다."""
     seats = _seats(outfit)
     season = any(kind in SEASON_KINDS for kind in seats.values())
-    best = None
+    best, turn = None, UNDER_BLACK_TURN[_seed(seed, "under black") % len(UNDER_BLACK_TURN)]
     for ca in _choices(key_a, seats, gender, age):
         for cb in _choices(key_b, seats, gender, age):
             if ca and cb and ca[0] == cb[0]:
@@ -296,15 +338,24 @@ def compose(outfit, key_a, key_b, gender, age, seed, beige_pants=False):
                 if slot in colors:
                     continue
                 pick = None
-                for order, key, value in _base_options(kind, gender, age, seed):
-                    trial = {**colors, slot: (key, value[1])}
+                options = list(_base_options(kind, gender, age, seed))
+                if slot == "over" and kind == "coat" and "suit" in colors:
+                    key = _coat_for(colors, seats, seed)
+                    options = [(0, key, wear_color(key, kind, gender, age))]
+                for order, key, value in options:
+                    trial = _suit_shade({**colors, slot: (key, value[1])}, seats)
                     spread = _seed(seed, slot, key) % (30 if kind in SUITS else 17 if kind in SEASON_KINDS or kind == "fleece" else 7)
                     value_score = _adjacent(trial, season) - (0 if kind in SUITS else order * 4) - spread
                     value_score -= SUIT_LIKE * _looks_like_suit(trial, seats)
+                    if "suit" in trial and seats.get("over") != "puffer" and trial.get("over", ("",))[0] == "black":
+                        value_score += 60 * (trial["suit"][0] == turn) if slot == "suit" else 0
+                    if slot == "suit" and "over" in seats and "over" not in colors:   # 어떤 겉옷과도 겹치는 정장 색은 고르지 않는다
+                        value_score -= SUIT_LIKE * all(_looks_like_suit({**trial, "over": (k, v[1])}, seats) for _, k, v in _base_options(seats["over"], gender, age, seed))
                     if pick is None or value_score > pick[0]:
                         pick = (value_score, key, value)
                 colors[slot] = (pick[1], pick[2][1])
                 names[slot] = pick[2][0]
+            colors = _suit_shade(colors, seats)
             score += _adjacent(colors, season) - SUIT_LIKE * _looks_like_suit(colors, seats)
             score -= max(0, len({v[0] for s, v in colors.items() if s not in {"shoes", "bag"}}) - 4) * 10
             if best is None or score > best[0]:
@@ -455,16 +506,18 @@ def cotton_belt(value):
     return "#5A3724" if _lum(value) >= 130 else "#26282D"
 
 
-def check_line(value):
-    """체크 재킷의 줄 색(12/30 정오님, dalha-research 체크 재킷 조사와 상품 사진).
-    갈색·카멜·회색은 같은 색의 진한 줄, 카키는 베이지 줄, 남색·차콜은 연회색 줄."""
+# 체크 재킷은 무늬가 두 가지다(12/31 정오님: 둘 다 좋다, 작은 체크 네이비만 뺀다). 옷 바탕색은 wear_colors.json(글렌 체크 기준)
+# 글렌 체크의 줄 색: 가라앉은 색끼리. 밝은 천은 짙은 줄, 짙은 천은 탁한 베이지·브라운 줄
+CHECK_LINE = {"brown": "#92785F", "camel": "#574230", "gray": "#4E4B4B", "mid_gray": "#464444", "navy": "#75675A", "charcoal": "#7A756F", "olive": "#38372B"}
+GLEN = "-glen"    # 글렌 체크 그림 이름 끝
+# 작은 체크의 바탕색. 네이비는 줄이 세게 부딪혀 없다
+SMALL_CHECK = {"brown": "#6B5444", "camel": "#9A7C58", "gray": "#7C7F84", "mid_gray": "#6E7176", "charcoal": "#46484E", "olive": "#5F5C49"}
+
+
+def small_check_line(value):
+    """작은 체크의 줄 색(12/30 정오님). 갈색·카멜·회색은 같은 색의 진한 줄, 카키는 베이지 줄, 차콜은 연회색 줄."""
     r, g, b = _rgb(value)
-    if _lum(value) >= 100 or r - g > 10:
-        line, part = (0, 0, 0), .50
-    elif g > b + 8:
-        line, part = (198, 184, 150), .62
-    else:
-        line, part = (195, 194, 192), .80 if b - r > 12 else .62
+    line, part = ((0, 0, 0), .50) if _lum(value) >= 100 or r - g > 10 else ((198, 184, 150), .62) if g > b + 8 else ((195, 194, 192), .62)
     return "#" + "".join(f"{round(v + (w - v) * part):02X}" for v, w in zip((r, g, b), line))
 
 
@@ -532,16 +585,21 @@ def build_look(gender, age, tpo, key_a, key_b, day, user_seed, apparent_c=None, 
         items.append(dict(slot=part["slot"], label=part["label"], color=names[seat], hex=colors[seat][1],
                           lucky=roles.get(seat)))
     used = set(roles.values())
-    paint = {i["slot"]: i["hex"] for i in items}
+    paint, drawing = {i["slot"]: i["hex"] for i in items}, outfit["drawing"]
     if stripe:   # 빗살에 넣은 행운 색도 쓴 것으로 친다
         paint["scarf_stripe"] = stripe[1]
         if stripe[2]:
             items.append(dict(slot="scarf_stripe", label="머플러 무늬", color=stripe[0], hex=stripe[1], lucky=stripe[2]))
             used.add(stripe[2])
     if outfit.get("check"):
-        plain = paint["outer"]; paint["check_line"] = check_line(plain)
-        if _lum(paint["check_line"]) < _lum(plain):   # 진한 줄이 덮는 만큼 바탕을 살짝 밝혀, 멀리서 본 색이 이름과 같게
-            paint["outer"] = "#" + "".join(f"{min(255, round(v * 1.13)):02X}" for v in _rgb(plain))
+        key = colors["outer"][0]; plain = SMALL_CHECK.get(key)
+        if plain and _far(plain, paint["bottom"]) >= JACKET_APART and _seed(user_seed, day.isoformat(), "check") % 2:
+            paint["outer"] = plain; paint["check_line"] = small_check_line(plain)
+            next(i for i in items if i["slot"] == "outer")["hex"] = plain
+            if _lum(paint["check_line"]) < _lum(plain):   # 진한 줄이 덮는 만큼 바탕을 살짝 밝혀, 멀리서 본 색이 이름과 같게
+                paint["outer"] = "#" + "".join(f"{min(255, round(v * 1.13)):02X}" for v in _rgb(plain))
+        else:
+            drawing += GLEN; paint["check_line"] = CHECK_LINE[key]
     if "print" in outfit.get("trim", ()):   # 무늬 스카프: 스카프 자리에 온 행운 색과, 다른 옷에 못 넣은 행운 색을 무늬에 넣는다
         lucky = [(k, r) for r, k in (("A", key_a), ("B", key_b)) if roles.get("scarf") == r or r not in used]
         bands, shown, ground = scarf_print(lucky, paint["outer"], paint["top"], f"{user_seed}|{day.isoformat()}")
@@ -556,7 +614,7 @@ def build_look(gender, age, tpo, key_a, key_b, day, user_seed, apparent_c=None, 
         paint["pocket"] = FLEECE_POCKET.get(colors["outer"][0], POCKET_GRAY)
     if "cap" in colors:   # 투톤 캡: 색 있는 캡은 앞판을 크림으로(요즘 유행), 무채색 캡은 한 색
         paint["cap_crown"] = CAP_CROWN if WEAR[colors["cap"][0]]["group"] != "base" else colors["cap"][1]
-    return dict(id=outfit["id"], drawing=outfit["drawing"], tpo=tpo, tpo_label=TPO_LABELS[tpo], items=items,
+    return dict(id=outfit["id"], drawing=drawing, tpo=tpo, tpo_label=TPO_LABELS[tpo], items=items,
                 colors=paint, omitted=[r for r in "AB" if r not in used])
 
 

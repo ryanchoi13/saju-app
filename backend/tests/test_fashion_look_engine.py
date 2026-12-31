@@ -40,7 +40,8 @@ def test_every_daily_colour_has_a_wear_table():
 
 
 def test_every_outfit_has_a_drawing_with_the_same_slots():
-    assert {o["drawing"] for o in OUTFITS + SEASON_OUTFITS} == set(REGISTRY)
+    drawings = {o["drawing"] for o in OUTFITS + SEASON_OUTFITS}
+    assert drawings | {o["drawing"] + engine.GLEN for o in OUTFITS + SEASON_OUTFITS if o.get("check")} == set(REGISTRY)
     for outfit in OUTFITS + SEASON_OUTFITS:
         assert set(REGISTRY[outfit["drawing"]]["slots"]) - {"cap_crown", "scarf_stripe", "check_line", "belt", "pocket", "print_a", "print_b", "print_c"} == {p["slot"] for p in outfit["parts"]}, outfit["id"]
         art, mask = ASSETS / f"{outfit['drawing']}.webp", ASSETS / f"{outfit['drawing']}-layers.png"
@@ -473,20 +474,28 @@ def test_blazer_scarf_is_colourful_and_carries_the_lucky_colours():
     assert seen > 10
 
 
-def test_check_jacket_only_in_winter_and_lines_follow_its_colour():
-    """12/30 정오님: 작은 체크 재킷은 겨울에만. 줄은 갈색·카멜·회색이면 진하게, 카키·남색·차콜이면 밝게."""
-    lum = engine._lum
-    for value in ("#6B5444", "#9A7C58", "#7C7F84"):
-        assert lum(engine.check_line(value)) < lum(value) * .6
-    for value in ("#5F5C49", "#2F354A", "#46484E"):
-        assert lum(engine.check_line(value)) > lum(value) * 1.4
+def test_check_jacket_only_in_winter_in_two_patterns():
+    """12/30 정오님: 체크 재킷은 겨울에만. 12/31: 작은 체크와 글렌 체크를 둘 다 쓰고, 작은 체크 네이비만 뺀다."""
+    lum, small, glen = engine._lum, "m-checkblazer-slacks", "m-checkblazer-slacks-glen"
+    keys = {k for k, v in engine.WEAR.items() if v.get("check")}
+    assert keys == set(engine.CHECK_LINE) == set(engine.SMALL_CHECK) | {"navy"}
+    for key in keys:   # 글렌 체크: 줄은 보이되 바탕과 세게 부딪히지 않는다
+        assert 25 < abs(lum(engine.CHECK_LINE[key]) - lum(engine.WEAR[key]["check"][1])) < 65, key
+    for key, value in engine.SMALL_CHECK.items():   # 작은 체크: 밝은 옷은 진한 줄, 짙은 옷은 밝은 줄
+        line = lum(engine.small_check_line(value))
+        assert line > lum(value) * 1.4 if key in {"olive", "charcoal"} else line < lum(value) * .6, key
     seen = {}
     for month, day in ((1, 4), (3, 8), (11, 8)):
-        for n in range(60):
-            look = engine.build_look("male", 45, "business_casual", "olive", "navy", date(2027, month, day) + timedelta(n % 14), f"u{n}", 10)
-            seen.setdefault(month, set()).add(look["drawing"])
-            assert ("check_line" in look["colors"]) == (look["drawing"] == "m-checkblazer-slacks")
-    assert "m-checkblazer-slacks" in seen[1] and "m-checkblazer-slacks" not in seen[3] | seen[11]
+        for n in range(400 if month == 1 else 60):
+            for a, b in (("olive", "navy"), ("brown", "sky"), ("navy", "lavender"), ("navy", "beige"), ("sky", "burgundy")):
+                look = engine.build_look("male", 45, "business_casual", a, b, date(2027, month, day) + timedelta(n % 14), f"u{n}", 10)
+                assert ("check_line" in look["colors"]) == (look["drawing"] in {small, glen})
+                if "check_line" in look["colors"]:
+                    items = {i["slot"]: i for i in look["items"]}
+                    seen.setdefault((month, look["drawing"]), set()).add(items["outer"]["color"])
+                    assert engine._far(items["outer"]["hex"], items["bottom"]["hex"]) >= engine.JACKET_APART
+    assert {m for m, _ in seen} == {1}
+    assert "네이비" in seen[1, glen] and "네이비" not in seen[1, small] and len(seen[1, small]) >= 2
 
 
 def test_outerwear_and_trousers_are_never_the_same_colour():
@@ -503,6 +512,68 @@ def test_outerwear_and_trousers_are_never_the_same_colour():
                         seen += 1
                         assert engine._far(outer, items["bottom"]) >= engine.SAME_TONE, (look["drawing"], outer, items["bottom"])
     assert seen > 500
+
+
+def test_coat_over_a_suit_is_clearly_another_colour():
+    """12/31 정오님: 코트와 수트 색이 겹쳐 보인다. 정장 위 코트는 정장과 눈에 띄게 다른 색."""
+    seen = 0
+    for n, (a, b) in enumerate(all_daily_pairs()):
+        for gender, age in PEOPLE:
+            for temp in (-4, 3, 7, 14, 18):
+                look = engine.build_look(gender, age, "business_formal", a["id"], b["id"], MONDAY + timedelta(n % 9), "s", temp)
+                items = {i["slot"]: i for i in look["items"]}
+                if "over" in items:
+                    seen += 1
+                    near = engine.PUFFER_SUIT if "패딩" in items["over"]["label"] else engine.COAT_SUIT
+                    assert engine._far(items["over"]["hex"], items["bottom"]["hex"]) >= near, (look["drawing"], items["over"], items["bottom"])
+    assert seen > 500
+
+
+def test_black_coat_and_navy_suit_partners():
+    """12/31 정오님: 네이비 정장에 블랙 코트는 안 어울린다. 네이비에는 그레이(기본)·카멜, 블랙 코트에는 그레이 정장과 차콜 조금."""
+    black, navy = {}, {}
+    for n in range(2000):
+        a, b = [("sky", "burgundy"), ("black", "red"), ("white", "mustard"), ("black", "navy"), ("navy", "red")][n % 5]
+        look = engine.build_look("male", 45, "business_formal", a, b, MONDAY + timedelta(n % 5), f"b{n}", 7)
+        items = {i["slot"]: i for i in look["items"]}
+        if items.get("over", {}).get("label") != "코트":
+            continue
+        coat, suit = items["over"]["color"], items["bottom"]
+        assert items["outer"]["hex"] == suit["hex"]
+        assert (coat, suit["color"]) != ("블랙", "네이비")
+        if coat == "블랙":
+            black[suit["color"]] = black.get(suit["color"], 0) + 1
+            assert suit["color"] != "차콜" or suit["hex"] == engine.UNDER_BLACK["charcoal"]
+        if suit["color"] == "네이비":
+            navy[coat] = navy.get(coat, 0) + 1
+    assert black["그레이"] > black["차콜"] * 2 > 0, black
+    assert navy["그레이"] > navy["카멜"] > sum(navy.values()) * .1, navy
+
+
+def test_plain_coat_follows_the_survey_share():
+    """12/31 정오님: 코트 색은 자료를 모아 비율대로. 행운 색이 코트에 없는 날만 해당하고, 행운 색은 여전히 큰 옷에 먼저 간다."""
+    names = {key: engine.WEAR[key]["coat"][0] for share in engine.COAT_FOR.values() for key in share}
+    suits = {engine.WEAR[key]["suit"][0]: key for key in engine.COAT_FOR}
+    plain, lucky = {key: {} for key in engine.COAT_FOR}, [0, 0]
+    for n in range(6000):
+        a, b = [("sky", "burgundy"), ("navy", "red"), ("charcoal", "teal"), ("gray", "forest"), ("camel", "sky"), ("brown", "pink")][n % 6]
+        look = engine.build_look("male", 45, "business_formal", a, b, MONDAY + timedelta(n % 5), f"c{n}", 7)
+        items = {i["slot"]: i for i in look["items"]}
+        if items.get("over", {}).get("label") != "코트":
+            continue
+        if n % 6 > 3:
+            lucky[0] += 1
+            lucky[1] += items["over"]["lucky"] is not None
+        if items["over"]["lucky"] is None:
+            count = plain[suits[items["bottom"]["color"]]]
+            count[items["over"]["color"]] = count.get(items["over"]["color"], 0) + 1
+    for suit, share in engine.COAT_FOR.items():
+        assert sum(share.values()) == 100
+        total = sum(plain[suit].values())
+        assert total > 200 and set(plain[suit]) <= {names[key] for key in share}
+        for key, part in share.items():
+            assert abs(100 * plain[suit].get(names[key], 0) / total - part) < 8, (suit, key, plain[suit])
+    assert lucky[1] > lucky[0] * .75, lucky
 
 
 def test_coat_names_are_three_only():
