@@ -524,9 +524,25 @@ def test_coat_over_a_suit_is_clearly_another_colour():
                 items = {i["slot"]: i for i in look["items"]}
                 if "over" in items:
                     seen += 1
-                    near = engine.PUFFER_SUIT if "패딩" in items["over"]["label"] else engine.COAT_SUIT
+                    near = engine.PUFFER_SUIT if "패딩" in items["over"]["label"] else 38 if items["over"]["color"] == "블랙" else engine.COAT_SUIT
                     assert engine._far(items["over"]["hex"], items["bottom"]["hex"]) >= near, (look["drawing"], items["over"], items["bottom"])
     assert seen > 500
+
+
+def test_black_coat_takes_gray_or_navy_suits_and_sometimes_charcoal():
+    """12/31 정오님: 블랙 코트에 그레이·네이비 정장, 차콜도 조금. 네이비·차콜은 한 단계 연하게 칠한다."""
+    count = {}
+    for n in range(1500):
+        a, b = [("sky", "burgundy"), ("black", "red"), ("white", "mustard"), ("black", "sky")][n % 4]
+        look = engine.build_look("male", 45, "business_formal", a, b, MONDAY + timedelta(n % 5), f"b{n}", 7)
+        items = {i["slot"]: i for i in look["items"]}
+        if items.get("over", {}).get("color") == "블랙" and items["over"]["label"] == "코트":
+            suit = items["bottom"]; count[suit["color"]] = count.get(suit["color"], 0) + 1
+            assert items["outer"]["hex"] == suit["hex"]
+            if suit["color"] != "그레이":
+                assert suit["hex"] in engine.UNDER_BLACK.values()
+    total = sum(count.values())
+    assert total > 300 and count["그레이"] > total * .25 and count["네이비"] > total * .25 and .05 < count["차콜"] / total < .25, count
 
 
 def test_coat_names_are_three_only():

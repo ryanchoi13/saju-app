@@ -28,6 +28,7 @@
     벨트와 토트백은 구두와 같은 색이고, 행운 색이 아닌 가방도 구두에 맞춘다.
 15. 플리스는 아이보리·베이지 같은 밝은 색이 기본이다. 차콜·네이비·검정은 털 느낌이 안 보여 쓰지 않는다(12/30 정오님).
 16. 정장 위 코트는 정장과 눈에 띄게 다른 색으로 입는다. 짙은 정장에는 그레이·카멜·베이지 코트, 그레이 정장에는 블랙·차콜·네이비 코트(12/31 정오님).
+    블랙 코트에는 그레이·네이비 정장, 차콜도 조금. 이때 네이비·차콜 정장은 한 단계 연한 색으로 칠한다.
 """
 from __future__ import annotations
 
@@ -91,6 +92,10 @@ SUIT_LIKE = 300   # 재킷과 바지가 정장처럼 붙는 배치는 다른 길
 SAME_TONE = 22    # 겉옷과 바지 색이 이보다 가까우면 같은 색으로 본다
 JACKET_APART = 45   # 재킷과 슬랙스는 이만큼 달라야 정장 한 벌로 안 보인다
 COAT_SUIT = 50    # 코트와 정장 색은 이만큼은 달라야 한 덩어리로 안 보인다(블랙 코트와 차콜 정장이 39)
+# 블랙 코트 밑의 네이비·차콜 정장은 한 단계 연하게 칠한다(12/31 정오님: 그레이·네이비, 차콜도 조금. 적당히 연한 정장은 나오게)
+UNDER_BLACK = {"navy": "#353D57", "charcoal": "#4D4F56"}
+UNDER_BLACK_TURN = ("gray",) * 9 + ("navy",) * 8 + ("charcoal",) * 3   # 스무 번 가운데 나오는 몫
+BLACK_COAT = {"gray": 4, "navy": 3}   # 정장 색이 먼저 정해졌을 때 블랙 코트가 얼마나 앞서는지
 PUFFER_SUIT = 30  # 롱패딩은 어두운 색뿐이고 천이 달라 블랙과 차콜까지는 둔다
 CAP_CROWN = "#EAE3D3"   # 투톤 캡 앞판 크림(12/22 정오님 검토: 챙만 색, 앞판 크림이 요즘 유행)     # 튀는 색은 머플러·캡에 먼저(큰 옷보다 앞서게)
 BEIGE_PANTS = 7   # 베이지를 면바지에 먼저 넣는 비율(열 번 가운데)
@@ -246,10 +251,20 @@ def _adjacent(colors, season=False):
     return score
 
 
+def _suit_shade(colors, seats):
+    """블랙 코트를 걸치면 네이비·차콜 정장을 한 단계 연하게."""
+    if seats.get("over") == "puffer" or colors.get("over", ("",))[0] != "black" or colors.get("suit", ("",))[0] not in UNDER_BLACK:
+        return colors
+    key = colors["suit"][0]
+    return {**colors, "suit": (key, UNDER_BLACK[key])}
+
+
 def _looks_like_suit(colors, seats):
     """정장이 아닌데 재킷과 바지가 한 벌처럼 보이면 True. 청바지는 천이 달라 조금 가까워도 된다.
     정장은 위에 입은 코트가 정장 색과 가까우면 True(12/31 정오님: 코트와 수트 색이 겹쳐 보인다)."""
     if "suit" in colors:
+        if _suit_shade(colors, seats) is not colors:
+            return False   # 연하게 칠해서 구분된다
         near = PUFFER_SUIT if seats.get("over") == "puffer" else COAT_SUIT
         return "over" in colors and _far(colors["over"][1], colors["suit"][1]) < near
     if "bottom" not in colors:
@@ -266,7 +281,7 @@ def compose(outfit, key_a, key_b, gender, age, seed, beige_pants=False):
     """한 벌에 두 색을 놓는다. 점수가 가장 높은 배치 하나를 돌려준다. beige_pants 면 베이지는 바지에만 놓는다."""
     seats = _seats(outfit)
     season = any(kind in SEASON_KINDS for kind in seats.values())
-    best = None
+    best, turn = None, UNDER_BLACK_TURN[_seed(seed, "under black") % len(UNDER_BLACK_TURN)]
     for ca in _choices(key_a, seats, gender, age):
         for cb in _choices(key_b, seats, gender, age):
             if ca and cb and ca[0] == cb[0]:
@@ -305,16 +320,19 @@ def compose(outfit, key_a, key_b, gender, age, seed, beige_pants=False):
                     continue
                 pick = None
                 for order, key, value in _base_options(kind, gender, age, seed):
-                    trial = {**colors, slot: (key, value[1])}
+                    trial = _suit_shade({**colors, slot: (key, value[1])}, seats)
                     spread = _seed(seed, slot, key) % (30 if kind in SUITS else 17 if kind in SEASON_KINDS or kind == "fleece" else 7)
                     value_score = _adjacent(trial, season) - (0 if kind in SUITS else order * 4) - spread
                     value_score -= SUIT_LIKE * _looks_like_suit(trial, seats)
+                    if "suit" in trial and seats.get("over") != "puffer" and trial.get("over", ("",))[0] == "black":
+                        value_score += 60 * (trial["suit"][0] == turn) if slot == "suit" else BLACK_COAT.get(trial["suit"][0], 0) if trial["suit"][0] != "charcoal" or turn == "charcoal" else -60
                     if slot == "suit" and "over" in seats and "over" not in colors:   # 어떤 겉옷과도 겹치는 정장 색은 고르지 않는다
                         value_score -= SUIT_LIKE * all(_looks_like_suit({**trial, "over": (k, v[1])}, seats) for _, k, v in _base_options(seats["over"], gender, age, seed))
                     if pick is None or value_score > pick[0]:
                         pick = (value_score, key, value)
                 colors[slot] = (pick[1], pick[2][1])
                 names[slot] = pick[2][0]
+            colors = _suit_shade(colors, seats)
             score += _adjacent(colors, season) - SUIT_LIKE * _looks_like_suit(colors, seats)
             score -= max(0, len({v[0] for s, v in colors.items() if s not in {"shoes", "bag"}}) - 4) * 10
             if best is None or score > best[0]:
