@@ -30,33 +30,24 @@ assert.throws(()=>coloursFor({drawing:'none',colors:{}},registry),/Unknown drawi
 const store={};globalThis.localStorage={getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=v;}};
 const url='data:text/javascript;base64,'+Buffer.from(code).toString('base64');
 const screenCode=fs.readFileSync(new URL('screen.js',dir),'utf8').replace(/from '\.\/renderer\.js[^']*'/,`from '${url}'`).replace("new URL('./',import.meta.url).href","'/'");
-const {savedChoice,storageKey,usedIn,describe,colourNote,worn,isBlank}=await import('data:text/javascript;base64,'+Buffer.from(screenCode).toString('base64'));
+const {savedChoice,storageKey,usedIn,describe,whereNote,codiTip,worn,isBlank}=await import('data:text/javascript;base64,'+Buffer.from(screenCode).toString('base64'));
 const payload={options:['casual','business_casual','business_formal'],default:'business_casual'};
 assert.equal(savedChoice(payload,'me'),'business_casual');store[storageKey('me')]='business_formal';
 assert.equal(savedChoice(payload,'me'),'business_formal');assert.equal(savedChoice(payload,'other'),'business_casual');
 store[storageKey('me')]='swim';assert.equal(savedChoice(payload,'me'),'business_casual');
 const look={items:[{label:'정장 재킷',color:'그레이',lucky:'B'},{label:'정장 바지',color:'그레이',lucky:'B'},{label:'셔츠',color:'화이트',lucky:null}]};
 assert.equal(usedIn(look,'B'),'정장');assert.equal(usedIn(look,'A'),'');assert.equal(describe(look),'그레이 정장 재킷, 그레이 정장 바지, 화이트 셔츠');
-// 12/23 설명: 행운 색 옷 → 바지·신발 → 오행 한 줄(예전 길이의 절반쯤)
-const pay={apparent_high:-1,lucky:[{name:'네이비',role:'A'},{name:'러스트',role:'B'}]};
-const lk={items:[{slot:'over',label:'숏패딩',color:'네이비',lucky:'A'},{slot:'top',label:'니트',color:'브릭 브라운',lucky:'B'},{slot:'bottom',label:'바지',color:'차콜',lucky:null},{slot:'shoes',label:'앵클부츠',color:'블랙',lucky:null}]};
-assert.equal(colourNote(pay,lk,'business_casual'),'네이비 숏패딩에 브릭 브라운 니트를 받쳐 입어 보세요. 차콜 바지와 블랙 앵클부츠로 맞추면 그 색이 깔끔하게 살아나요.');
-assert.equal(colourNote(pay,lk,'casual',['수(水)의 기운','화(火)의 기운']).endsWith('네이비는 수(水), 브릭 브라운은 화(火)의 기운을 채워 줘요.'),true);
-assert.equal(worn(pay,lk,'B').name,'브릭 브라운');assert.equal(worn(pay,{items:[]},'B').name,'러스트');
-assert.equal(colourNote({...pay,apparent_high:null},{items:lk.items.map(i=>i.lucky==='B'?{...i,lucky:null}:i)},'casual'),'네이비 숏패딩을 걸쳐 보세요. 차콜 바지와 블랙 앵클부츠로 맞추면 그 색이 깔끔하게 살아나요. 러스트는 이 차림에는 넣지 않았어요.');
-// 12/29 정오님: 행운 색이 없는 겉옷도 말한다. 색이 같은 정장은 한 번만
-{const it=(slot,label,color,lucky=null)=>({slot,label,color,lucky,hex:'#111111'}),say=items=>colourNote(pay,{items},'casual');
- assert.ok(say([it('outer','코트','차콜'),it('top','터틀넥 니트','와인','A'),it('bottom','면바지','베이지','B'),it('shoes','운동화','화이트')]).startsWith('와인 터틀넥 니트에 베이지 면바지를 맞춰 입어 보세요. 차콜 코트와 화이트 운동화로 맞추면 그 색이 깔끔하게 살아나요.'));
- assert.match(say([it('outer','퀼팅 재킷','차콜'),it('top','니트','와인','A'),it('bottom','청바지','블랙'),it('shoes','첼시부츠','블랙')]),/차콜 퀼팅 재킷, 블랙 청바지와 블랙 첼시부츠로 맞추면/);
- assert.match(say([it('over','코트','샌드 베이지','B'),it('outer','정장 재킷','그레이'),it('top','셔츠','화이트'),it('tie','넥타이','와인','A'),it('bottom','정장 바지','그레이'),it('shoes','구두','블랙')]),/보세요\. 그레이 정장과 블랙 구두로 맞추면/);
- assert.match(say([it('over','코트','블랙'),it('outer','정장 재킷','네이비'),it('tie','넥타이','와인','A'),it('bottom','정장 바지','네이비'),it('shoes','구두','블랙')]),/블랙 코트, 네이비 정장과 블랙 구두로 맞추면/);}
-{const it=(slot,label,color,lucky=null)=>({slot,label,color,lucky,hex:'#111111'}),suit=[it('over','코트','차콜'),it('outer','정장 재킷','그레이'),it('bottom','정장 바지','그레이'),it('shoes','구두','블랙')],say=x=>colourNote(pay,{drawing:'m-suit-coat-scarf',items:[...suit,...x]},'business_formal');
- assert.equal(say([it('scarf','머플러','딥 틸','A'),it('scarf_stripe','머플러 무늬','회색빛 세이지','B')]),'딥 틸과 회색빛 세이지가 섞인 헤링본 머플러를 길게 늘어뜨려 보세요. 차콜 코트, 그레이 정장과 블랙 구두로 맞추면 그 색이 깔끔하게 살아나요.');
- assert.ok(say([it('tie','넥타이','와인','A'),it('scarf','머플러','딥 틸','B')]).startsWith('와인 넥타이에 딥 틸 헤링본 머플러를 길게 늘어뜨려 보세요.'));
- assert.match(say([it('tie','넥타이','와인','A'),it('scarf','머플러','그레이')]),/^와인 넥타이를 매 보세요\. .*살아나요\. 추우니 그레이 헤링본 머플러도 길게 늘어뜨려 보세요\./);}
-// 안 쓴 색은 '기운을 채워 줘요'라고 하지 않는다 · 옷 색 이름이 같으면 한 번만 말한다
-assert.equal(colourNote(pay,{items:lk.items.map(i=>i.lucky==='B'?{...i,lucky:null}:i)},'casual',['수(水)의 기운','화(火)의 기운']).endsWith('러스트는 이 차림에는 넣지 않았어요. 네이비는 수(水)의 기운을 채워 줘요.'),true);
-assert.equal(colourNote(pay,{items:lk.items.map(i=>i.lucky?{...i,color:'그레이'}:i)},'casual',['목(木)의 기운','화(火)의 기운']).endsWith('그레이가 목(木)과 화(火)의 기운을 채워 줘요.'),true);
+// 12/31 정오님: 색 이름 아래에 옷과 오행, 글은 써먹을 수 있는 한마디만
+{const it=(slot,label,color,lucky=null)=>({slot,label,color,lucky,hex:'#111111'}),pay={lucky:[{name:'다크 브라운',role:'A'},{name:'그레이',role:'B'}]};
+ const suit=[it('over','코트','그레이','B'),it('outer','정장 재킷','네이비'),it('bottom','정장 바지','네이비'),it('tie','넥타이','다크 브라운','A'),it('scarf','머플러','와인')],lk={items:suit};
+ assert.equal(worn(pay,lk,'A').name,'다크 브라운');assert.equal(worn(pay,{items:[]},'B').name,'그레이');
+ assert.equal(whereNote(lk,'A','토(土)의 기운'),'넥타이 · 토(土)');assert.equal(whereNote(lk,'B'),'코트');assert.equal(whereNote({items:[]},'A','토(土)의 기운'),'이 차림엔 없어요 · 토(土)');
+ assert.equal(whereNote({items:[it('scarf_stripe','머플러 무늬','와인','A')]},'A'),'머플러');assert.equal(whereNote(look,'B'),'정장');
+ assert.ok(['실내에서 코트를 벗어도 넥타이에 행운 색이 남아요.','그레이 코트가 없으면 같은 색 장갑으로 대신해도 돼요.'].includes(codiTip(pay,lk)));
+ assert.equal(codiTip(pay,lk),codiTip(pay,lk));
+ assert.equal(codiTip(pay,{items:suit.map(i=>i.lucky==='B'?{...i,lucky:null}:i)}),'그레이는 양말이나 작은 소품으로 더해 보세요.');
+ const words=['코트','트렌치코트','숏패딩','블레이저','카디건','셔츠 재킷'].map(l=>codiTip(pay,{items:[it('outer',l,'차콜'),it('top','니트','그레이','B'),it('bottom','슬랙스','다크 브라운','A')]}));
+ for(const w of words)assert.ok(w.length>10&&w.length<=40,w);}
 // 12/25 빈칸: 그림은 폰이 비울 수 있는 canvas 가 아니라 img 로 넣고, 다 투명하면 실패로 본다
 assert.equal(isBlank(new Uint8ClampedArray(8)),true);assert.equal(isBlank(new Uint8ClampedArray([0,0,0,0,9,9,9,255])),false);
 assert.match(screenCode,/<img class="codi-picture"/);assert.doesNotMatch(screenCode,/<canvas/);
