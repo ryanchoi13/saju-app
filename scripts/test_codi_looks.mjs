@@ -43,11 +43,12 @@ assert.equal(usedIn(look,'B'),'정장');assert.equal(usedIn(look,'A'),'');assert
  assert.equal(worn(pay,lk,'A').name,'다크 브라운');assert.equal(worn(pay,{items:[]},'B').name,'그레이');
  assert.equal(whereNote(lk,'A','토(土)의 기운'),'넥타이 · 토(土)');assert.equal(whereNote(lk,'B'),'코트');assert.equal(whereNote({items:[]},'A','토(土)의 기운'),'이 차림엔 없어요 · 토(土)');
  assert.equal(whereNote({items:[it('scarf_stripe','머플러 무늬','와인','A')]},'A'),'머플러');assert.equal(whereNote(look,'B'),'정장');
- assert.ok(['실내에서 코트를 벗어도 넥타이에 행운 색이 남아요.','그레이 코트가 없으면 같은 색 장갑으로 대신해도 돼요.'].includes(codiTip(pay,lk)));
- assert.equal(codiTip(pay,lk),codiTip(pay,lk));
- assert.equal(codiTip(pay,{items:suit.map(i=>i.lucky==='B'?{...i,lucky:null}:i)}),'그레이는 양말이나 작은 소품으로 더해 보세요.');
- const words=['코트','트렌치코트','숏패딩','블레이저','카디건','셔츠 재킷'].map(l=>codiTip(pay,{items:[it('outer',l,'차콜'),it('top','니트','그레이','B'),it('bottom','슬랙스','다크 브라운','A')]}));
- for(const w of words)assert.ok(w.length>10&&w.length<=40,w);}
+ const say=(items,tpo)=>codiTip(pay,{items,tpo}),shoe=(l,c,h)=>({...it('shoes',l,c),hex:h}),brown=suit.map(i=>i.slot==='tie'?{...i,hex:'#54443A'}:i);
+ assert.match(say([...brown,shoe('구두','다크 브라운','#5E3F2D')],'business_formal'),/^브라운 넥타이에 구두 색을 맞춰 보세요\. 네이비 정장에 그레이 코트를 걸치면 (깔끔하고 따뜻한|단정하고 포근한) 하루가 될 거예요\.$/);
+ assert.match(say([...suit,shoe('구두','블랙','#22252B')],'business_formal'),/^브라운 넥타이로 포인트를 주세요\. 네이비 정장에 그레이 코트를 걸치면/);
+ assert.equal(say(suit.map(i=>i.lucky==='B'?{...i,lucky:null}:i),'business_formal'),'브라운 넥타이로 포인트를 주세요. 그레이는 양말이나 소품으로 더해도 좋아요.');
+ assert.match(say([...suit.map(i=>i.slot==='tie'?{...i,color:'딥 레드',hex:'#7E3036'}:i),shoe('구두','다크 브라운','#5E3F2D')],'business_formal'),/^레드 넥타이로 포인트를/);
+ assert.match(say([it('top','반팔 티셔츠','다크 브라운','A'),it('bottom','반바지','그레이','B'),it('shoes','샌들','블랙')],'casual'),/^브라운 반팔 티셔츠에 그레이 반바지를 맞춰 입어 보세요\. 블랙 샌들을 신으면 시원하고 .+ 하루가 될 거예요\.$/);}
 // 12/25 빈칸: 그림은 폰이 비울 수 있는 canvas 가 아니라 img 로 넣고, 다 투명하면 실패로 본다
 assert.equal(isBlank(new Uint8ClampedArray(8)),true);assert.equal(isBlank(new Uint8ClampedArray([0,0,0,0,9,9,9,255])),false);
 assert.match(screenCode,/<img class="codi-picture"/);assert.doesNotMatch(screenCode,/<canvas/);
