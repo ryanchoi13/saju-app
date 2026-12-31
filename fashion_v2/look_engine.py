@@ -89,6 +89,7 @@ PREFER = {
 LOUD_TO_SMALL = 30
 SUIT_LIKE = 300   # 재킷과 바지가 정장처럼 붙는 배치는 다른 길이 있는 한 고르지 않는다
 SAME_TONE = 22    # 겉옷과 바지 색이 이보다 가까우면 같은 색으로 본다
+JACKET_APART = 45   # 재킷과 슬랙스는 이만큼 달라야 정장 한 벌로 안 보인다
 COAT_SUIT = 50    # 코트와 정장 색은 이만큼은 달라야 한 덩어리로 안 보인다(블랙 코트와 차콜 정장이 39)
 PUFFER_SUIT = 30  # 롱패딩은 어두운 색뿐이고 천이 달라 블랙과 차콜까지는 둔다
 CAP_CROWN = "#EAE3D3"   # 투톤 캡 앞판 크림(12/22 정오님 검토: 챙만 색, 앞판 크림이 요즘 유행)     # 튀는 색은 머플러·캡에 먼저(큰 옷보다 앞서게)
@@ -258,7 +259,7 @@ def _looks_like_suit(colors, seats):
         return True   # 12/30 정오님: 코트든 패딩이든 겉옷과 바지가 똑같은 색이면 이상하다
     if seats.get("outer") not in {"jacket", "check"} or "outer" not in colors:
         return False
-    return _far(colors["outer"][1], colors["bottom"][1]) < (25 if seats["bottom"].startswith("denim") else 45)
+    return _far(colors["outer"][1], colors["bottom"][1]) < (25 if seats["bottom"].startswith("denim") else JACKET_APART)
 
 
 def compose(outfit, key_a, key_b, gender, age, seed, beige_pants=False):
@@ -464,8 +465,19 @@ def cotton_belt(value):
     return "#5A3724" if _lum(value) >= 130 else "#26282D"
 
 
-# 체크 재킷의 줄 색(12/31 정오님: 색이 너무 튄다 → 아이비리그 재킷 사진처럼 가라앉은 색끼리). 밝은 천은 짙은 줄, 짙은 천은 탁한 베이지·브라운 줄
+# 체크 재킷은 무늬가 두 가지다(12/31 정오님: 둘 다 좋다, 작은 체크 네이비만 뺀다). 옷 바탕색은 wear_colors.json(글렌 체크 기준)
+# 글렌 체크의 줄 색: 가라앉은 색끼리. 밝은 천은 짙은 줄, 짙은 천은 탁한 베이지·브라운 줄
 CHECK_LINE = {"brown": "#92785F", "camel": "#574230", "gray": "#4E4B4B", "mid_gray": "#464444", "navy": "#75675A", "charcoal": "#7A756F", "olive": "#38372B"}
+GLEN = "-glen"    # 글렌 체크 그림 이름 끝
+# 작은 체크의 바탕색. 네이비는 줄이 세게 부딪혀 없다
+SMALL_CHECK = {"brown": "#6B5444", "camel": "#9A7C58", "gray": "#7C7F84", "mid_gray": "#6E7176", "charcoal": "#46484E", "olive": "#5F5C49"}
+
+
+def small_check_line(value):
+    """작은 체크의 줄 색(12/30 정오님). 갈색·카멜·회색은 같은 색의 진한 줄, 카키는 베이지 줄, 차콜은 연회색 줄."""
+    r, g, b = _rgb(value)
+    line, part = ((0, 0, 0), .50) if _lum(value) >= 100 or r - g > 10 else ((198, 184, 150), .62) if g > b + 8 else ((195, 194, 192), .62)
+    return "#" + "".join(f"{round(v + (w - v) * part):02X}" for v, w in zip((r, g, b), line))
 
 
 def _outermost(outfit):
@@ -532,14 +544,21 @@ def build_look(gender, age, tpo, key_a, key_b, day, user_seed, apparent_c=None, 
         items.append(dict(slot=part["slot"], label=part["label"], color=names[seat], hex=colors[seat][1],
                           lucky=roles.get(seat)))
     used = set(roles.values())
-    paint = {i["slot"]: i["hex"] for i in items}
+    paint, drawing = {i["slot"]: i["hex"] for i in items}, outfit["drawing"]
     if stripe:   # 빗살에 넣은 행운 색도 쓴 것으로 친다
         paint["scarf_stripe"] = stripe[1]
         if stripe[2]:
             items.append(dict(slot="scarf_stripe", label="머플러 무늬", color=stripe[0], hex=stripe[1], lucky=stripe[2]))
             used.add(stripe[2])
     if outfit.get("check"):
-        paint["check_line"] = CHECK_LINE[colors["outer"][0]]
+        key = colors["outer"][0]; plain = SMALL_CHECK.get(key)
+        if plain and _far(plain, paint["bottom"]) >= JACKET_APART and _seed(user_seed, day.isoformat(), "check") % 2:
+            paint["outer"] = plain; paint["check_line"] = small_check_line(plain)
+            next(i for i in items if i["slot"] == "outer")["hex"] = plain
+            if _lum(paint["check_line"]) < _lum(plain):   # 진한 줄이 덮는 만큼 바탕을 살짝 밝혀, 멀리서 본 색이 이름과 같게
+                paint["outer"] = "#" + "".join(f"{min(255, round(v * 1.13)):02X}" for v in _rgb(plain))
+        else:
+            drawing += GLEN; paint["check_line"] = CHECK_LINE[key]
     if "print" in outfit.get("trim", ()):   # 무늬 스카프: 스카프 자리에 온 행운 색과, 다른 옷에 못 넣은 행운 색을 무늬에 넣는다
         lucky = [(k, r) for r, k in (("A", key_a), ("B", key_b)) if roles.get("scarf") == r or r not in used]
         bands, shown, ground = scarf_print(lucky, paint["outer"], paint["top"], f"{user_seed}|{day.isoformat()}")
@@ -554,7 +573,7 @@ def build_look(gender, age, tpo, key_a, key_b, day, user_seed, apparent_c=None, 
         paint["pocket"] = FLEECE_POCKET.get(colors["outer"][0], POCKET_GRAY)
     if "cap" in colors:   # 투톤 캡: 색 있는 캡은 앞판을 크림으로(요즘 유행), 무채색 캡은 한 색
         paint["cap_crown"] = CAP_CROWN if WEAR[colors["cap"][0]]["group"] != "base" else colors["cap"][1]
-    return dict(id=outfit["id"], drawing=outfit["drawing"], tpo=tpo, tpo_label=TPO_LABELS[tpo], items=items,
+    return dict(id=outfit["id"], drawing=drawing, tpo=tpo, tpo_label=TPO_LABELS[tpo], items=items,
                 colors=paint, omitted=[r for r in "AB" if r not in used])
 
 

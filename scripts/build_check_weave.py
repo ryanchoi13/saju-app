@@ -1,6 +1,6 @@
-"""체크 재킷(m-checkblazer-slacks)의 글렌 체크 줄 그림을 만든다(2026-12-31 정오님: 색이 너무 튄다, 아이비리그 재킷 사진처럼).
+"""체크 재킷(m-checkblazer-slacks-glen)의 글렌 체크 줄 그림을 만든다(2026-12-31 정오님: 아이비리그 재킷 사진처럼). 작은 체크(m-checkblazer-slacks)도 같이 쓴다.
 
-결과: assets/dalha-looks/sources/winter3/m-checkblazer-slacks-line.png (줄의 진하기 0~255). 그다음 build_winter1_looks.py m-checkblazer-slacks 를 돌린다.
+결과: assets/dalha-looks/sources/winter3/m-checkblazer-slacks-glen-line.png (줄의 진하기 0~255). 그다음 build_winter1_looks.py m-checkblazer-slacks-glen 를 돌린다.
 잔 하운드투스 칸과 가는 줄 칸이 번갈아 나오고, 몸판·소매·라펠·깃마다 천의 결 방향이 다르다.
 """
 from pathlib import Path
@@ -30,7 +30,7 @@ def glen(u, v):
 
 
 def main():
-    outer = cv2.imread(str(SRC / 'm-checkblazer-slacks-map.png'))[..., 2] == OUTER; h, w = outer.shape
+    outer = cv2.imread(str(SRC / 'm-checkblazer-slacks-glen-map.png'))[..., 2] == OUTER; h, w = outer.shape
     part = np.ones((h, w), 'int32'); tilt = {1: 0.}
     for deg, points in LEFT.values():
         for sign in (1, -1):
@@ -41,7 +41,7 @@ def main():
         k = (part == n) & outer; ys, xs = np.where(k); t = np.radians(deg)
         cx, cy = (MIDDLE, 0) if n == 1 else (xs.mean(), ys.mean()); x, y = xx - cx, yy - cy
         z = glen(x * np.cos(t) + y * np.sin(t), y * np.cos(t) - x * np.sin(t)).reshape(h, SCALE, w, SCALE).mean((1, 3)); out[k] = z[k]
-    cv2.imwrite(str(SRC / 'm-checkblazer-slacks-line.png'), np.rint(cv2.GaussianBlur(out, (0, 0), .5) * 255 * outer).clip(0, 255).astype('uint8'))
+    cv2.imwrite(str(SRC / 'm-checkblazer-slacks-glen-line.png'), np.rint(cv2.GaussianBlur(out, (0, 0), .5) * 255 * outer).clip(0, 255).astype('uint8'))
 
 
 if __name__ == '__main__': main()

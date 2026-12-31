@@ -40,7 +40,8 @@ def test_every_daily_colour_has_a_wear_table():
 
 
 def test_every_outfit_has_a_drawing_with_the_same_slots():
-    assert {o["drawing"] for o in OUTFITS + SEASON_OUTFITS} == set(REGISTRY)
+    drawings = {o["drawing"] for o in OUTFITS + SEASON_OUTFITS}
+    assert drawings | {o["drawing"] + engine.GLEN for o in OUTFITS + SEASON_OUTFITS if o.get("check")} == set(REGISTRY)
     for outfit in OUTFITS + SEASON_OUTFITS:
         assert set(REGISTRY[outfit["drawing"]]["slots"]) - {"cap_crown", "scarf_stripe", "check_line", "belt", "pocket", "print_a", "print_b", "print_c"} == {p["slot"] for p in outfit["parts"]}, outfit["id"]
         art, mask = ASSETS / f"{outfit['drawing']}.webp", ASSETS / f"{outfit['drawing']}-layers.png"
@@ -473,21 +474,28 @@ def test_blazer_scarf_is_colourful_and_carries_the_lucky_colours():
     assert seen > 10
 
 
-def test_check_jacket_only_in_winter_and_lines_follow_its_colour():
-    """12/30 정오님: 작은 체크 재킷은 겨울에만. 줄은 갈색·카멜·회색이면 진하게, 카키·남색·차콜이면 밝게."""
-    lum = engine._lum
-    # 12/31 정오님: 색이 너무 튄다. 모든 체크 색에 줄 색이 있고, 줄은 보이되 바탕과 세게 부딪히지 않는다
-    checks = {k: v["check"][1] for k, v in engine.WEAR.items() if v.get("check")}
-    assert set(checks) == set(engine.CHECK_LINE)
-    for key, value in checks.items():
-        assert 25 < abs(lum(engine.CHECK_LINE[key]) - lum(value)) < 65, key
+def test_check_jacket_only_in_winter_in_two_patterns():
+    """12/30 정오님: 체크 재킷은 겨울에만. 12/31: 작은 체크와 글렌 체크를 둘 다 쓰고, 작은 체크 네이비만 뺀다."""
+    lum, small, glen = engine._lum, "m-checkblazer-slacks", "m-checkblazer-slacks-glen"
+    keys = {k for k, v in engine.WEAR.items() if v.get("check")}
+    assert keys == set(engine.CHECK_LINE) == set(engine.SMALL_CHECK) | {"navy"}
+    for key in keys:   # 글렌 체크: 줄은 보이되 바탕과 세게 부딪히지 않는다
+        assert 25 < abs(lum(engine.CHECK_LINE[key]) - lum(engine.WEAR[key]["check"][1])) < 65, key
+    for key, value in engine.SMALL_CHECK.items():   # 작은 체크: 밝은 옷은 진한 줄, 짙은 옷은 밝은 줄
+        line = lum(engine.small_check_line(value))
+        assert line > lum(value) * 1.4 if key in {"olive", "charcoal"} else line < lum(value) * .6, key
     seen = {}
     for month, day in ((1, 4), (3, 8), (11, 8)):
-        for n in range(60):
-            look = engine.build_look("male", 45, "business_casual", "olive", "navy", date(2027, month, day) + timedelta(n % 14), f"u{n}", 10)
-            seen.setdefault(month, set()).add(look["drawing"])
-            assert ("check_line" in look["colors"]) == (look["drawing"] == "m-checkblazer-slacks")
-    assert "m-checkblazer-slacks" in seen[1] and "m-checkblazer-slacks" not in seen[3] | seen[11]
+        for n in range(400 if month == 1 else 60):
+            for a, b in (("olive", "navy"), ("brown", "sky"), ("navy", "lavender"), ("navy", "beige"), ("sky", "burgundy")):
+                look = engine.build_look("male", 45, "business_casual", a, b, date(2027, month, day) + timedelta(n % 14), f"u{n}", 10)
+                assert ("check_line" in look["colors"]) == (look["drawing"] in {small, glen})
+                if "check_line" in look["colors"]:
+                    items = {i["slot"]: i for i in look["items"]}
+                    seen.setdefault((month, look["drawing"]), set()).add(items["outer"]["color"])
+                    assert engine._far(items["outer"]["hex"], items["bottom"]["hex"]) >= engine.JACKET_APART
+    assert {m for m, _ in seen} == {1}
+    assert "네이비" in seen[1, glen] and "네이비" not in seen[1, small] and len(seen[1, small]) >= 2
 
 
 def test_outerwear_and_trousers_are_never_the_same_colour():
