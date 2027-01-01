@@ -65,7 +65,6 @@ html body #view-today > .user-profile-bar { display:none; }
 #view-today .d27-day-node { position:relative; z-index:1; box-sizing:border-box; width:34px; height:34px; border-radius:50%; border:1px solid var(--d27-navy); background:var(--d27-bg); color:var(--d27-navy); font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center; letter-spacing:-.02em; }
 #view-today .d27-day-row[data-now="true"] .d27-day-node { background:var(--d27-navy); color:var(--d27-bg); }
 #view-today .d27-day-title { margin:8px 0 0; font-size:13px; font-weight:700; line-height:1.4; color:var(--d27-sub); }
-#view-today .d27-now { color:var(--d27-red); }
 #view-today .d27-meal { display:grid; grid-template-columns:60px minmax(0,1fr); gap:12px; align-items:center; margin-top:10px; }
 #view-today .d27-day-row[data-now="true"] .d27-meal { grid-template-columns:72px minmax(0,1fr); }
 #view-today .d27-meal-photo { width:60px; height:60px; }
