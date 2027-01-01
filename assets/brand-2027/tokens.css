@@ -1,0 +1,9 @@
+/* 2027 새 화면 공통 값 (정오님 2027-01-01 확정, docs/design/2027-ui/README.md) */
+:root{
+  --d27-bg:#F6F2EA; --d27-ink:#1D2129; --d27-body:#3A3F49; --d27-sub:#5F6470;
+  --d27-line:#D8D1C3; --d27-line-soft:#ECE6DA; --d27-red:#A8321C; --d27-navy:#1F2A44;
+  --d27-pick:#EFE7D6;
+  --d27-serif:'Noto Serif KR',serif;
+  /* 오방색 */
+  --d27-wood:#2F5F8A; --d27-fire:#B8372B; --d27-earth:#C9962A; --d27-metal:#FFFFFF; --d27-metal-ink:#8A8E96; --d27-water:#23262B;
+}
