@@ -13,7 +13,7 @@ import uuid
 
 from report_access import REPORT_PRICES
 
-PROJECT_KEY = os.getenv('DALHA_POSTHOG_KEY', '')   # phc_ 로 시작하는 공개용 쓰기 열쇠
+PROJECT_KEY = os.getenv('DALHA_POSTHOG_KEY') or 'phc_q5sKYaPXZ8SARDwnSp56NShASjbUSw6GbtAMFmdWRtVu'   # 공개용 쓰기 전용 키(1/1 정오님 계정)
 ENDPOINT = 'https://eu.i.posthog.com/i/v0/e/'
 COOKIE = 'dalha_visitor'
 COOKIE_TTL = 365 * 24 * 60 * 60
