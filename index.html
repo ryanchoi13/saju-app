@@ -579,9 +579,9 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
     <link rel="stylesheet" href="/assets/brand-2026/splash.css?v=20261231-s6">
     <link rel="stylesheet" href="/assets/dalha-ui.css?v=20261216-pv">
     <link rel="stylesheet" href="/assets/brand-2027/tokens.css?v=20270101-m1">
-    <link rel="stylesheet" href="/assets/brand-2027/common.css?v=20270101-m1">
-    <link rel="stylesheet" href="/assets/brand-2027/home.css?v=20270101-m1">
-    <link rel="stylesheet" href="/assets/brand-2027/saju.css?v=20270101-m1">
+    <link rel="stylesheet" href="/assets/brand-2027/common.css?v=20270101-h4">
+    <link rel="stylesheet" href="/assets/brand-2027/home.css?v=20270101-h3">
+    <link rel="stylesheet" href="/assets/brand-2027/saju.css?v=20270101-h3">
     <link rel="stylesheet" href="/assets/brand-2027/theme.css?v=20270101-m1">
     <link rel="stylesheet" href="/assets/brand-2027/my.css?v=20270101-m1">
     <script src="/assets/reading-polish.js?v=20261231-noseason" defer></script>
@@ -955,7 +955,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                         <h2 id="todayBioTitle" class="d27-h">바이오리듬</h2>
                         <span id="bioDaysLived" class="d27-bio-days">생애 계산중</span>
                     </div>
-                    <svg id="biorhythmWaveSvg" class="d27-bio-wave" viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true"></svg>
+                    <svg id="biorhythmWaveSvg" class="d27-bio-wave" viewBox="0 0 300 110" preserveAspectRatio="none" aria-hidden="true"></svg>
                     <div class="d27-bio-axis"><span>15일 전</span><span class="is-today">오늘</span><span>15일 후</span></div>
                     <div class="d27-bio-cols">
                         <div><span class="d27-bio-k" data-k="p">신체</span><b id="bioPhysicalStatus">-</b></div>
@@ -1222,10 +1222,10 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
 
 
         <nav id="bottomNavBar" class="hidden">
-            <button onclick="switchTab('today')" id="tab-today" class="tab-btn active"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>나의 오늘</span></button>
-            <button onclick="switchTab('saju')" id="tab-saju" class="tab-btn"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>나의 사주</span></button>
-            <button onclick="switchTab('theme')" id="tab-theme" class="tab-btn"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>테마운</span></button>
-            <button onclick="switchTab('mypage')" id="tab-mypage" class="tab-btn"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>나의 달하</span></button>
+            <button onclick="tapTab('today')" id="tab-today" class="tab-btn active"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>나의 오늘</span></button>
+            <button onclick="tapTab('saju')" id="tab-saju" class="tab-btn"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>나의 사주</span></button>
+            <button onclick="tapTab('theme')" id="tab-theme" class="tab-btn"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>테마운</span></button>
+            <button onclick="tapTab('mypage')" id="tab-mypage" class="tab-btn"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>나의 달하</span></button>
         </nav>
 
     </div>
@@ -1464,8 +1464,8 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                 <p id="talismanDesc" class="d27-tp-desc"></p>
             </div>
             <div class="d27-tp-actions">
-                <button type="button" id="talismanSaveButton" class="d27-textlink-strong">이미지로 저장</button>
-                <button type="button" id="talismanCloseButton" class="d27-textlink-quiet" data-dialog-close>닫기</button>
+                <button type="button" id="talismanSaveButton" class="d27-act d27-act-fill">이미지로 저장</button>
+                <button type="button" id="talismanCloseButton" class="d27-act d27-act-line" data-dialog-close>닫기</button>
             </div>
         </div>
     </div>
@@ -1624,7 +1624,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
             </div>
             <!-- 광고 자리 ③ 오늘의 운세 자세히 보기 끝 -->
             <aside class="dalha-ad" data-ad-slot="daily-sheet" aria-label="광고" hidden><span class="dalha-ad-label">광고</span><div class="dalha-ad-unit" data-ad-note="③ 자세히 보기 끝"></div></aside>
-            <div class="dc3-foot"><button type="button" id="dc3Close" class="d27-textlink-strong" onclick="closeDailySheet()">닫기</button></div>
+            <div class="dc3-foot"><button type="button" id="dc3Close" class="d27-act d27-act-line" onclick="closeDailySheet()">닫기</button></div>
         </div>
     </section>
 
@@ -2067,9 +2067,9 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
             return h < 11 ? 'breakfast' : (h < 15 ? 'lunch' : 'dinner');
         }
         const DAY_TIMELINE_ROWS = [
-            {meal:'breakfast', slot:'morning', node:'아침', title:'집을 나서기 전', mealLabel:'아침 한 끼'},
-            {meal:'lunch', slot:'afternoon', node:'낮', title:'점심과 오후', mealLabel:'점심 한 끼'},
-            {meal:'dinner', slot:'evening', node:'저녁', title:'하루를 마무리하며', mealLabel:'저녁 한 끼'},
+            {meal:'breakfast', slot:'morning', node:'아침', title:'집을 나서기 전', mealLabel:'아침 한 끼', tipLabel:'오전 한마디'},
+            {meal:'lunch', slot:'afternoon', node:'낮', title:'점심과 오후', mealLabel:'점심 한 끼', tipLabel:'오후 한마디'},
+            {meal:'dinner', slot:'evening', node:'저녁', title:'하루를 마무리하며', mealLabel:'저녁 한 끼', tipLabel:'저녁 한마디'},
         ];
         function paintMenuCuration() {
             const fortune = currentFortuneData?.daily_fortune || {};
@@ -2138,10 +2138,14 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                     body.append(empty);
                 }
                 if (r.tipText) {
+                    // 1/1 정오님: 메뉴 밑에 갑자기 문장이 나오면 무엇인지 모른다 → '오전 한마디' 같은 이름표를 붙인다
+                    const tipLabel = document.createElement('span');
+                    tipLabel.className = 'd27-day-tip-k';
+                    tipLabel.textContent = r.tipLabel;
                     const tip = document.createElement('p');
                     tip.className = 'd27-day-tip';
                     tip.textContent = r.tipText;
-                    body.append(tip);
+                    body.append(tipLabel, tip);
                 }
                 li.append(node, body);
                 return li;
@@ -2503,7 +2507,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
             keep.focus();
         }
         function openWithdrawDialog() { showWithdrawDialog('request'); }
-        function openArchiveListModal() { document.getElementById('archiveListModal').classList.remove('hidden'); }
+        function openArchiveListModal() { document.getElementById('archiveListModal').classList.remove('hidden'); scrollPageTop('archiveListModal'); }
         function closeArchiveListModal() { document.getElementById('archiveListModal')?.classList.add('hidden'); }
         // 12/29 약관·개인정보처리방침: 빈칸(상호 등)을 다 채우면 서버가 ready 를 준다. 그 전에는 '준비 중' 그대로.
         let legalReady = false;
@@ -2625,7 +2629,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
 
         // 2027-01-01 시안: 300×80, 가로 기준선 + 가운데(오늘) 점선 + 세 물결(점 표시 없음)
         function renderBiorhythmWaveSvg(daysLived) {
-            const width = 300, height = 80, midY = 40, amp = 30, range = 15;
+            const width = 300, height = 110, midY = 55, amp = 42, range = 15;   // 1/1 정오님: 짜부돼 보여 위아래로 늘림
             const getPath = (period) => {
                 let d = "";
                 for (let x = 0; x <= width; x += 3) {
@@ -3770,7 +3774,7 @@ function renderScoreBasis(fortune) {
             relSelect.selectedIndex = 0;
             syncD27Chips(document.getElementById('gunghapModal'));
 
-            document.getElementById('gunghapModal').classList.remove('hidden');
+            document.getElementById('gunghapModal').classList.remove('hidden'); scrollPageTop('gunghapModal');
             setTimeout(() => { nameInput.focus(); }, 150);
         }
 
@@ -3909,6 +3913,7 @@ function renderScoreBasis(fortune) {
         function goToHomeAndScrollTop() { if (document.getElementById('view-login-gate').classList.contains('hidden')) switchTab('today'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
         function switchTab(tabId) {
+            // 1/1 정오님: 다른 탭으로 가면 늘 맨 위부터(아래 window.scrollTo). 보던 탭을 다시 누를 때는 tapTab
             if (tabId === 'today') refreshDailyAnalysisIfNeeded();
             if (tabId !== 'mypage') closeArchiveListModal();
             ['today', 'saju', 'theme', 'mypage'].forEach(t => {
@@ -3921,6 +3926,23 @@ function renderScoreBasis(fortune) {
             document.getElementById(`tab-${tabId}`)?.setAttribute('aria-current','page');
             if (tabId === 'mypage') renderServerArchive();
             if (tabId === 'saju' || tabId === 'theme') refreshReportEntrypoints();
+            window.scrollTo(0, 0);
+        }
+        // 1/1 정오님: 아래 탭을 누를 때 — 보던 탭이면 맨 위로 부드럽게, 아니면 그 탭으로(맨 위부터)
+        // 1/1: 아이폰 사파리는 터치 리스너가 있어야 :active(누를 때 회색)가 보인다
+        document.addEventListener('touchstart', () => {}, {passive: true});
+        function tapTab(tabId) {
+            const here = document.getElementById(`tab-${tabId}`)?.classList.contains('active')
+                && !document.getElementById(`view-${tabId}`)?.classList.contains('hidden');
+            if (here) { window.scrollTo({top: 0, behavior: 'smooth'}); return; }
+            switchTab(tabId);
+        }
+        // 1/1: 전체 화면 창(충전·보관함·궁합 등)은 열 때마다 맨 위부터
+        function scrollPageTop(modalId) {
+            const modal = document.getElementById(modalId);
+            if (!modal) return;
+            modal.scrollTop = 0;
+            modal.querySelectorAll('.modal-content, .modal-content *').forEach(el => { if (el.scrollTop) el.scrollTop = 0; });
         }
 
         // Business interface v1: existing reports remain the only source of paid content.
@@ -5508,6 +5530,7 @@ function renderScoreBasis(fortune) {
             document.getElementById('chargeCostRow').hidden = !chargeTargetPending;
             if (chargeTargetPending) document.getElementById('chargeCost').textContent = coinText(target.cost);
             document.getElementById('chargeModal').classList.remove('hidden');
+            scrollPageTop('chargeModal');
         }
         function closeChargeStore(goingToPayment = false) {
             document.getElementById('chargeModal').classList.add('hidden');
