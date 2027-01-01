@@ -1222,10 +1222,10 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
 
 
         <nav id="bottomNavBar" class="hidden">
-            <button onclick="switchTab('today')" id="tab-today" class="tab-btn active"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>나의 오늘</span></button>
-            <button onclick="switchTab('saju')" id="tab-saju" class="tab-btn"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>나의 사주</span></button>
-            <button onclick="switchTab('theme')" id="tab-theme" class="tab-btn"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>테마운</span></button>
-            <button onclick="switchTab('mypage')" id="tab-mypage" class="tab-btn"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>나의 달하</span></button>
+            <button onclick="tapTab('today')" id="tab-today" class="tab-btn active"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>나의 오늘</span></button>
+            <button onclick="tapTab('saju')" id="tab-saju" class="tab-btn"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>나의 사주</span></button>
+            <button onclick="tapTab('theme')" id="tab-theme" class="tab-btn"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span>테마운</span></button>
+            <button onclick="tapTab('mypage')" id="tab-mypage" class="tab-btn"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>나의 달하</span></button>
         </nav>
 
     </div>
@@ -2503,7 +2503,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
             keep.focus();
         }
         function openWithdrawDialog() { showWithdrawDialog('request'); }
-        function openArchiveListModal() { document.getElementById('archiveListModal').classList.remove('hidden'); }
+        function openArchiveListModal() { document.getElementById('archiveListModal').classList.remove('hidden'); scrollPageTop('archiveListModal'); }
         function closeArchiveListModal() { document.getElementById('archiveListModal')?.classList.add('hidden'); }
         // 12/29 약관·개인정보처리방침: 빈칸(상호 등)을 다 채우면 서버가 ready 를 준다. 그 전에는 '준비 중' 그대로.
         let legalReady = false;
@@ -3770,7 +3770,7 @@ function renderScoreBasis(fortune) {
             relSelect.selectedIndex = 0;
             syncD27Chips(document.getElementById('gunghapModal'));
 
-            document.getElementById('gunghapModal').classList.remove('hidden');
+            document.getElementById('gunghapModal').classList.remove('hidden'); scrollPageTop('gunghapModal');
             setTimeout(() => { nameInput.focus(); }, 150);
         }
 
@@ -3909,6 +3909,7 @@ function renderScoreBasis(fortune) {
         function goToHomeAndScrollTop() { if (document.getElementById('view-login-gate').classList.contains('hidden')) switchTab('today'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
 
         function switchTab(tabId) {
+            // 1/1 정오님: 다른 탭으로 가면 늘 맨 위부터(아래 window.scrollTo). 보던 탭을 다시 누를 때는 tapTab
             if (tabId === 'today') refreshDailyAnalysisIfNeeded();
             if (tabId !== 'mypage') closeArchiveListModal();
             ['today', 'saju', 'theme', 'mypage'].forEach(t => {
@@ -3921,6 +3922,21 @@ function renderScoreBasis(fortune) {
             document.getElementById(`tab-${tabId}`)?.setAttribute('aria-current','page');
             if (tabId === 'mypage') renderServerArchive();
             if (tabId === 'saju' || tabId === 'theme') refreshReportEntrypoints();
+            window.scrollTo(0, 0);
+        }
+        // 1/1 정오님: 아래 탭을 누를 때 — 보던 탭이면 맨 위로 부드럽게, 아니면 그 탭으로(맨 위부터)
+        function tapTab(tabId) {
+            const here = document.getElementById(`tab-${tabId}`)?.classList.contains('active')
+                && !document.getElementById(`view-${tabId}`)?.classList.contains('hidden');
+            if (here) { window.scrollTo({top: 0, behavior: 'smooth'}); return; }
+            switchTab(tabId);
+        }
+        // 1/1: 전체 화면 창(충전·보관함·궁합 등)은 열 때마다 맨 위부터
+        function scrollPageTop(modalId) {
+            const modal = document.getElementById(modalId);
+            if (!modal) return;
+            modal.scrollTop = 0;
+            modal.querySelectorAll('.modal-content, .modal-content *').forEach(el => { if (el.scrollTop) el.scrollTop = 0; });
         }
 
         // Business interface v1: existing reports remain the only source of paid content.
@@ -5508,6 +5524,7 @@ function renderScoreBasis(fortune) {
             document.getElementById('chargeCostRow').hidden = !chargeTargetPending;
             if (chargeTargetPending) document.getElementById('chargeCost').textContent = coinText(target.cost);
             document.getElementById('chargeModal').classList.remove('hidden');
+            scrollPageTop('chargeModal');
         }
         function closeChargeStore(goingToPayment = false) {
             document.getElementById('chargeModal').classList.add('hidden');
