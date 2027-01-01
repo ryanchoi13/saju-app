@@ -29,7 +29,7 @@ from app.engine.facts.twelve_stages import get_twelve_stage
 from app.engine.services.element_balance import composition, CONTROLS, CONTROLLED_BY, GENERATES, GENERATED_BY
 from app.engine.shensha.engine import _DAY_STEM_RULES
 
-SCORE_VERSION = "daily-score-v2.2-tiers10"
+SCORE_VERSION = "daily-score-v2.3-heaviest-pillar"
 
 # ---------------------------------------------------------------------------
 # 산식 상수
@@ -59,6 +59,7 @@ GRADES = tuple(g for g, _, _ in GRADE_BANDS)
 # 모집단 raw 분위수 매듭 (타이브레이크 키 기준). scripts/build_daily_score_cdf.py 가 만든다 — 가중치를 바꾸면 다시 만든다.
 # 생성 2026-11-11(오행 3단계 항목으로 교체 후 재생성): N = 1,000명 × 60갑자 = 60,000건(seed 20261024), 산식 v2.2.
 # raw 평균 4.11 · 표준편차 14.34 · 범위 −58~+54. (이전 2026-10-24 v2.1 억부: 평균 −0.27 · 표준편차 14.56)
+# 2027-01-01 v2.3(겹치면 가장 무거운 자리)에서는 다시 만들지 않음: 겹침 없는 사람의 점수까지 움직이지 않게. 이 표로 재면 나쁨 17·주의 18·보통 32·좋음 18·아주 좋음 15%.
 # 형식 (누적 분위 F, 그 분위의 raw 키), 사이는 선형 보간.
 RAW_CDF: tuple[tuple[float, float], ...] = (
     (0.0, -58.47), (0.025, -26.21), (0.05, -21.19), (0.075, -17.35),
@@ -118,20 +119,21 @@ def _overlays(core: MyeongriCoreResult, day_pillar: str, target: date) -> dict[s
 
 
 def daily_relationships(core: MyeongriCoreResult, day_pillar: str, target: date) -> list[dict]:
-    """일진이 끼는 관계 후보. 같은 글자 조합이 여러 규칙으로 잡히면 한 번만 센다(daily._daily_relationships 와 같다)."""
+    """일진이 끼는 관계 후보. 같은 글자 조합은 한 번만 세고, 원국의 여러 자리에 걸리면 가장 무거운 자리로 센다.
+
+    해·달에 일지와 같은 글자가 있을 때 먼저 나온 해 자리로만 적어 일지 충(-20)이 년지 충(-8)이 되던 것을 바로잡음(2027-01-01)."""
     combined: dict[str, PillarFact | None] = dict(core.natal_facts.pillars)
     combined.update({f"timing:{k}": v for k, v in _overlays(core, day_pillar, target).items()})
-    found, seen = [], set()
+    best: dict[tuple, tuple[float, dict]] = {}
     for cand in calculate_relationship_candidates(combined).items:
         members = [m.model_dump(mode="json") for m in cand.members]
         if not any(m["pillar"] == "timing:daily" for m in members):
             continue
         key = (cand.type.value, tuple(sorted(m["symbol"] for m in members)))
-        if key in seen:
-            continue
-        seen.add(key)
-        found.append({"type": cand.type.value, "members": members})
-    return found
+        weight = max((POSITION_WEIGHT[m["pillar"]] for m in members if m["pillar"] in NATAL_PILLARS), default=0)
+        if key not in best or weight > best[key][0]:
+            best[key] = (weight, {"type": cand.type.value, "members": members})
+    return [rel for _, rel in best.values()]
 
 
 # ---------------------------------------------------------------------------
