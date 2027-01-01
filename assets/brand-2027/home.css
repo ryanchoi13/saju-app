@@ -24,7 +24,7 @@ html body #view-today > .user-profile-bar { display:none; }
 #view-today #dc3Open.d27-more[hidden] { display:none; }
 #view-today #dc3Open.d27-more:focus-visible { outline:2px solid var(--d27-red); outline-offset:3px; }
 
-/* ---------- 오늘 입을 옷(늘 크게) ---------- */
+/* ---------- 오늘의 코디(늘 크게) ---------- */
 #view-today #dailyStyleCard { margin-top:0; padding-top:24px !important; }
 #view-today #dailyStyleCard .d27-h { font-size:22px; }
 #view-today #dailyStyleLead { margin:6px 0 0; font-size:13px; color:var(--d27-sub); }
@@ -102,7 +102,7 @@ html body #view-today > .user-profile-bar { display:none; }
 #view-today .d27-tal-desc { margin-top:6px !important; font-size:14px; line-height:1.6; color:var(--d27-body); word-break:keep-all; }
 #view-today .d27-textlink { all:unset; display:inline-block; margin-top:16px; font-size:13px; font-weight:700; line-height:1.4; color:var(--d27-sub); cursor:pointer; }
 
-/* ---------- 오늘의 바이오리듬 ---------- */
+/* ---------- 바이오리듬 ---------- */
 #view-today .d27-bio-head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
 #view-today .d27-bio-days { font-size:12px !important; font-weight:700 !important; color:var(--d27-sub) !important; background:none !important; padding:0 !important; }
 #view-today .d27-bio-wave { display:block; width:100%; height:92px; margin-top:12px; overflow:visible; }

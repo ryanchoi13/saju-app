@@ -11,8 +11,11 @@ const $=id=>w.document.getElementById(id);
     // 마이페이지: 로그아웃은 사주 정보 카드 밖의 '계정' 카드에 있고 탈퇴 버튼과 함께 있다.
     const buttons=[...w.document.querySelectorAll('#view-mypage button')].map(b=>b.textContent.trim());
     assert.ok(buttons.includes('회원 탈퇴') && buttons.includes('로그아웃') && buttons.some(t=>t.includes('사주 정보 수정')));
-    const infoBox=$('myInfoHeading').closest('.my-box');
-    assert.ok(!infoBox.textContent.includes('로그아웃'));
+    // 2027-01-01 새 화면: '사주 정보 수정'은 맨 위 이름 칸(.d27-my-head)으로 옮겼고, 로그아웃·탈퇴는 '계정' 묶음에 있다.
+    const infoBox=w.document.querySelector('#view-mypage .d27-my-head');
+    assert.ok(infoBox.textContent.includes('사주 정보 수정') && !infoBox.textContent.includes('로그아웃'));
+    const accountBox=$('myAccountHeading').closest('section');
+    assert.ok(accountBox.textContent.includes('로그아웃') && accountBox.textContent.includes('회원 탈퇴'));
 
     // 신청 화면: 잔여 복채·풀이 건수 표시, 확인 체크 전에는 신청 불가.
     w.openWithdrawDialog();

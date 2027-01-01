@@ -752,7 +752,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
 
                 <h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;">나의 오늘</h2>
 
-                <!-- 2027-01-01 정오님 확정 시안(docs/design/2027-ui/Home-Day.png): 운세 → 오늘 입을 옷 → 하루 시간표 → 행운 → 부적 → 바이오리듬.
+                <!-- 2027-01-01 정오님 확정 시안(docs/design/2027-ui/Home-Day.png): 운세 → 오늘의 코디 → 하루 시간표 → 오늘에 행운 더하기 → 부적 → 바이오리듬. (칸 이름은 1/1 정오님이 고침)
                      칸은 선으로만 나눈다(흰 상자·그림자·달 그림·도장·철한 구멍 없음). 날짜·일진·음력은 '자세히' 창 맨 위 한 줄로 옮겼다. -->
                 <section id="dailyGradeCard" class="d27-fortune" hidden aria-label="나의 오늘">
                     <p id="resScoreBadge" class="d27-score" data-grade="보통">보통</p>
@@ -763,9 +763,9 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                     <button type="button" id="dc3Open" class="d27-more" aria-haspopup="dialog" aria-controls="dc3Sheet" onclick="openDailySheet()">오늘 운세 자세히</button>
                 </section>
 
-                <!-- 오늘 입을 옷: 코디(daily_fortune.codi_looks)가 있으면 코디, 없으면 행운 색 두 개. 시간과 상관없이 늘 크게 -->
+                <!-- 오늘의 코디: 코디(daily_fortune.codi_looks)가 있으면 코디, 없으면 행운 색 두 개. 시간과 상관없이 늘 크게 -->
                 <section id="dailyStyleCard" class="d27-sec d27-outfit journal-style colors-only" aria-labelledby="dailyStyleTitle">
-                    <h2 id="dailyStyleTitle" class="d27-h">오늘 입을 옷</h2>
+                    <h2 id="dailyStyleTitle" class="d27-h">오늘의 코디</h2>
                     <p id="dailyStyleLead" class="d27-lead-sub">오늘의 기운을 채우는 두 가지 색</p>
                     <!-- 오늘의 코디(겨울, 2026-12-20): daily_fortune.codi_looks 가 있을 때만. 없으면 아래 행운 색 두 개 -->
                     <div id="codiRoot" class="codi-root" hidden></div>
@@ -845,7 +845,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
 
                 <!-- 오늘의 행운: 아이템 · 숫자 · 방위 한 줄(그림 없음) -->
                 <section id="dhLuckCard" class="d27-sec d27-luck" aria-labelledby="dhLuckTitle">
-                    <h2 id="dhLuckTitle" class="d27-h">오늘의 행운</h2>
+                    <h2 id="dhLuckTitle" class="d27-h">오늘에 행운 더하기</h2>
                     <dl class="d27-luck-row">
                         <div><dt>아이템</dt><dd id="resItem">실버 메탈 시계</dd></div>
                         <div><dt>숫자</dt><dd id="resNumber">4, 9</dd></div>
@@ -949,10 +949,10 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                     </div>
                 </div>
 
-                <!-- 오늘의 바이오리듬: 생애 N일째 · 물결 · 신체/감성/지성 · 리듬 읽기 -->
+                <!-- 바이오리듬: 생애 N일째 · 물결 · 신체/감성/지성 · 리듬 읽기 -->
                 <section id="todayBiorhythm" class="d27-sec d27-bio" aria-labelledby="todayBioTitle">
                     <div class="d27-bio-head">
-                        <h2 id="todayBioTitle" class="d27-h">오늘의 바이오리듬</h2>
+                        <h2 id="todayBioTitle" class="d27-h">바이오리듬</h2>
                         <span id="bioDaysLived" class="d27-bio-days">생애 계산중</span>
                     </div>
                     <svg id="biorhythmWaveSvg" class="d27-bio-wave" viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true"></svg>
@@ -2934,7 +2934,7 @@ function renderScoreBasis(fortune) {
         function renderCodi(payload, lucky) {
             const root = document.getElementById('codiRoot');
             const on = Boolean(root && payload?.options?.length && payload.options.every(t => payload.looks?.[t]));
-            document.getElementById('dailyStyleTitle').textContent = '오늘 입을 옷';   // 2027-01-01 시안: 코디든 행운 색이든 같은 이름
+            document.getElementById('dailyStyleTitle').textContent = '오늘의 코디';   // 2027-01-01 정오님: 칸 이름 '오늘의 코디'(코디든 행운 색이든 같은 이름)
             document.getElementById('dailyStyleLead').hidden = on;   // 코디일 때는 제목만 둔다
             if (!root) return false;
             const args = [root, on ? payload : null, {owner: currentUserId, reasons: (lucky?.colors || []).map(c => c.text)}];
@@ -3715,10 +3715,9 @@ function renderScoreBasis(fortune) {
                 const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = text; b.onclick = onclick; return b;
             };
             actions.replaceChildren();
-            // 2027 시안: 남색 '보던 풀이 보기'(복채가 나가므로 오른쪽에 가격은 그대로) + 글자 '닫기'
+            // 2027 시안: 남색 '○○ 보기 · 가격'(다른 화면 버튼과 같은 이름, 복채가 나가므로 가격 그대로) + 글자 '닫기'
             if (target && currentCoin >= target.cost) {
-                const go = gateCtaButton(target.cost, '보던 풀이 보기', 'd27-btn d27-btn-split');
-                go.setAttribute('aria-label', `${target.name} 보기, ${target.cost} 복채`);
+                const go = gateCtaButton(target.cost, `${target.name} 보기`, 'd27-btn d27-btn-split');
                 go.onclick = () => { close(); target.resume(); };
                 actions.append(go, button('닫기', 'd27-text-btn', close));
             } else if (target) {      // 모자란 상품을 골랐을 때: 남은 만큼 다시 충전
@@ -5501,7 +5500,7 @@ function renderScoreBasis(fortune) {
             if (need > 0) {
                 const short = document.createElement('span'); short.className = 'd27-red';
                 short.textContent = `${coinText(need)} 복채`;
-                line.append(`${name}${objectParticle(name)} 열려면`, document.createElement('br'), short, '가 더 필요해요.');
+                line.append(`${name}${objectParticle(name)} 열려면 `, document.createElement('br'), short, '가 더 필요해요.');
             }
             // 내 복채는 늘 보이고, 필요한 복채는 보던 풀이가 있을 때만
             sums.hidden = false;

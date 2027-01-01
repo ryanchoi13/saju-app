@@ -118,9 +118,10 @@ const FIXTURES = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], '
     assert.match(doc.getElementById('chargeDoneActions').textContent, /^재물운 보기220 /);
     assert.equal(calls.length, 1, '충전만 하고 풀이는 사지 않는다');
     // 보던 풀이 없이 충전하면 확인만
-    doc.querySelector('#chargeDoneActions .d-gate-sample').click();
+    doc.querySelector('#chargeDoneActions .d27-text-btn').click();   // 2027 새 화면: 보조 버튼은 글자 '닫기'
     assert.ok(doc.getElementById('chargeDoneModal').classList.contains('hidden'));
-    w.eval(`openChargeStore()`); assert.ok(doc.getElementById('chargeSums').hidden);
+    // 2027 새 화면: 충전 창이 전체 화면이라 머리 잔액이 가려져 내 복채는 늘 보이고, 필요한 복채 줄만 숨는다
+    w.eval(`openChargeStore()`); assert.ok(!doc.getElementById('chargeSums').hidden); assert.ok(doc.getElementById('chargeCostRow').hidden);
     w.eval(`openPgModal(300, 2900, '300 복채')`); await w.eval(`processPgPaymentOnServer()`);
     assert.equal(doc.getElementById('chargeDoneActions').textContent, '확인');
     doc.querySelector('#chargeDoneActions button').click();
