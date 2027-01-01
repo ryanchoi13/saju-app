@@ -1,9 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- 홈 화면 아이콘용(manifest maskable): 바탕을 가장자리까지 채우고 달은 안전 영역(가운데 80%) 안에 둔다 -->
+  <!-- 홈 화면 아이콘용(manifest maskable): 바탕을 가장자리까지 채우고 달은 안전 영역(가운데 80%) 안에 둔다.
+       안드로이드 12 이상 + 크롬 161까지는 앱을 켤 때도 이 아이콘이 화면 한가운데 크게 뜬다 → 바탕을 manifest background_color(#FBF8F0)와 같게 해 네모를 숨긴다.
+       (2027-01-01 정오님) background_color 를 바꾸면 여기 바탕색도 함께 바꾸고 app-icon-maskable-332.png 를 다시 뽑는다. -->
   <defs>
     <mask id="crescent"><rect width="512" height="512" fill="#000"/><circle cx="252" cy="258" r="168" fill="#fff"/><circle cx="342" cy="292" r="124" fill="#000"/></mask>
   </defs>
-  <rect width="512" height="512" fill="#1D2129"/>
-  <rect width="512" height="512" fill="#F8F6F1" mask="url(#crescent)"/>
-  <circle cx="320" cy="322" r="42" fill="#E4B28F"/>
+  <rect width="512" height="512" fill="#FBF8F0"/>
+  <g transform="translate(256 256) scale(0.6) translate(-256 -258)">
+    <rect width="512" height="512" fill="#1D2129" mask="url(#crescent)"/>
+    <circle cx="320" cy="322" r="42" fill="#E4B28F"/>
+  </g>
 </svg>
