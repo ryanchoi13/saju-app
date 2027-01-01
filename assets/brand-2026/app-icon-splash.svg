@@ -1,7 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <!-- 시작 화면용(manifest 'any'): 안드로이드가 앱을 켤 때 이 아이콘을 화면 한가운데 띄운다(끌 수 없음).
+       크롬은 maskable 을 먼저 고르므로(ShortcutInfo::UpdateBestSplashIcon) 1024px maskable 로도 올린다. 홈 화면 아이콘은 83dp, 시작 화면은 128dp 이상 중
+       가장 가까운 크기를 고르는 점을 써서 332px(홈)·1024px(시작)로 나눔 → 화면 밀도 2.6~4배 폰에서 갈라진다. 크기를 바꾸지 말 것.
        바탕은 manifest background_color(#FBF8F0)와 같은 색 → 사각형이 보이지 않고 먹색 달만 보인다. (2027-01-01 정오님 확정)
-       홈 화면 아이콘은 app-icon-maskable 이 따로 맡는다. background_color 를 바꾸면 여기 바탕색도 함께 바꾸고 PNG(192·512)를 다시 뽑는다. -->
+       홈 화면 아이콘은 app-icon-maskable 이 따로 맡는다. background_color 를 바꾸면 여기 바탕색도 함께 바꾸고 PNG(192·512·1024)를 다시 뽑는다. -->
   <defs>
     <mask id="crescent"><rect width="512" height="512" fill="#000"/><circle cx="252" cy="258" r="168" fill="#fff"/><circle cx="342" cy="292" r="124" fill="#000"/></mask>
   </defs>
