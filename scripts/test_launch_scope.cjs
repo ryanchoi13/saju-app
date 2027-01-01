@@ -28,12 +28,13 @@ class Resources extends ResourceLoader {
     const w = dom.window, doc = w.document;
     try {
         await new Promise(r => w.addEventListener('load', r));
-        for (const sel of ['#drawerTarot', '#drawerZodiac', '.journal-times']) {
+        // 2027-01-01 새 홈: 시간대 한마디(.journal-times)는 '오늘 하루 잘 보내기'에 보이도록 정오님이 정함 → 숨김 목록에서 뺌
+        for (const sel of ['#drawerTarot', '#drawerZodiac']) {
             const el = doc.querySelector(sel);
             assert.ok(el && el.hasAttribute('hidden'), `${sel} must be hidden for launch`);
             assert.equal(el.getAttribute('aria-hidden'), 'true');
         }
-        assert.ok(!doc.querySelector('#drawerTalisman').hasAttribute('hidden'), 'talisman stays');
+        assert.ok(!doc.querySelector('#todayTalisman').hasAttribute('hidden'), 'talisman stays');   // 2027 새 홈: '오늘의 부적' 칸
 
         w.eval('DALHA_SOON_REPORTS.forEach(applySoonEntrypoint)');
         // 11/20: 궁합은 복채 결제로 연다 — '곧 열려요' 표시가 없고 가격(490 복채)이 보인다.

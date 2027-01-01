@@ -1,0 +1,52 @@
+/* 2027 새 화면 — my (docs/design/2027-ui) */
+/* 나의 달하 (시안 My-Dalha): 흰 상자 없이 선으로만. 진한 선은 묶음 위에만, 묶음 안 줄 사이는 옅은 선, 묶음 이름 밑에는 선 없음.
+   줄 글자는 모두 같은 먹색·굵기. */
+
+/* 이 탭에서는 머리의 복채 글자를 뺀다(본문에 크게 있음) */
+:root[data-brand] body .app-container:has(#view-mypage:not(.hidden)) > header #headerAuthArea .coin-btn { display: none !important; }
+
+/* 본문 좌우 여백 22px(시안) — main 의 17px에 5px 더함 */
+:root[data-brand] body #view-mypage.d27-my { display: block; width: auto; max-width: none; gap: 0; margin: 0 5px; padding: 14px 0 24px; background: transparent; color: var(--d27-ink); text-align: left; }
+@media (min-width: 421px) { :root[data-brand] body #view-mypage.d27-my { margin: 0; } }
+
+.d27-my .d27-eyebrow { margin: 0 0 12px; font-size: 13px; font-weight: 700; color: var(--d27-red); }
+:root[data-brand] body #view-mypage .d27-my-name {
+  margin: 0; font-family: var(--d27-serif) !important; font-weight: 700 !important; font-size: 34px !important;
+  line-height: 1.3 !important; letter-spacing: -0.04em; color: var(--d27-ink) !important; overflow-wrap: anywhere;
+}
+.d27-my .d27-my-birth { margin: 10px 0 0; font-size: 14px; line-height: 1.6; color: var(--d27-body); }
+:root[data-brand] body #view-mypage .d27-my-head .d27-text-link { margin-top: 12px; min-height: 0; font-size: 14px !important; }
+:root[data-brand] body #view-mypage .d27-row { font-size: 16px !important; }
+
+/* 내 복채 */
+.d27-my .d27-my-coin { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--d27-line); }
+.d27-my .d27-my-coin-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.d27-my .d27-my-coin-row > span { font-size: 14px; font-weight: 700; color: var(--d27-sub); }
+:root[data-brand] body .d27-my #coinMypage {
+  font-family: var(--d27-serif) !important; font-weight: 700; font-size: 30px !important; line-height: 1.2; color: var(--d27-ink) !important;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.d27-my .d27-my-coin .d27-btn { margin-top: 16px; }
+
+/* 묶음(보관함 · 계정 · 약관 및 정책) */
+.d27-my .d27-group { margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--d27-line); }
+.d27-my .d27-group:not(:has(.d27-group-title)) { padding-top: 8px; }
+:root[data-brand] body #view-mypage .d27-group-title {
+  margin: 0 0 2px; padding: 0; border: 0 !important; font-family: inherit !important;
+  font-size: 13px !important; font-weight: 800 !important; color: var(--d27-sub) !important;
+}
+.d27-my .d27-rows { list-style: none; margin: 0; padding: 0; }
+.d27-my .d27-rows > li + li:not([hidden]) { border-top: 1px solid var(--d27-line-soft); }
+.d27-my .d27-rows > li[hidden] { display: none; }
+.d27-my .d27-row {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 54px; margin: 0; padding: 15px 0;
+  border: 0; border-radius: 0; background: transparent; color: var(--d27-ink); font-family: inherit; text-align: left; cursor: pointer;
+}
+.d27-my .d27-row:active { background: rgba(29,33,41,.035); }
+.d27-my .d27-row:focus-visible { outline: 2px solid var(--d27-red); outline-offset: -2px; }
+.d27-my .d27-row-main { flex: 1; min-width: 0; font-size: 16px; font-weight: 700; line-height: 1.45; color: var(--d27-ink); }
+.d27-my .d27-row-main small { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 500; color: var(--d27-sub); }
+:root[data-brand] body .d27-my .d27-row-meta,
+:root[data-brand] body .d27-my #archiveCountBadge { margin: 0; font-size: 13px; font-weight: 700; color: var(--d27-sub); }
+.d27-my .d27-row-meta:empty { display: none; }
+.d27-my .dalha-ad { margin-top: 30px; }

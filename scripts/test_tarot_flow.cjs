@@ -72,7 +72,8 @@ function fetcher(fn){w.fetch=async(url,options)=>{calls.push({url,...JSON.parse(
  assert.match(doc.getElementById('tarotDrawStatus').textContent,/C 10/);
  // The actual C icon is consistently placed before its balance number.
  assert.equal(doc.getElementById('coinHeader').previousElementSibling.id,'headerCoinSvg');
- assert.equal(doc.getElementById('coinMypage').previousElementSibling.id,'mypageCoinSvg');
+ // 2027-01-01 새 나의 달하: 내 복채는 숫자만 크게 보인다(정오님: 동전·엽전 그림 없음).
+ assert.equal(doc.getElementById('coinMypage').previousElementSibling.textContent.trim(),'내 복채');
  const tarotCss=fs.readFileSync('assets/tarot-v2.css','utf8');
  assert.match(tarotCss,/#tarotReadingModal \.detail-sheet-body\{flex:1 1 auto/);
  assert.match(tarotCss,/#tarotReadingModal \.detail-close\{position:sticky;bottom:0/);

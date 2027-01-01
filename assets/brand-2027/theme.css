@@ -1,0 +1,52 @@
+/* 2027 새 화면 — theme (docs/design/2027-ui) */
+/* 테마운 목록(Theme-D-List)과 사기 전 화면 머리(Theme-D-Before). 封 한 장·버튼은 공통(part C) 그대로 쓴다. */
+
+/* ---- 1. 테마운 목록 ---- */
+html body #view-theme.d27-theme { gap: 0; color: var(--d27-ink); }
+html body #view-theme .d27-theme-head { padding: 20px 4px 0; margin: 0; background: none; border: 0; }
+html body #view-theme .d27-theme-eyebrow { margin: 0 0 12px; font-size: 13px; font-weight: 700; line-height: 1.4; color: var(--d27-red); letter-spacing: 0; }
+html body #view-theme .d27-theme-title { margin: 0; font-family: var(--d27-serif); font-weight: 700; font-size: 34px; line-height: 1.3; letter-spacing: -0.04em; color: var(--d27-ink); }
+
+/* 칸은 선으로만: 줄마다 위에 선, 두 칸 사이 세로 선, 맨 아래 선. 상자·그림자·아이콘 없음 */
+html body #view-theme .d27-theme-grid { display: grid; grid-template-columns: 1fr 1fr; margin: 30px 0 0; border-bottom: 1px solid var(--d27-line); }
+html body #view-theme .d27-theme-cell {
+  position: relative; display: flex !important; flex-direction: column; justify-content: flex-start; align-items: stretch;
+  overflow: hidden; width: 100%; height: 168px; margin: 0;
+  padding: 20px 16px 18px; box-sizing: border-box; text-align: left; cursor: pointer;
+  background: transparent !important; border: 0 !important; border-top: 1px solid var(--d27-line) !important;
+  border-radius: 0 !important; box-shadow: none !important; color: var(--d27-ink); font: inherit; word-break: keep-all;
+}
+html body #view-theme .d27-theme-cell:nth-child(2n) { border-left: 1px solid var(--d27-line) !important; }
+html body #view-theme .d27-theme-cell[aria-pressed="true"] { background: transparent !important; }
+html body #view-theme .d27-theme-cell:focus-visible { outline: 2px solid var(--d27-ink); outline-offset: -2px; }
+html body #view-theme .d27-theme-hanja {
+  position: absolute; right: -10px; bottom: -22px; pointer-events: none;
+  font-family: var(--d27-serif); font-weight: 700; font-size: 120px; line-height: 1; color: var(--d27-ink); opacity: .07;
+}
+html body #view-theme .d27-theme-name { position: relative; display: block; margin: 0; font-size: 12px; font-weight: 700; line-height: 1.4; color: var(--d27-sub); }
+html body #view-theme .d27-theme-q { position: relative; display: block; margin: 6px 0 0; font-family: var(--d27-serif); font-weight: 700; font-size: 17px; line-height: 1.45; letter-spacing: -0.02em; color: var(--d27-ink); }
+html body #view-theme .d27-theme-price { position: absolute; left: 16px; bottom: 16px; font-size: 12px; font-weight: 700; line-height: 1.4; color: var(--d27-sub); }
+html body #view-theme .dalha-ad { margin-top: 24px; }
+
+/* ---- 2. 사기 전 화면(전체 화면 읽기 창 안) ---- */
+html body #archiveModalBody .theme-preview-page .d27-theme-hero { position: relative; overflow: hidden; margin: 0 -22px; padding: 28px 22px 26px; }
+html body #archiveModalBody .d27-theme-hero-hanja {
+  position: absolute; right: -14px; top: -6px; pointer-events: none;
+  font-family: var(--d27-serif); font-weight: 700; font-size: 200px; line-height: 1; color: var(--d27-ink); opacity: .07;
+}
+html body #archiveModalBody .d27-theme-hero .d27-theme-hero-kind { position: relative; margin: 30px 0 0 !important; font-size: 13px !important; font-weight: 700; line-height: 1.4 !important; color: var(--d27-red) !important; }
+html body #archiveModalBody .d27-theme-hero .d27-theme-hero-title { position: relative; margin: 8px 0 0 !important; padding: 0 !important; border: 0 !important; font-family: var(--d27-serif) !important; font-weight: 700 !important; font-size: 27px !important; line-height: 1.35 !important; letter-spacing: -0.03em; color: var(--d27-ink) !important; word-break: keep-all; }
+html body #archiveModalBody .d27-theme-hero .d27-theme-hero-lead { position: relative; margin: 10px 0 0 !important; font-size: 14px !important; line-height: 1.6 !important; color: var(--d27-body) !important; word-break: keep-all; }
+/* 머리 아래 선 한 줄 → 01 칸 */
+html body #archiveModalBody .theme-preview-page > .theme-reading,
+html body #archiveModalBody .theme-preview-page > .theme-intro-loading { margin-top: 0 !important; padding-top: 20px !important; border-top: 1px solid var(--d27-line); }
+/* 시안에 없는 '내 풀이 일부' 꼬리표와 해시태그 줄은 사기 전 화면에서 숨긴다(받은 풀이 본문에는 그대로) */
+html body #archiveModalBody .theme-preview-page .d-preview-label,
+html body #archiveModalBody .theme-preview-page .theme-tags { display: none !important; }
+html body #archiveModalBody .theme-preview-page .theme-reading > section.d-fade { margin-top: 0 !important; }
+/* 01 칸: 번호는 명조 빨강 한 줄, 그 아래 명조 제목 */
+html[data-brand] body #archiveModalBody .theme-preview-page .theme-reading[data-theme] > section.d-fade > h2.reading-section-heading { display: block !important; margin: 0 !important; padding: 0 !important; border: 0 !important; }
+html[data-brand] body #archiveModalBody .theme-preview-page .theme-reading[data-theme] > section.d-fade > h2 > .reading-section-number { display: block !important; margin: 0 !important; font-family: var(--d27-serif) !important; font-weight: 700 !important; font-size: 22px !important; line-height: 1.3 !important; color: var(--d27-red) !important; min-width: 0 !important; transform: none !important; }
+html[data-brand] body #archiveModalBody .theme-preview-page .theme-reading[data-theme] > section.d-fade > h2 > .reading-heading-copy { display: block !important; margin: 2px 0 0 !important; font-family: var(--d27-serif) !important; font-weight: 700 !important; font-size: 20px !important; line-height: 1.4 !important; color: var(--d27-ink) !important; }
+html[data-brand] body #archiveModalBody .theme-preview-page .theme-reading[data-theme] > section.d-fade > h3 { margin: 14px 0 0 !important; font-size: 16px !important; font-weight: 800 !important; line-height: 1.5 !important; color: var(--d27-ink) !important; }
+html[data-brand] body #archiveModalBody .theme-preview-page .theme-reading[data-theme] > section.d-fade > p { margin: 6px 0 0 !important; font-size: 15.5px !important; line-height: 1.8 !important; color: var(--d27-body) !important; }

@@ -108,3 +108,31 @@ class DailyTalismanTests(TestCase):
             for bad in ("기운", "효과", "반드시", "액운", "재앙", "복이", "행운이 온"):
                 self.assertNotIn(bad, name + desc)
         self.assertEqual({k for k in dt.SHINSAL_TEXT}, set(dt.SHINSAL_PARTS))
+
+    def test_names_and_hanja_2027(self):
+        # 2027-01-01 정오님 확정(docs/design/2027-ui/talisman-names.md): 이름은 한글 읽기, 한자는 spec.hanja 로 따로
+        expected = {
+            "지살": ("개로부", "開路符"), "년살": ("화광부", "花光符"), "월살": ("절용부", "節用符"),
+            "망신": ("진면부", "眞面符"), "장성": ("선봉부", "先鋒符"), "반안": ("안좌부", "安座符"),
+            "역마": ("순행부", "順行符"), "육해": ("세공부", "細工符"), "화개": ("정돈부", "整頓符"),
+            "겁살": ("결단부", "決斷符"), "재살": ("정밀부", "精密符"), "천살": ("질서부", "秩序符"),
+            ("금전", "좋음"): ("재고부", "財庫符"), ("금전", "주의"): ("수재부", "守財符"),
+            ("사람", "좋음"): ("화합부", "和合符"), ("사람", "주의"): ("신언부", "愼言符"),
+            ("일", "좋음"): ("선수부", "先手符"), ("일", "주의"): ("완결부", "完結符"),
+        }
+        d = date(2027, 1, 1)
+        for key, (name, hanja) in expected.items():
+            note = {"domain": key[0], "kind": key[1]} if isinstance(key, tuple) else None
+            s = dt.pick(domain_note=note, shinsal_name="지살" if note else key, grade="보통",
+                        luck_element="火", account_key="a", d=d)
+            self.assertEqual((s["name"], s["hanja"]), (name, hanja), key)
+            self.assertEqual(s["version"], dt.SPEC_VERSION)
+            self.assertEqual(len(s["hanja"]), 3)
+            self.assertTrue(s["hanja"].endswith("符"))
+        self.assertEqual(dt.SPEC_VERSION, 2)
+        self.assertEqual(len(set(dt.NAME_HANJA.values())), 18)
+
+    def test_desc_unchanged_2027(self):
+        # 이번에는 이름만 바꿨다. 설명 문장은 보류(바꾸지 않음).
+        self.assertEqual(dt.DOMAIN_TEXT[("money", "good")][1], "금전 흐름이 가벼운 날의 뜻을 담았어요. 쓸 곳과 모을 곳을 먼저 나눠 보세요.")
+        self.assertEqual(dt.SHINSAL_TEXT["년살"][1], "시선이 모이는 날")

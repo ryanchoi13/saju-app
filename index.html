@@ -25,12 +25,12 @@
     <meta property="og:image:height" content="630" />
 
     <meta name="theme-color" content="#F8F6F1">
-    <script src="/assets/design-init.js?v=20261001-4"></script>
+    <script src="/assets/design-init.js?v=20270101-m1"></script>
     <script src="/assets/session-client.js?v=1"></script>
     <script src="/assets/talisman.js?v=20261117-1"></script>
     <link rel="stylesheet" href="/assets/annual-reading.css?v=20261124-r1">
     <script src="/assets/ad-slots.js?v=20261229-1" defer></script>
-    <script src="/assets/annual-reader.js?v=20261208-term2" defer></script>
+    <script src="/assets/annual-reader.js?v=20270101-c1" defer></script>
     <script src="https://developers.kakao.com/sdk/js/kakao.min.js"></script>
     <script src="/assets/food-thumbnails-v1/catalog.js?v=8" defer></script>
     <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
@@ -566,7 +566,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
     <link rel="stylesheet" href="/assets/reading-tabs-v2.css?v=20261108-p1">
     <link rel="stylesheet" href="/assets/landing.css?v=20261216-saju">
     <script src="/assets/design-controls.js?v=20261214-f2" defer></script>
-    <script src="/assets/design-sample.js?v=20261029-1" defer></script>
+    <script src="/assets/design-sample.js?v=20270101-m1" defer></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&display=swap" rel="stylesheet">
@@ -578,6 +578,12 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
     <link rel="stylesheet" href="/assets/brand-2026/ilryeok.css?v=20261210-rx1">
     <link rel="stylesheet" href="/assets/brand-2026/splash.css?v=20261231-s6">
     <link rel="stylesheet" href="/assets/dalha-ui.css?v=20261216-pv">
+    <link rel="stylesheet" href="/assets/brand-2027/tokens.css?v=20270101-m1">
+    <link rel="stylesheet" href="/assets/brand-2027/common.css?v=20270101-m1">
+    <link rel="stylesheet" href="/assets/brand-2027/home.css?v=20270101-m1">
+    <link rel="stylesheet" href="/assets/brand-2027/saju.css?v=20270101-m1">
+    <link rel="stylesheet" href="/assets/brand-2027/theme.css?v=20270101-m1">
+    <link rel="stylesheet" href="/assets/brand-2027/my.css?v=20270101-m1">
     <script src="/assets/reading-polish.js?v=20261231-noseason" defer></script>
     <script src="/assets/brand-2026/brand-ui.js?v=20261208-ad1" defer></script>
 </head>
@@ -746,41 +752,21 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
 
                 <h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;">나의 오늘</h2>
 
-                <!-- 길흉 등급 카드 (daily.py: grade·score·domain_note·evidence_text). A안: 오늘의 한 줄 옆에 인주 도장(단계·점수). 자세한 건 아래 창. -->
-                <!-- 11/8 정오님과 정리: 첫 화면 주인공은 오늘의 한 줄·도장·오늘은 이렇게. 날짜는 쪽지 머리에 한 줄(양력·음력·일진),
-                     달은 그 줄의 작은 실제 모양. 보름·초하루만 한 줄 더(daily_fortune.lunar.special) -->
-                <section id="dailyGradeCard" class="dc3-card" hidden aria-label="나의 오늘">
-                    <div class="il-holes" aria-hidden="true"><i></i><i></i></div>
-                    <p class="il-dateline">
-                        <svg id="ilMoon" class="il-moon-mini" viewBox="-50 -50 100 100" role="img" aria-labelledby="ilMoonName" hidden><title id="ilMoonName"></title><circle r="44" class="il-moon-ring"/><path id="ilMoonLit" class="il-moon-lit" d=""/></svg>
-                        <span id="journalDate" class="dc3-date"></span>
-                    </p>
-                    <p id="ilSpecial" class="il-special" hidden></p>
-                    <div class="dc3-top">
-                        <div>
-                            <h3 id="resTitle">오늘의 이야기를 준비하고 있어요</h3>
-                            <span id="resGradeDomain" class="dc3-domain" hidden></span>
-                        </div>
-                        <div class="il-seal" aria-hidden="false">
-                            <p id="resScoreBadge" class="dc3-grade" data-grade="보통">보통</p>
-                            <span id="resScoreNum" class="dc3-score"></span>
-                        </div>
-                        <div class="dc3-moon-col" aria-hidden="true">
-                            <svg class="dc3-moon" viewBox="-50 -50 100 100"><circle r="44" class="dc3-moon-dark"/><path id="resMoonLit" class="dc3-moon-lit" d=""/></svg>
-                        </div>
-                    </div>
-                    <p id="resGradeRxHomeLabel" class="il-rx-label">오늘은 이렇게</p>
-                    <p id="resGradeEvidence" class="dc3-evidence"></p>
-                    <ul id="resGradeRxList" class="il-rx-list" hidden></ul>
-                    <button type="button" id="dc3Open" class="dc3-open" aria-haspopup="dialog" aria-controls="dc3Sheet" onclick="openDailySheet()"><span>자세히 보기</span><span class="dc3-open-chev" aria-hidden="true">›</span></button>
+                <!-- 2027-01-01 정오님 확정 시안(docs/design/2027-ui/Home-Day.png): 운세 → 오늘의 코디 → 하루 시간표 → 오늘에 행운 더하기 → 부적 → 바이오리듬. (칸 이름은 1/1 정오님이 고침)
+                     칸은 선으로만 나눈다(흰 상자·그림자·달 그림·도장·철한 구멍 없음). 날짜·일진·음력은 '자세히' 창 맨 위 한 줄로 옮겼다. -->
+                <section id="dailyGradeCard" class="d27-fortune" hidden aria-label="나의 오늘">
+                    <p id="resScoreBadge" class="d27-score" data-grade="보통">보통</p>
+                    <h3 id="resTitle" class="d27-title">오늘의 이야기를 준비하고 있어요</h3>
+                    <span id="resGradeDomain" class="dc3-domain" hidden></span>
+                    <!-- 홈 두 줄: 처방(rx_items)을 한 문단으로 이어 쓴다. 처방이 없는 옛 응답은 근거(evidence_text) -->
+                    <p id="resGradeEvidence" class="d27-lines"></p>
+                    <button type="button" id="dc3Open" class="d27-more" aria-haspopup="dialog" aria-controls="dc3Sheet" onclick="openDailySheet()">오늘 운세 자세히</button>
                 </section>
 
-                <!-- 1. 오늘 뭐 입을까? (Daily Style Nav) -->
-                <div id="dailyStyleCard" class="card dh-card journal-style colors-only">
-                    <div class="dh-head">
-                        <h4 id="dailyStyleTitle">오늘의 행운 색</h4>
-                        <p id="dailyStyleLead">오늘의 기운을 채우는 두 가지 색</p>
-                    </div>
+                <!-- 오늘의 코디: 코디(daily_fortune.codi_looks)가 있으면 코디, 없으면 행운 색 두 개. 시간과 상관없이 늘 크게 -->
+                <section id="dailyStyleCard" class="d27-sec d27-outfit journal-style colors-only" aria-labelledby="dailyStyleTitle">
+                    <h2 id="dailyStyleTitle" class="d27-h">오늘의 코디</h2>
+                    <p id="dailyStyleLead" class="d27-lead-sub">오늘의 기운을 채우는 두 가지 색</p>
                     <!-- 오늘의 코디(겨울, 2026-12-20): daily_fortune.codi_looks 가 있을 때만. 없으면 아래 행운 색 두 개 -->
                     <div id="codiRoot" class="codi-root" hidden></div>
 
@@ -845,33 +831,25 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                             <div id="wardrobeItemsList" style="display: flex; flex-direction: column; gap: 6px;"></div>
                         </div>
                     </div>
-                </div>
+                </section>
 
-                <!-- v3: 오늘 뭐 먹지? — 서버 daily_fortune.menu_curation (아침·점심·저녁, 끼니마다 두 개, 하루 고정) -->
-                <section id="menuCurationCard" class="card menu-curation" hidden aria-labelledby="menuCurationTitle">
-                    <h4 id="menuCurationTitle">오늘 뭐 먹지?</h4>
-                    <p id="menuCurationHeadline" class="menu-curation-headline"></p>
-                    <div id="menuCurationTabs" class="menu-curation-tabs" role="tablist" aria-label="끼니"></div>
-                    <div id="menuCurationPanel" role="tabpanel" aria-live="polite">
-                        <p id="menuCurationCaption" class="menu-curation-caption"></p>
-                        <div id="menuCurationPhotos" class="menu-photos"></div>
-                        <p id="menuCurationEmpty" class="menu-curation-caption" hidden></p>
-                    </div>
-                    <p id="menuCurationFootnote" class="menu-curation-footnote"></p>
+                <!-- 오늘 하루 잘 보내기(2027-01-01): 아침·낮·저녁 세 줄. 끼니마다 음식 그림(menu_curation) + '또는' 메뉴 + 시간 한마디(time_tips).
+                     지금 시간 줄만 남색 동그라미·'지금'·진한 글자·큰 그림. 옛 '오늘 뭐 먹지?' 카드와 탭은 이 시간표로 합쳤다. -->
+                <section id="dayTimeline" class="d27-sec d27-day" hidden aria-labelledby="dayTimelineTitle">
+                    <h2 id="dayTimelineTitle" class="d27-h">오늘 하루 잘 보내기</h2>
+                    <ol id="dayTimelineList" class="d27-day-list"></ol>
+                    <p id="menuCurationFootnote" class="d27-foot-note"></p>
                 </section>
                 <!-- 광고 자리 ① (12/08): 꺼 두고 assets/ad-slots.js 에서 켠다 -->
                 <aside class="dalha-ad" data-ad-slot="home-menu" aria-label="광고" hidden><span class="dalha-ad-label">광고</span><div class="dalha-ad-unit" data-ad-note="① 메뉴 카드 아래"></div></aside>
 
-                <!-- 2. 오늘 나에게 행운을 주는 것들 (폰트 크기 16.5px 통일) -->
-                <section id="dhLuckCard" class="card dh-card" aria-labelledby="dhLuckTitle">
-                    <div class="dh-head">
-                        <h4 id="dhLuckTitle">오늘의 행운</h4>
-                    </div>
-
-                    <dl class="grid-2 dh-luck-list">
-                        <div class="grid-cell"><dd id="luckyItemIcon" class="dh-luck-visual" aria-hidden="true"></dd><dt>아이템</dt><dd id="resItem">실버 메탈 시계</dd></div>
-                        <div class="grid-cell"><dd id="resNumber" class="dh-luck-visual dh-luck-num">4, 9</dd><dt>숫자</dt></div>
-                        <div class="grid-cell"><dd id="luckyDirectionIcon" class="dh-luck-visual" aria-hidden="true"></dd><dt>방위</dt><dd id="resDirection">정서쪽 (백호 방위)</dd></div>
+                <!-- 오늘의 행운: 아이템 · 숫자 · 방위 한 줄(그림 없음) -->
+                <section id="dhLuckCard" class="d27-sec d27-luck" aria-labelledby="dhLuckTitle">
+                    <h2 id="dhLuckTitle" class="d27-h">오늘에 행운 더하기</h2>
+                    <dl class="d27-luck-row">
+                        <div><dt>아이템</dt><dd id="resItem">실버 메탈 시계</dd></div>
+                        <div><dt>숫자</dt><dd id="resNumber">4, 9</dd></div>
+                        <div><dt>방위</dt><dd id="resDirection">정서쪽 (백호 방위)</dd></div>
                     </dl>
                     <div class="grid-cell" hidden style="display:none">
                             <span id="resMenuLabel" style="font-size: 12px; color: var(--c-ink-60,#575B62); font-weight: 600; display: block;">🍲 추천 메뉴</span>
@@ -887,7 +865,21 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                     </div>
                 </section>
 
-                <div style="display: flex; flex-direction: column; gap: 10px;">
+                <!-- 오늘의 부적: 그림 크게 + 이름(한자) · 뜻 · '눌러서 크게 보기'. 그림이나 글자를 누르면 크게 보기 화면 -->
+                <section id="todayTalisman" class="d27-sec d27-talisman" aria-labelledby="todayTalismanTitle">
+                    <h2 id="todayTalismanTitle" class="d27-h">오늘의 부적</h2>
+                    <div class="d27-tal-grid">
+                        <button type="button" id="talismanBannerPreview" class="d27-tal-art" aria-label="부적 크게 보기" onclick="openTalismanModal()"></button>
+                        <div class="d27-tal-text">
+                            <p class="d27-tal-name"><span id="talismanHomeName">오늘의 맞춤 부적</span> <span id="talismanHomeHanja" class="d27-hanja" hidden></span></p>
+                            <p id="talismanHomeDesc" class="d27-tal-desc">오늘의 기운과 마음가짐을 담은 부적</p>
+                            <button type="button" class="d27-textlink" onclick="openTalismanModal()">눌러서 크게 보기 ›</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 숨겨 둔 서랍(타로·띠별 운세). 켜면 다시 보인다 -->
+                <div class="d27-drawers">
                     <!-- 타로 카드 -->
                     <div id="drawerTarot" class="drawer-card" hidden aria-hidden="true">
                         <div class="drawer-header" onclick="toggleDrawer('drawerTarot')">
@@ -908,23 +900,6 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                         </div>
                     </div>
 
-                    <!-- 맞춤 부적 서랍 -->
-                    <div id="drawerTalisman" class="drawer-card">
-                        <div class="drawer-header" onclick="toggleDrawer('drawerTalisman')">
-                            <div class="drawer-title-box">
-                                <div style="text-align: left;"><h4 class="drawer-title">오늘의 맞춤 부적</h4><p class="drawer-sub">오늘의 기운과 마음가짐을 담은 부적</p></div>
-                            </div>
-                            <span class="drawer-arrow">▼</span>
-                        </div>
-                        <div class="drawer-body hidden" id="drawerBodyTalisman">
-                            <div class="talisman-banner">
-                                <h3 id="talismanBannerHeader" class="dh-talisman-title">오늘의 맞춤 부적</h3>
-                                <div class="talisman-art"><div id="talismanBannerPreview" style="width: 84px; height: 140px; filter: drop-shadow(0 5px 7px rgba(67,50,30,0.14));"></div></div>
-                                <p class="dh-talisman-note">오늘 지키고 싶은 뜻을 새겨 보세요.</p>
-                                <button type="button" class="dh-btn" onclick="openTalismanModal()">부적 크게 보기</button>
-                            </div>
-                        </div>
-                    </div>
 
                     <!-- 띠별 & 별자리 운세 서랍 -->
                     <div id="drawerZodiac" class="drawer-card" hidden aria-hidden="true">
@@ -974,40 +949,24 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                     </div>
                 </div>
 
-
-                <!-- 바이오리듬 (주기 텍스트 정리 완료) -->
-                <div class="biorhythm-card">
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <h4 class="dh-bio-title">오늘의 바이오리듬</h4>
-                        <span id="bioDaysLived" class="dh-bio-days">생애 계산중</span>
+                <!-- 바이오리듬: 생애 N일째 · 물결 · 신체/감성/지성 · 리듬 읽기 -->
+                <section id="todayBiorhythm" class="d27-sec d27-bio" aria-labelledby="todayBioTitle">
+                    <div class="d27-bio-head">
+                        <h2 id="todayBioTitle" class="d27-h">바이오리듬</h2>
+                        <span id="bioDaysLived" class="d27-bio-days">생애 계산중</span>
                     </div>
-
-                    <div class="bio-legend-box">
-                        <span class="bio-k bio-k-p">신체</span>
-                        <span class="bio-k bio-k-e">감성</span>
-                        <span class="bio-k bio-k-i">지성</span>
+                    <svg id="biorhythmWaveSvg" class="d27-bio-wave" viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true"></svg>
+                    <div class="d27-bio-axis"><span>15일 전</span><span class="is-today">오늘</span><span>15일 후</span></div>
+                    <div class="d27-bio-cols">
+                        <div><span class="d27-bio-k" data-k="p">신체</span><b id="bioPhysicalStatus">-</b></div>
+                        <div><span class="d27-bio-k" data-k="e">감성</span><b id="bioEmotionalStatus">-</b></div>
+                        <div><span class="d27-bio-k" data-k="i">지성</span><b id="bioIntellectualStatus">-</b></div>
                     </div>
-
-                    <div class="dh-bio-chart">
-                        <svg id="biorhythmWaveSvg" viewBox="0 0 300 110" style="width: 100%; height: 110px; overflow: visible;"></svg>
-                        <div class="dh-bio-axis">
-                            <span>15일 전</span>
-                            <span class="dh-bio-today">오늘</span>
-                            <span>15일 후</span>
-                        </div>
+                    <div class="d27-bio-read">
+                        <p class="d27-bio-read-k">리듬 읽기</p>
+                        <p id="bioOverallText">바이오리듬을 계산하고 있어요.</p>
                     </div>
-
-                    <div class="bio-pill-grid">
-                        <div class="bio-pill-cell"><span class="bio-pill-k">신체</span><span id="bioPhysicalStatus" class="bio-v bio-v-p">-</span></div>
-                        <div class="bio-pill-cell"><span class="bio-pill-k">감성</span><span id="bioEmotionalStatus" class="bio-v bio-v-e">-</span></div>
-                        <div class="bio-pill-cell"><span class="bio-pill-k">지성</span><span id="bioIntellectualStatus" class="bio-v bio-v-i">-</span></div>
-                    </div>
-
-                    <div class="dh-bio-read">
-                        <span class="dh-bio-read-k">리듬 읽기</span>
-                        <span id="bioOverallText">바이오리듬을 계산하고 있어요.</span>
-                    </div>
-                </div>
+                </section>
 
                 <!-- 광고 자리 ② 홈 맨 아래 (옛 점선 상자 두 개를 대신함) -->
                 <aside class="dalha-ad" data-ad-slot="home-bottom" aria-label="광고" hidden><span class="dalha-ad-label">광고</span><div class="dalha-ad-unit" data-ad-note="② 홈 맨 아래"></div></aside>
@@ -1015,18 +974,16 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
 
             <!-- 탭 2: 나의 사주 — 성향과 현재는 한 편으로, 올해는 별도 상품으로 -->
             <div id="view-saju" class="tab-view hidden reading-view">
-                <header class="reading-heading">
-                    <h2>나의 사주</h2>
-                    <p>나다운 선택을 위한 사주 이야기.<br>나의 성향과 삶의 흐름을 함께 살펴봐요.</p>
+                <!-- 2027-01-01 정오님 확정(docs/design/2027-ui Saju-Mine): 회색 한 줄(이름 · 생년 · 정보 수정) → 일간 그림 제목 → 일간 · 강약 · 보완 기운 -->
+                <header class="reading-heading s27-head">
+                    <p class="s27-meta"><span id="sajuOwnerName">내 정보</span><span class="s27-dot" aria-hidden="true"> · </span><span id="sajuOwnerMeta">입력한 생년정보를 확인해 주세요.</span><span class="s27-dot" aria-hidden="true"> · </span><button type="button" class="reading-text-button reading-edit-btn s27-edit" onclick="reopenSajuEditForm()">정보 수정</button></p>
+                    <h2 id="sajuDayMasterTitle">나의 사주</h2>
+                    <p id="sajuDayMasterLine" class="s27-dm-line" hidden></p>
                 </header>
-                <div class="reading-profile">
-                    <div><strong id="sajuOwnerName">내 정보</strong><p id="sajuOwnerMeta">입력한 생년정보를 확인해 주세요.</p></div>
-                    <button class="reading-text-button reading-edit-btn" onclick="reopenSajuEditForm()">사주 정보 수정</button>
-                </div>
-                <div class="reading-tabs" role="tablist" aria-label="나의 사주 살펴보기">
-                    <button id="saju-tab-basic" role="tab" aria-selected="true" aria-controls="saju-basic" onclick="selectSajuSection('basic')">나의 사주</button>
+                <div class="reading-tabs s27-tabs" role="tablist" aria-label="나의 사주 살펴보기">
+                    <button id="saju-tab-basic" role="tab" aria-selected="true" aria-controls="saju-basic" onclick="selectSajuSection('basic')">평생운세</button>
                     <button id="saju-tab-life" class="hidden" hidden aria-hidden="true" role="tab" aria-selected="false" tabindex="-1" aria-controls="saju-life" onclick="selectSajuSection('life')">인생 흐름</button>
-                    <button id="saju-tab-year" role="tab" aria-selected="false" tabindex="-1" aria-controls="saju-year" onclick="selectSajuSection('year')">올해·월별</button>
+                    <button id="saju-tab-year" role="tab" aria-selected="false" tabindex="-1" aria-controls="saju-year" onclick="selectSajuSection('year')">올해운세</button>
                 </div>
                 <section id="saju-basic" class="saju-section" role="tabpanel" aria-labelledby="saju-tab-basic">
                     <section class="reading-summary hidden" aria-labelledby="sajuSummaryTitle">
@@ -1034,8 +991,9 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                         <h3 id="sajuSummaryTitle">평생운세부터 읽어보세요</h3>
                         <p id="sajuSummaryText">타고난 성향, 지금 대운, 10년 단위 흐름을 읽어요. 올해·월별 운세는 따로 있어요.</p>
                     </section>
-                    <details id="sajuEvidence" class="card reading-evidence" open>
-                        <summary>나의 원국(原局)과 오행 <span>접기·펼치기</span></summary>
+                    <!-- 2027-01-01: 접기 없이 '나의 원국' · '오행 구성' 두 칸. 표는 오방색 글자만(칸 색칠 없음) -->
+                    <section id="sajuEvidence" class="s27-evidence" aria-labelledby="sajuChartTitle">
+                        <h3 id="sajuChartTitle" class="s27-h">나의 원국(原局)</h3>
 
                     <!-- 명식표 (2026-10-31 시안 511, 11-08 오행 색 칸): 연한 오행 칸 + 진한 한자 + 읽는 법. 일주는 남색 테두리 -->
                     <div id="pillarChart" class="pc-grid" role="table" aria-label="사주 원국">
@@ -1065,15 +1023,17 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                             <div id="jjg_y_box" class="pc-hidden">-</div>
                         </div>
                     </div>
+                    <p class="pc-howto">일주의 위 글자(일간)가 나를 나타내요. 지장간은 지지 속에 숨은 기운이고, 굵은 글자가 가장 센 기운이에요.</p>
 
-                    <div class="pc-elements">
-                        <span class="pc-elements-title">원국 오행(五行) 구성</span>
-                        <ul class="pc-rows">
-                            <li><span class="pc-row-label">목(木)</span><span class="pc-track" aria-hidden="true"><i id="barWood" class="el-wood"></i></span><b id="valWood">—</b></li>
-                            <li><span class="pc-row-label">화(火)</span><span class="pc-track" aria-hidden="true"><i id="barFire" class="el-fire"></i></span><b id="valFire">—</b></li>
-                            <li><span class="pc-row-label">토(土)</span><span class="pc-track" aria-hidden="true"><i id="barEarth" class="el-earth"></i></span><b id="valEarth">—</b></li>
-                            <li><span class="pc-row-label">금(金)</span><span class="pc-track" aria-hidden="true"><i id="barMetal" class="el-metal"></i></span><b id="valMetal">—</b></li>
-                            <li><span class="pc-row-label">수(水)</span><span class="pc-track" aria-hidden="true"><i id="barWater" class="el-water"></i></span><b id="valWater">—</b></li>
+                    <div class="pc-elements s27-elements">
+                        <h3 class="pc-elements-title s27-h">오행(五行) 구성</h3>
+                        <!-- 2027-01-01: 세운 막대(22px, 가장 큰 값 = 가장 높게). 위 %, 아래 한자·한글, 일간 오행 위 '나', 보완 기운 아래 '보완', 0%는 점선 + '없음' -->
+                        <ul id="sajuElementCols" class="s27-cols" aria-label="원국 오행 구성">
+                            <li data-el="wood"><span class="s27-tag s27-tag-me">나</span><span class="s27-bar-area"><b id="valWood">—</b><i id="barWood" class="el-wood"></i></span><span class="s27-hanja el-glyph-wood">木</span><span class="s27-ko">목</span><span class="s27-tag s27-tag-sup">보완</span></li>
+                            <li data-el="fire"><span class="s27-tag s27-tag-me">나</span><span class="s27-bar-area"><b id="valFire">—</b><i id="barFire" class="el-fire"></i></span><span class="s27-hanja el-glyph-fire">火</span><span class="s27-ko">화</span><span class="s27-tag s27-tag-sup">보완</span></li>
+                            <li data-el="earth"><span class="s27-tag s27-tag-me">나</span><span class="s27-bar-area"><b id="valEarth">—</b><i id="barEarth" class="el-earth"></i></span><span class="s27-hanja el-glyph-earth">土</span><span class="s27-ko">토</span><span class="s27-tag s27-tag-sup">보완</span></li>
+                            <li data-el="metal"><span class="s27-tag s27-tag-me">나</span><span class="s27-bar-area"><b id="valMetal">—</b><i id="barMetal" class="el-metal"></i></span><span class="s27-hanja el-glyph-metal">金</span><span class="s27-ko">금</span><span class="s27-tag s27-tag-sup">보완</span></li>
+                            <li data-el="water"><span class="s27-tag s27-tag-me">나</span><span class="s27-bar-area"><b id="valWater">—</b><i id="barWater" class="el-water"></i></span><span class="s27-hanja el-glyph-water">水</span><span class="s27-ko">수</span><span class="s27-tag s27-tag-sup">보완</span></li>
                         </ul>
                         <p id="sajuStrengthLine" class="pc-strength" hidden></p>
                         <details class="pc-basis">
@@ -1082,7 +1042,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                             <p id="sajuElementsNote" class="pc-note">천간·지지의 표면 구성을 보여줍니다.</p>
                         </details>
                     </div>
-                    </details>
+                    </section>
                     <div class="card reading-lead">
                         <span class="reading-eyebrow">평생운세</span>
                         <h3 id="lifetimeLeadTitle">타고난 성향과 인생 흐름</h3>
@@ -1130,35 +1090,42 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                         <div class="report-facts"><span>올해 총운 + 5개 분야 + 12개월</span><strong data-report-price="sinnian">590 복채</strong></div>
                         <div id="sinnianTeaserBox" class="report-preview">
                             <span class="preview-label">한 해를 이렇게 읽어요</span>
-                            <ol><li><strong>올해 총운</strong><span>한 해의 중심 흐름과 살펴볼 점</span></li><li><strong>분야별 이야기</strong><span>재물·애정·일·건강·학업</span></li><li><strong>12개월 풀이</strong><span>달마다 눈여겨볼 점과 생활 속 실천</span></li></ol>
+                            <ol class="s27-year-toc"><li><span class="toc-num">01</span><strong>올해 총운</strong><span>한 해의 중심 흐름과 살펴볼 점</span></li><li><span class="toc-num">02</span><strong>분야별 이야기</strong><span>재물·애정·일·건강·학업</span></li><li><span class="toc-num">03</span><strong>12개월 풀이</strong><span>달마다 눈여겨볼 점과 생활 속 실천</span></li></ol>
+                            <!-- 2027-01-01 정오님: 읽고 나면 달마다 고르는 모양을 미리 보여 주는 장식(누르지 않음) -->
+                            <p class="s27-months-caption">읽고 나면 달마다 이렇게 골라 봐요</p>
+                            <div class="s27-months-demo" aria-hidden="true"><span>1월</span><span>2월</span><span>3월</span><span>4월</span><span>5월</span><span>6월</span><span>7월</span><span>8월</span><span>9월</span><span>10월</span><span>11월</span><span>12월</span></div>
                         </div>
                         <div id="sinnianBox" class="hidden"></div>
                         <div id="annualMonthExplorer" class="hidden">
                             <div id="annualMonthChoices" class="period-choices" role="group" aria-label="월별 풀이 선택"></div>
                             <div id="annualMonthReading" class="period-reading" aria-live="polite"></div>
                         </div>
-                        <button id="btnSinnian" class="reading-primary" onclick="handleUnlockReportOnServer('sinnian', 590)">올해 흐름 (590 복채)</button>
+                        <button id="btnSinnian" class="reading-primary d-gate-cta" onclick="handleUnlockReportOnServer('sinnian', 590)"><span class="d-cta-label">올해 운세 보기</span><span class="d-cta-price">590 복채</span></button>
+                        <p id="sinnianBalance" class="d-gate-balance" data-coin-balance></p>
+                        <!-- 2027-01-01 정오님: 올해운세에도 샘플 보기(가상 인물, main.SAMPLE_PROFILES['sinnian']) -->
+                        <button id="btnSinnianSample" type="button" class="d-gate-sample" aria-label="샘플 보기 — 가상 인물로 쓴 올해운세 전체 풀이" onclick="openSampleReading('sinnian', 590, () => handleUnlockReportOnServer('sinnian', 590))">샘플 보기</button>
                         <button id="btnSinnianFreeYear" type="button" class="reading-secondary hidden" onclick="openFreeYearReading()">올해 흐름 (무료)</button>
                     </div>
                 </section>
             </div>
 
             <!-- 탭 3: 테마운 — 질문에서 기존 리포트로 -->
-            <div id="view-theme" class="tab-view hidden reading-view">
-                <header class="reading-heading">
-                    <h2>테마운</h2>
-                    <p>어디서부터 풀어볼까요?</p>
-                </header>
-                <div class="reading-section-title concern-choice-title"><h3 id="concernChoiceTitle">궁금한 이야기를 골라보세요</h3></div>
-                <div class="concern-choices d-qlist" role="group" aria-label="궁금한 주제 선택">
-                    <button class="d-qrow" data-kind="saju" data-concern-choice="business" aria-pressed="false" aria-controls="concern-business" onclick="openThemeIntro('business')"><i data-brand-icon="briefcase" class="concern-symbol" aria-hidden="true"></i><span class="concern-category">직업</span><strong>내 강점을 어떤 일에 써볼까요?</strong><span class="concern-open">풀이 살펴보기 <span aria-hidden="true">→</span></span></button>
-                    <button class="d-qrow" data-kind="saju" data-concern-choice="venture" aria-pressed="false" aria-controls="concern-venture" onclick="openThemeIntro('venture')"><i data-brand-icon="store" class="concern-symbol" aria-hidden="true"></i><span class="concern-category">사업</span><strong>내가 사업을 한다면?</strong><span class="concern-open">풀이 살펴보기 <span aria-hidden="true">→</span></span></button>
-                    <button class="d-qrow" data-kind="saju" data-concern-choice="love" aria-pressed="false" aria-controls="concern-love" onclick="openThemeIntro('love')"><i data-brand-icon="heart" class="concern-symbol" aria-hidden="true"></i><span class="concern-category">애정·관계</span><strong>나는 어떤 사랑을 할까요?</strong><span class="concern-open">풀이 살펴보기 <span aria-hidden="true">→</span></span></button>
-                    <button class="d-qrow" data-kind="saju" data-concern-choice="family" aria-pressed="false" aria-controls="concern-family" onclick="openThemeIntro('family')"><i data-brand-icon="home" class="concern-symbol" aria-hidden="true"></i><span class="concern-category">부모·형제</span><strong>나의 가족은 어떤 모습일까요?</strong><span class="concern-open">풀이 살펴보기 <span aria-hidden="true">→</span></span></button>
-                    <button class="d-qrow" data-kind="saju" data-concern-choice="wealth" aria-pressed="false" aria-controls="concern-wealth" onclick="openThemeIntro('wealth')"><i data-brand-icon="coins" class="concern-symbol" aria-hidden="true"></i><span class="concern-category">돈·생활</span><strong>돈을 모으고 쓰는 기준이 궁금해요</strong><span class="concern-open">풀이 살펴보기 <span aria-hidden="true">→</span></span></button>
-                    <button class="d-qrow" data-kind="saju" data-concern-choice="study" aria-pressed="false" aria-controls="concern-study" onclick="openThemeIntro('study')"><i data-brand-icon="book" class="concern-symbol" aria-hidden="true"></i><span class="concern-category">학업·시험</span><strong>나에게 맞는 공부법을 찾고 싶어요</strong><span class="concern-open">풀이 살펴보기 <span aria-hidden="true">→</span></span></button>
-                    <button class="d-qrow" data-kind="saju" data-concern-choice="health" aria-pressed="false" aria-controls="concern-health" onclick="openThemeIntro('health')"><i data-brand-icon="moon" class="concern-symbol" aria-hidden="true"></i><span class="concern-category">몸·건강</span><strong>타고난 체질과 조심할 때가 궁금해요</strong><span class="concern-open">풀이 살펴보기 <span aria-hidden="true">→</span></span></button>
-                    <button class="d-qrow" data-kind="saju" data-concern-choice="gunghap" aria-pressed="false" aria-controls="concern-gunghap" onclick="openThemeIntro('gunghap')"><i data-brand-icon="people" class="concern-symbol" aria-hidden="true"></i><span class="concern-category">궁합</span><strong>두 사람은 어떻게 잘 지낼 수 있을까요?</strong><span class="concern-open">풀이 살펴보기 <span aria-hidden="true">→</span></span></button>
+            <div id="view-theme" class="tab-view hidden reading-view d27-theme">
+                <!-- 2027-01-01 정오님 확정(docs/design/2027-ui Theme-D-List): 빨간 '테마운' + 명조 큰 물음, 아래는 선으로만 나눈 2열 칸.
+                     칸마다 위 작은 이름 · 명조 물음 · 아래 가격(산 풀이는 '산 풀이 · 다시 읽기'), 오른쪽 아래에 그 주제 한자를 아주 옅게. -->
+                <div class="d27-theme-head">
+                    <p class="d27-theme-eyebrow">테마운</p>
+                    <h2 class="d27-theme-title">어디서부터<br>풀어볼까요?</h2>
+                </div>
+                <div class="d27-theme-grid" role="group" aria-label="궁금한 주제 선택">
+                    <button type="button" class="d27-theme-cell" data-kind="saju" data-concern-choice="business" aria-pressed="false" aria-controls="concern-business" onclick="openThemeIntro('business')"><span class="d27-theme-hanja" aria-hidden="true">業</span><span class="d27-theme-name">직업운</span><strong class="d27-theme-q">내 강점을 어떤 일에 써볼까요?</strong><span class="d27-theme-price" data-theme-price="business">390 복채</span></button>
+                    <button type="button" class="d27-theme-cell" data-kind="saju" data-concern-choice="venture" aria-pressed="false" aria-controls="concern-venture" onclick="openThemeIntro('venture')"><span class="d27-theme-hanja" aria-hidden="true">商</span><span class="d27-theme-name">사업운</span><strong class="d27-theme-q">내가 사업을 한다면?</strong><span class="d27-theme-price" data-theme-price="venture">390 복채</span></button>
+                    <button type="button" class="d27-theme-cell" data-kind="saju" data-concern-choice="love" aria-pressed="false" aria-controls="concern-love" onclick="openThemeIntro('love')"><span class="d27-theme-hanja" aria-hidden="true">緣</span><span class="d27-theme-name">나의 애정운</span><strong class="d27-theme-q">나는 어떤 사랑을 할까요?</strong><span class="d27-theme-price" data-theme-price="love">390 복채</span></button>
+                    <button type="button" class="d27-theme-cell" data-kind="saju" data-concern-choice="family" aria-pressed="false" aria-controls="concern-family" onclick="openThemeIntro('family')"><span class="d27-theme-hanja" aria-hidden="true">家</span><span class="d27-theme-name">부모·형제운</span><strong class="d27-theme-q">나의 가족은 어떤 모습일까요?</strong><span class="d27-theme-price" data-theme-price="family">390 복채</span></button>
+                    <button type="button" class="d27-theme-cell" data-kind="saju" data-concern-choice="wealth" aria-pressed="false" aria-controls="concern-wealth" onclick="openThemeIntro('wealth')"><span class="d27-theme-hanja" aria-hidden="true">財</span><span class="d27-theme-name">평생 재물운</span><strong class="d27-theme-q">돈을 모으고 쓰는 기준이 궁금해요</strong><span class="d27-theme-price" data-theme-price="wealth">390 복채</span></button>
+                    <button type="button" class="d27-theme-cell" data-kind="saju" data-concern-choice="study" aria-pressed="false" aria-controls="concern-study" onclick="openThemeIntro('study')"><span class="d27-theme-hanja" aria-hidden="true">學</span><span class="d27-theme-name">학업·시험운</span><strong class="d27-theme-q">나에게 맞는 공부법을 찾고 싶어요</strong><span class="d27-theme-price" data-theme-price="study">390 복채</span></button>
+                    <button type="button" class="d27-theme-cell" data-kind="saju" data-concern-choice="health" aria-pressed="false" aria-controls="concern-health" onclick="openThemeIntro('health')"><span class="d27-theme-hanja" aria-hidden="true">體</span><span class="d27-theme-name">타고난 체질과 건강</span><strong class="d27-theme-q">타고난 체질과 조심할 때가 궁금해요</strong><span class="d27-theme-price" data-theme-price="health">390 복채</span></button>
+                    <button type="button" class="d27-theme-cell" data-kind="saju" data-concern-choice="gunghap" aria-pressed="false" aria-controls="concern-gunghap" onclick="openThemeIntro('gunghap')"><span class="d27-theme-hanja" aria-hidden="true">合</span><span class="d27-theme-name">두 사람의 궁합</span><strong class="d27-theme-q">두 사람은 어떻게 잘 지낼 수 있을까요?</strong><span class="d27-theme-price" data-theme-price="gunghap">490 복채</span></button>
                 </div>
                 <!-- 12/16 정오님: 테마운 목록은 질문 줄만. 아래 칸들은 화면에 보이지 않고, 전체 화면 페이지가 제목·소개·목차를 읽어 가는 자료로만 쓴다. -->
                 <section id="concern-business" class="card report-entry hidden" data-concern="business" aria-labelledby="concern-heading-business">
@@ -1212,40 +1179,40 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                 <aside class="dalha-ad" data-ad-slot="theme-list" aria-label="광고" hidden><span class="dalha-ad-label">광고</span><div class="dalha-ad-unit" data-ad-note="④ 테마운 목록 끝"></div></aside>
             </div>
 
-            <!-- 탭 4: 나의 달하 (12/20 문구 수정 2) -->
-            <div id="view-mypage" class="tab-view hidden">
-                <!-- 12/20 정오님(문구 수정 4): 제목만으로 충분해 설명 줄은 뺀다 -->
-                <header class="page-intro"><div><h2>나의 달하</h2></div></header>
-                <div class="card" style="text-align: left;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                        <span style="font-size: 14px; color: #59636D;">현재 보유 복채</span>
-                        <div style="display: flex; align-items: center; gap: 6px; font-size: 20px; font-weight: 800; color: var(--c-ink,#1D2129);"><span id="mypageCoinSvg"></span><span id="coinMypage">—</span></div>
-                    </div>
-                    <button onclick="openChargeStore()" style="width: 100%; background: var(--c-ink,#1D2129); color: white; border: none; font-size: 15px; font-weight: 700; padding: 14px; border-radius: 16px; cursor: pointer;">복채 충전하기</button>
+            <!-- 탭 4: 나의 달하 (2027-01-01 정오님 확정 시안 My-Dalha: 이름·생년·사주 정보 수정 → 내 복채 → 보관함 → 계정 → 약관) -->
+            <div id="view-mypage" class="tab-view hidden d27-my">
+                <div class="d27-my-head">
+                    <p class="d27-eyebrow">나의 달하</p>
+                    <h2 id="mypageName" class="d27-my-name">회원님</h2>
+                    <p id="mypageProfileDesc" class="d27-my-birth">-</p>
+                    <button type="button" class="d27-text-link" onclick="reopenSajuEditForm()">사주 정보 수정</button>
                 </div>
 
-                <section class="my-box" aria-labelledby="myInfoHeading">
-                    <h3 id="myInfoHeading" class="my-box-title">내 정보</h3>
-                    <ul class="my-rows">
-                        <li><button type="button" class="my-row" onclick="reopenSajuEditForm()"><span class="my-row-main"><b>사주 정보 수정</b><small id="mypageProfileDesc">-</small></span><i class="my-chevron" aria-hidden="true"></i></button></li>
-                        <li><button type="button" id="reportArchiveToggle" class="my-row" onclick="openArchiveListModal()"><span class="my-row-main"><b>내 풀이 보관함</b></span><span id="archiveCountBadge" class="my-row-meta">0건</span><i class="my-chevron" aria-hidden="true"></i></button></li>
+                <section class="d27-my-coin" aria-label="내 복채">
+                    <div class="d27-my-coin-row"><span>내 복채</span><b id="coinMypage">—</b></div>
+                    <button type="button" class="d27-btn" onclick="openChargeStore()">복채 충전하기</button>
+                </section>
+
+                <section class="d27-group" aria-label="내 풀이 보관함">
+                    <ul class="d27-rows">
+                        <li><button type="button" id="reportArchiveToggle" class="d27-row" onclick="openArchiveListModal()"><span class="d27-row-main">내 풀이 보관함</span><span id="archiveCountBadge" class="d27-row-meta">0건</span><i class="d27-chev" aria-hidden="true">›</i></button></li>
                     </ul>
                 </section>
 
-                <section class="my-box" aria-labelledby="myAccountHeading">
-                    <h3 id="myAccountHeading" class="my-box-title">계정</h3>
-                    <ul class="my-rows">
-                        <li><button type="button" class="my-row" onclick="logoutKakaoUser()"><span class="my-row-main"><b>로그아웃</b></span></button></li>
-                        <li><button type="button" class="my-row" onclick="openWithdrawDialog()"><span class="my-row-main"><b>회원 탈퇴</b></span></button></li>
-                        <li id="testerResetRow" hidden><button type="button" class="my-row" onclick="openTesterResetDialog()"><span class="my-row-main"><b>처음으로 만들기</b><small>테스트 계정 전용</small></span></button></li>
+                <section class="d27-group" aria-labelledby="myAccountHeading">
+                    <h3 id="myAccountHeading" class="d27-group-title">계정</h3>
+                    <ul class="d27-rows">
+                        <li><button type="button" class="d27-row" onclick="logoutKakaoUser()"><span class="d27-row-main">로그아웃</span></button></li>
+                        <li><button type="button" class="d27-row" onclick="openWithdrawDialog()"><span class="d27-row-main">회원 탈퇴</span></button></li>
+                        <li id="testerResetRow" hidden><button type="button" class="d27-row" onclick="openTesterResetDialog()"><span class="d27-row-main">처음으로 만들기<small>테스트 계정 전용</small></span></button></li>
                     </ul>
                 </section>
 
-                <section class="my-box" aria-labelledby="myLegalHeading">
-                    <h3 id="myLegalHeading" class="my-box-title">약관 및 정책</h3>
-                    <ul class="my-rows">
-                        <li><button type="button" class="my-row" onclick="openLegalNotice('개인정보처리방침')"><span class="my-row-main"><b>개인정보처리방침</b></span><span class="my-row-meta" data-legal-meta>준비 중</span><i class="my-chevron" aria-hidden="true"></i></button></li>
-                        <li><button type="button" class="my-row" onclick="openLegalNotice('이용약관')"><span class="my-row-main"><b>이용약관</b></span><span class="my-row-meta" data-legal-meta>준비 중</span><i class="my-chevron" aria-hidden="true"></i></button></li>
+                <section class="d27-group" aria-labelledby="myLegalHeading">
+                    <h3 id="myLegalHeading" class="d27-group-title">약관 및 정책</h3>
+                    <ul class="d27-rows">
+                        <li><button type="button" class="d27-row" onclick="openLegalNotice('개인정보처리방침')"><span class="d27-row-main">개인정보처리방침</span><span class="d27-row-meta" data-legal-meta>준비 중</span><i class="d27-chev" aria-hidden="true">›</i></button></li>
+                        <li><button type="button" class="d27-row" onclick="openLegalNotice('이용약관')"><span class="d27-row-main">이용약관</span><span class="d27-row-meta" data-legal-meta>준비 중</span><i class="d27-chev" aria-hidden="true">›</i></button></li>
                     </ul>
                 </section>
                 <!-- 광고 자리 ⑤ 마이페이지 끝 -->
@@ -1367,60 +1334,72 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
     </div>
 
     <!-- 궁합 상대방 정보 모달 -->
-    <div id="gunghapModal" class="modal-bg d-sheet hidden">
-        <div class="modal-content" style="max-width: 350px; max-height: 90vh; overflow-y: auto; text-align: left;">
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #F3F0E8; padding-bottom: 8px;">
-                <h3 style="font-size: 15px; font-weight: 800; color: var(--c-ink,#1D2129); font-family: 'Noto Serif KR', serif;">상대방 사주 정보 입력</h3>
-                <button onclick="closeGunghapModal()" style="background: none; border: none; font-size: 20px; color: #59636D; cursor: pointer;">&times;</button>
+    <!-- 2027-01-01 정오님 확정 시안 Small-Gunghap: 전체 화면 + 왼쪽 위 뒤로. 성별·달력·관계는 고르는 칸(아래 숨긴 select 값을 그대로 바꾼다 — 보내는 값은 같다) -->
+    <div id="gunghapModal" class="modal-bg d27-page hidden" role="dialog" aria-modal="true" aria-labelledby="gunghapModalTitle">
+        <div class="modal-content d27-gunghap">
+            <div class="d27-page-head">
+                <button type="button" class="d27-back" data-dialog-close onclick="closeGunghapModal()" aria-label="뒤로 가기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+                <h3 id="gunghapModalTitle">두 사람의 궁합</h3>
             </div>
-            <div class="form-group" style="margin-top: 4px;">
-                <label class="form-label">상대방 이름</label>
-                <input type="text" id="partnerNameInput" class="form-input" placeholder="이름을 입력하세요" value="" maxlength="20">
+            <h2 class="d27-form-title">상대방 정보를 알려 주세요</h2>
+            <p class="d27-form-lead">연인·동료·친구, 두 사람의 사주를 함께 읽어요.</p>
+            <div class="d27-field">
+                <label class="d27-label" for="partnerNameInput">이름</label>
+                <input type="text" id="partnerNameInput" class="form-input d27-input" placeholder="이름을 적어 주세요" value="" maxlength="20">
             </div>
-            <div class="form-group">
-                <label class="form-label">상대방 성별</label>
-                <select id="partnerGenderSelect" class="form-select-box">
+            <div class="d27-field">
+                <p class="d27-label" id="partnerGenderLabel">성별</p>
+                <select id="partnerGenderSelect" class="form-select-box" hidden aria-hidden="true" tabindex="-1">
                     <option value="" disabled selected>성별을 선택하세요</option>
                     <option value="male">남성</option>
                     <option value="female">여성</option>
                 </select>
-            </div>
-            <div class="form-group">
-                <label class="form-label">상대방 생년월일</label>
-                <div style="display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 6px; margin-top: 4px;">
-                    <select id="partnerBirthYearSelect" class="form-select-box"></select>
-                    <select id="partnerBirthMonthSelect" class="form-select-box"></select>
-                    <select id="partnerBirthDaySelect" class="form-select-box"></select>
+                <div class="d27-chips" role="group" aria-labelledby="partnerGenderLabel" data-chip-for="partnerGenderSelect">
+                    <button type="button" class="d27-chip" data-value="male" aria-pressed="false">남성</button>
+                    <button type="button" class="d27-chip" data-value="female" aria-pressed="false">여성</button>
                 </div>
             </div>
-            <div class="form-group">
-                <label class="form-label">달력 구분</label>
-                <select id="partnerCalendarTypeSelect" class="form-select-box">
+            <div class="d27-field">
+                <p class="d27-label" id="partnerBirthLabel">생년월일</p>
+                <div class="d27-select-row d27-select-row-date">
+                    <select id="partnerBirthYearSelect" class="form-select-box d27-select" aria-label="상대방 태어난 해"></select>
+                    <select id="partnerBirthMonthSelect" class="form-select-box d27-select" aria-label="상대방 태어난 달"></select>
+                    <select id="partnerBirthDaySelect" class="form-select-box d27-select" aria-label="상대방 태어난 날"></select>
+                </div>
+                <select id="partnerCalendarTypeSelect" class="form-select-box" hidden aria-hidden="true" tabindex="-1">
                     <option value="solar" selected>양력</option>
                     <option value="lunar">음력</option>
                     <option value="leap">음력 윤달</option>
                 </select>
-            </div>
-            <div class="form-group">
-                <label class="form-label">출생시간</label>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
-                    <select id="partnerBirthHourSelect" class="form-select-box" aria-label="상대방 태어난 시"></select>
-                    <select id="partnerBirthMinuteSelect" class="form-select-box" aria-label="상대방 태어난 분"></select>
+                <div class="d27-chips d27-chips-under" role="group" aria-label="달력 구분" data-chip-for="partnerCalendarTypeSelect">
+                    <button type="button" class="d27-chip" data-value="solar" aria-pressed="true">양력</button>
+                    <button type="button" class="d27-chip" data-value="lunar" aria-pressed="false">음력</button>
+                    <button type="button" class="d27-chip" data-value="leap" aria-pressed="false">음력 윤달</button>
                 </div>
             </div>
-            <div class="form-group">
-                <label class="form-label">관계 유형</label>
-                <select id="partnerRelationSelect" class="form-select-box">
+            <div class="d27-field">
+                <p class="d27-label">태어난 시각</p>
+                <div class="d27-select-row">
+                    <select id="partnerBirthHourSelect" class="form-select-box d27-select" aria-label="상대방 태어난 시"></select>
+                    <select id="partnerBirthMinuteSelect" class="form-select-box d27-select" aria-label="상대방 태어난 분"></select>
+                </div>
+            </div>
+            <div class="d27-field">
+                <p class="d27-label" id="partnerRelationLabel">두 사람의 관계</p>
+                <select id="partnerRelationSelect" class="form-select-box" hidden aria-hidden="true" tabindex="-1">
                     <option value="" disabled selected>관계를 선택하세요</option>
                     <option value="연인 / 결혼">연인 / 결혼</option>
                     <option value="동업 / 비즈니스">동업 / 비즈니스 파트너</option>
                     <option value="친구 / 지인">친구 / 지인</option>
                 </select>
+                <div class="d27-chips" role="group" aria-labelledby="partnerRelationLabel" data-chip-for="partnerRelationSelect">
+                    <button type="button" class="d27-chip" data-value="연인 / 결혼" aria-pressed="false">연인·결혼</button>
+                    <button type="button" class="d27-chip" data-value="동업 / 비즈니스" aria-pressed="false">동업·파트너</button>
+                    <button type="button" class="d27-chip" data-value="친구 / 지인" aria-pressed="false">친구·지인</button>
+                </div>
             </div>
-            <button id="gunghapSubmitButton" onclick="confirmUnlockGunghapOnServer()" style="width: 100%; background: var(--c-ink,#1D2129); color: white; border: none; font-size: 14.5px; font-weight: 800; padding: 13px; border-radius: 12px; cursor: pointer;">
-                <span class="btn-coin-icon-white"></span> 490 복채로 궁합 보기
-            </button>
-            <p class="d-gate-balance" data-coin-balance></p>
+            <button type="button" id="gunghapSubmitButton" class="d27-btn d27-btn-split" onclick="confirmUnlockGunghapOnServer()"><span>궁합 보기</span><span>490 복채</span></button>
+            <p class="d27-balance" data-coin-balance></p>
         </div>
     </div>
 
@@ -1474,46 +1453,44 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
             <button type="button" class="detail-close" data-dialog-close onclick="closeTarotReading()">닫기</button>
         </div>
     </div>
-    <!-- 전통 부적 모달 -->
-    <div id="talismanModal" class="modal-bg hidden">
-        <div class="modal-content" style="max-width: 340px; padding: 18px; border-radius: 24px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #F3F0E8; padding-bottom: 8px;">
-                <h3 style="font-size: 14px; font-weight: 800; color: var(--c-ink,#1D2129); font-family: 'Noto Serif KR', serif;">오늘의 맞춤 부적</h3>
-                <button onclick="closeTalismanModal()" style="background: none; border: none; font-size: 20px; color: #59636D; cursor: pointer;">&times;</button>
+    <!-- 오늘의 부적 크게 보기(2027-01-01 시안 Home-Talisman.png): 전체 화면. 날짜 · 이름+한자 · 큰 그림 · 뜻 · '이미지로 저장 · 닫기'.
+         버튼에 onclick 을 두지 않는다(design-controls.js 가 onclick 버튼에 꽉 찬 버튼 모양을 덧입힌다). 이어 붙이는 곳은 아래 script. -->
+    <div id="talismanModal" class="modal-bg d27-talisman-page hidden" role="dialog" aria-modal="true" aria-labelledby="talismanTitle">
+        <div class="d27-tp-inner">
+            <p id="talismanDate" class="d27-tp-date">오늘의 부적</p>
+            <h3 id="talismanTitle" class="d27-tp-name"></h3>
+            <div id="talismanRealBox" class="d27-tp-art"></div>
+            <div id="talismanMeaning" class="d27-tp-meaning">
+                <p id="talismanDesc" class="d27-tp-desc"></p>
             </div>
-            <div id="talismanRealBox" style="display: flex; justify-content: center; align-items: center; padding: 4px 0;"></div>
-            <div id="talismanMeaning" style="text-align: center; padding: 2px 6px 4px;">
-                <h4 id="talismanTitle" style="font-size: 15px; font-weight: 800; color: var(--c-ink,#1D2129); font-family: 'Noto Serif KR', serif;"></h4>
-                <p id="talismanDesc" style="font-size: 13px; color: #59636D; line-height: 1.6; margin-top: 4px; word-break: keep-all;"></p>
-            </div>
-            <div style="display: flex; gap: 8px;">
-                <button onclick="downloadTalismanImage()" style="flex: 1; background: var(--c-ink,#1D2129); color: white; border: none; font-size: 13.5px; font-weight: 800; padding: 12px; border-radius: 12px; cursor: pointer;">부적 이미지 저장</button>
-                <button onclick="closeTalismanModal()" style="flex: 1; background: #DEDCD4; color: var(--c-ink,#1D2129); border: none; font-size: 13.5px; font-weight: 700; padding: 12px; border-radius: 12px; cursor: pointer;">확인</button>
+            <div class="d27-tp-actions">
+                <button type="button" id="talismanSaveButton" class="d27-textlink-strong">이미지로 저장</button>
+                <button type="button" id="talismanCloseButton" class="d27-textlink-quiet" data-dialog-close>닫기</button>
             </div>
         </div>
     </div>
 
-    <!-- 복채 충전소 모달 -->
-    <div id="chargeModal" class="modal-bg d-sheet hidden">
-        <div class="modal-content" style="max-width: 340px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #F3F0E8; padding-bottom: 10px;">
-                <div style="display: flex; align-items: center; gap: 6px;"><span id="chargeModalHeaderCoinSvg"></span><h3 style="font-size: 15px; font-weight: 800; color: var(--c-ink,#1D2129); font-family: 'Noto Serif KR', serif;">복채 충전소</h3></div>
-                <button onclick="closeChargeStore()" style="background: none; border: none; font-size: 20px; color: #59636D; cursor: pointer;">&times;</button>
+    <!-- 복채 충전 (2027-01-01 정오님 확정 시안 Small-Charge): 전체 화면. 내 복채 · 필요한 복채 · 모자란 복채 한 줄 → 상품 3줄(엽전 그림 없음, 인기팩은 붓 동그라미 '인기') -->
+    <div id="chargeModal" class="modal-bg d27-page hidden" role="dialog" aria-modal="true" aria-labelledby="chargeModalTitle">
+        <div class="modal-content d27-charge">
+            <div class="d27-page-head">
+                <button type="button" class="d27-back" data-dialog-close onclick="closeChargeStore()" aria-label="뒤로 가기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+                <h3 id="chargeModalTitle">복채 충전</h3>
             </div>
-            <dl id="chargeSums" class="coin-sums" hidden><div><dt>내 복채</dt><dd id="chargeHave"></dd></div><div><dt>필요한 복채</dt><dd id="chargeCost"></dd></div></dl>
-            <p id="chargeNeed" class="charge-need" role="status" hidden></p>
-            <div style="display: flex; flex-direction: column; gap: 10px;">
-                <button data-pack="300" onclick="openPgModal(300, 2900, '300 복채')" style="background: #F3F0E8; border: 1px solid #DEDCD4; border-radius: 16px; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; text-align: left; cursor: pointer;">
-                    <div style="display: flex; align-items: center; gap: 6px;"><span class="btn-coin-icon"></span><div><p style="font-size: 13px; font-weight: 800; color: var(--c-ink,#1D2129);">300 복채 체험팩</p></div></div>
-                    <span style="background: #DEDCD4; color: var(--c-ink,#1D2129); font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 6px;">₩2,900</span>
+            <dl id="chargeSums" class="d27-sums"><div><dt>내 복채</dt><dd id="chargeHave"></dd></div><div id="chargeCostRow" hidden><dt>필요한 복채</dt><dd id="chargeCost"></dd></div></dl>
+            <p id="chargeNeed" class="d27-charge-need" role="status" hidden></p>
+            <div class="d27-packs">
+                <button type="button" class="d27-pack" data-pack="300" onclick="openPgModal(300, 2900, '300 복채')">
+                    <span class="d27-pack-main"><span class="d27-pack-line"><b class="d27-pack-num">300</b><span class="d27-pack-unit"> 복채</span><span class="d27-pack-name">체험팩</span></span></span>
+                    <span class="d27-pack-price">₩2,900</span><i class="d27-chev" aria-hidden="true">›</i>
                 </button>
-                <button data-pack="550" onclick="openPgModal(550, 4900, '550 복채 (500 + 보너스 50)')" style="background: #F8F6F1; border: 1.5px solid #DEDCD4; border-radius: 16px; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; text-align: left; cursor: pointer;">
-                    <div style="display: flex; align-items: center; gap: 6px;"><span class="btn-coin-icon"></span><div><p style="font-size: 13px; font-weight: 800; color: var(--c-ink,#1D2129);">550 복채 실속팩</p><p style="font-size: 10.5px; color: var(--c-ink,#1D2129); font-weight: 700;">500 + 보너스 50</p></div></div>
-                    <span style="background: var(--c-ink,#1D2129); color: white; font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 6px;">₩4,900</span>
+                <button type="button" class="d27-pack" data-pack="550" onclick="openPgModal(550, 4900, '550 복채 (500 + 보너스 50)')">
+                    <span class="d27-pack-main"><span class="d27-pack-line"><b class="d27-pack-num">550</b><span class="d27-pack-unit"> 복채</span><span class="d27-pack-name">실속팩</span></span><span class="d27-pack-sub">500 + <b>보너스 50</b></span></span>
+                    <span class="d27-pack-price">₩4,900</span><i class="d27-chev" aria-hidden="true">›</i>
                 </button>
-                <button data-pack="1250" onclick="openPgModal(1250, 9900, '1,250 복채 (1,000 + 보너스 250)')" style="background: #F8F6F1; border: 1.5px solid var(--c-ink,#1D2129); border-radius: 16px; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; text-align: left; cursor: pointer;">
-                    <div style="display: flex; align-items: center; gap: 6px;"><span class="btn-coin-icon-white"></span><div><p style="font-size: 13px; font-weight: 800; color: var(--c-ink,#1D2129);">1,250 복채 인기팩</p><p style="font-size: 10.5px; color: var(--c-ink,#1D2129); font-weight: 700;">1,000 + 보너스 250</p></div></div>
-                    <span style="background: var(--c-ink,#1D2129); color: white; font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 6px;">₩9,900</span>
+                <button type="button" class="d27-pack" data-pack="1250" onclick="openPgModal(1250, 9900, '1,250 복채 (1,000 + 보너스 250)')">
+                    <span class="d27-pack-main"><span class="d27-pack-line"><b class="d27-pack-num">1,250</b><span class="d27-pack-unit"> 복채</span><svg class="d27-pop" aria-label="인기" role="img" width="58" height="34" viewBox="0 0 58 34"><path d="M8 18c0-9 11-14 23-14s22 5 21 13-12 13-25 13S7 26 9 16c1-6 8-10 17-11" fill="none" stroke="#B5341F" stroke-width="2.2" stroke-linecap="round"/><text x="29" y="21.5" text-anchor="middle" font-family="Noto Serif KR, serif" font-weight="800" font-size="12.5" fill="#B5341F">인기</text></svg><span class="d27-pack-name" hidden>인기팩</span></span><span class="d27-pack-sub">1,000 + <b>보너스 250</b></span></span>
+                    <span class="d27-pack-price">₩9,900</span><i class="d27-chev" aria-hidden="true">›</i>
                 </button>
             </div>
         </div>
@@ -1529,13 +1506,14 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
         </div>
     </div>
 
-    <!-- 충전 완료 (12/29): 보던 풀이가 있으면 그 풀이로 이어 준다. 복채가 나가는 일이라 저절로 열지는 않는다 -->
-    <div id="chargeDoneModal" class="modal-bg d-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="chargeDoneTitle">
-        <div class="modal-content" style="max-width: 340px; text-align: left; gap: 12px;">
-            <h3 id="chargeDoneTitle" tabindex="-1" style="font-size: 18px; font-weight: 800; font-family: 'Noto Serif KR', serif; color: var(--c-ink,#1D2129);">충전이 완료됐어요</h3>
-            <dl class="coin-sums"><div><dt>충전한 복채</dt><dd id="chargeDoneAmount"></dd></div><div><dt>내 복채</dt><dd id="chargeDoneBalance"></dd></div></dl>
-            <p id="chargeDoneTest" class="reading-caption" hidden>테스트 충전이라 실제 결제는 없어요.</p>
-            <div id="chargeDoneActions" class="charge-done-actions"></div>
+    <!-- 충전 완료 (12/29): 보던 풀이가 있으면 그 풀이로 이어 준다. 복채가 나가는 일이라 저절로 열지는 않는다
+         2027-01-01 시안 Small-ChargeDone: 제목 없는 전체 화면, 가운데 큰 명조 제목 -->
+    <div id="chargeDoneModal" class="modal-bg d27-page hidden" role="dialog" aria-modal="true" aria-labelledby="chargeDoneTitle">
+        <div class="modal-content d27-charge-done">
+            <h3 id="chargeDoneTitle" tabindex="-1">충전이 완료됐어요</h3>
+            <dl class="d27-sums d27-sums-boxed"><div><dt>충전한 복채</dt><dd id="chargeDoneAmount"></dd></div><div><dt>내 복채</dt><dd id="chargeDoneBalance"></dd></div></dl>
+            <p id="chargeDoneTest" class="d27-note" hidden>테스트 충전이라 실제 결제는 없어요.</p>
+            <div id="chargeDoneActions" class="d27-done-actions"></div>
         </div>
     </div>
 
@@ -1551,11 +1529,14 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
             </div>
         </div>
     </div>
-    <div id="archiveListModal" class="modal-bg d-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="archiveListTitle" onclick="if(event.target===this)closeArchiveListModal()">
-        <div class="modal-content archive-list-modal" style="text-align: left; gap: 12px;">
-            <h3 id="archiveListTitle" style="font-size: 17px; font-weight: 800; font-family: 'Noto Serif KR', serif; color: var(--c-ink,#1D2129);">내 풀이 보관함</h3>
+    <!-- 내 풀이 보관함 (2027-01-01 시안 Small-Archive): 전체 화면, 줄 전체를 누르면 풀이가 열린다 -->
+    <div id="archiveListModal" class="modal-bg d27-page hidden" role="dialog" aria-modal="true" aria-labelledby="archiveListTitle">
+        <div class="modal-content d27-archive">
+            <div class="d27-page-head">
+                <button type="button" class="d27-back" data-dialog-close onclick="closeArchiveListModal()" aria-label="뒤로 가기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+                <h3 id="archiveListTitle">내 풀이 보관함</h3>
+            </div>
             <div id="unlockedArchiveList"></div>
-            <div class="d-sheet-actions" style="display: flex; justify-content: flex-end;"><button type="button" class="dh-btn-quiet" onclick="closeArchiveListModal()">닫기</button></div>
         </div>
     </div>
     <div id="legalModal" class="modal-bg d-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="legalModalTitle" onclick="if(event.target===this)closeLegalNotice()">
@@ -1591,59 +1572,60 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
             <nav id="readingReportContents" aria-label="리포트 목차"></nav>
             <div id="archiveModalBody" style="flex: 1; overflow-y: auto; padding-right: 4px; margin-bottom: 12px;"></div>
             <div class="reading-modal-actions">
-                <button class="reading-pdf-button reading-text-button" onclick="printReadingReport()">전체 운세 PDF 저장</button>
+                <button class="reading-pdf-button reading-text-button" onclick="printReadingReport()">PDF로 저장</button>
                 <button class="reading-back-button reading-text-button" onclick="closeArchiveDetailModal()">닫기</button>
             </div>
         </div>
     </div>
 
+    <!-- 나의 오늘 자세히(2027-01-01 시안 Home-Detail.png): 전체 화면 + 왼쪽 위 뒤로 가기, 가운데 제목.
+         날짜 · 일진 · 음력(달 그림 대신 글자) → 점수 → 제목 → 홈 두 줄(11/25 그대로 반복) → 본문 → 분야별로 보면 → 오늘의 신살 → 닫기 -->
     <div id="dc3Backdrop" class="dc3-backdrop" onclick="closeDailySheet()"></div>
-    <section id="dc3Sheet" class="dc3-sheet" role="dialog" aria-modal="true" aria-labelledby="dc3SheetGrade" tabindex="-1">
+    <section id="dc3Sheet" class="dc3-sheet d27-detail" role="dialog" aria-modal="true" aria-labelledby="dc3SheetGrade" tabindex="-1">
         <div class="dc3-sheet-head">
-            <button type="button" class="dc3-back" aria-label="뒤로 가기" onclick="closeDailySheet()"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <button type="button" class="dc3-back" aria-label="뒤로 가기" onclick="closeDailySheet()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
             <div class="dc3-sheet-head-main">
                 <div id="dc3SheetGrade" class="dc3-sheet-grade">나의 오늘</div>
             </div>
-            <svg class="dc3-sheet-moon dc3-sheet-moon-svg" viewBox="-50 -50 100 100" aria-hidden="true"><circle r="44" class="dc3-moon-dark"/><path id="resMoonLit2" class="dc3-moon-lit" d=""/></svg>
         </div>
         <div class="dc3-scroll">
-            <p id="dc3SheetSub" class="dc3-sheet-sub" hidden></p>
-            <div class="dc3-block" id="dc3EvidenceBlock">
-                <p class="dc3-block-title">오늘은 이런 날</p>
-                <p id="dc3EvidenceFull" class="dc3-text"></p>
-                <p id="resGradeDomainText" class="dc3-text" style="margin-top:10px" hidden></p>
+            <p id="journalDate" class="d27-dateline"></p>
+            <p id="ilSpecial" class="d27-special" hidden></p>
+            <p id="dc3SheetSub" class="d27-score" hidden></p>
+            <h1 id="dc3Title" class="d27-title"></h1>
+            <p id="dc3StoryLead" class="d27-detail-lead" hidden></p>
+            <div class="d27-block" id="dc3EvidenceBlock">
+                <p class="d27-block-k">오늘은 이런 날</p>
+                <p id="dc3EvidenceFull" class="d27-body"></p>
+                <p id="resGradeDomainText" class="d27-body" hidden></p>
             </div>
-            <div id="resGradeRx" class="dc3-block" hidden>
-                <p id="resGradeRxLabel" class="dc3-block-title dc3-rx-label">오늘은 이렇게</p>
-                <p id="resGradeRxText" class="dc3-text"></p>
+            <div id="resGradeRx" class="d27-block" hidden>
+                <p id="resGradeRxLabel" class="d27-block-k">오늘은 이렇게</p>
+                <p id="resGradeRxText" class="d27-body"></p>
             </div>
-            <div class="dc3-block" id="dc3StoryBlock">
-                <p id="resOverallLabel" class="dc3-block-title" hidden>총운</p>
-                <p id="dc3StoryLead" class="dc3-text" style="margin-bottom:10px" hidden></p>
-                <ul id="dc3StoryLeadList" class="il-rx-list il-rx-list--sheet" hidden></ul>
-                <p id="resAdvice" class="dc3-text"></p>
+            <div class="d27-block" id="dc3StoryBlock">
+                <p id="resOverallLabel" class="d27-block-k" hidden>총운</p>
+                <p id="resAdvice" class="d27-body"></p>
             </div>
-            <div class="dc3-block" id="dc3SecBlock" hidden>
-                <div id="resSections" class="dc3-secs" hidden></div>
+            <div class="d27-block" id="dc3ClosingBlock" hidden>
+                <p id="resClosing" class="d27-body d27-closing" hidden></p>
             </div>
-            <div class="dc3-block" id="dc3ClosingBlock" hidden>
-                <p id="resClosing" class="dc3-closing" hidden></p>
+            <div class="d27-block d27-secs-block" id="dc3SecBlock" hidden>
+                <h2 class="d27-h">분야별로 보면</h2>
+                <div id="resSections" class="d27-secs" hidden></div>
             </div>
-            <div class="dc3-block" id="dc3ShinsalBlock" hidden>
-                <p class="dc3-shinsal"><b>오늘의 신살</b><span id="dc3Shinsal"></span></p>
+            <div class="d27-block d27-shinsal-block" id="dc3ShinsalBlock" hidden>
+                <p class="d27-shinsal"><b>오늘의 신살</b><span class="d27-dot"> · </span><span id="dc3Shinsal"></span></p>
             </div>
-            <div class="dc3-block" id="dc3BasisBlock" hidden>
-                <p class="dc3-block-title">근거</p>
+            <div class="d27-block" id="dc3BasisBlock" hidden>
+                <p class="d27-block-k">근거</p>
                 <ul id="dc3Basis" class="dc3-basis"></ul>
                 <p class="dc3-basis-note">점수는 50점에서 시작해 위 요소가 더하고 뺀 값이에요(상위 항목만 표시).</p>
             </div>
-            <div class="journal-times dc3-times" hidden aria-hidden="true">
-                <span id="timeMorningText">-</span><span id="timeAfternoonText">-</span><span id="timeEveningText">-</span>
-            </div>
             <!-- 광고 자리 ③ 오늘의 운세 자세히 보기 끝 -->
             <aside class="dalha-ad" data-ad-slot="daily-sheet" aria-label="광고" hidden><span class="dalha-ad-label">광고</span><div class="dalha-ad-unit" data-ad-note="③ 자세히 보기 끝"></div></aside>
+            <div class="dc3-foot"><button type="button" id="dc3Close" class="d27-textlink-strong" onclick="closeDailySheet()">닫기</button></div>
         </div>
-        <div class="dc3-foot"><button type="button" id="dc3Close" class="dc3-close" onclick="closeDailySheet()">닫기</button></div>
     </section>
 
     <script>
@@ -1876,20 +1858,22 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
             if (x < 0 || y < 0 || width <= 0 || height <= 0 || x+width > atlasWidth || y+height > atlasHeight) return null;
             return {url:`/assets/food-thumbnails-v1/${file}`, x,y,width,height,atlasWidth,atlasHeight};
         }
+        // 음식 그림 한 장(그림 묶음에서 잘라 쓴다). 홈 시간표와 옛 메뉴 칸이 같이 쓴다.
+        function foodPhotoMarkup(name) {
+            const thumbnail = foodThumbnail(name);
+            // Unknown dishes get a neutral icon, never another dish's photograph.
+            if (!thumbnail) return '<div class="menu-photo-placeholder" aria-hidden="true"><svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2"><circle cx="40" cy="40" r="23"/><circle cx="40" cy="40" r="17"/><path d="M9 13v20m6-20v20m-3-20v54m-4-36q4 9 8 0M70 13v54m0-54q-10 10-5 26h5"/></svg></div>';
+            const {url,x,y,width,height,atlasWidth,atlasHeight} = thumbnail, size = Math.max(width,height)+12;
+            return `<svg class="food-photo" role="img" aria-label="${escapeStyleText(name)} 예시 일러스트" viewBox="0 0 ${size} ${size}">
+                        <svg x="${(size-width)/2}" y="${(size-height)/2}" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" overflow="hidden">
+                            <image href="${url}" x="${-x}" y="${-y}" width="${atlasWidth}" height="${atlasHeight}" />
+                        </svg></svg>`;
+        }
         function renderMenuPhotos(menus, mealLabels = [], target = null) {
             const box = target || document.getElementById('menuPhotoCards');
             if (!box) return;
             box.innerHTML = (target ? menus : menus.slice(0,3)).map((name, i) => {
-                const thumbnail = foodThumbnail(name);
-                // Unknown dishes get a neutral icon, never another dish's photograph.
-                let photo = '<div class="menu-photo-placeholder" aria-hidden="true"><svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2"><circle cx="40" cy="40" r="23"/><circle cx="40" cy="40" r="17"/><path d="M9 13v20m6-20v20m-3-20v54m-4-36q4 9 8 0M70 13v54m0-54q-10 10-5 26h5"/></svg></div>';
-                if (thumbnail) {
-                    const {url,x,y,width,height,atlasWidth,atlasHeight} = thumbnail, size = Math.max(width,height)+12;
-                    photo = `<svg class="food-photo" role="img" aria-label="${escapeStyleText(name)} 예시 일러스트" viewBox="0 0 ${size} ${size}">
-                        <svg x="${(size-width)/2}" y="${(size-height)/2}" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" overflow="hidden">
-                            <image href="${url}" x="${-x}" y="${-y}" width="${atlasWidth}" height="${atlasHeight}" />
-                        </svg></svg>`;
-                }
+                const photo = foodPhotoMarkup(name);
                 const mealLabel = mealLabels[i] ? `<span class="menu-meal-label">${escapeStyleText(mealLabels[i])}</span>` : '';
                 return `<figure class="menu-photo-card">${mealLabel}${photo}<figcaption>${escapeStyleText(name)}</figcaption></figure>`;
             }).join('');
@@ -2075,63 +2059,99 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
             }).join('')}</div></article>`).join('')}</div><p class="look-note">코디 예시예요. 비슷한 옷으로 맞춰 보세요.</p>` : '';
         }
 
-        // ---- v2: 신규 daily_menu 카드 모드. 구버전 sazu 텍스트/탐색기(DalhaMenu)는 쓰지 않는다. ----
-        let currentMenuCurationMode = null;
-        let currentMenuCurationDay = null;
-        // 처음 열 때는 지금 시각의 끼니(아침 0~10시, 점심 11~14시, 15시~자정 전 저녁)를 보여 준다. 메뉴 자체는 하루 고정.
-        // 자정이 넘으면 날짜가 바뀌므로 그날의 아침부터 보여 준다(새 날 저녁을 먼저 띄우지 않는다).
+        // ---- 2027-01-01 '오늘 하루 잘 보내기' 시간표: 아침·낮·저녁 세 줄에 끼니(menu_curation)와 시간 한마디(time_tips)를 함께 ----
+        // 지금 시각(한국 시간)의 끼니: 아침 0~10시, 점심 11~14시, 15시~자정 전 저녁(옛 메뉴 탭과 같은 경계). 메뉴 자체는 하루 고정.
+        function kstHourNow() { return new Date(Date.now() + 9 * 60 * 60 * 1000).getUTCHours(); }
         function mealForNow() {
-            const h = new Date().getHours();
+            const h = kstHourNow();
             return h < 11 ? 'breakfast' : (h < 15 ? 'lunch' : 'dinner');
         }
-        function selectMenuCurationMode(mode) {
-            currentMenuCurationMode = mode;
-            currentMenuCurationDay = new Date().toDateString();
-            paintMenuCuration();
-        }
+        const DAY_TIMELINE_ROWS = [
+            {meal:'breakfast', slot:'morning', node:'아침', title:'집을 나서기 전', mealLabel:'아침 한 끼'},
+            {meal:'lunch', slot:'afternoon', node:'낮', title:'점심과 오후', mealLabel:'점심 한 끼'},
+            {meal:'dinner', slot:'evening', node:'저녁', title:'하루를 마무리하며', mealLabel:'저녁 한 끼'},
+        ];
         function paintMenuCuration() {
             const fortune = currentFortuneData?.daily_fortune || {};
+            const section = document.getElementById('dayTimeline');
+            const list = document.getElementById('dayTimelineList');
+            if (!section || !list) return;
             const cards = Array.isArray(fortune.menu_curation) ? fortune.menu_curation.filter(c => c && c.mode) : [];
-            const section = document.getElementById('menuCurationCard');
-            if (!section) return;
-            section.hidden = cards.length === 0;
-            if (!cards.length) return;
-            const modes = cards.map(c => c.mode);
-            const today = new Date().toDateString();
-            if (currentMenuCurationDay !== today) {
-                // 화면을 켜 둔 채 날짜가 바뀌면 고른 탭을 버리고 지금 시각의 끼니로 다시 연다.
-                currentMenuCurationMode = null;
-                currentMenuCurationDay = today;
-            }
-            if (!modes.includes(currentMenuCurationMode)) {
-                const now = mealForNow();
-                currentMenuCurationMode = modes.includes(now) ? now : modes[0];
-            }
-            const card = cards.find(c => c.mode === currentMenuCurationMode) || cards[0];
-            // 오행 한 줄은 화면 위에 한 번만. 모드 카드는 메뉴 중심으로 보여 준다.
-            document.getElementById('menuCurationHeadline').textContent = cards[0].headline || '';
-            const tabs = document.getElementById('menuCurationTabs');
-            tabs.replaceChildren();
-            cards.forEach(c => {
-                const button = document.createElement('button');
-                button.type = 'button';
-                button.setAttribute('role', 'tab');
-                button.setAttribute('aria-selected', String(c.mode === card.mode));
-                button.append(document.createTextNode(c.label || c.mode));
-                if (c.sub_label) { const sub = document.createElement('small'); sub.textContent = c.sub_label; button.append(sub); }
-                button.onclick = () => selectMenuCurationMode(c.mode);
-                tabs.append(button);
-            });
-            document.getElementById('menuCurationCaption').textContent = card.caption || '';
-            const empty = document.getElementById('menuCurationEmpty');
-            const photos = document.getElementById('menuCurationPhotos');
-            const menus = Array.isArray(card.menus) ? card.menus.filter(Boolean) : [];
-            empty.hidden = menus.length > 0;
-            empty.textContent = menus.length ? '' : (card.empty_text || '');
-            photos.replaceChildren();
-            if (menus.length) renderMenuPhotos(menus, [], photos);
-            document.getElementById('menuCurationFootnote').textContent = fortune.menu_footnote || '';
+            const tips = Array.isArray(fortune.time_tips) ? fortune.time_tips : [];
+            const flow = fortune.time_flow || {};
+            const now = mealForNow();
+            dayTimelineMeal = now;
+            const rows = DAY_TIMELINE_ROWS.map(row => {
+                const card = cards.find(c => c.mode === row.meal) || null;
+                const tip = tips.find(t => t && t.slot === row.slot);
+                const tipText = String((tip && tip.text) || flow[row.slot] || '').trim();
+                const menus = card && Array.isArray(card.menus) ? card.menus.filter(Boolean) : [];
+                return {...row, card, menus, tipText, isNow: row.meal === now};
+            }).filter(r => r.card || r.tipText);
+            section.hidden = rows.length === 0;
+            list.replaceChildren(...rows.map(r => {
+                const li = document.createElement('li');
+                li.className = 'd27-day-row';
+                li.dataset.now = String(r.isNow);
+                const node = document.createElement('span');
+                node.className = 'd27-day-node';
+                node.textContent = r.node;
+                node.setAttribute('aria-hidden', 'true');
+                const body = document.createElement('div');
+                body.className = 'd27-day-body';
+                const head = document.createElement('p');
+                head.className = 'd27-day-title';
+                head.textContent = r.title;
+                if (r.isNow) {
+                    const mark = document.createElement('span');
+                    mark.className = 'd27-now';
+                    mark.textContent = ' · 지금';
+                    head.append(mark);
+                }
+                body.append(head);
+                if (r.menus.length) {
+                    const meal = document.createElement('div');
+                    meal.className = 'd27-meal';
+                    const photo = document.createElement('div');
+                    photo.className = 'd27-meal-photo';
+                    photo.innerHTML = foodPhotoMarkup(r.menus[0]);
+                    const text = document.createElement('div');
+                    const k = document.createElement('p');
+                    k.className = 'd27-meal-k';
+                    k.textContent = r.mealLabel;
+                    const main = document.createElement('p');
+                    main.className = 'd27-meal-name';
+                    main.textContent = r.menus[0];
+                    text.append(k, main);
+                    if (r.menus[1]) {
+                        const alt = document.createElement('p');
+                        alt.className = 'd27-meal-alt';
+                        alt.textContent = `또는 ${r.menus[1]}`;
+                        text.append(alt);
+                    }
+                    meal.append(photo, text);
+                    body.append(meal);
+                } else if (r.card && r.card.empty_text) {
+                    const empty = document.createElement('p');
+                    empty.className = 'd27-meal-alt';
+                    empty.textContent = r.card.empty_text;
+                    body.append(empty);
+                }
+                if (r.tipText) {
+                    const tip = document.createElement('p');
+                    tip.className = 'd27-day-tip';
+                    tip.textContent = r.tipText;
+                    body.append(tip);
+                }
+                li.append(node, body);
+                return li;
+            }));
+            document.getElementById('menuCurationFootnote').textContent = cards.length ? (fortune.menu_footnote || '') : '';
         }
+        // 화면을 켜 둔 채 시간이 지나 다시 보면 '지금' 줄을 옮긴다.
+        let dayTimelineMeal = null;
+        document.addEventListener('visibilitychange', () => { if (!document.hidden && currentFortuneData) paintMenuCuration(); });
+        setInterval(() => { const m = mealForNow(); if (m !== dayTimelineMeal && currentFortuneData) paintMenuCuration(); }, 60 * 1000);
         function renderRecommendedMenu() {
             paintMenuCuration();
         }
@@ -2603,8 +2623,9 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
             return window.DalhaTalisman.compose(currentTalisman && currentTalisman.spec, { width, id });
         }
 
+        // 2027-01-01 시안: 300×80, 가로 기준선 + 가운데(오늘) 점선 + 세 물결(점 표시 없음)
         function renderBiorhythmWaveSvg(daysLived) {
-            const width = 300, height = 110, midY = 55, amp = 40, range = 15;
+            const width = 300, height = 80, midY = 40, amp = 30, range = 15;
             const getPath = (period) => {
                 let d = "";
                 for (let x = 0; x <= width; x += 3) {
@@ -2615,19 +2636,12 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                 }
                 return d;
             };
-            const todayP = midY - (Math.sin(2 * Math.PI * daysLived / 23) * amp);
-            const todayE = midY - (Math.sin(2 * Math.PI * daysLived / 28) * amp);
-            const todayI = midY - (Math.sin(2 * Math.PI * daysLived / 33) * amp);
-
             return `
-                <line x1="0" y1="${midY}" x2="${width}" y2="${midY}" stroke="#DEDCD4" stroke-width="1.2" />
-                <line x1="${width/2}" y1="5" x2="${width/2}" y2="${height-5}" stroke="#B9B6AC" stroke-width="1.5" stroke-dasharray="3 3" />
-                <path d="${getPath(23)}" fill="none" stroke="#C42A1C" stroke-width="2.2" opacity="0.9" />
-                <path d="${getPath(28)}" fill="none" stroke="#0B7A4B" stroke-width="2.2" opacity="0.9" />
-                <path d="${getPath(33)}" fill="none" stroke="#1F4FD8" stroke-width="2.2" opacity="0.9" />
-                <circle cx="${width/2}" cy="${todayP.toFixed(1)}" r="4.5" fill="#C42A1C" stroke="#FFFEFA" stroke-width="1.8" />
-                <circle cx="${width/2}" cy="${todayE.toFixed(1)}" r="4.5" fill="#0B7A4B" stroke="#FFFEFA" stroke-width="1.8" />
-                <circle cx="${width/2}" cy="${todayI.toFixed(1)}" r="4.5" fill="#1F4FD8" stroke="#FFFEFA" stroke-width="1.8" />
+                <line x1="0" y1="${midY}" x2="${width}" y2="${midY}" stroke="#D8D1C3" stroke-width="1" vector-effect="non-scaling-stroke" />
+                <line x1="${width/2}" y1="4" x2="${width/2}" y2="${height-4}" stroke="#B9B1A2" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" />
+                <path d="${getPath(23)}" fill="none" stroke="#C0392B" stroke-width="2" vector-effect="non-scaling-stroke" />
+                <path d="${getPath(28)}" fill="none" stroke="#2E7D5B" stroke-width="2" vector-effect="non-scaling-stroke" />
+                <path d="${getPath(33)}" fill="none" stroke="#2F5BB7" stroke-width="2" vector-effect="non-scaling-stroke" />
             `;
         }
 
@@ -2730,50 +2744,45 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
         function dc3BasisLabel(label) {
             return String(label || '').replace(/^(day|month|year|hour)지/, (m, k) => `${DC3_STEM_LABEL[k]}지`);
         }
-        // 달 모양: 점수 50→초승, 100→보름. 오른쪽이 차오른다.
-        function dc3MoonPath(score) {
-            const k = Math.max(0, Math.min(1, ((Number(score) || 50) - 50) / 50));
-            const rx = Math.abs(1 - 2 * k) * 44;
-            const sweep = k < 0.5 ? 0 : 1;
-            return `M 0 -44 A 44 44 0 0 1 0 44 A ${rx.toFixed(2)} 44 0 0 ${sweep} 0 -44 Z`;
-        }
         function renderTodayStory(fortune) {
             const story = fortune?.story;
             const hasStory = !!(story && typeof story.body === 'string' && story.body.trim());
             document.getElementById('resTitle').textContent = (hasStory && story.headline) || fortune?.title || '';
+            // 자세히 창의 큰 제목 = 홈 제목과 같다(2027-01-01 시안)
+            document.getElementById('dc3Title').textContent = document.getElementById('resTitle').textContent;
             document.getElementById('resAdvice').textContent = hasStory ? (story.body_rest || story.body) : (fortune?.advice || '');
-            {   // 창의 총운 머리 = 오늘의 제목(본문은 제목과 같은 첫 문장을 뺀 나머지)
+            {   // 창의 총운 머리: 2027-01-01부터 제목은 창 맨 위 큰 제목(#dc3Title)이 맡는다. 제목 없이 본문만 오는 옛 응답만 '총운'
                 const lab = document.getElementById('resOverallLabel');
-                lab.textContent = hasStory && story.body_rest ? story.headline : '총운';
-                lab.classList.toggle('dc3-story-head', !!(hasStory && story.body_rest));
+                lab.textContent = '총운';
             }
             // 분야 문단(금전·애정·관계·일·건강). 라벨·등급은 서버 title·tiers 그대로. 없으면 숨긴다.
             const secBox = document.getElementById('resSections');
             const tiers = (hasStory && story.tiers) || {};
             const secList = hasStory && Array.isArray(story.sections)
                 ? story.sections.map(x => x && ({...x, body: x.body || x.text})).filter(x => x && x.title && x.body) : [];
-            document.getElementById('resOverallLabel').hidden = !secList.length;
+            document.getElementById('resOverallLabel').hidden = !secList.length || !!(hasStory && story.body_rest) || !!document.getElementById('dc3Title').textContent;
             secBox.hidden = !secList.length;
             document.getElementById('dc3SecBlock').hidden = !secList.length;
             secBox.replaceChildren(...secList.map(x => {
                 const box = document.createElement('div');
+                box.className = 'd27-sec-row';
                 const head = document.createElement('div');
-                head.className = 'dc3-sec-head';
-                const label = document.createElement('span');
+                head.className = 'd27-sec-head';
+                const label = document.createElement('h3');
                 label.textContent = x.title;
-                label.className = 'dc3-sec-label';
+                label.className = 'd27-sec-label';
                 head.append(label);
                 const tier = tiers[x.title];
                 if (tier && tier !== '보통') {
                     const t = document.createElement('span');
-                    t.className = 'dc3-sec-tier';
+                    t.className = 'd27-sec-tier';
                     t.dataset.tier = tier;
                     t.textContent = tier;
                     head.append(t);
                 }
-                const text = document.createElement('div');
+                const text = document.createElement('p');
                 text.textContent = x.body;
-                text.className = 'dc3-sec-body';
+                text.className = 'd27-sec-body';
                 box.append(head, text);
                 return box;
             }));
@@ -2787,39 +2796,11 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
             const shinsalLine = hasStory && fortune?.shinsal && typeof fortune.shinsal.line === 'string' ? fortune.shinsal.line : '';
             document.getElementById('dc3Shinsal').textContent = shinsalLine;
             document.getElementById('dc3ShinsalBlock').hidden = !shinsalLine;
-            const slots = {morning:'timeMorningText', afternoon:'timeAfternoonText', evening:'timeEveningText'};
-            const tips = Array.isArray(fortune?.time_tips) ? fortune.time_tips : [];
-            const flow = fortune?.time_flow || {};
-            Object.entries(slots).forEach(([slot, id]) => {
-                const el = document.getElementById(id);
-                const tip = tips.find(t => t && t.slot === slot);
-                el.textContent = (tip && tip.text) || flow[slot] || '';
-                const row = el.parentElement;
-                if (row) row.dataset.now = String(!!(tip && tip.is_now));
-            });
+            // 시간 한마디(time_tips)는 2027-01-01부터 홈 '오늘 하루 잘 보내기' 시간표에 보인다(paintMenuCuration)
+            if (currentFortuneData?.daily_fortune === fortune) paintMenuCuration();
         }
 
         // "근거" 블록: score_items 중 영향이 큰 5개. 값은 서버 weight 그대로(진짜 마이너스 기호).
-        // 12/10 '오늘은 이렇게' 목록: 피할 것 1 · 할 것 1(12/24). 글은 textContent 로만 넣는다
-function renderRxList(ul, items) {
-    if (!ul) return;
-    ul.replaceChildren();
-    (items || []).forEach((it) => {
-        const li = document.createElement('li');
-        li.className = 'il-rx-item';
-        li.dataset.kind = it.kind === 'dont' ? 'dont' : 'do';
-        const tag = document.createElement('span');
-        tag.className = 'il-rx-tag';
-        tag.textContent = it.kind === 'dont' ? '피할 것' : '할 것';
-        const text = document.createElement('span');
-        text.className = 'il-rx-text';
-        text.textContent = String(it.text || '');
-        li.append(tag, text);
-        ul.append(li);
-    });
-    ul.hidden = !ul.children.length;
-}
-
 function renderScoreBasis(fortune) {
             // 11/8 정오님: 점수를 어떻게 매기는지(가감 항목)는 보여 주지 않는다
             const block = document.getElementById('dc3BasisBlock');
@@ -2847,7 +2828,7 @@ function renderScoreBasis(fortune) {
             if (!card || !badge) return;
             const grade = fortune?.grade;
             const score = fortune?.score;
-            const rest = ['resGradeDomain', 'resGradeEvidence', 'resGradeDomainText', 'resGradeRx', 'dc3SheetSub', 'dc3StoryLead', 'resGradeRxList', 'dc3StoryLeadList'];
+            const rest = ['resGradeDomain', 'resGradeEvidence', 'resGradeDomainText', 'resGradeRx', 'dc3SheetSub', 'dc3StoryLead'];
             if (!grade) {                               // 등급이 없는 옛 응답: 점수 배지만, 창 열기 없음
                 badge.textContent = fortune?.mode_badge || (score ? `운세 ${score}점` : '');
                 badge.dataset.grade = '보통';
@@ -2858,13 +2839,9 @@ function renderScoreBasis(fortune) {
                 return;
             }
             document.getElementById('dc3Open').hidden = false;
-            badge.textContent = grade;
+            // 2027-01-01 시안: 도장·달 그림 대신 제목 위 작은 빨간 글자 '보통 · 79점'
+            badge.textContent = Number.isFinite(Number(score)) && score !== null && score !== '' ? `${grade} · ${score}점` : grade;
             badge.dataset.grade = grade;
-            badge.setAttribute('aria-label', fortune.mode_badge || `${grade} ${score}점`);
-            const path = dc3MoonPath(score);
-            document.getElementById('resMoonLit').setAttribute('d', path);
-            document.getElementById('resMoonLit2').setAttribute('d', path);
-            document.getElementById('resScoreNum').textContent = `${score}점`;
             const note = fortune.domain_note;
             // 카드 라벨: 엔진 분야 '사람'은 '대인관계'로 풀어 쓴다(위험한 사람을 만난다는 뜻으로 읽히지 않게). 나머지는 이름 그대로.
             const domainLabel = note ? `${note.domain === '사람' ? '대인관계' : note.domain} ${note.kind}` : '';
@@ -2879,13 +2856,12 @@ function renderScoreBasis(fortune) {
             // 홈: 근거 대신 '오늘은 이렇게'(처방). 근거는 자세히 창에. 처방이 없는 옛 응답은 근거를 그대로 보인다
             const evidenceEl = document.getElementById('resGradeEvidence');
             const homeRx = fortune.rx_text || '';
-            // 12/10 정오님: '오늘은 이렇게'는 피할 것 · 할 것 목록으로(12/24부터 하나씩). 목록이 없는 옛 응답은 예전처럼 한 덩어리로
+            // 2027-01-01 시안: 처방 두 줄(피할 것 1 · 할 것 1)은 꼬리표·'오늘은 이렇게' 머리 없이 한 문단으로 이어 쓴다.
+            // 목록이 없는 옛 응답은 예전처럼 rx_text, 그것도 없으면 근거
             const rxItems = Array.isArray(fortune.rx_items) && fortune.rx_items.length ? fortune.rx_items : null;
-            renderRxList(document.getElementById('resGradeRxList'), rxItems);
-            evidenceEl.textContent = rxItems ? '' : (homeRx || fortune.evidence_text || '');
+            const rxJoined = rxItems ? rxItems.map(it => String(it && it.text || '').trim()).filter(Boolean).join(' ') : '';
+            evidenceEl.textContent = rxJoined || homeRx || fortune.evidence_text || '';
             evidenceEl.hidden = !evidenceEl.textContent;
-            document.getElementById('resGradeRxHomeLabel').hidden = !homeRx;
-            if (homeRx) document.getElementById('resGradeRxHomeLabel').textContent = fortune.rx_label || '오늘은 이렇게';
             // 11/25 정오님: 홈 카드에서 읽은 두 줄이 '자세히 보기' 창 첫머리에도 그대로 나와야 이어진다(제목 바로 아래).
             {
                 const lead = document.getElementById('dc3StoryLead');
@@ -2893,7 +2869,6 @@ function renderScoreBasis(fortune) {
                 const leadText = hasRest ? evidenceEl.textContent : '';
                 lead.textContent = leadText;
                 lead.hidden = !leadText;
-                renderRxList(document.getElementById('dc3StoryLeadList'), hasRest ? rxItems : null);
             }
             document.getElementById('dc3EvidenceFull').textContent = fortune.evidence_text || '';
             // 11/9 정오님: 하루 줄기가 하나가 되면서 '오늘은 이런 날'은 총운과 같은 말을 되풀이했다. 창에서는 총운 하나로 말한다
@@ -2959,7 +2934,7 @@ function renderScoreBasis(fortune) {
         function renderCodi(payload, lucky) {
             const root = document.getElementById('codiRoot');
             const on = Boolean(root && payload?.options?.length && payload.options.every(t => payload.looks?.[t]));
-            document.getElementById('dailyStyleTitle').textContent = on ? '오늘의 코디' : '오늘의 행운 색';
+            document.getElementById('dailyStyleTitle').textContent = '오늘의 코디';   // 2027-01-01 정오님: 칸 이름 '오늘의 코디'(코디든 행운 색이든 같은 이름)
             document.getElementById('dailyStyleLead').hidden = on;   // 코디일 때는 제목만 둔다
             if (!root) return false;
             const args = [root, on ? payload : null, {owner: currentUserId, reasons: (lucky?.colors || []).map(c => c.text)}];
@@ -2999,40 +2974,22 @@ function renderScoreBasis(fortune) {
             });
         }
 
-        // A안 '일력' 머리(2026-11-08): 큰 날짜 + 음력 한 줄 + 그날의 실제 달 모양.
-        // 달 모양은 음력 날짜(달의 나이)로 그린다. 1일 = 삭(빛 없음), 15일 무렵 = 보름.
-        function ilMoonPath(lunarDay, r = 44) {
-            const age = Math.min(Math.max(lunarDay - 1, 0), 29.53);
-            const angle = age / 29.53 * 2 * Math.PI;
-            const lit = (1 - Math.cos(angle)) / 2;              // 밝은 부분 비율 0~1
-            if (lunarDay <= 1) return '';                        // 초하루(삭): 빛 없음
-            const waxing = age < 14.77;
-            // 그믐·초승 무렵은 실제로 거의 안 보이지만, 가는 눈썹달로 그려 모양을 알아보게 한다
-            const rx = lit < 0.04 ? r * 0.86 : Math.abs(Math.cos(angle)) * r;
-            const gibbous = lit > 0.5;
-            // 바깥 반원: 차오를 땐 오른쪽, 기울 땐 왼쪽. 안쪽 경계(타원)는 초승·그믐이면 밝은 쪽으로, 반달 넘으면 어두운 쪽으로 휜다.
-            const outer = waxing ? 1 : 0;
-            const inner = waxing ? (gibbous ? 1 : 0) : (gibbous ? 0 : 1);
-            return `M0 ${-r} A${r} ${r} 0 0 ${outer} 0 ${r} A${rx.toFixed(2)} ${r} 0 0 ${inner} 0 ${-r}Z`;
-        }
-
+        // 자세히 창 맨 위 날짜 줄(2027-01-01 시안): '12월 31일 목요일 · 기묘일 · 음력 11월 23일 하현달'.
+        // 달 그림은 쓰지 않는다(정오님: 달 모양 반복이 싫다) — 달의 모양은 이름(lunar.phase) 글자로.
         function renderIlryeokDate(dateStr, lunar) {
             const d = new Date(`${dateStr}T12:00:00+09:00`);
             const fmt = opts => new Intl.DateTimeFormat('ko-KR', { timeZone:'Asia/Seoul', ...opts }).format(d);
-            const ganji = currentFortuneData?.daily_fortune?.day_ganji_han;
+            const df = currentFortuneData?.daily_fortune || {};
+            // 일진은 한글(day_ganji '기묘(己卯)' → '기묘'), 없으면 한자
+            const ganji = String(df.day_ganji || '').replace(/\(.*\)$/, '').trim() || df.day_ganji_han || '';
             const parts = [`${fmt({ month:'long', day:'numeric' })} ${fmt({ weekday:'long' })}`];
-            if (lunar && lunar.day) parts.push(`음력 ${lunar.leap ? '윤' : ''}${lunar.month}월 ${lunar.day}일`);
             if (ganji) parts.push(`${ganji}일`);
+            if (lunar && lunar.day) parts.push(`음력 ${lunar.leap ? '윤' : ''}${lunar.month}월 ${lunar.day}일${lunar.phase ? ` ${lunar.phase}` : ''}`);
             document.getElementById('journalDate').textContent = parts.join(' · ');
-            const moon = document.getElementById('ilMoon');
             const special = document.getElementById('ilSpecial');
-            if (!lunar || !lunar.day) { moon?.setAttribute('hidden', ''); if (special) special.hidden = true; return; }   // SVG 는 .hidden 속성이 없다
-            document.getElementById('ilMoonLit').setAttribute('d', ilMoonPath(lunar.day));
-            document.getElementById('ilMoonName').textContent = `오늘의 달, ${lunar.phase || ''}`;
-            moon.removeAttribute('hidden');
             if (special) {
-                special.textContent = lunar.special ? `오늘은 ${lunar.special.name} · ${lunar.special.note}` : '';
-                special.hidden = !lunar.special;
+                special.textContent = lunar && lunar.special ? `오늘은 ${lunar.special.name} · ${lunar.special.note}` : '';
+                special.hidden = !(lunar && lunar.special);
             }
         }
 
@@ -3051,9 +3008,10 @@ function renderScoreBasis(fortune) {
             if (data.biorhythm) {
                 const bio = data.biorhythm;
                 document.getElementById('bioDaysLived').innerText = `생애 ${bio.days_lived.toLocaleString()}일째`;
-                document.getElementById('bioPhysicalStatus').innerText = `${bio.physical.status} (${bio.physical.val})`;
-                document.getElementById('bioEmotionalStatus').innerText = `${bio.emotional.status} (${bio.emotional.val})`;
-                document.getElementById('bioIntellectualStatus').innerText = `${bio.intellectual.status} (${bio.intellectual.val})`;
+                const bioVal = v => (Number(v) < 0 ? `−${Math.abs(Number(v))}` : String(v));   // 진짜 마이너스 기호
+                document.getElementById('bioPhysicalStatus').innerText = `${bio.physical.status} (${bioVal(bio.physical.val)})`;
+                document.getElementById('bioEmotionalStatus').innerText = `${bio.emotional.status} (${bioVal(bio.emotional.val)})`;
+                document.getElementById('bioIntellectualStatus').innerText = `${bio.intellectual.status} (${bioVal(bio.intellectual.val)})`;
                 document.getElementById('bioOverallText').innerText = bio.overall_summary;
                 document.getElementById('biorhythmWaveSvg').innerHTML = renderBiorhythmWaveSvg(bio.days_lived);
             }
@@ -3061,6 +3019,7 @@ function renderScoreBasis(fortune) {
             document.getElementById('sajuOwnerName').innerText = `${currentUserName}님`;
             document.getElementById('sajuOwnerMeta').innerText = data.saju_profile_detail || data.birth_summary;
             renderStrengthSummary(data.saju_data?.strength_summary);
+            renderDayMasterHead(data.saju_data);
             renderTodayStory(data.daily_fortune);
             renderOutfitTrack(data.daily_fortune);
             
@@ -3094,23 +3053,19 @@ function renderScoreBasis(fortune) {
             document.getElementById('jjg_m_box').innerHTML = formatJijangganGroup(dtl.month.jijanggan);
             document.getElementById('jjg_y_box').innerHTML = formatJijangganGroup(dtl.year.jijanggan);
 
-            const elems = data.saju_data.elements;
-            ['Wood', 'Fire', 'Earth', 'Metal', 'Water'].forEach(key => {
-                const kLower = key.toLowerCase();
-                document.getElementById(`bar${key}`).style.width = `${elems[kLower]}%`;
-                document.getElementById(`val${key}`).innerText = `${elems[kLower]}%`;
-            });
+            renderElementColumns(data.saju_data);
             document.getElementById('sajuElementsNote').innerText = data.saju_data.elements_note || '';
 
             updateDaewoonPhaseTimeline(data.saju_data.daeyun_phase, currentUserAge);
             document.getElementById('sajuSummaryTitle').textContent = `${currentUserName}님을 알아가는 시간`;
             document.getElementById('sajuSummaryText').textContent = '타고난 성향, 지금 대운, 10년 단위 흐름을 읽어요. 올해·월별 운세는 따로 있어요.';
-            document.getElementById('mypageProfileDesc').innerText = `${currentUserName} (${data.birth_summary})`;
+            // 2027 나의 달하: 큰 이름('○○님') + 생년 줄(birth_summary 그대로)
+            document.getElementById('mypageName').textContent = `${currentUserName}님`;
+            document.getElementById('mypageProfileDesc').innerText = data.birth_summary || '-';
             
             updateTodayWardrobeMatchPick();
 
-            const talismanPreview = document.getElementById('talismanBannerPreview');
-            if (talismanPreview) talismanPreview.innerHTML = renderDailyTalisman(84, "svgTalismanPreview");
+            renderHomeTalisman();
         }
 
         const COLOR_HEX_MAP = {
@@ -3713,30 +3668,37 @@ function renderScoreBasis(fortune) {
                 .map((report, index) => ({ report, index, day: purchaseDay(report) }))
                 .sort((a, b) => (a.day === b.day ? b.index - a.index : a.day < b.day ? 1 : -1))
                 .forEach(({ report, index }) => {
-                const row = document.createElement('div'); row.className = 'archive-row';
-                const button = document.createElement('button');
-                button.type = 'button'; button.className = 'archive-reopen';
-                button.textContent = '풀이 보기';
-                button.setAttribute('aria-label', `${report.report_title} 풀이 보기`);
-                button.onclick = () => openServerArchiveDetail(index);
-                const copy = document.createElement('span'); copy.className = 'archive-entry-copy';
-                const title = document.createElement('span'); title.className = 'archive-title';
+                // 2027 시안 Small-Archive: 줄 하나가 통째로 버튼 — 명조 제목 + '종류 · M월 D일에 산 풀이' + ›
+                const row = document.createElement('button');
+                row.type = 'button'; row.className = 'd27-archive-row';
+                row.setAttribute('aria-label', `${report.report_title} 풀이 보기`);
+                row.onclick = () => openServerArchiveDetail(index);
+                const copy = document.createElement('span'); copy.className = 'd27-archive-copy';
+                const title = document.createElement('span'); title.className = 'd27-archive-title';
                 title.textContent = report.report_title; copy.append(title);
-                // 구매일: 구매할 때 저장한 created_at(자동 최신화돼도 그대로 유지). 없는 옛 기록은 비워 둔다.
+                // 구매일: 구매할 때 저장한 created_at(자동 최신화돼도 그대로 유지). 없는 옛 기록은 종류만.
                 const boughtOn = purchaseDay(report);
-                if (boughtOn) {
-                    const date = document.createElement('span'); date.className = 'archive-entry-date';
-                    date.textContent = `구매일 : ${boughtOn}`; copy.append(date);
-                }
+                const meta = document.createElement('span'); meta.className = 'd27-archive-meta';
+                const parts = [archiveKindName(report.report_key)];
+                if (boughtOn) { const [, mm, dd] = boughtOn.split('-').map(Number); parts.push(`${mm}월 ${dd}일에 산 풀이`); }
+                meta.textContent = parts.join(' · '); copy.append(meta);
                 // 지금 내 정보와 다른 사주로 산 풀이는 누구 풀이인지 밝힌다.
                 if (report.for_current_saju === false && report.basis_label) {
-                    const whose = document.createElement('span'); whose.className = 'archive-entry-date';
+                    const whose = document.createElement('span'); whose.className = 'd27-archive-meta';
                     whose.textContent = `${report.basis_label} 기준`; copy.append(whose);
                 }
-                row.append(copy, button); container.append(row);
+                const chev = document.createElement('i'); chev.className = 'd27-chev'; chev.setAttribute('aria-hidden', 'true'); chev.textContent = '›';
+                row.append(copy, chev); container.append(row);
             });
         }
 
+        // 보관함 줄의 종류 이름: 평생운세 · 올해운세 · 궁합 · 그 밖(테마)은 테마운
+        function archiveKindName(key) {
+            if (key === 'daewoon') return '평생운세';
+            if (key === 'sinnian') return '올해운세';
+            if (key === 'gunghap') return '궁합';
+            return '테마운';
+        }
         function openServerArchiveDetail(idx) { openReadingReport(idx); }
         function closeArchiveDetailModal() {
             if (history.state?.dalhaReader === true) history.back();
@@ -3753,14 +3715,15 @@ function renderScoreBasis(fortune) {
                 const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = text; b.onclick = onclick; return b;
             };
             actions.replaceChildren();
+            // 2027 시안: 남색 '○○ 보기 · 가격'(다른 화면 버튼과 같은 이름, 복채가 나가므로 가격 그대로) + 글자 '닫기'
             if (target && currentCoin >= target.cost) {
-                const go = gateCtaButton(target.cost, `${target.name} 보기`);
+                const go = gateCtaButton(target.cost, `${target.name} 보기`, 'd27-btn d27-btn-split');
                 go.onclick = () => { close(); target.resume(); };
-                actions.append(go, button('나중에 볼게요', 'd-gate-sample', close));
+                actions.append(go, button('닫기', 'd27-text-btn', close));
             } else if (target) {      // 모자란 상품을 골랐을 때: 남은 만큼 다시 충전
-                actions.append(button('더 충전하기', 'reading-primary', () => { close(); openChargeStore(target.cost - currentCoin, target); }), button('나중에 할게요', 'd-gate-sample', close));
+                actions.append(button('더 충전하기', 'd27-btn', () => { close(); openChargeStore(target.cost - currentCoin, target); }), button('닫기', 'd27-text-btn', close));
             } else {
-                actions.append(button('확인', 'reading-primary', close));
+                actions.append(button('확인', 'd27-btn', close));
             }
             modal.classList.remove('hidden');
             document.getElementById('chargeDoneTitle').focus({preventScroll: true});
@@ -3792,7 +3755,7 @@ function renderScoreBasis(fortune) {
         }
 
         function openGunghapInputModal() {
-            document.getElementById('gunghapSubmitButton').textContent = '490 복채로 궁합 보기';
+            document.getElementById('gunghapSubmitButton').innerHTML = '<span>궁합 보기</span><span>490 복채</span>';
             const nameInput = document.getElementById('partnerNameInput');
             const relSelect = document.getElementById('partnerRelationSelect');
 
@@ -3805,10 +3768,28 @@ function renderScoreBasis(fortune) {
             document.getElementById('partnerBirthHourSelect').value = 'unknown';
             syncBirthMinuteState('partnerBirthHourSelect', 'partnerBirthMinuteSelect');
             relSelect.selectedIndex = 0;
+            syncD27Chips(document.getElementById('gunghapModal'));
 
             document.getElementById('gunghapModal').classList.remove('hidden');
             setTimeout(() => { nameInput.focus(); }, 150);
         }
+
+        // 2027 고르는 칸: [data-chip-for] 묶음의 칸을 누르면 그 select 값을 바꾼다(보내는 값·코드는 그대로)
+        function syncD27Chips(root) {
+            root.querySelectorAll('[data-chip-for]').forEach(group => {
+                const select = document.getElementById(group.dataset.chipFor);
+                group.querySelectorAll('.d27-chip').forEach(chip => chip.setAttribute('aria-pressed', String(!!select && chip.dataset.value === select.value)));
+            });
+        }
+        document.addEventListener('click', event => {
+            const chip = event.target.closest('[data-chip-for] .d27-chip');
+            if (!chip) return;
+            const group = chip.closest('[data-chip-for]'), select = document.getElementById(group.dataset.chipFor);
+            if (!select) return;
+            select.value = chip.dataset.value;
+            select.dispatchEvent(new Event('change', {bubbles: true}));
+            syncD27Chips(group.parentElement);
+        });
 
         function closeGunghapModal() {
             document.getElementById('gunghapModal').classList.add('hidden');
@@ -4036,7 +4017,10 @@ function renderScoreBasis(fortune) {
             loading.className = 'theme-intro-loading reading-caption';
             loading.textContent = '풀이를 펼치고 있어요…';
             const body = document.getElementById('archiveModalBody');
-            body.replaceChildren(loading);
+            // 불러오는 동안에도 머리(한자·물음·소개)는 먼저 보여서, 다 불러온 뒤 화면이 튀지 않게 한다
+            const waiting = document.createElement('div'); waiting.className = 'theme-preview-page';
+            waiting.append(buildThemeHero(key), loading);
+            body.replaceChildren(waiting);
             modal.classList.remove('hidden');
             document.body.style.overflow = 'hidden';
             body.scrollTop = 0;
@@ -4255,7 +4239,8 @@ function renderScoreBasis(fortune) {
             document.getElementById('lifeCycleExplorer').classList.add('hidden');
             ['lifeCycleChoices','lifeCycleReading','annualMonthChoices','annualMonthReading'].forEach(id => document.getElementById(id).replaceChildren());
             const saleYear = annualSaleYear(), nextYearOnSale = saleYear !== koreaYearMonth().year;
-            document.getElementById('annualYearLabel').textContent = nextYearOnSale ? `${saleYear}년 운세` : `${saleYear}년 올해운세`;
+            // 2027-01-01 정오님(Saju-Year): 작은 제목은 '올해운세'(연도는 큰 제목에). 12월에 다음 해를 팔 때만 'N년 운세'.
+            document.getElementById('annualYearLabel').textContent = nextYearOnSale ? `${saleYear}년 운세` : '올해운세';
             // 12/20 정오님(문구 수정 1): '올해의 큰 그림'도 연도를 적는다. 산 풀이를 보면 그 해로 아래에서 다시 맞춘다.
             document.getElementById('annualBigPictureYear').textContent = `${saleYear}년의`;
             Object.entries(configs).forEach(([key, [slotId, buttonId, teaserId]]) => {
@@ -4282,18 +4267,25 @@ function renderScoreBasis(fortune) {
                     // 12월: 올해 풀이를 읽는 사람에게도 다음 해 풀이 결제 버튼을 아래에 함께 보여 준다.
                     const ownsSaleYear = ownedAnnualIndex('sale') >= 0;
                     // 12/20 정오님(문구 수정 1): 연도를 적고 '흐름'으로 부른다. 무료인 해는 '(무료)'를 붙인다.
-                    button.textContent = `${saleYear}년 흐름 (590 ${COIN_UNIT})`;
+                    // 2027-01-01 정오님: '2027년 운세 보기' + 오른쪽 '590 복채'(결제 버튼 공통 모양)
+                    button.querySelector('.d-cta-label').textContent = `${saleYear}년 운세 보기`;
+                    button.querySelector('.d-cta-price').textContent = `590 ${COIN_UNIT}`;
                     // 12/10 정오님: 12월에는 끝나 가는 올해 풀이(총운·월별 전부)를 무료로. 올해 것을 이미 산 사람은 원래 '풀이 보기'로 연다.
                     const freeBtn = document.getElementById('btnSinnianFreeYear');
                     if (freeBtn) {
                         const thisYear = koreaYearMonth().year;
                         const ownsThisYear = serverUnlockedReports.some(r => r.report_key === 'sinnian' && Number(r.report_year) === thisYear);
-                        freeBtn.textContent = `${thisYear}년 흐름 (무료)`;
+                        freeBtn.textContent = `${thisYear}년 운세 보기 (무료)`;
                         freeBtn.classList.toggle('hidden', !nextYearOnSale || ownsThisYear);
                     }
                     button.classList.toggle('hidden', ownsSaleYear);
                     button.classList.toggle('reading-primary', index < 0);
                     button.classList.toggle('reading-secondary', index >= 0 && !ownsSaleYear);
+                    // 잔액 줄·샘플 보기는 살 버튼과 함께 보이고 숨는다
+                    document.getElementById('sinnianBalance')?.classList.toggle('hidden', ownsSaleYear);
+                    document.getElementById('btnSinnianSample')?.classList.toggle('hidden', ownsSaleYear);
+                    const balance = document.getElementById('sinnianBalance');
+                    if (balance) balance.textContent = coinBalanceText();
                 }
                 if (teaserId) document.getElementById(teaserId).classList.toggle('hidden', key === 'daewoon' ? index < 0 : index >= 0);
                 if (index < 0) {
@@ -4311,7 +4303,7 @@ function renderScoreBasis(fortune) {
                 if (key === 'sinnian') {
                     const doc = reportDocument(item);
                     const year = item.report_year || doc.querySelector('[data-report-year]')?.dataset.reportYear || item.report_title?.match(/\b(\d{4})년?/)?.[1];
-                    document.getElementById('annualYearLabel').textContent = !year ? '올해운세' : Number(year) === koreaYearMonth().year ? `${year}년 올해운세` : `${year}년 운세`;
+                    document.getElementById('annualYearLabel').textContent = !year || Number(year) === koreaYearMonth().year ? '올해운세' : `${year}년 운세`;
                     if (year) document.getElementById('annualBigPictureYear').textContent = `${year}년의`;
                     document.getElementById('annualMonthChoices').replaceChildren();
                     document.getElementById('annualMonthReading').replaceChildren();
@@ -4327,7 +4319,7 @@ function renderScoreBasis(fortune) {
                     if (saleIndex >= 0 && saleIndex !== index) {
                         const next = document.createElement('button');
                         next.className = 'reading-secondary';
-                        next.textContent = `${serverUnlockedReports[saleIndex].report_year || saleYear}년 흐름 보기`;
+                        next.textContent = `${serverUnlockedReports[saleIndex].report_year || saleYear}년 운세 보기`;
                         next.onclick = () => openReadingReport(saleIndex);
                         slot.append(next);
                     }
@@ -4346,6 +4338,38 @@ function renderScoreBasis(fortune) {
                 if (currentUserId) delete daewoonFreeCache[currentUserId];
             }
             DALHA_SOON_REPORTS.forEach(applySoonEntrypoint);
+            paintThemeChoices();
+        }
+
+        // 2027-01-01 정오님 확정: 테마운 목록·사기 전 화면에 같은 한자를 아주 옅게 깐다.
+        const THEME_HANJA = {business:'業', venture:'商', love:'緣', family:'家', wealth:'財', study:'學', health:'體', gunghap:'合'};
+        // 목록 칸 아래 줄: 안 산 테마는 가격, 산 테마는 '산 풀이 · 다시 읽기'(회색 그대로, 빨강 없음).
+        // 산 풀이를 누르면 지금처럼 openThemeIntro → latestOwnedReportIndex 로 바로 본문이 열린다.
+        // 궁합은 상대마다 새로 사는 풀이라 늘 가격을 보여 준다(누르면 '이전에 본 궁합'이 있는 궁합 페이지).
+        function paintThemeChoices() {
+            document.querySelectorAll('[data-theme-price]').forEach(el => {
+                const key = el.dataset.themePrice;
+                if (!el.dataset.price) el.dataset.price = el.textContent;
+                const cached = themePreviewCache[key]?.price_coins;
+                const price = Number.isFinite(Number(cached)) && cached ? `${cached} ${COIN_UNIT}` : el.dataset.price;
+                const owned = key !== 'gunghap' && latestOwnedReportIndex(key) >= 0;
+                el.textContent = owned ? '산 풀이 · 다시 읽기' : price;
+                el.closest('[data-concern-choice]')?.toggleAttribute('data-owned', owned);
+            });
+        }
+        // 사기 전 화면 머리: 한자(크게·옅게) + 작은 빨간 갈래 이름 + 명조 물음 + 소개 한 줄.
+        function buildThemeHero(key) {
+            const section = document.getElementById(`concern-${key}`);
+            const el = (tag, cls, text) => { const n = document.createElement(tag); n.className = cls; n.textContent = text; return n; };
+            const hero = el('div', 'd27-theme-hero', '');
+            const hanja = el('span', 'd27-theme-hero-hanja', THEME_HANJA[key] || ''); hanja.setAttribute('aria-hidden', 'true');
+            const question = document.querySelector(`[data-concern-choice="${key}"] .d27-theme-q`)?.textContent
+                || section?.querySelector('h3')?.textContent || '';
+            hero.append(hanja,
+                el('p', 'd27-theme-hero-kind', section?.querySelector('.reading-eyebrow')?.textContent || ''),
+                el('h2', 'd27-theme-hero-title', question),
+                el('p', 'd27-theme-hero-lead', section?.querySelector('h3 + p')?.textContent || ''));
+            return hero;
         }
 
         // ---- v2 Tab 2: 현재 대운 + 타고난 성향은 무료, 다음 대운은 잠금 티저 (서버 /api/reports/preview daewoon) ----
@@ -4375,7 +4399,19 @@ function renderScoreBasis(fortune) {
                 // 12/10: 서버가 원국표 + 1번 칸만 보낸다. 1번 칸은 3분의 2쯤에서 흐리고, 아래에 봉한 한 장 + 450 버튼.
                 const serverToc = [...v3.querySelectorAll('[data-locked-toc] li')];
                 v3.querySelectorAll('[data-paywall="locked"], .reading-evidence, .reading-caption').forEach(n => n.remove());
+                // 2027-01-01 정오님(Saju-Mine): 원국표·오행은 위 '나의 원국' 칸에 이미 있다 → 미리보기 머리(첫 줄·해시태그·표)는 빼고
+                // '평생운세 / 타고난 성향과 인생 흐름' 아래 01칸부터 보여 준다. 칸 제목 '1. …'은 빨간 '01' + 제목으로.
+                v3.querySelector('[data-lifetime-section="head"]')?.remove();
                 const first = v3.querySelector('section[data-paywall="free"]');
+                const firstHead = first?.querySelector(':scope > h3');
+                if (firstHead && !firstHead.querySelector('.s27-chap-num')) {
+                    const m = firstHead.textContent.trim().match(/^(\d+)[.)]\s*(.*)$/);
+                    if (m) {
+                        const num = document.createElement('span'); num.className = 's27-chap-num'; num.textContent = m[1].padStart(2, '0');
+                        const text = document.createElement('span'); text.className = 's27-chap-title'; text.textContent = m[2];
+                        firstHead.replaceChildren(num, text);
+                    }
+                }
                 const wrap = document.createElement('div');
                 wrap.className = 'theme-preview lifetime-preview';
                 wrap.append(v3);
@@ -4385,7 +4421,7 @@ function renderScoreBasis(fortune) {
                     onSample: () => openSampleReading('daewoon', data.price_coins, () => handleUnlockReportOnServer('daewoon', data.price_coins))});
                 (first || v3).after(gate);
                 document.getElementById('saju-life')?.classList.add('hidden');
-                document.getElementById('sajuEvidence')?.classList.add('hidden');
+                document.getElementById('sajuEvidence')?.classList.remove('hidden');
                 box.append(wrap); box.classList.remove('hidden');
                 cropPreview(box);
                 return;
@@ -4462,9 +4498,10 @@ function renderScoreBasis(fortune) {
             const body = document.getElementById('archiveModalBody');
             const page = buildThemePreview(key);
             page.classList.add('theme-preview-page');
-            const lead = document.getElementById(`concern-${key}`)?.querySelector('h3 + p')?.textContent || '';
-            if (lead) { const p = document.createElement('p'); p.className = 'theme-preview-lead'; p.textContent = lead; page.prepend(p); }
+            // 2027-01-01 정오님 확정(Theme-D-Before): 소개 한 줄 대신 머리(한자·갈래·물음·소개) → 선 → 01 칸 미리보기 → 封
+            page.prepend(buildThemeHero(key));
             body.replaceChildren(page);
+            paintThemeChoices();   // 서버가 준 가격으로 목록 칸도 맞춘다
             window.polishReading?.(body);
             body.scrollTop = 0;
             cropPreview(page);
@@ -4714,7 +4751,7 @@ function renderScoreBasis(fortune) {
                 const end = document.createElement('div');
                 end.className = 'd-gate free-year-next sample-end';
                 const head = document.createElement('p'); head.className = 'd-gate-head'; head.textContent = '내 사주로는 어떻게 나올까요?';
-                const cta = gateCtaButton(price, gateLabel(key));
+                const cta = gateCtaButton(price, key === 'sinnian' ? `${annualSaleYear()}년 운세 보기` : gateLabel(key));
                 cta.onclick = () => { sampleReturnKey = null; dismissReadingReport(); onBuy(); };
                 end.append(head, cta, coinBalanceLine());
                 body.append(end);
@@ -4774,16 +4811,15 @@ function renderScoreBasis(fortune) {
             const body = document.getElementById('archiveModalBody');
             body.innerHTML = item.report_content;
             if (owned.report_key === 'sinnian') {
+                // 2027-01-01 정오님(Read-Annual-Month): 머리는 'N년 운세' 한 줄
                 const title = document.getElementById('archiveModalTitle');
-                title.textContent = '올해·월별 운세';
                 const year = item.report_year || body.querySelector('[data-report-year]')?.dataset.reportYear
                     || item.report_title?.match(/\b(\d{4})년?/)?.[1];
-                if (year) {
-                    const subtitle = document.createElement('span');
-                    subtitle.className = 'reading-report-year';
-                    subtitle.textContent = `${year}년`;
-                    title.append(subtitle);
-                }
+                title.textContent = year ? `${year}년 운세` : '올해운세';
+            } else {
+                // 2027-01-01 정오님(Read-Lifetime): 머리 가운데는 상품 이름만('평생운세', 테마 이름). 전체 제목은 본문 맨 위 작은 빨간 제목으로.
+                const product = productTitleOf(shortTitle);
+                if (product) document.getElementById('archiveModalTitle').textContent = product;
             }
             body.scrollTop = 0;
             const contents = document.getElementById('readingReportContents');
@@ -4795,30 +4831,35 @@ function renderScoreBasis(fortune) {
                 const headings = [...body.querySelectorAll('.reading-section-heading')];
                 if (headings.length) {
                     const toc = document.createElement('section'); toc.className = 'reading-plain-contents';
-                    const label = document.createElement('h3'); label.textContent = '목차';
+                    const label = document.createElement('h3'); label.textContent = '차례';
                     const list = document.createElement('ol');
-                    headings.forEach(heading => {
+                    headings.forEach((heading, i) => {
                         const entry = document.createElement('li');
                         // 11/20: 본문 칸 번호(01·02…)와 같은 번호를 목차에도 쓴다. 제목 속 '1.'은 뺀다.
                         const label = heading.dataset.tocLabel, match = label.match(/^(\d+)\s+(.*)$/);
+                        // 2027-01-01: 차례 줄을 누르면 그 장으로(주소 #report 는 그대로 두고 창 안에서만 움직인다)
+                        const link = document.createElement('a'); link.href = '#'; link.className = 'toc-link';
+                        heading.id = heading.id || `readingChapter${i + 1}`;
+                        link.onclick = event => { event.preventDefault(); heading.scrollIntoView({behavior: 'smooth', block: 'start'}); };
                         const num = document.createElement('span'); num.className = 'toc-num'; num.textContent = match ? match[1] : '';
                         const text = document.createElement('span'); text.textContent = (match ? match[2] : label).replace(/^\d+[.)]\s*/, '');
-                        entry.append(num, text); list.append(entry);
+                        link.append(num, text); entry.append(link); list.append(entry);
                     });
                     toc.append(label, list); body.prepend(toc);
                 }
             }
+            decorateReading(body, owned, shortTitle);
             modal.dataset.annualPartitioned = String(Boolean(partitioned));
             // Keep the annual year/month switch; chapter headings stay in the body without a duplicate menu.
             contents.classList.toggle('hidden', !contents.childElementCount);
             // 12/10 정오님: 무료로 본 올해 풀이 끝에 다음 해 풀이 버튼(다 읽은 순간이 결제하기 좋은 때)
-            if (freeItem && freeItem.report_key === 'sinnian' && ownedAnnualIndex('sale') < 0) {
+            if (freeItem && freeItem.status !== 'sample' && freeItem.report_key === 'sinnian' && ownedAnnualIndex('sale') < 0) {   // 샘플은 끝에 자기 버튼이 따로 있다
                 const next = annualSaleYear();
                 const box = document.createElement('div');
                 box.className = 'd-gate free-year-next';
                 const head = document.createElement('p'); head.className = 'd-gate-head'; head.textContent = `${next}년 흐름도 이어서 볼까요?`;
                 const cta = document.createElement('button'); cta.type = 'button'; cta.className = 'reading-primary d-gate-cta';
-                const l = document.createElement('span'); l.className = 'd-cta-label'; l.textContent = `${next}년 흐름 보기`;
+                const l = document.createElement('span'); l.className = 'd-cta-label'; l.textContent = `${next}년 운세 보기`;
                 const pr = document.createElement('span'); pr.className = 'd-cta-price'; pr.textContent = `590 ${COIN_UNIT}`;
                 cta.append(l, pr);
                 cta.onclick = () => { dismissReadingReport(); handleUnlockReportOnServer('sinnian', 590); };
@@ -4831,6 +4872,76 @@ function renderScoreBasis(fortune) {
             body.scrollTop = 0;
             (window.requestAnimationFrame || setTimeout)(() => { body.scrollTop = 0; });
             document.getElementById('readingCloseButton').focus({preventScroll:true});
+        }
+
+        // 2027-01-01 정오님(Read-Lifetime): 풀이 읽기 화면 공용(평생·올해·테마·샘플). 저장된 원문은 그대로 두고 화면에서만 다듬는다(PDF는 원문).
+        // 제목 '지우님 정통 명리 평생운세 · 성향과 흐름' → 머리 '평생운세', 작은 빨간 제목 '평생운세 · 성향과 흐름'
+        function cleanReadingTitle(title) {
+            return String(title || '').replace(/^\[예시\]\s*/, '').replace(/^\S+님\s*(정통\s*명리\s*)?/, '').trim();
+        }
+        function productTitleOf(title) { return cleanReadingTitle(title).split(' · ')[0].trim(); }
+        const PC_HOWTO = '일주의 위 글자(일간)가 나를 나타내요. 지장간은 지지 속에 숨은 기운이고, 굵은 글자가 가장 센 기운이에요.';
+        // 원국표(나의 사주·평생운세 본문 공용): 읽는 법은 오행 한 글자만, 표 아래 설명 한 줄
+        function tidyPillarChart(root) {
+            root.querySelectorAll('.pc-grid .pc-read').forEach(read => {
+                const m = read.textContent.match(/·\s*(\S+)\s*$/);
+                if (m) read.textContent = m[1];
+            });
+            root.querySelectorAll('.pc-grid.lifetime-pc').forEach(grid => {
+                if (grid.nextElementSibling?.classList.contains('pc-howto')) return;
+                const p = document.createElement('p'); p.className = 'pc-howto'; p.textContent = PC_HOWTO;
+                grid.after(p);
+            });
+        }
+        function decorateReading(body, owned, shortTitle) {
+            tidyPillarChart(body);
+            // 작은 제목 '2-1.'의 번호만 빨강
+            body.querySelectorAll('h4, h5').forEach(h => {
+                if (h.querySelector('.r27-subnum')) return;
+                const first = h.firstChild;
+                if (!first || first.nodeType !== 3) return;
+                const m = first.textContent.match(/^(\s*\d+-\d+\.)\s*/);
+                if (!m) return;
+                const num = document.createElement('span'); num.className = 'r27-subnum'; num.textContent = m[1].trim();
+                first.textContent = first.textContent.slice(m[0].length);
+                h.insertBefore(document.createTextNode(' '), first);
+                h.insertBefore(num, h.firstChild);
+            });
+            // '풀이 근거'는 접어 두고 '풀이 근거 ›'만
+            body.querySelectorAll('.lifetime-why').forEach(why => {
+                if (why.closest('details')) return;
+                const d = document.createElement('details'); d.className = 'lifetime-why r27-why';
+                const sum = document.createElement('summary'); sum.textContent = '풀이 근거';
+                why.querySelectorAll('.lifetime-why-label').forEach(l => l.remove());
+                d.append(sum, ...why.childNodes);
+                why.replaceWith(d);
+            });
+            if (owned.report_key === 'sinnian') return;
+            // 맨 위: 작은 빨간 제목 + 큰 제목(풀이 첫 줄) + 해시태그 + 풀이 대상 + (평생운세) 차례
+            const lead = body.querySelector('.now-me-lead, .theme-lead, .reading-lead-line');
+            const tags = body.querySelector('.lifetime-tags, .theme-tags');
+            const top = document.createElement('div'); top.className = 'r27-top';
+            const eyebrow = cleanReadingTitle(shortTitle);
+            if (eyebrow) { const e = document.createElement('p'); e.className = 'r27-eyebrow'; e.textContent = eyebrow; top.append(e); }
+            if (lead) {
+                const h = document.createElement('h2'); h.className = 'r27-title';
+                // '최정오님은 / 곧게 뻗은 큰 나무예요' — 이름 뒤에서 한 번 끊는다(시안)
+                const line = lead.textContent.trim().replace(/[.。]\s*$/, '');
+                const m = line.match(/^(\S+님은)\s+(.+)$/);
+                if (m) h.append(m[1], document.createElement('br'), m[2]); else h.textContent = line;
+                lead.remove(); top.append(h);
+            }
+            if (tags) { tags.classList.add('r27-tags'); top.append(tags); }
+            const meta = document.getElementById('readingReportMeta');
+            if (meta && !meta.hidden && meta.textContent) {
+                const subject = document.createElement('p'); subject.className = 'r27-subject';
+                subject.textContent = meta.textContent; subject.style.whiteSpace = meta.style.whiteSpace;
+                top.append(subject);
+            }
+            if (top.childElementCount < 2 && !lead) return;   // 꾸밀 것이 없으면 그대로
+            const toc = body.querySelector(':scope > .reading-plain-contents');
+            const anchor = toc || body.firstElementChild;
+            if (anchor) body.insertBefore(top, anchor); else body.append(top);
         }
 
         function dismissReadingReport() {
@@ -5009,7 +5120,58 @@ function renderScoreBasis(fortune) {
             const hanja = toHanja(char, id.startsWith('cg_'));
             el.className = `badge-elem-main badge-main-${elem}`;
             el.setAttribute('aria-label', `${char} ${ELEM_KO[elem] || ''}`);
-            el.innerHTML = `<span class="pc-char">${hanja}</span><span class="pc-read">${char} · ${ELEM_KO[elem] || ''}</span>`;
+            el.innerHTML = `<span class="pc-char">${hanja}</span><span class="pc-read">${ELEM_KO[elem] || ''}</span>`;
+        }
+
+        // 2027-01-01 정오님(Saju-Mine): 머리 제목 "곧게 뻗은 큰 나무로 태어났어요" + '일간 갑목(甲木) · 신강 · 보완 기운 금(金)'.
+        // 그림 이름은 평생운세 첫 줄과 같은 now_me_copy.DAY_MASTER_ROWS[일간].label (서버 saju_data.day_master_label). 무료로 보여 준다.
+        const ELEM_HANJA = {wood:'木', fire:'火', earth:'土', metal:'金', water:'水'};
+        function renderDayMasterHead(saju) {
+            const title = document.getElementById('sajuDayMasterTitle');
+            const line = document.getElementById('sajuDayMasterLine');
+            if (!title || !line) return;
+            const label = saju?.day_master_label || '';
+            title.textContent = label ? `${DalhaHangul.josa(label, '으로/로')} 태어났어요` : '나의 사주';
+            line.replaceChildren();
+            const elem = saju?.day_stem_elem, stemKo = saju?.day_stem_ko, stem = saju?.day_stem;
+            const sum = saju?.strength_summary;
+            const parts = [];
+            if (stemKo && elem) {
+                const b = document.createElement('b');
+                b.className = `el-text-${elem}`;
+                b.textContent = `${stemKo}${ELEM_KO[elem]}(${stem || STEM_HANJA[stemKo] || ''}${ELEM_HANJA[elem]})`;
+                parts.push(['일간 ', b]);
+            }
+            if (sum?.strength) { const b = document.createElement('b'); b.textContent = sum.strength; parts.push([b]); }
+            if (sum?.support_label) {
+                const b = document.createElement('b');
+                b.className = `el-text-${ELEM_CLASS[sum.support_element] || ''}`;
+                b.textContent = sum.support_label;
+                parts.push(['보완 기운 ', b]);
+            }
+            parts.forEach((p, i) => { if (i) line.append(' · '); line.append(...p); });
+            line.hidden = !parts.length;
+        }
+        // 오행 구성 세운 막대: 가장 큰 값이 가장 높게(125px). 0%는 점선 + '없음'. 일간 오행 위 '나', 보완 기운 아래 '보완'.
+        function renderElementColumns(saju) {
+            const elems = saju?.elements || {};
+            const keys = ['wood', 'fire', 'earth', 'metal', 'water'];
+            const max = Math.max(1, ...keys.map(k => Number(elems[k]) || 0));
+            const support = ELEM_CLASS[saju?.strength_summary?.support_element] || '';
+            keys.forEach(k => {
+                const K = k[0].toUpperCase() + k.slice(1);
+                const v = Number(elems[k]) || 0;
+                const bar = document.getElementById(`bar${K}`), val = document.getElementById(`val${K}`);
+                if (!bar || !val) return;
+                bar.style.width = '';
+                bar.style.height = v > 0 ? `${Math.max(4, Math.round(v / max * 125))}px` : '0px';
+                val.textContent = v > 0 ? `${v}%` : '없음';
+                const col = bar.closest('li');
+                col?.classList.toggle('is-zero', v <= 0);
+                col?.classList.toggle('is-me', k === saju?.day_stem_elem);
+                col?.classList.toggle('is-support', k === support);
+                col?.setAttribute('aria-label', `${ELEM_KO[k]}(${ELEM_HANJA[k]}) ${v > 0 ? v + '%' : '없음'}${k === saju?.day_stem_elem ? ' · 일간 오행' : ''}${k === support ? ' · 보완 기운' : ''}`);
+            });
         }
 
         // 오행 구성 아래 한 줄(2026-11-08, 배지 대신): 강약 · 보완 기운. 근거는 '풀이 근거' 접힘에
@@ -5229,16 +5391,53 @@ function renderScoreBasis(fortune) {
             }
         }
 
+        // 부적 이름 + 한자(2027-01-01: spec.hanja 는 따로 들어온다. 없으면 이름만). '화광부 花光符'
+        function fillTalismanName(el, spec, hanjaClass) {
+            el.replaceChildren(document.createTextNode(spec.name || ''));
+            const hanja = typeof spec.hanja === 'string' ? spec.hanja.trim() : '';
+            if (spec.name && hanja) {
+                const h = document.createElement('span');
+                h.className = hanjaClass;
+                h.textContent = hanja;
+                el.append(' ', h);
+            }
+        }
+        // 홈 '오늘의 부적' 칸: 그림 크게(150×250) + 이름(한자) · 뜻
+        function renderHomeTalisman() {
+            const art = document.getElementById('talismanBannerPreview');
+            if (art) art.innerHTML = renderDailyTalisman(150, 'svgTalismanPreview');
+            const spec = (currentTalisman && currentTalisman.spec) || {};
+            const nameBox = document.getElementById('talismanHomeName');
+            if (nameBox && spec.name) {
+                const hanjaEl = document.getElementById('talismanHomeHanja');
+                nameBox.textContent = spec.name;
+                const hanja = typeof spec.hanja === 'string' ? spec.hanja.trim() : '';
+                hanjaEl.textContent = hanja;
+                hanjaEl.hidden = !hanja;
+                art?.setAttribute('aria-label', `${spec.name} 부적 크게 보기`);
+            }
+            const desc = document.getElementById('talismanHomeDesc');
+            if (desc && spec.desc) desc.textContent = spec.desc;
+        }
         function openTalismanModal() {
-            document.getElementById('talismanRealBox').innerHTML = renderDailyTalisman(192, 'svgTalismanMain');
+            document.getElementById('talismanRealBox').innerHTML = renderDailyTalisman(300, 'svgTalismanMain');
             const tSpec = (currentTalisman && currentTalisman.spec) || {};
-            document.getElementById('talismanTitle').textContent = tSpec.name || '';
+            fillTalismanName(document.getElementById('talismanTitle'), tSpec, 'd27-hanja');
+            document.getElementById('talismanTitle').hidden = !tSpec.name;
             document.getElementById('talismanDesc').textContent = tSpec.desc || '';
-            document.getElementById('talismanMeaning').hidden = !tSpec.name;
+            document.getElementById('talismanMeaning').hidden = !tSpec.desc;
+            // 날짜 한 줄: '12월 31일 · 오늘의 부적'(운세 날짜 기준, 없으면 오늘)
+            const dateStr = currentFortuneData?.daily_fortune?.date;
+            const d = /^\d{4}-\d{2}-\d{2}$/.test(dateStr || '') ? new Date(`${dateStr}T12:00:00+09:00`) : new Date();
+            const md = new Intl.DateTimeFormat('ko-KR', { timeZone:'Asia/Seoul', month:'long', day:'numeric' }).format(d);
+            document.getElementById('talismanDate').textContent = `${md} · 오늘의 부적`;
             document.getElementById('talismanModal').classList.remove('hidden');
+            document.getElementById('talismanModal').scrollTop = 0;
         }
 
         function closeTalismanModal() { document.getElementById('talismanModal').classList.add('hidden'); }
+        document.getElementById('talismanSaveButton')?.addEventListener('click', () => downloadTalismanImage());
+        document.getElementById('talismanCloseButton')?.addEventListener('click', () => closeTalismanModal());
         
         function downloadTalismanImage() {
             const svgElement = document.querySelector('#talismanRealBox #svgTalismanMain');
@@ -5295,13 +5494,19 @@ function renderScoreBasis(fortune) {
             chargeTargetPending = need > 0 ? target : null;
             const line = document.getElementById('chargeNeed'), sums = document.getElementById('chargeSums');
             const name = target?.name || '이 풀이';
+            // 2027 시안: "○○을 열려면 / N 복채가 더 필요해요." — N 복채만 인주색
             line.hidden = !(need > 0);
-            line.textContent = need > 0 ? `${name}${objectParticle(name)} 열려면 ${coinText(need)} 복채가 더 필요해요.` : '';
-            sums.hidden = !chargeTargetPending;
-            if (chargeTargetPending) {
-                document.getElementById('chargeCost').textContent = coinText(target.cost);
-                document.getElementById('chargeHave').textContent = coinText(currentCoin);
+            line.replaceChildren();
+            if (need > 0) {
+                const short = document.createElement('span'); short.className = 'd27-red';
+                short.textContent = `${coinText(need)} 복채`;
+                line.append(`${name}${objectParticle(name)} 열려면 `, document.createElement('br'), short, '가 더 필요해요.');
             }
+            // 내 복채는 늘 보이고, 필요한 복채는 보던 풀이가 있을 때만
+            sums.hidden = false;
+            document.getElementById('chargeHave').textContent = coinText(currentCoin);
+            document.getElementById('chargeCostRow').hidden = !chargeTargetPending;
+            if (chargeTargetPending) document.getElementById('chargeCost').textContent = coinText(target.cost);
             document.getElementById('chargeModal').classList.remove('hidden');
         }
         function closeChargeStore(goingToPayment = false) {
@@ -5341,8 +5546,11 @@ function renderScoreBasis(fortune) {
             if (!window.DALHA_DESIGN_SAMPLE) initKakaoSDK();
             initDateDropdowns();
             document.getElementById('headerCoinSvg').innerHTML = getGoldCoinSvg(16, "#F59E0B");
-            document.getElementById('mypageCoinSvg').innerHTML = getGoldCoinSvg(19, "#F59E0B");
-            document.getElementById('chargeModalHeaderCoinSvg').innerHTML = getGoldCoinSvg(18, "#F59E0B");
+            // 2027: 나의 달하·복채 충전 화면의 엽전 그림은 뺐다(시안). 자리가 없으면 건너뛴다.
+            const mypageCoinSvg = document.getElementById('mypageCoinSvg');
+            if (mypageCoinSvg) mypageCoinSvg.innerHTML = getGoldCoinSvg(19, "#F59E0B");
+            const chargeCoinSvg = document.getElementById('chargeModalHeaderCoinSvg');
+            if (chargeCoinSvg) chargeCoinSvg.innerHTML = getGoldCoinSvg(18, "#F59E0B");
             document.querySelectorAll('.btn-coin-icon').forEach(el => { el.innerHTML = getGoldCoinSvg(16, "#D97706"); });
             document.querySelectorAll('.btn-coin-icon-white').forEach(el => { el.innerHTML = getGoldCoinSvg(16, "#F59E0B"); });
 

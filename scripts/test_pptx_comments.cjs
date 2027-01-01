@@ -9,12 +9,13 @@ for(const s of doc.querySelectorAll('script:not([src])')) vm.runInContext(s.text
 const $=id=>doc.getElementById(id);
 const hidden=id=>$(id).classList.contains('hidden');
 (async()=>{
-    // 마이페이지: 제목 + 가는 줄로 나뉜 행, 계정/약관 상자
-    const titles=[...doc.querySelectorAll('#view-mypage .my-box-title')].map(e=>e.textContent);
-    assert.deepEqual(titles,['내 정보','계정','약관 및 정책']);
-    assert.equal(doc.querySelectorAll('#view-mypage .my-box').length,3);
-    for(const box of doc.querySelectorAll('#view-mypage .my-box')) assert.ok(box.querySelectorAll('.my-row').length>=2);
-    const account=[...doc.querySelectorAll('#myAccountHeading ~ .my-rows .my-row')].filter(b=>!b.closest('li').hidden).map(b=>b.textContent.trim());
+    // 2027-01-01 새 나의 달하: 이름·생년·'사주 정보 수정'은 맨 위, 보관함 한 줄, 계정·약관 묶음(묶음 이름 + 줄)
+    const titles=[...doc.querySelectorAll('#view-mypage .d27-group-title')].map(e=>e.textContent);
+    assert.deepEqual(titles,['계정','약관 및 정책']);
+    assert.ok(doc.querySelector('#view-mypage .d27-my-head').textContent.includes('사주 정보 수정'));
+    assert.equal(doc.querySelectorAll('#view-mypage .d27-group').length,3);
+    for(const box of doc.querySelectorAll('#view-mypage .d27-group[aria-labelledby]')) assert.ok(box.querySelectorAll('.d27-row').length>=2);
+    const account=[...doc.querySelectorAll('#myAccountHeading ~ .d27-rows .d27-row')].filter(b=>!b.closest('li').hidden).map(b=>b.textContent.trim());
     assert.deepEqual(account,['로그아웃','회원 탈퇴']);
     assert.ok(doc.getElementById('testerResetRow').hidden);   // 12/10 '처음으로 만들기'는 테스트 계정에만 보인다
     assert.equal(doc.querySelector('#view-mypage details'),null);   // 펼침 방식은 없다
@@ -28,7 +29,7 @@ const hidden=id=>$(id).classList.contains('hidden');
 
     // 약관·개인정보처리방침: 준비 중 안내
     for(const name of ['개인정보처리방침','이용약관']){
-        const row=[...doc.querySelectorAll('#myLegalHeading ~ .my-rows .my-row')].find(b=>b.textContent.includes(name));
+        const row=[...doc.querySelectorAll('#myLegalHeading ~ .d27-rows .d27-row')].find(b=>b.textContent.includes(name));
         assert.match(row.textContent,/준비 중/);
         assert.match(row.getAttribute('onclick'),new RegExp(`openLegalNotice\\('${name}'\\)`)); w.openLegalNotice(name);
         assert.ok(!hidden('legalModal'));
@@ -63,10 +64,11 @@ const hidden=id=>$(id).classList.contains('hidden');
     vm.runInContext('serverUnlockedReports=[]',ctx);
 
     // 나의 사주: 용어, 풀이 근거 ▼▲, 평생운세 번호 목차, 정보 수정 버튼 상자
-    assert.match($('saju-basic').textContent,/나의 원국\(原局\)과 오행/);
+    // 2027-01-01 시안(Saju-Mine): '나의 원국(原局)' · '오행(五行) 구성' 두 칸, 정보 수정은 머리 회색 줄의 글자 버튼
+    assert.match($('saju-basic').textContent,/나의 원국\(原局\)[\s\S]*오행\(五行\) 구성/);
     assert.doesNotMatch($('saju-basic').textContent,/여덟 글자/);
     assert.ok(doc.querySelector('#sajuEvidence .pc-basis > summary .fold-caret'));
-    assert.ok(doc.querySelector('.reading-profile .reading-edit-btn'));
+    assert.ok(doc.querySelector('.s27-head .reading-edit-btn'));
     const nums=[...doc.querySelectorAll('#daewoonTeaserBox .toc-num')].map(e=>e.textContent);
     assert.deepEqual(nums,['01','02','03','04','05','06','07']);
     const css=fs.readFileSync('assets/brand-2026/refine.css','utf8');

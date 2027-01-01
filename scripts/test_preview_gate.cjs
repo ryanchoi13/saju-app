@@ -118,9 +118,10 @@ const FIXTURES = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], '
     assert.match(doc.getElementById('chargeDoneActions').textContent, /^재물운 보기220 /);
     assert.equal(calls.length, 1, '충전만 하고 풀이는 사지 않는다');
     // 보던 풀이 없이 충전하면 확인만
-    doc.querySelector('#chargeDoneActions .d-gate-sample').click();
+    doc.querySelector('#chargeDoneActions .d27-text-btn').click();   // 2027 새 화면: 보조 버튼은 글자 '닫기'
     assert.ok(doc.getElementById('chargeDoneModal').classList.contains('hidden'));
-    w.eval(`openChargeStore()`); assert.ok(doc.getElementById('chargeSums').hidden);
+    // 2027 새 화면: 충전 창이 전체 화면이라 머리 잔액이 가려져 내 복채는 늘 보이고, 필요한 복채 줄만 숨는다
+    w.eval(`openChargeStore()`); assert.ok(!doc.getElementById('chargeSums').hidden); assert.ok(doc.getElementById('chargeCostRow').hidden);
     w.eval(`openPgModal(300, 2900, '300 복채')`); await w.eval(`processPgPaymentOnServer()`);
     assert.equal(doc.getElementById('chargeDoneActions').textContent, '확인');
     doc.querySelector('#chargeDoneActions button').click();
@@ -177,7 +178,10 @@ const FIXTURES = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], '
     assert.equal(box.querySelector('.d-gate-cta .d-cta-label').textContent, '평생운세 보기');
     assert.equal(box.querySelector('.d-gate-toc'), null, '평생운세도 목차 없음');
     assert.ok(box.querySelector('section[data-paywall="free"]').classList.contains('d-crop'));
-    assert.ok(doc.getElementById('sajuEvidence').classList.contains('hidden'), '원국표가 두 번 나오지 않게 위 카드 숨김');
+    // 2027-01-01 시안(Saju-Mine): 원국표는 위 '나의 원국' 칸 하나 — 미리보기 머리(표)는 빼고 위 칸은 보인다
+    assert.equal(box.querySelector('.pc-grid'), null, '원국표가 두 번 나오지 않게 미리보기 머리 뺌');
+    assert.ok(!doc.getElementById('sajuEvidence').classList.contains('hidden'), '위 원국·오행 칸은 보임');
+    assert.equal(box.querySelector('section[data-paywall="free"] .s27-chap-num').textContent, '01');
     // 평생운세를 산 사람: '풀이 보기' 버튼이 그 자리에 보여야 한다(12/10 버튼이 사라지던 문제)
     w.eval(`currentUserId='u1'; serverUnlockedReports=[{report_key:'daewoon',report_title:'평생운세',report_content:'<p>본문</p>',created_at:'2026.12.10'}]; refreshReportEntrypoints();`);
     assert.ok(!box.classList.contains('hidden'), '산 사람: 평생운세 칸 보임');

@@ -54,7 +54,7 @@ const tick = () => new Promise(resolve => setTimeout(resolve,30));
         const removedArchivePromotions = new Set(['recentReportSection','recentReportList']);
         for (const el of oldDoc.querySelectorAll('[id]')) if (!removedArchivePromotions.has(el.id)) assert.ok(doc.getElementById(el.id), el.id);
         for (const id of ['today','saju','theme','mypage']) assert.equal(doc.getElementById(`view-${id}`).parentElement.tagName, 'MAIN');
-        assert.equal(doc.getElementById('cg_h_badge').closest('details').id,'sajuEvidence');
+        assert.equal(doc.getElementById('cg_h_badge').closest('#sajuEvidence')?.id,'sajuEvidence');
     });
     await test('internal tabs and keyboard selection preserve separate panels', () => {
         w.switchTab('saju');
