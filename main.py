@@ -1,5 +1,6 @@
 import re
 import hashlib
+import html as _html
 import json
 import os
 import sys
@@ -27,6 +28,7 @@ import meal_set_store as menu_store
 import tarot_service
 import legal_docs
 import usage_log
+from app.engine.services import date_pick, date_pick_copy, date_pick_report
 import uuid
 import account_store
 import session_store
@@ -164,6 +166,12 @@ class UnlockReportRequest(BaseModel):
     # 상대방의 정확한 출생 시각(한국 벽시계). 있으면 partner_sijin_index 보다 우선한다.
     partner_birth_hour: Optional[int] = None
     partner_birth_minute: Optional[int] = None
+    # 날짜 고르기(datepick)
+    pick_topic: Optional[str] = None
+    pick_option: Optional[str] = ''
+    pick_start: Optional[str] = Field(default=None, pattern=r'^\d{4}-\d{2}$')
+    pick_months: int = 3
+    pick_days: Optional[str] = 'any'
 
 class ChargeCoinRequest(BaseModel):
     user_id: str
@@ -1408,6 +1416,121 @@ def _purchase_result(user_id, user, focus=None):
     return result
 
 
+def _partner_from_request(req):
+    """상대 정보 검사(궁합·상견례 공용). 통과하면 사주 계산에 넣을 사전."""
+    if not all((req.partner_name, req.partner_gender, req.partner_birth_year, req.partner_birth_month, req.partner_birth_day)):
+        raise HTTPException(status_code=400, detail="상대방 사주 정보를 모두 입력해 주세요.")
+    if req.partner_gender not in {"male", "female"}:
+        raise HTTPException(status_code=400, detail="상대방 성별을 확인해 주세요.")
+    if req.partner_calendar_type not in {"solar", "lunar", "leap"}:
+        raise HTTPException(status_code=400, detail="상대방 양력·음력을 확인해 주세요.")
+    clock = _partner_clock_fields(req)
+    if clock is None:
+        raise HTTPException(status_code=400, detail="상대방이 태어난 시각을 확인해 주세요.")
+    try:
+        date(req.partner_birth_year, req.partner_birth_month, req.partner_birth_day)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="상대방 생년월일을 확인해 주세요.") from exc
+    return dict(name=req.partner_name, gender=req.partner_gender, birth_year=req.partner_birth_year,
+                birth_month=req.partner_birth_month, birth_day=req.partner_birth_day,
+                calendar_type=req.partner_calendar_type, **clock)
+
+
+def _pick_person(user, name):
+    core = calculate_myeongri_core(_birth_input_from_user(user, name), target_date=_kst_today())
+    return date_pick.Person(core, f'{name}님', user['gender'], user['birth_year'])
+
+
+def _date_pick_args(req, user):
+    """고른 것 검사 → date_pick_report.build 에 넣을 값. 지난 날은 고르지 않게 내일부터 본다."""
+    topic, option, days = req.pick_topic, req.pick_option or '', req.pick_days or 'any'
+    if topic not in date_pick.TOPICS or days not in date_pick.DAYS:
+        raise HTTPException(status_code=422, detail='무슨 일인지 먼저 골라 주세요.')
+    if date_pick_copy.OPTIONS[topic] and option not in date_pick_copy.OPTIONS[topic]:
+        raise HTTPException(status_code=422, detail='어떤 경우인지 골라 주세요.')
+    if req.pick_months not in date_pick.MONTHS.get(topic, date_pick.DEFAULT_MONTHS):
+        raise HTTPException(status_code=422, detail='기간을 다시 골라 주세요.')
+    if topic in date_pick.OFFICE_TOPICS and days == 'weekend':
+        raise HTTPException(status_code=422, detail='요일을 다시 골라 주세요.')
+    today = _kst_today()
+    try:
+        first = date(*map(int, (req.pick_start or today.strftime('%Y-%m')).split('-')), 1)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail='시작하는 달을 다시 골라 주세요.') from exc
+    ahead = (first.year - today.year) * 12 + first.month - today.month
+    if not 0 <= ahead <= 11:
+        raise HTTPException(status_code=422, detail='시작하는 달은 지금부터 열두 달 안에서 골라 주세요.')
+    partner = _partner_from_request(req) if topic == 'meet' else None
+    return dict(topic=topic, option=option, start=max(first, today + datetime.timedelta(days=1)), months=req.pick_months,
+                weekdays=days, partner=partner, first=first.strftime('%Y-%m'))
+
+
+def _build_date_pick(user, args, others=()):
+    partner = args['partner']
+    return date_pick_report.build(
+        _pick_person(user, _html.escape(user.get('name') or '회원')), args['topic'], args['option'], args['start'], args['months'],
+        args['weekdays'], _pick_person(partner, _html.escape(partner['name'])) if partner else None, others)
+
+
+def _date_pick_key(user, args):
+    """같은 사주로 같은 조건을 다시 누르면 새로 사지 않고 그 풀이를 연다."""
+    raw = json.dumps([_saju_key(user), args['topic'], args['option'], args['first'], args['months'], args['weekdays'],
+                      args['partner']], ensure_ascii=False, sort_keys=True)
+    return 'pick:' + hashlib.sha256(raw.encode('utf-8')).hexdigest()[:24]
+
+
+@app.post('/api/reports/date-pick/check')
+def check_date_pick(req: UnlockReportRequest):
+    """사기 전에: 그 기간에 좋은 날이 며칠인지만 알려 준다(날짜는 보내지 않는다)."""
+    if req.user_id not in users_db:
+        raise HTTPException(status_code=404, detail="User not found")
+    user = hydrate_account(req.user_id)
+    if not user.get('profile_complete'):
+        raise HTTPException(status_code=422, detail='사주 정보를 먼저 확인해 주세요.')
+    args = _date_pick_args(req, user)
+    partner = args['partner']
+    good, picks = date_pick.find(_pick_person(user, '나'), args['topic'], args['start'], args['months'], args['weekdays'],
+                                 _pick_person(partner, '상대') if partner else None)
+    return dict(count=len(good), picks=len(picks),
+                owned=_pick_index(req.user_id, _date_pick_key(user, args)))
+
+
+def _pick_index(user_id, key):
+    return next((i for i, r in enumerate(reports_db.get(user_id, [])) if r.get('partner_key') == key), None)
+
+
+def _unlock_date_pick(req, user):
+    args = _date_pick_args(req, user)
+    key = _date_pick_key(user, args)
+    if _pick_index(req.user_id, key) is not None:
+        return dict(_purchase_result(req.user_id, user), focus_index=_pick_index(req.user_id, key))
+    cost = report_access.REPORT_PRICES['datepick']
+    others = [(r['pick_label'], r['pick_best']) for r in reports_db.get(req.user_id, [])
+              if r.get('report_key') == 'datepick' and r.get('pick_best') and r.get('pick_topic') != args['topic']
+              and r.get('saju_key') == _saju_key(user)]
+    built = _build_date_pick(user, args, others)
+    if built is None:      # 좋은 날이 없으면 팔지 않는다
+        raise HTTPException(status_code=422, detail='이 기간에는 권할 만한 날이 없어요. 기간을 넓히거나 요일을 바꿔 보세요.')
+    if user['coin'] < cost:
+        raise HTTPException(status_code=400, detail='Insufficient coins')
+    report = dict(report_key='datepick', report_title=built['title'], report_content=built['content'],
+                  created_at=_kst_today().strftime('%Y.%m.%d'), narrative_version=built['version'],
+                  reading_context=dict(sub_option=date_pick_copy.OPTIONS[args['topic']].get(args['option'], ''), relation=''),
+                  pick_topic=args['topic'], pick_label=built['label'], pick_best=built['best'],
+                  partner_key=key, saju_key=_saju_key(user), basis=_report_basis(user))
+    if args['partner']:
+        report['partner_basis'] = args['partner']
+    try:
+        assets = wallet_store.buy_report(req.user_id, 'datepick', cost, report)
+    except ValueError:
+        raise HTTPException(status_code=400, detail='Insufficient coins')
+    except wallet_store.StorageUnavailable:
+        raise HTTPException(status_code=503, detail='풀이를 열지 못했어요. 다시 시도해 주세요.')
+    user['coin'] = assets['balance']
+    reports_db[req.user_id] = assets['reports']
+    return dict(_purchase_result(req.user_id, user), focus_index=_pick_index(req.user_id, key))
+
+
 @app.post("/api/reports/unlock")
 def unlock_report(req: UnlockReportRequest):
     if req.user_id not in users_db:
@@ -1418,6 +1541,10 @@ def unlock_report(req: UnlockReportRequest):
         raise HTTPException(status_code=422, detail='볼 수 없는 풀이예요.')
     cost = prices[req.report_key]
     user = hydrate_account(req.user_id)
+    if req.report_key == 'datepick':
+        if not user.get('profile_complete'):
+            raise HTTPException(status_code=422, detail='사주 정보를 먼저 확인해 주세요.')
+        return _unlock_date_pick(req, user)
     if req.report_key != "gunghap":
         if not user.get('profile_complete'):
             raise HTTPException(status_code=422, detail='사주 정보를 먼저 확인해 주세요.')
@@ -1519,10 +1646,10 @@ class DeleteReportRequest(BaseModel):
 
 @app.post("/api/reports/delete")
 def delete_report(req: DeleteReportRequest):
-    """궁합 풀이만 지울 수 있다(상대마다 따로 사는 풀이). 나머지 풀이는 지우지 않는다."""
+    """궁합과 날짜 고르기만 지울 수 있다(여러 건 사는 풀이). 나머지 풀이는 지우지 않는다."""
     if req.user_id not in users_db:
         raise HTTPException(status_code=404, detail="User not found")
-    if req.report_key != "gunghap":
+    if req.report_key not in ("gunghap", "datepick"):
         raise HTTPException(status_code=422, detail="삭제할 수 없는 풀이예요.")
     hydrate_account(req.user_id)
     try:
@@ -1589,6 +1716,7 @@ SAMPLE_PROFILES = {
     # 2027-01-01 정오님: 올해운세에도 '샘플 보기'. 지금 파는 해(_annual_sale_year) 풀이로 만든다. 이름은 가상.
     'sinnian': dict(name='유나', gender='female', birth_year=1990, birth_month=6, birth_day=14, sijin_index=5),
 }
+SAMPLE_PROFILES['datepick'] = dict(name='지안', gender='female', birth_year=1987, birth_month=10, birth_day=18, sijin_index=2)
 _SAMPLE_CACHE: Dict[tuple, Dict[str, Any]] = {}
 
 
@@ -1603,6 +1731,12 @@ def sample_reading(req: SampleRequest):
     if not profile:
         raise HTTPException(status_code=404, detail='샘플이 없는 풀이예요.')
     key = (req.report_key, _kst_today().isoformat())
+    if key not in _SAMPLE_CACHE and req.report_key == 'datepick':
+        built = _build_date_pick(dict(profile, calendar_type='solar'), dict(
+            topic='move', option='rent', start=_kst_today() + datetime.timedelta(days=1), months=3, weekdays='any', partner=None))
+        _SAMPLE_CACHE[key] = dict(status='sample', report_key='datepick', report_title=built['title'],
+                                  report_content=built['content'], sample_name=profile['name'],
+                                  sample_label=f"{profile['birth_year']}년생 {'여성' if profile['gender'] == 'female' else '남성'}")
     if key not in _SAMPLE_CACHE:
         user = dict(profile, calendar_type='solar', profile_complete=True)
         year = _annual_sale_year() if req.report_key == 'sinnian' else None
@@ -1819,7 +1953,9 @@ def _client_report(report, current_saju):
     if bound and report.get('basis'):
         shown['basis_label'] = _basis_label(report['basis'])
         shown['basis_detail'] = _basis_detail(report['basis'])
-    if report.get('report_key') == 'gunghap' and report.get('partner_basis'):
+    if report.get('report_key') == 'datepick' and report.get('basis'):
+        shown['basis_detail'] = _basis_detail(report['basis'])
+    if report.get('report_key') in ('gunghap', 'datepick') and report.get('partner_basis'):
         # 12/25: 궁합 풀이 대상 두 사람. 이 규칙 전에 산 궁합은 상대 정보가 없어 보이지 않는다.
         if report.get('basis'):
             shown['basis_detail'] = _basis_detail(report['basis'])

@@ -46,6 +46,7 @@ KO = {
     'today': '나의 오늘', 'saju': '나의 사주', 'theme': '테마운', 'mypage': '나의 달하',
     'daewoon': '평생운세', 'sinnian': '올해운세', 'gunghap': '궁합', 'wealth': '재물운', 'business': '직업운', 'venture': '사업운',
     'love': '애정운', 'health': '건강운', 'study': '학업운', 'family': '가족운',
+    'datepick': '날짜 고르기',
 }
 
 _HOST = re.compile(r'[a-z0-9.-]{1,80}\Z')
