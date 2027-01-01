@@ -30,7 +30,7 @@
     <script src="/assets/talisman.js?v=20261117-1"></script>
     <link rel="stylesheet" href="/assets/annual-reading.css?v=20261124-r1">
     <script src="/assets/ad-slots.js?v=20261229-1" defer></script>
-    <script src="/assets/annual-reader.js?v=20261208-term2" defer></script>
+    <script src="/assets/annual-reader.js?v=20270101-c1" defer></script>
     <script src="https://developers.kakao.com/sdk/js/kakao.min.js"></script>
     <script src="/assets/food-thumbnails-v1/catalog.js?v=8" defer></script>
     <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
@@ -566,7 +566,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
     <link rel="stylesheet" href="/assets/reading-tabs-v2.css?v=20261108-p1">
     <link rel="stylesheet" href="/assets/landing.css?v=20261216-saju">
     <script src="/assets/design-controls.js?v=20261214-f2" defer></script>
-    <script src="/assets/design-sample.js?v=20261029-1" defer></script>
+    <script src="/assets/design-sample.js?v=20270101-c1" defer></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&display=swap" rel="stylesheet">
@@ -581,7 +581,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
     <link rel="stylesheet" href="/assets/brand-2027/tokens.css?v=20270101-1">
     <link rel="stylesheet" href="/assets/brand-2027/common.css?v=20270101-1">
     <link rel="stylesheet" href="/assets/brand-2027/home.css?v=20270101-1">
-    <link rel="stylesheet" href="/assets/brand-2027/saju.css?v=20270101-1">
+    <link rel="stylesheet" href="/assets/brand-2027/saju.css?v=20270101-c1">
     <link rel="stylesheet" href="/assets/brand-2027/theme.css?v=20270101-1">
     <link rel="stylesheet" href="/assets/brand-2027/my.css?v=20270101-1">
     <script src="/assets/reading-polish.js?v=20261231-noseason" defer></script>
@@ -1021,18 +1021,16 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
 
             <!-- 탭 2: 나의 사주 — 성향과 현재는 한 편으로, 올해는 별도 상품으로 -->
             <div id="view-saju" class="tab-view hidden reading-view">
-                <header class="reading-heading">
-                    <h2>나의 사주</h2>
-                    <p>나다운 선택을 위한 사주 이야기.<br>나의 성향과 삶의 흐름을 함께 살펴봐요.</p>
+                <!-- 2027-01-01 정오님 확정(docs/design/2027-ui Saju-Mine): 회색 한 줄(이름 · 생년 · 정보 수정) → 일간 그림 제목 → 일간 · 강약 · 보완 기운 -->
+                <header class="reading-heading s27-head">
+                    <p class="s27-meta"><span id="sajuOwnerName">내 정보</span><span class="s27-dot" aria-hidden="true"> · </span><span id="sajuOwnerMeta">입력한 생년정보를 확인해 주세요.</span><span class="s27-dot" aria-hidden="true"> · </span><button type="button" class="reading-text-button reading-edit-btn s27-edit" onclick="reopenSajuEditForm()">정보 수정</button></p>
+                    <h2 id="sajuDayMasterTitle">나의 사주</h2>
+                    <p id="sajuDayMasterLine" class="s27-dm-line" hidden></p>
                 </header>
-                <div class="reading-profile">
-                    <div><strong id="sajuOwnerName">내 정보</strong><p id="sajuOwnerMeta">입력한 생년정보를 확인해 주세요.</p></div>
-                    <button class="reading-text-button reading-edit-btn" onclick="reopenSajuEditForm()">사주 정보 수정</button>
-                </div>
-                <div class="reading-tabs" role="tablist" aria-label="나의 사주 살펴보기">
-                    <button id="saju-tab-basic" role="tab" aria-selected="true" aria-controls="saju-basic" onclick="selectSajuSection('basic')">나의 사주</button>
+                <div class="reading-tabs s27-tabs" role="tablist" aria-label="나의 사주 살펴보기">
+                    <button id="saju-tab-basic" role="tab" aria-selected="true" aria-controls="saju-basic" onclick="selectSajuSection('basic')">평생운세</button>
                     <button id="saju-tab-life" class="hidden" hidden aria-hidden="true" role="tab" aria-selected="false" tabindex="-1" aria-controls="saju-life" onclick="selectSajuSection('life')">인생 흐름</button>
-                    <button id="saju-tab-year" role="tab" aria-selected="false" tabindex="-1" aria-controls="saju-year" onclick="selectSajuSection('year')">올해·월별</button>
+                    <button id="saju-tab-year" role="tab" aria-selected="false" tabindex="-1" aria-controls="saju-year" onclick="selectSajuSection('year')">올해운세</button>
                 </div>
                 <section id="saju-basic" class="saju-section" role="tabpanel" aria-labelledby="saju-tab-basic">
                     <section class="reading-summary hidden" aria-labelledby="sajuSummaryTitle">
@@ -1040,8 +1038,9 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                         <h3 id="sajuSummaryTitle">평생운세부터 읽어보세요</h3>
                         <p id="sajuSummaryText">타고난 성향, 지금 대운, 10년 단위 흐름을 읽어요. 올해·월별 운세는 따로 있어요.</p>
                     </section>
-                    <details id="sajuEvidence" class="card reading-evidence" open>
-                        <summary>나의 원국(原局)과 오행 <span>접기·펼치기</span></summary>
+                    <!-- 2027-01-01: 접기 없이 '나의 원국' · '오행 구성' 두 칸. 표는 오방색 글자만(칸 색칠 없음) -->
+                    <section id="sajuEvidence" class="s27-evidence" aria-labelledby="sajuChartTitle">
+                        <h3 id="sajuChartTitle" class="s27-h">나의 원국(原局)</h3>
 
                     <!-- 명식표 (2026-10-31 시안 511, 11-08 오행 색 칸): 연한 오행 칸 + 진한 한자 + 읽는 법. 일주는 남색 테두리 -->
                     <div id="pillarChart" class="pc-grid" role="table" aria-label="사주 원국">
@@ -1071,15 +1070,17 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                             <div id="jjg_y_box" class="pc-hidden">-</div>
                         </div>
                     </div>
+                    <p class="pc-howto">일주의 위 글자(일간)가 나를 나타내요. 지장간은 지지 속에 숨은 기운이고, 굵은 글자가 가장 센 기운이에요.</p>
 
-                    <div class="pc-elements">
-                        <span class="pc-elements-title">원국 오행(五行) 구성</span>
-                        <ul class="pc-rows">
-                            <li><span class="pc-row-label">목(木)</span><span class="pc-track" aria-hidden="true"><i id="barWood" class="el-wood"></i></span><b id="valWood">—</b></li>
-                            <li><span class="pc-row-label">화(火)</span><span class="pc-track" aria-hidden="true"><i id="barFire" class="el-fire"></i></span><b id="valFire">—</b></li>
-                            <li><span class="pc-row-label">토(土)</span><span class="pc-track" aria-hidden="true"><i id="barEarth" class="el-earth"></i></span><b id="valEarth">—</b></li>
-                            <li><span class="pc-row-label">금(金)</span><span class="pc-track" aria-hidden="true"><i id="barMetal" class="el-metal"></i></span><b id="valMetal">—</b></li>
-                            <li><span class="pc-row-label">수(水)</span><span class="pc-track" aria-hidden="true"><i id="barWater" class="el-water"></i></span><b id="valWater">—</b></li>
+                    <div class="pc-elements s27-elements">
+                        <h3 class="pc-elements-title s27-h">오행(五行) 구성</h3>
+                        <!-- 2027-01-01: 세운 막대(22px, 가장 큰 값 = 가장 높게). 위 %, 아래 한자·한글, 일간 오행 위 '나', 보완 기운 아래 '보완', 0%는 점선 + '없음' -->
+                        <ul id="sajuElementCols" class="s27-cols" aria-label="원국 오행 구성">
+                            <li data-el="wood"><span class="s27-tag s27-tag-me">나</span><span class="s27-bar-area"><b id="valWood">—</b><i id="barWood" class="el-wood"></i></span><span class="s27-hanja el-glyph-wood">木</span><span class="s27-ko">목</span><span class="s27-tag s27-tag-sup">보완</span></li>
+                            <li data-el="fire"><span class="s27-tag s27-tag-me">나</span><span class="s27-bar-area"><b id="valFire">—</b><i id="barFire" class="el-fire"></i></span><span class="s27-hanja el-glyph-fire">火</span><span class="s27-ko">화</span><span class="s27-tag s27-tag-sup">보완</span></li>
+                            <li data-el="earth"><span class="s27-tag s27-tag-me">나</span><span class="s27-bar-area"><b id="valEarth">—</b><i id="barEarth" class="el-earth"></i></span><span class="s27-hanja el-glyph-earth">土</span><span class="s27-ko">토</span><span class="s27-tag s27-tag-sup">보완</span></li>
+                            <li data-el="metal"><span class="s27-tag s27-tag-me">나</span><span class="s27-bar-area"><b id="valMetal">—</b><i id="barMetal" class="el-metal"></i></span><span class="s27-hanja el-glyph-metal">金</span><span class="s27-ko">금</span><span class="s27-tag s27-tag-sup">보완</span></li>
+                            <li data-el="water"><span class="s27-tag s27-tag-me">나</span><span class="s27-bar-area"><b id="valWater">—</b><i id="barWater" class="el-water"></i></span><span class="s27-hanja el-glyph-water">水</span><span class="s27-ko">수</span><span class="s27-tag s27-tag-sup">보완</span></li>
                         </ul>
                         <p id="sajuStrengthLine" class="pc-strength" hidden></p>
                         <details class="pc-basis">
@@ -1088,7 +1089,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                             <p id="sajuElementsNote" class="pc-note">천간·지지의 표면 구성을 보여줍니다.</p>
                         </details>
                     </div>
-                    </details>
+                    </section>
                     <div class="card reading-lead">
                         <span class="reading-eyebrow">평생운세</span>
                         <h3 id="lifetimeLeadTitle">타고난 성향과 인생 흐름</h3>
@@ -1136,14 +1137,20 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                         <div class="report-facts"><span>올해 총운 + 5개 분야 + 12개월</span><strong data-report-price="sinnian">590 복채</strong></div>
                         <div id="sinnianTeaserBox" class="report-preview">
                             <span class="preview-label">한 해를 이렇게 읽어요</span>
-                            <ol><li><strong>올해 총운</strong><span>한 해의 중심 흐름과 살펴볼 점</span></li><li><strong>분야별 이야기</strong><span>재물·애정·일·건강·학업</span></li><li><strong>12개월 풀이</strong><span>달마다 눈여겨볼 점과 생활 속 실천</span></li></ol>
+                            <ol class="s27-year-toc"><li><span class="toc-num">01</span><strong>올해 총운</strong><span>한 해의 중심 흐름과 살펴볼 점</span></li><li><span class="toc-num">02</span><strong>분야별 이야기</strong><span>재물·애정·일·건강·학업</span></li><li><span class="toc-num">03</span><strong>12개월 풀이</strong><span>달마다 눈여겨볼 점과 생활 속 실천</span></li></ol>
+                            <!-- 2027-01-01 정오님: 읽고 나면 달마다 고르는 모양을 미리 보여 주는 장식(누르지 않음) -->
+                            <p class="s27-months-caption">읽고 나면 달마다 이렇게 골라 봐요</p>
+                            <div class="s27-months-demo" aria-hidden="true"><span>1월</span><span>2월</span><span>3월</span><span>4월</span><span>5월</span><span>6월</span><span>7월</span><span>8월</span><span>9월</span><span>10월</span><span>11월</span><span>12월</span></div>
                         </div>
                         <div id="sinnianBox" class="hidden"></div>
                         <div id="annualMonthExplorer" class="hidden">
                             <div id="annualMonthChoices" class="period-choices" role="group" aria-label="월별 풀이 선택"></div>
                             <div id="annualMonthReading" class="period-reading" aria-live="polite"></div>
                         </div>
-                        <button id="btnSinnian" class="reading-primary" onclick="handleUnlockReportOnServer('sinnian', 590)">올해 흐름 (590 복채)</button>
+                        <button id="btnSinnian" class="reading-primary d-gate-cta" onclick="handleUnlockReportOnServer('sinnian', 590)"><span class="d-cta-label">올해 운세 보기</span><span class="d-cta-price">590 복채</span></button>
+                        <p id="sinnianBalance" class="d-gate-balance" data-coin-balance></p>
+                        <!-- 2027-01-01 정오님: 올해운세에도 샘플 보기(가상 인물, main.SAMPLE_PROFILES['sinnian']) -->
+                        <button id="btnSinnianSample" type="button" class="d-gate-sample" aria-label="샘플 보기 — 가상 인물로 쓴 올해운세 전체 풀이" onclick="openSampleReading('sinnian', 590, () => handleUnlockReportOnServer('sinnian', 590))">샘플 보기</button>
                         <button id="btnSinnianFreeYear" type="button" class="reading-secondary hidden" onclick="openFreeYearReading()">올해 흐름 (무료)</button>
                     </div>
                 </section>
@@ -1597,7 +1604,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
             <nav id="readingReportContents" aria-label="리포트 목차"></nav>
             <div id="archiveModalBody" style="flex: 1; overflow-y: auto; padding-right: 4px; margin-bottom: 12px;"></div>
             <div class="reading-modal-actions">
-                <button class="reading-pdf-button reading-text-button" onclick="printReadingReport()">전체 운세 PDF 저장</button>
+                <button class="reading-pdf-button reading-text-button" onclick="printReadingReport()">PDF로 저장</button>
                 <button class="reading-back-button reading-text-button" onclick="closeArchiveDetailModal()">닫기</button>
             </div>
         </div>
@@ -3067,6 +3074,7 @@ function renderScoreBasis(fortune) {
             document.getElementById('sajuOwnerName').innerText = `${currentUserName}님`;
             document.getElementById('sajuOwnerMeta').innerText = data.saju_profile_detail || data.birth_summary;
             renderStrengthSummary(data.saju_data?.strength_summary);
+            renderDayMasterHead(data.saju_data);
             renderTodayStory(data.daily_fortune);
             renderOutfitTrack(data.daily_fortune);
             
@@ -3100,12 +3108,7 @@ function renderScoreBasis(fortune) {
             document.getElementById('jjg_m_box').innerHTML = formatJijangganGroup(dtl.month.jijanggan);
             document.getElementById('jjg_y_box').innerHTML = formatJijangganGroup(dtl.year.jijanggan);
 
-            const elems = data.saju_data.elements;
-            ['Wood', 'Fire', 'Earth', 'Metal', 'Water'].forEach(key => {
-                const kLower = key.toLowerCase();
-                document.getElementById(`bar${key}`).style.width = `${elems[kLower]}%`;
-                document.getElementById(`val${key}`).innerText = `${elems[kLower]}%`;
-            });
+            renderElementColumns(data.saju_data);
             document.getElementById('sajuElementsNote').innerText = data.saju_data.elements_note || '';
 
             updateDaewoonPhaseTimeline(data.saju_data.daeyun_phase, currentUserAge);
@@ -4261,7 +4264,8 @@ function renderScoreBasis(fortune) {
             document.getElementById('lifeCycleExplorer').classList.add('hidden');
             ['lifeCycleChoices','lifeCycleReading','annualMonthChoices','annualMonthReading'].forEach(id => document.getElementById(id).replaceChildren());
             const saleYear = annualSaleYear(), nextYearOnSale = saleYear !== koreaYearMonth().year;
-            document.getElementById('annualYearLabel').textContent = nextYearOnSale ? `${saleYear}년 운세` : `${saleYear}년 올해운세`;
+            // 2027-01-01 정오님(Saju-Year): 작은 제목은 '올해운세'(연도는 큰 제목에). 12월에 다음 해를 팔 때만 'N년 운세'.
+            document.getElementById('annualYearLabel').textContent = nextYearOnSale ? `${saleYear}년 운세` : '올해운세';
             // 12/20 정오님(문구 수정 1): '올해의 큰 그림'도 연도를 적는다. 산 풀이를 보면 그 해로 아래에서 다시 맞춘다.
             document.getElementById('annualBigPictureYear').textContent = `${saleYear}년의`;
             Object.entries(configs).forEach(([key, [slotId, buttonId, teaserId]]) => {
@@ -4288,18 +4292,25 @@ function renderScoreBasis(fortune) {
                     // 12월: 올해 풀이를 읽는 사람에게도 다음 해 풀이 결제 버튼을 아래에 함께 보여 준다.
                     const ownsSaleYear = ownedAnnualIndex('sale') >= 0;
                     // 12/20 정오님(문구 수정 1): 연도를 적고 '흐름'으로 부른다. 무료인 해는 '(무료)'를 붙인다.
-                    button.textContent = `${saleYear}년 흐름 (590 ${COIN_UNIT})`;
+                    // 2027-01-01 정오님: '2027년 운세 보기' + 오른쪽 '590 복채'(결제 버튼 공통 모양)
+                    button.querySelector('.d-cta-label').textContent = `${saleYear}년 운세 보기`;
+                    button.querySelector('.d-cta-price').textContent = `590 ${COIN_UNIT}`;
                     // 12/10 정오님: 12월에는 끝나 가는 올해 풀이(총운·월별 전부)를 무료로. 올해 것을 이미 산 사람은 원래 '풀이 보기'로 연다.
                     const freeBtn = document.getElementById('btnSinnianFreeYear');
                     if (freeBtn) {
                         const thisYear = koreaYearMonth().year;
                         const ownsThisYear = serverUnlockedReports.some(r => r.report_key === 'sinnian' && Number(r.report_year) === thisYear);
-                        freeBtn.textContent = `${thisYear}년 흐름 (무료)`;
+                        freeBtn.textContent = `${thisYear}년 운세 보기 (무료)`;
                         freeBtn.classList.toggle('hidden', !nextYearOnSale || ownsThisYear);
                     }
                     button.classList.toggle('hidden', ownsSaleYear);
                     button.classList.toggle('reading-primary', index < 0);
                     button.classList.toggle('reading-secondary', index >= 0 && !ownsSaleYear);
+                    // 잔액 줄·샘플 보기는 살 버튼과 함께 보이고 숨는다
+                    document.getElementById('sinnianBalance')?.classList.toggle('hidden', ownsSaleYear);
+                    document.getElementById('btnSinnianSample')?.classList.toggle('hidden', ownsSaleYear);
+                    const balance = document.getElementById('sinnianBalance');
+                    if (balance) balance.textContent = coinBalanceText();
                 }
                 if (teaserId) document.getElementById(teaserId).classList.toggle('hidden', key === 'daewoon' ? index < 0 : index >= 0);
                 if (index < 0) {
@@ -4317,7 +4328,7 @@ function renderScoreBasis(fortune) {
                 if (key === 'sinnian') {
                     const doc = reportDocument(item);
                     const year = item.report_year || doc.querySelector('[data-report-year]')?.dataset.reportYear || item.report_title?.match(/\b(\d{4})년?/)?.[1];
-                    document.getElementById('annualYearLabel').textContent = !year ? '올해운세' : Number(year) === koreaYearMonth().year ? `${year}년 올해운세` : `${year}년 운세`;
+                    document.getElementById('annualYearLabel').textContent = !year || Number(year) === koreaYearMonth().year ? '올해운세' : `${year}년 운세`;
                     if (year) document.getElementById('annualBigPictureYear').textContent = `${year}년의`;
                     document.getElementById('annualMonthChoices').replaceChildren();
                     document.getElementById('annualMonthReading').replaceChildren();
@@ -4333,7 +4344,7 @@ function renderScoreBasis(fortune) {
                     if (saleIndex >= 0 && saleIndex !== index) {
                         const next = document.createElement('button');
                         next.className = 'reading-secondary';
-                        next.textContent = `${serverUnlockedReports[saleIndex].report_year || saleYear}년 흐름 보기`;
+                        next.textContent = `${serverUnlockedReports[saleIndex].report_year || saleYear}년 운세 보기`;
                         next.onclick = () => openReadingReport(saleIndex);
                         slot.append(next);
                     }
@@ -4381,7 +4392,19 @@ function renderScoreBasis(fortune) {
                 // 12/10: 서버가 원국표 + 1번 칸만 보낸다. 1번 칸은 3분의 2쯤에서 흐리고, 아래에 봉한 한 장 + 450 버튼.
                 const serverToc = [...v3.querySelectorAll('[data-locked-toc] li')];
                 v3.querySelectorAll('[data-paywall="locked"], .reading-evidence, .reading-caption').forEach(n => n.remove());
+                // 2027-01-01 정오님(Saju-Mine): 원국표·오행은 위 '나의 원국' 칸에 이미 있다 → 미리보기 머리(첫 줄·해시태그·표)는 빼고
+                // '평생운세 / 타고난 성향과 인생 흐름' 아래 01칸부터 보여 준다. 칸 제목 '1. …'은 빨간 '01' + 제목으로.
+                v3.querySelector('[data-lifetime-section="head"]')?.remove();
                 const first = v3.querySelector('section[data-paywall="free"]');
+                const firstHead = first?.querySelector(':scope > h3');
+                if (firstHead && !firstHead.querySelector('.s27-chap-num')) {
+                    const m = firstHead.textContent.trim().match(/^(\d+)[.)]\s*(.*)$/);
+                    if (m) {
+                        const num = document.createElement('span'); num.className = 's27-chap-num'; num.textContent = m[1].padStart(2, '0');
+                        const text = document.createElement('span'); text.className = 's27-chap-title'; text.textContent = m[2];
+                        firstHead.replaceChildren(num, text);
+                    }
+                }
                 const wrap = document.createElement('div');
                 wrap.className = 'theme-preview lifetime-preview';
                 wrap.append(v3);
@@ -4391,7 +4414,7 @@ function renderScoreBasis(fortune) {
                     onSample: () => openSampleReading('daewoon', data.price_coins, () => handleUnlockReportOnServer('daewoon', data.price_coins))});
                 (first || v3).after(gate);
                 document.getElementById('saju-life')?.classList.add('hidden');
-                document.getElementById('sajuEvidence')?.classList.add('hidden');
+                document.getElementById('sajuEvidence')?.classList.remove('hidden');
                 box.append(wrap); box.classList.remove('hidden');
                 cropPreview(box);
                 return;
@@ -4720,7 +4743,7 @@ function renderScoreBasis(fortune) {
                 const end = document.createElement('div');
                 end.className = 'd-gate free-year-next sample-end';
                 const head = document.createElement('p'); head.className = 'd-gate-head'; head.textContent = '내 사주로는 어떻게 나올까요?';
-                const cta = gateCtaButton(price, gateLabel(key));
+                const cta = gateCtaButton(price, key === 'sinnian' ? `${annualSaleYear()}년 운세 보기` : gateLabel(key));
                 cta.onclick = () => { sampleReturnKey = null; dismissReadingReport(); onBuy(); };
                 end.append(head, cta, coinBalanceLine());
                 body.append(end);
@@ -4780,16 +4803,15 @@ function renderScoreBasis(fortune) {
             const body = document.getElementById('archiveModalBody');
             body.innerHTML = item.report_content;
             if (owned.report_key === 'sinnian') {
+                // 2027-01-01 정오님(Read-Annual-Month): 머리는 'N년 운세' 한 줄
                 const title = document.getElementById('archiveModalTitle');
-                title.textContent = '올해·월별 운세';
                 const year = item.report_year || body.querySelector('[data-report-year]')?.dataset.reportYear
                     || item.report_title?.match(/\b(\d{4})년?/)?.[1];
-                if (year) {
-                    const subtitle = document.createElement('span');
-                    subtitle.className = 'reading-report-year';
-                    subtitle.textContent = `${year}년`;
-                    title.append(subtitle);
-                }
+                title.textContent = year ? `${year}년 운세` : '올해운세';
+            } else {
+                // 2027-01-01 정오님(Read-Lifetime): 머리 가운데는 상품 이름만('평생운세', 테마 이름). 전체 제목은 본문 맨 위 작은 빨간 제목으로.
+                const product = productTitleOf(shortTitle);
+                if (product) document.getElementById('archiveModalTitle').textContent = product;
             }
             body.scrollTop = 0;
             const contents = document.getElementById('readingReportContents');
@@ -4801,30 +4823,35 @@ function renderScoreBasis(fortune) {
                 const headings = [...body.querySelectorAll('.reading-section-heading')];
                 if (headings.length) {
                     const toc = document.createElement('section'); toc.className = 'reading-plain-contents';
-                    const label = document.createElement('h3'); label.textContent = '목차';
+                    const label = document.createElement('h3'); label.textContent = '차례';
                     const list = document.createElement('ol');
-                    headings.forEach(heading => {
+                    headings.forEach((heading, i) => {
                         const entry = document.createElement('li');
                         // 11/20: 본문 칸 번호(01·02…)와 같은 번호를 목차에도 쓴다. 제목 속 '1.'은 뺀다.
                         const label = heading.dataset.tocLabel, match = label.match(/^(\d+)\s+(.*)$/);
+                        // 2027-01-01: 차례 줄을 누르면 그 장으로(주소 #report 는 그대로 두고 창 안에서만 움직인다)
+                        const link = document.createElement('a'); link.href = '#'; link.className = 'toc-link';
+                        heading.id = heading.id || `readingChapter${i + 1}`;
+                        link.onclick = event => { event.preventDefault(); heading.scrollIntoView({behavior: 'smooth', block: 'start'}); };
                         const num = document.createElement('span'); num.className = 'toc-num'; num.textContent = match ? match[1] : '';
                         const text = document.createElement('span'); text.textContent = (match ? match[2] : label).replace(/^\d+[.)]\s*/, '');
-                        entry.append(num, text); list.append(entry);
+                        link.append(num, text); entry.append(link); list.append(entry);
                     });
                     toc.append(label, list); body.prepend(toc);
                 }
             }
+            decorateReading(body, owned, shortTitle);
             modal.dataset.annualPartitioned = String(Boolean(partitioned));
             // Keep the annual year/month switch; chapter headings stay in the body without a duplicate menu.
             contents.classList.toggle('hidden', !contents.childElementCount);
             // 12/10 정오님: 무료로 본 올해 풀이 끝에 다음 해 풀이 버튼(다 읽은 순간이 결제하기 좋은 때)
-            if (freeItem && freeItem.report_key === 'sinnian' && ownedAnnualIndex('sale') < 0) {
+            if (freeItem && freeItem.status !== 'sample' && freeItem.report_key === 'sinnian' && ownedAnnualIndex('sale') < 0) {   // 샘플은 끝에 자기 버튼이 따로 있다
                 const next = annualSaleYear();
                 const box = document.createElement('div');
                 box.className = 'd-gate free-year-next';
                 const head = document.createElement('p'); head.className = 'd-gate-head'; head.textContent = `${next}년 흐름도 이어서 볼까요?`;
                 const cta = document.createElement('button'); cta.type = 'button'; cta.className = 'reading-primary d-gate-cta';
-                const l = document.createElement('span'); l.className = 'd-cta-label'; l.textContent = `${next}년 흐름 보기`;
+                const l = document.createElement('span'); l.className = 'd-cta-label'; l.textContent = `${next}년 운세 보기`;
                 const pr = document.createElement('span'); pr.className = 'd-cta-price'; pr.textContent = `590 ${COIN_UNIT}`;
                 cta.append(l, pr);
                 cta.onclick = () => { dismissReadingReport(); handleUnlockReportOnServer('sinnian', 590); };
@@ -4837,6 +4864,76 @@ function renderScoreBasis(fortune) {
             body.scrollTop = 0;
             (window.requestAnimationFrame || setTimeout)(() => { body.scrollTop = 0; });
             document.getElementById('readingCloseButton').focus({preventScroll:true});
+        }
+
+        // 2027-01-01 정오님(Read-Lifetime): 풀이 읽기 화면 공용(평생·올해·테마·샘플). 저장된 원문은 그대로 두고 화면에서만 다듬는다(PDF는 원문).
+        // 제목 '지우님 정통 명리 평생운세 · 성향과 흐름' → 머리 '평생운세', 작은 빨간 제목 '평생운세 · 성향과 흐름'
+        function cleanReadingTitle(title) {
+            return String(title || '').replace(/^\[예시\]\s*/, '').replace(/^\S+님\s*(정통\s*명리\s*)?/, '').trim();
+        }
+        function productTitleOf(title) { return cleanReadingTitle(title).split(' · ')[0].trim(); }
+        const PC_HOWTO = '일주의 위 글자(일간)가 나를 나타내요. 지장간은 지지 속에 숨은 기운이고, 굵은 글자가 가장 센 기운이에요.';
+        // 원국표(나의 사주·평생운세 본문 공용): 읽는 법은 오행 한 글자만, 표 아래 설명 한 줄
+        function tidyPillarChart(root) {
+            root.querySelectorAll('.pc-grid .pc-read').forEach(read => {
+                const m = read.textContent.match(/·\s*(\S+)\s*$/);
+                if (m) read.textContent = m[1];
+            });
+            root.querySelectorAll('.pc-grid.lifetime-pc').forEach(grid => {
+                if (grid.nextElementSibling?.classList.contains('pc-howto')) return;
+                const p = document.createElement('p'); p.className = 'pc-howto'; p.textContent = PC_HOWTO;
+                grid.after(p);
+            });
+        }
+        function decorateReading(body, owned, shortTitle) {
+            tidyPillarChart(body);
+            // 작은 제목 '2-1.'의 번호만 빨강
+            body.querySelectorAll('h4, h5').forEach(h => {
+                if (h.querySelector('.r27-subnum')) return;
+                const first = h.firstChild;
+                if (!first || first.nodeType !== 3) return;
+                const m = first.textContent.match(/^(\s*\d+-\d+\.)\s*/);
+                if (!m) return;
+                const num = document.createElement('span'); num.className = 'r27-subnum'; num.textContent = m[1].trim();
+                first.textContent = first.textContent.slice(m[0].length);
+                h.insertBefore(document.createTextNode(' '), first);
+                h.insertBefore(num, h.firstChild);
+            });
+            // '풀이 근거'는 접어 두고 '풀이 근거 ›'만
+            body.querySelectorAll('.lifetime-why').forEach(why => {
+                if (why.closest('details')) return;
+                const d = document.createElement('details'); d.className = 'lifetime-why r27-why';
+                const sum = document.createElement('summary'); sum.textContent = '풀이 근거';
+                why.querySelectorAll('.lifetime-why-label').forEach(l => l.remove());
+                d.append(sum, ...why.childNodes);
+                why.replaceWith(d);
+            });
+            if (owned.report_key === 'sinnian') return;
+            // 맨 위: 작은 빨간 제목 + 큰 제목(풀이 첫 줄) + 해시태그 + 풀이 대상 + (평생운세) 차례
+            const lead = body.querySelector('.now-me-lead, .theme-lead, .reading-lead-line');
+            const tags = body.querySelector('.lifetime-tags, .theme-tags');
+            const top = document.createElement('div'); top.className = 'r27-top';
+            const eyebrow = cleanReadingTitle(shortTitle);
+            if (eyebrow) { const e = document.createElement('p'); e.className = 'r27-eyebrow'; e.textContent = eyebrow; top.append(e); }
+            if (lead) {
+                const h = document.createElement('h2'); h.className = 'r27-title';
+                // '최정오님은 / 곧게 뻗은 큰 나무예요' — 이름 뒤에서 한 번 끊는다(시안)
+                const line = lead.textContent.trim().replace(/[.。]\s*$/, '');
+                const m = line.match(/^(\S+님은)\s+(.+)$/);
+                if (m) h.append(m[1], document.createElement('br'), m[2]); else h.textContent = line;
+                lead.remove(); top.append(h);
+            }
+            if (tags) { tags.classList.add('r27-tags'); top.append(tags); }
+            const meta = document.getElementById('readingReportMeta');
+            if (meta && !meta.hidden && meta.textContent) {
+                const subject = document.createElement('p'); subject.className = 'r27-subject';
+                subject.textContent = meta.textContent; subject.style.whiteSpace = meta.style.whiteSpace;
+                top.append(subject);
+            }
+            if (top.childElementCount < 2 && !lead) return;   // 꾸밀 것이 없으면 그대로
+            const toc = body.querySelector(':scope > .reading-plain-contents');
+            const anchor = toc || body.firstElementChild;
+            if (anchor) body.insertBefore(top, anchor); else body.append(top);
         }
 
         function dismissReadingReport() {
@@ -5015,7 +5112,58 @@ function renderScoreBasis(fortune) {
             const hanja = toHanja(char, id.startsWith('cg_'));
             el.className = `badge-elem-main badge-main-${elem}`;
             el.setAttribute('aria-label', `${char} ${ELEM_KO[elem] || ''}`);
-            el.innerHTML = `<span class="pc-char">${hanja}</span><span class="pc-read">${char} · ${ELEM_KO[elem] || ''}</span>`;
+            el.innerHTML = `<span class="pc-char">${hanja}</span><span class="pc-read">${ELEM_KO[elem] || ''}</span>`;
+        }
+
+        // 2027-01-01 정오님(Saju-Mine): 머리 제목 "곧게 뻗은 큰 나무로 태어났어요" + '일간 갑목(甲木) · 신강 · 보완 기운 금(金)'.
+        // 그림 이름은 평생운세 첫 줄과 같은 now_me_copy.DAY_MASTER_ROWS[일간].label (서버 saju_data.day_master_label). 무료로 보여 준다.
+        const ELEM_HANJA = {wood:'木', fire:'火', earth:'土', metal:'金', water:'水'};
+        function renderDayMasterHead(saju) {
+            const title = document.getElementById('sajuDayMasterTitle');
+            const line = document.getElementById('sajuDayMasterLine');
+            if (!title || !line) return;
+            const label = saju?.day_master_label || '';
+            title.textContent = label ? `${DalhaHangul.josa(label, '으로/로')} 태어났어요` : '나의 사주';
+            line.replaceChildren();
+            const elem = saju?.day_stem_elem, stemKo = saju?.day_stem_ko, stem = saju?.day_stem;
+            const sum = saju?.strength_summary;
+            const parts = [];
+            if (stemKo && elem) {
+                const b = document.createElement('b');
+                b.className = `el-text-${elem}`;
+                b.textContent = `${stemKo}${ELEM_KO[elem]}(${stem || STEM_HANJA[stemKo] || ''}${ELEM_HANJA[elem]})`;
+                parts.push(['일간 ', b]);
+            }
+            if (sum?.strength) { const b = document.createElement('b'); b.textContent = sum.strength; parts.push([b]); }
+            if (sum?.support_label) {
+                const b = document.createElement('b');
+                b.className = `el-text-${ELEM_CLASS[sum.support_element] || ''}`;
+                b.textContent = sum.support_label;
+                parts.push(['보완 기운 ', b]);
+            }
+            parts.forEach((p, i) => { if (i) line.append(' · '); line.append(...p); });
+            line.hidden = !parts.length;
+        }
+        // 오행 구성 세운 막대: 가장 큰 값이 가장 높게(125px). 0%는 점선 + '없음'. 일간 오행 위 '나', 보완 기운 아래 '보완'.
+        function renderElementColumns(saju) {
+            const elems = saju?.elements || {};
+            const keys = ['wood', 'fire', 'earth', 'metal', 'water'];
+            const max = Math.max(1, ...keys.map(k => Number(elems[k]) || 0));
+            const support = ELEM_CLASS[saju?.strength_summary?.support_element] || '';
+            keys.forEach(k => {
+                const K = k[0].toUpperCase() + k.slice(1);
+                const v = Number(elems[k]) || 0;
+                const bar = document.getElementById(`bar${K}`), val = document.getElementById(`val${K}`);
+                if (!bar || !val) return;
+                bar.style.width = '';
+                bar.style.height = v > 0 ? `${Math.max(4, Math.round(v / max * 125))}px` : '0px';
+                val.textContent = v > 0 ? `${v}%` : '없음';
+                const col = bar.closest('li');
+                col?.classList.toggle('is-zero', v <= 0);
+                col?.classList.toggle('is-me', k === saju?.day_stem_elem);
+                col?.classList.toggle('is-support', k === support);
+                col?.setAttribute('aria-label', `${ELEM_KO[k]}(${ELEM_HANJA[k]}) ${v > 0 ? v + '%' : '없음'}${k === saju?.day_stem_elem ? ' · 일간 오행' : ''}${k === support ? ' · 보완 기운' : ''}`);
+            });
         }
 
         // 오행 구성 아래 한 줄(2026-11-08, 배지 대신): 강약 · 보완 기운. 근거는 '풀이 근거' 접힘에

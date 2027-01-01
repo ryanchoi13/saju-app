@@ -45,6 +45,7 @@ from fashion_v2.live_selector import (
 )
 from app.engine.services.annual_editorial import NARRATIVE_VERSION as ANNUAL_NARRATIVE_VERSION
 from app.engine.services.element_balance import natal_balance
+from app.engine.services.now_me_copy import DAY_MASTER_ROWS
 from fashion_v2.weather_service import gyeongju_weather_cache, weather_api_payload
 from fastapi import FastAPI, HTTPException, Response, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -407,6 +408,18 @@ def _pillar_detail(core, pillar_name: str) -> Dict[str, Any]:
     }
 
 
+def _day_master_fields(core) -> Dict[str, Any]:
+    pillar = core.natal_facts.pillars.get("day")
+    if pillar is None:
+        return {"day_stem": "", "day_stem_ko": "", "day_stem_elem": "", "day_master_label": ""}
+    return {
+        "day_stem": pillar.stem,
+        "day_stem_ko": GAN_KO[pillar.stem],
+        "day_stem_elem": _ELEMENT_KEY[pillar.stem_element],
+        "day_master_label": DAY_MASTER_ROWS.get(pillar.stem, {}).get("label", ""),
+    }
+
+
 def _daeyun_phase(current_cycle: Dict[str, Any] | None) -> Dict[str, Any]:
     index = (current_cycle or {}).get("index")
     if index is None:
@@ -598,6 +611,8 @@ def get_saju_pillars_and_analysis(name: str, gender: str, y: int, m: int, d: int
                 "오행 비율은 생시를 제외한 여섯 글자에서 천간과 지장간(地藏干)의 비중을 합산한 값입니다."
             ),
             "daeyun_phase": _daeyun_phase(core.timing.luck_cycle.get("current")),
+            # 2027-01-01 정오님: '나의 사주' 머리 "곧게 뻗은 큰 나무로 태어났어요" — 평생운세 첫 줄과 같은 일간 그림 이름(무료로 보여 줌)
+            **_day_master_fields(core),
         },
         "daily_fortune": {
             **today_fortune,
@@ -1536,6 +1551,8 @@ SAMPLE_PROFILES = {
     'study': dict(name='하은', gender='female', birth_year=1989, birth_month=8, birth_day=8, sijin_index=11),
     'family': dict(name='수진', gender='female', birth_year=1993, birth_month=8, birth_day=5, sijin_index=8),
     'daewoon': dict(name='지아', gender='female', birth_year=1983, birth_month=12, birth_day=1, sijin_index=8),
+    # 2027-01-01 정오님: 올해운세에도 '샘플 보기'. 지금 파는 해(_annual_sale_year) 풀이로 만든다. 이름은 가상.
+    'sinnian': dict(name='유나', gender='female', birth_year=1990, birth_month=6, birth_day=14, sijin_index=5),
 }
 _SAMPLE_CACHE: Dict[tuple, Dict[str, Any]] = {}
 
@@ -1553,12 +1570,15 @@ def sample_reading(req: SampleRequest):
     key = (req.report_key, _kst_today().isoformat())
     if key not in _SAMPLE_CACHE:
         user = dict(profile, calendar_type='solar', profile_complete=True)
-        generated = generate_detailed_report(req.report_key, '기본', '', '', profile['name'], user=user, is_unlocked=True)
+        year = _annual_sale_year() if req.report_key == 'sinnian' else None
+        generated = generate_detailed_report(req.report_key, '기본', '', '', profile['name'], user=user,
+                                             report_year=year, is_unlocked=True)
         if len(_SAMPLE_CACHE) > 40:
             _SAMPLE_CACHE.clear()
         _SAMPLE_CACHE[key] = dict(status='sample', report_key=req.report_key, report_title=generated['title'],
                                   report_content=generated['content'], sample_name=profile['name'],
-                                  sample_label=f"{profile['birth_year']}년생 {'여성' if profile['gender'] == 'female' else '남성'}")
+                                  sample_label=f"{profile['birth_year']}년생 {'여성' if profile['gender'] == 'female' else '남성'}",
+                                  **({'report_year': year} if year else {}))
     return _SAMPLE_CACHE[key]
 
 

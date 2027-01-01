@@ -48,6 +48,15 @@ window.formatAnnualReading = function(body) {
             }));
         });
     });
+    // 2027-01-01: '이달의 초점 · 일' — 초점 분야 글자만 빨강(화면에서만, 원문은 그대로)
+    body.querySelectorAll('[data-report-month] > h5').forEach(h => {
+        if (h.querySelector('.annual-focus-word') || h.children.length) return;
+        const m = h.textContent.match(/^(이달의 초점)\s*(·\s*.+)$/);
+        if (!m) return;
+        const word = document.createElement('span');
+        word.className = 'annual-focus-word'; word.textContent = m[2];
+        h.replaceChildren(document.createTextNode(m[1] + ' '), word);
+    });
     body.querySelectorAll('.annual-kind').forEach(el => el.remove());
     body.querySelectorAll('.annual-note').forEach(el => {
         if (el.textContent.startsWith('분야별로 계산에서 드러나는 주제와 생활 조언을 구분해')) el.remove();
@@ -147,7 +156,8 @@ window.setupAnnualReader = function(body, navigation) {
     const panels = [yearPanel, monthPanel];
     const scrollPositions = [0, 0];
     let active = 0;
-    ['올해 운세', '월별 운세'].forEach((label, i) => {
+    // 2027-01-01 정오님(Read-Annual-Month): 안쪽 탭 이름 '올해 총운 | 월별 풀이'
+    ['올해 총운', '월별 풀이'].forEach((label, i) => {
         const button = document.createElement('button');
         button.type = 'button'; button.textContent = label;
         button.id = `annualReaderTab${i}`;

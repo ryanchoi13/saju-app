@@ -63,10 +63,11 @@ const hidden=id=>$(id).classList.contains('hidden');
     vm.runInContext('serverUnlockedReports=[]',ctx);
 
     // 나의 사주: 용어, 풀이 근거 ▼▲, 평생운세 번호 목차, 정보 수정 버튼 상자
-    assert.match($('saju-basic').textContent,/나의 원국\(原局\)과 오행/);
+    // 2027-01-01 시안(Saju-Mine): '나의 원국(原局)' · '오행(五行) 구성' 두 칸, 정보 수정은 머리 회색 줄의 글자 버튼
+    assert.match($('saju-basic').textContent,/나의 원국\(原局\)[\s\S]*오행\(五行\) 구성/);
     assert.doesNotMatch($('saju-basic').textContent,/여덟 글자/);
     assert.ok(doc.querySelector('#sajuEvidence .pc-basis > summary .fold-caret'));
-    assert.ok(doc.querySelector('.reading-profile .reading-edit-btn'));
+    assert.ok(doc.querySelector('.s27-head .reading-edit-btn'));
     const nums=[...doc.querySelectorAll('#daewoonTeaserBox .toc-num')].map(e=>e.textContent);
     assert.deepEqual(nums,['01','02','03','04','05','06','07']);
     const css=fs.readFileSync('assets/brand-2026/refine.css','utf8');
