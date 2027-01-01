@@ -181,6 +181,12 @@ html:not(#z)[data-brand] body #view-saju .reading-lead > h3 {
   line-height:1.35!important; color:var(--d27-ink)!important; word-break:keep-all; }
 html:not(#z)[data-brand] body #view-saju #lifetimeLeadTitle { max-width:7.4em; }
 html:not(#z)[data-brand] body #view-saju #saju-year .reading-lead > h3 { font-size:26px!important; }
+/* 연도만 본문 글자체로 보이던 것(1/1): 제목 안 글자는 모두 제목 글자체 */
+html:not(#z)[data-brand] body #view-saju .reading-lead > h3 span { font-family:inherit!important; font-size:inherit!important; font-weight:inherit!important; color:inherit!important; }
+/* 산 풀이 버튼 두 개(풀이 보기 · 이번 달 풀이): 높이·모서리·글자를 같게, 보조는 테두리만 */
+html:not(#z)[data-brand] body #view-saju #saju-year :is(.reading-primary,.reading-secondary):not(.d-gate-cta) {
+  min-height:50px!important; height:auto!important; padding:14px 18px!important; border-radius:12px!important; font-size:15px!important; font-weight:800!important; line-height:1.3!important; }
+html:not(#z)[data-brand] body #view-saju #saju-year .reading-secondary:not(.d-gate-cta) { border:1px solid #B9B1A2!important; color:var(--d27-ink)!important; background:none!important; }
 html:not(#z)[data-brand] body #view-saju .reading-lead > p:not(.d-gate-balance):not(.reading-caption) { margin:10px 0 0!important; font-size:14px!important; line-height:1.6!important; color:var(--d27-body)!important; }
 html:not(#z)[data-brand] body #view-saju .report-facts {
   display:flex; justify-content:space-between; gap:12px; margin:18px 0 0!important; padding:10px 0!important;
@@ -255,6 +261,8 @@ html:not(#z):not(#y)[data-brand] body .d-gate-cta {
 html:not(#z):not(#y)[data-brand] body .d-gate-cta :is(span,.d-cta-label,.d-cta-price) { color:var(--d27-bg)!important; font-size:15px!important; font-weight:800!important; background:none!important; padding:0!important; margin:0!important; border:0!important; opacity:1!important; }
 html:not(#z):not(#y)[data-brand] body .d-gate-cta:active { background:#162036!important; }
 html:not(#z):not(#y)[data-brand] body .d-gate-cta:disabled { opacity:.6; }
+/* 위 display:flex!important 가 .hidden 을 이겨 산 풀이에도 결제 버튼이 보였다(1/1) → 숨김이 늘 이기게 */
+html:not(#z):not(#y)[data-brand] body .d-gate-cta.hidden { display:none!important; }
 html:not(#z):not(#y)[data-brand] body .d-gate-balance { margin:6px 0 0!important; font-size:12px!important; color:var(--d27-sub)!important; text-align:center!important; }
 html:not(#z):not(#y)[data-brand] body .d-gate-sample {
   display:inline-block!important; width:auto!important; min-height:0!important; height:auto!important; margin:12px 0 0!important; padding:0 0 1px!important;
