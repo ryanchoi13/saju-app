@@ -27,6 +27,7 @@
     <meta name="theme-color" content="#F8F6F1">
     <script src="/assets/design-init.js?v=20270101-m1"></script>
     <script src="/assets/session-client.js?v=1"></script>
+    <script src="/assets/usage.js?v=20270101-1" defer></script>
     <script src="/assets/talisman.js?v=20261117-1"></script>
     <link rel="stylesheet" href="/assets/annual-reading.css?v=20261124-r1">
     <script src="/assets/ad-slots.js?v=20261229-1" defer></script>
@@ -2314,6 +2315,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
 
                                     const sData = await sRes.json();
                                     currentUserId = sData.user_id;
+                                    window.dalhaUsage?.('login', {new: sData.status !== 'existing_user'});
                                     acceptTarotState(sData.tarot_state);
                                     currentCoin = sData.coin_balance;
                                     updateCoinDisplay();
@@ -2689,6 +2691,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                 return;
             }
             const data = await res.json();
+            if (!document.getElementById('onboardingInputView').classList.contains('is-edit')) window.dalhaUsage?.('signup_done');
             saveUserSajuToLocal(data.profile || profile);
             
             currentCoin = data.coin_balance;
@@ -2907,6 +2910,7 @@ function renderScoreBasis(fortune) {
         }
         function openDailySheet() {
             if (dc3IsOpen()) return;
+            window.dalhaUsage?.('daily_detail_open', {}, {once: true});
             dc3Opener = document.activeElement;
             document.getElementById('dc3Backdrop').classList.add('is-open');
             const sheet = document.getElementById('dc3Sheet');
@@ -3593,6 +3597,7 @@ function renderScoreBasis(fortune) {
             const ownedIndex = perPartner ? -1 : reportKey === 'sinnian' ? ownedAnnualIndex('sale') : latestOwnedReportIndex(reportKey);
             if (ownedIndex >= 0) { openReadingReport(ownedIndex); return; }
             if (reportRequestPending) return;
+            window.dalhaUsage?.('buy_click', {product: reportKey, enough: currentCoin >= cost});
             const chargeTarget = {name: reportShortName(reportKey), cost, resume: () => handleUnlockReportOnServer(reportKey, cost, subOption, partnerName, relation, partnerProfile)};
             if (!perPartner && currentCoin < cost) { openChargeStore(cost - currentCoin, chargeTarget); return; }
 
@@ -3615,6 +3620,7 @@ function renderScoreBasis(fortune) {
                 return;
             }
 
+            if (data.new_balance < currentCoin) window.dalhaUsage?.('buy_done', {product: reportKey, price: currentCoin - data.new_balance});
             currentCoin = data.new_balance;
             updateCoinDisplay();
             serverUnlockedReports = data.unlocked_reports;
@@ -3710,6 +3716,7 @@ function renderScoreBasis(fortune) {
         }
 
         function showChargeDone(amount, target, testOnly) {
+            window.dalhaUsage?.('charge_done', {amount});
             const modal = document.getElementById('chargeDoneModal'), actions = document.getElementById('chargeDoneActions');
             document.getElementById('chargeDoneAmount').textContent = coinText(amount);
             document.getElementById('chargeDoneBalance').textContent = coinText(currentCoin);
@@ -3936,6 +3943,8 @@ function renderScoreBasis(fortune) {
                 && !document.getElementById(`view-${tabId}`)?.classList.contains('hidden');
             if (here) { window.scrollTo({top: 0, behavior: 'smooth'}); return; }
             switchTab(tabId);
+            window.dalhaUsage?.('tab_open', {tab: tabId});
+            if (tabId === 'saju' && latestOwnedReportIndex('daewoon') < 0) window.dalhaUsage?.('preview_open', {product: 'daewoon'}, {once: true});
         }
         // 1/1: 전체 화면 창(충전·보관함·궁합 등)은 열 때마다 맨 위부터
         function scrollPageTop(modalId) {
@@ -3955,6 +3964,7 @@ function renderScoreBasis(fortune) {
             if (!['basic','life','year'].includes(section)) return;
             if (section === 'life') { section = 'basic'; document.getElementById('saju-life').open = true; }
             currentSajuSection = section;
+            if (section === 'year' && ownedAnnualIndex('sale') < 0) window.dalhaUsage?.('preview_open', {product: 'sinnian'}, {once: true});
             ['basic','year'].forEach(key => {
                 const active = key === section;
                 document.getElementById(`saju-${key}`).classList.toggle('hidden', !active);
@@ -4007,6 +4017,7 @@ function renderScoreBasis(fortune) {
             const section = document.getElementById(`concern-${key}`);
             const modal = document.getElementById('archiveDetailModal');
             if (!section || !modal) return;
+            window.dalhaUsage?.('preview_open', {product: key}, {once: true});
             if (modal.classList.contains('hidden')) {
                 readingReturnState = {scrollY:window.scrollY, focus:document.activeElement, overflow:document.body.style.overflow, url:location.href};
                 history.pushState({dalhaReader:true}, '', '#report');
@@ -4756,6 +4767,7 @@ function renderScoreBasis(fortune) {
         // 12/16 정오님: 샘플을 닫고 돌아올 때 로딩을 다시 띄우지 않고, 보던 자리(카드가 있던 곳)로 돌아간다.
         let sampleReturnKey = null, sampleReturnScroll = 0;
         async function openSampleReading(key, price, onBuy) {
+            window.dalhaUsage?.('sample_open', {product: key});
             const scrollBefore = document.getElementById('archiveModalBody')?.scrollTop || 0;
             try {
                 const res = await fetch('/api/reports/sample', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({report_key: key})});
@@ -4803,6 +4815,7 @@ function renderScoreBasis(fortune) {
             const owned = freeItem || serverUnlockedReports[index];
             if (!owned) return;
             const item = owned;
+            window.dalhaUsage?.('reading_open', {product: owned.report_key, free: Boolean(freeItem)});
             const modal = document.getElementById('archiveDetailModal');
             modal.dataset.annualReader = String(owned.report_key === 'sinnian');
             delete modal.dataset.themeIntro;
@@ -5513,6 +5526,7 @@ function renderScoreBasis(fortune) {
             return code >= 0 && code < 11172 && code % 28 ? '을' : '를';
         }
         function openChargeStore(need = 0, target = null) {
+            window.dalhaUsage?.('charge_open', {for_product: need > 0});
             chargeTargetPending = need > 0 ? target : null;
             const line = document.getElementById('chargeNeed'), sums = document.getElementById('chargeSums');
             const name = target?.name || '이 풀이';

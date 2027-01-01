@@ -26,6 +26,8 @@ import wardrobe_store
 import meal_set_store as menu_store
 import tarot_service
 import legal_docs
+import usage_log
+import uuid
 import account_store
 import session_store
 import wallet_store
@@ -47,7 +49,7 @@ from app.engine.services.annual_editorial import NARRATIVE_VERSION as ANNUAL_NAR
 from app.engine.services.element_balance import natal_balance
 from app.engine.services.now_me_copy import DAY_MASTER_ROWS
 from fashion_v2.weather_service import gyeongju_weather_cache, weather_api_payload
-from fastapi import FastAPI, HTTPException, Response, Request
+from fastapi import BackgroundTasks, FastAPI, HTTPException, Response, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
@@ -1280,6 +1282,39 @@ def _wardrobe_response(user_id):
     except wardrobe_store.StorageUnavailable:
         # An unavailable database is not an empty wardrobe.
         return {"wardrobe_items": None, "wardrobe_error": "옷장을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요."}
+
+
+@app.post("/api/usage", include_in_schema=False)
+async def usage(request: Request, response: Response, background: BackgroundTasks):
+    """이용 기록 한 건. 무엇을 보내는지는 usage_log.EVENTS 가 정한다."""
+    agent = request.headers.get('user-agent', '')
+    if not usage_log.enabled() or usage_log.is_bot(agent):
+        return {'on': False}
+    if request.headers.get('x-dalha-request') != '1' or request.headers.get('sec-fetch-site') == 'cross-site':
+        raise HTTPException(status_code=403, detail='허용되지 않은 요청입니다.')
+    raw = await request.body()
+    try:
+        body = json.loads(raw) if len(raw) <= usage_log.MAX_BODY else None
+    except ValueError:
+        body = None
+    props = usage_log.clean(body.get('event'), body.get('props')) if isinstance(body, dict) else None
+    if props is None:
+        raise HTTPException(status_code=422, detail='요청 형식을 확인해 주세요.')
+    who = usage_log.visitor(request.cookies.get(usage_log.COOKIE)) or str(uuid.uuid4())
+    response.set_cookie(usage_log.COOKIE, who, max_age=usage_log.COOKIE_TTL, httponly=True, secure=True, samesite='lax', path='/')
+    background.add_task(_send_usage, request.cookies.get(session_store.COOKIE),
+                        usage_log.payload(body['event'], props, who, body.get('session'), agent))
+    return {'on': True}
+
+
+def _send_usage(session_token, data):
+    """테스트 계정이 누른 것은 통계에 넣지 않는다. 계정 정보는 여기서 확인만 하고 보내지 않는다."""
+    try:
+        if session_token and os.getenv('DALHA_TEST_USER_IDS') and _is_tester(session_store.resolve(session_token)):
+            return
+    except account_store.StorageUnavailable:
+        pass
+    usage_log.send(data)
 
 
 @app.get("/api/legal")
