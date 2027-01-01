@@ -25,13 +25,29 @@ def text(html):
 
 
 class Calendar(unittest.TestCase):
-    def test_2027_holidays_match_the_official_list(self):
-        full, feast = dp.holidays(2027)
-        self.assertEqual(len(full), 24)
-        for d in (date(2027, 2, 9), date(2027, 5, 3), date(2027, 7, 19), date(2027, 8, 16), date(2027, 10, 4), date(2027, 10, 11), date(2027, 12, 27)):
-            self.assertIn(d, full)
-        self.assertNotIn(date(2027, 6, 7), full)       # 현충일은 대체공휴일이 없다
-        self.assertEqual({d.month for d in feast}, {2, 9})
+    # 공개된 2027·2028년 공휴일 표를 그대로 옮긴 것(대체공휴일·선거일 포함).
+    OFFICIAL = {
+        2027: '1/1 2/6 2/7 2/8 2/9 3/1 5/1 5/3 5/5 5/13 6/6 7/17 7/19 8/15 8/16 9/14 9/15 9/16 10/3 10/4 10/9 10/11 12/25 12/27',
+        2028: '1/1 1/26 1/27 1/28 3/1 4/12 5/1 5/2 5/5 6/6 7/17 8/15 10/2 10/3 10/4 10/5 10/9 12/25',
+    }
+
+    def test_every_holiday_matches(self):
+        for year, listed in self.OFFICIAL.items():
+            want = {date(year, *map(int, x.split('/'))) for x in listed.split()}
+            self.assertEqual(set(dp.holidays(year)[0]), want, year)
+        self.assertEqual({d.month for d in dp.holidays(2027)[1]}, {2, 9})
+
+    def test_punishment_seen_when_branch_repeats(self):
+        # 해·달에 일지와 같은 글자가 있으면 daily_score 는 일지 형을 해·달 형으로만 적는다. 택일은 직접 본다.
+        for birth, slipped in (((1975, 12, 11, 11), date(2027, 2, 26)), ((1979, 7, 15, 12), date(2027, 4, 1)),
+                               ((1984, 10, 21, 16), date(2027, 3, 25))):
+            p = person(*birth, 'male')
+            good, _ = dp.find(p, 'move', date(2027, 2, 1), 3, 'any')
+            self.assertTrue(good)
+            self.assertNotIn(slipped, [r['d'] for r in good])
+            self.assertFalse([r['gz'] for r in good if dp.punishes(r['gz'][1], p.branch)])
+        self.assertTrue(dp.punishes('子', '卯') and dp.punishes('午', '午') and dp.punishes('戌', '未'))
+        self.assertFalse(dp.punishes('子', '子') or dp.punishes('子', '丑'))
 
     def test_luck_table(self):
         # 조견표: 여 18세 줄 = 남 50세 줄, 여 25세 줄 = 남 51세 줄

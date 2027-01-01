@@ -12,6 +12,7 @@ from korean_lunar_calendar import KoreanLunarCalendar
 from lunar_python import Solar
 
 from app.engine.facts.hidden_stems import get_hidden_stems
+from app.engine.facts.relationship_candidates import _PAIR_PUNISHMENTS, _SELF_PUNISHMENTS
 from app.engine.facts.ten_gods import get_ten_god
 from app.engine.services import daily_score as ds
 from app.engine.services.daily_domain_rules import GROUP
@@ -55,9 +56,13 @@ def _lunar_to_solar(year, month, day):
     return date(k.solarYear, k.solarMonth, k.solarDay)
 
 
+# 선거일·임시공휴일처럼 규칙으로 나오지 않는 공휴일. 새로 정해지면 여기에 더한다.
+EXTRA_HOLIDAYS = frozenset({date(2028, 4, 12)})      # 국회의원 선거일
+
+
 @lru_cache(maxsize=16)
 def holidays(year):
-    """(공휴일 전체, 설·추석 연휴). 대체공휴일 포함. 선거일처럼 그때 정하는 날은 들어 있지 않다."""
+    """(공휴일 전체, 설·추석 연휴). 대체공휴일 포함."""
     feast, subst = set(), set()
     fixed = {date(year, 1, 1), date(year, 6, 6)}
     for center in (_lunar_to_solar(year, 1, 1), _lunar_to_solar(year, 8, 15)):
@@ -76,7 +81,7 @@ def holidays(year):
         extra.add(nxt)
         if base in subst:
             feast.add(nxt)
-    return frozenset(allday | extra), frozenset(feast)
+    return frozenset(allday | extra | {d for d in EXTRA_HOLIDAYS if d.year == year}), frozenset(feast)
 
 
 @lru_cache(maxsize=2000)
@@ -150,12 +155,17 @@ class Person:
                                               any(branch in g and self.branch in g for g in TRIADS))
 
 
+def punishes(a, b):
+    """두 지지가 형인가(자형 포함). daily_score 의 'day지 형'은 해·달에 같은 글자가 있으면 빠져서 쓰지 않는다."""
+    return a in _SELF_PUNISHMENTS if a == b else frozenset((a, b)) in _PAIR_PUNISHMENTS
+
+
 def judge(person, d, topic):
     """그날이 이 사람의 이 일에 맞는가. 뺄 날이면 None."""
     rule, facts, ev = TOPICS[topic], day_facts(d), person.evaluate(d)
     branch, names = facts['gz'][1], {n for n, _ in ev['items']}
     if (ev['score'] < 70 or facts['jian'] == '破' or CLASH[branch] in (person.branch, person.year_branch)
-            or 'day지 형' in names or person.luck(d) in BAD_LUCK
+            or punishes(branch, person.branch) or person.luck(d) in BAD_LUCK
             or any(ev['domain_rules'][k]['tier'] == '주의' for k in rule['dom'])):
         return None
     bonus, own = 0, set()
@@ -167,7 +177,7 @@ def judge(person, d, topic):
     if set(groups) & rule['gods']:
         bonus += 4
         own.add('god')
-    if topic in ('move', 'meet') and names & {'day지 육합', 'day지 반합', '삼합'}:
+    if topic in ('move', 'meet') and (person.harmony(branch) or '삼합' in names):
         bonus += 5
         own.add('harmony')
     if topic in ('move', 'open') and branch in (TRAVEL[person.branch], TRAVEL[person.year_branch]):
