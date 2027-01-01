@@ -110,7 +110,7 @@ const FIXTURES = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], '
     assert.doesNotMatch(doc.getElementById('chargeModal').textContent, /남아요/, '남는 복채는 적지 않는다(12/30)');
     // 충전 완료 → 보던 풀이로 잇는 버튼(저절로 열지 않음)
     const realFetch = w.fetch, calls = [];
-    w.fetch = async (url) => { calls.push(url); return {ok: true, json: async () => ({new_balance: 400, test_only: true})}; };
+    w.fetch = async (url) => { if (url !== '/api/usage') calls.push(url); return {ok: true, json: async () => ({new_balance: 400, test_only: true})}; };
     w.eval(`openPgModal(300, 2900, '300 복채')`); await w.eval(`processPgPaymentOnServer()`);
     assert.ok(!doc.getElementById('chargeDoneModal').classList.contains('hidden'));
     assert.equal(doc.getElementById('chargeDoneAmount').textContent, '300');
@@ -138,7 +138,7 @@ const FIXTURES = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], '
     // 12/16: 샘플을 닫고 돌아오면 서버를 다시 부르지 않고(로딩 없이) 받아 둔 미리보기를 그린다. 샘플 화면의 '닫기' 표시는 지운다.
     {
         let calls = 0;
-        w.fetch = async () => { calls++; throw Error('Offline test'); };
+        w.fetch = async (url) => { if (url !== '/api/usage') calls++; throw Error('Offline test'); };
         w.eval(`currentUserId = 'user_t'; currentCoin = 1000;
             themePreviewCache.business = {content:${JSON.stringify(FIXTURES.career)}, price_coins:390, on_sale:true, subOption:'기본', owner:'user_t'};
             openThemePage('business', {restoreScroll: 0});
