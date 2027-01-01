@@ -238,6 +238,20 @@ class AccountSecurityTests(TestCase):
             wallet_store.buy_report('user_concurrent','wealth',220,{'report_key':'wealth'})
         self.assertEqual(wallet_store.load('user_concurrent')['balance'],0)
 
+    def test_concurrent_date_pick_charges_each_condition_once(self):
+        # 날짜 고르기는 조건(partner_key)마다 따로 산다. 같은 조건 동시 요청은 한 번만, 모자라면 하나만 산다.
+        def buy(key):
+            try:
+                return wallet_store.buy_report('user_pick',"datepick",390,{'report_key':'datepick','partner_key':key,'report_title':'t','report_content':'t'})
+            except ValueError:
+                return None
+        wallet_store.load('user_pick',initial_balance=500)
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            results=list(pool.map(buy,['pick:move','pick:open']*8))
+        self.assertEqual(sum(r is not None for r in results),8)
+        final=wallet_store.load('user_pick')
+        self.assertEqual((final['balance'],len(final['reports'])),(110,1))
+
     def test_tarot_receipt_and_debit_rollback_together(self):
         users={'user_tarot-qa':{'coin':30}}
         args=dict(user_id='user_tarot-qa',slot=1,request_id='free-request-qa1',is_paid=False,day='2026-09-22')

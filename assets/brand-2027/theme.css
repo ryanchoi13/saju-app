@@ -50,3 +50,53 @@ html[data-brand] body #archiveModalBody .theme-preview-page .theme-reading[data-
 html[data-brand] body #archiveModalBody .theme-preview-page .theme-reading[data-theme] > section.d-fade > h2 > .reading-heading-copy { display: block !important; margin: 2px 0 0 !important; font-family: var(--d27-serif) !important; font-weight: 700 !important; font-size: 20px !important; line-height: 1.4 !important; color: var(--d27-ink) !important; }
 html[data-brand] body #archiveModalBody .theme-preview-page .theme-reading[data-theme] > section.d-fade > h3 { margin: 14px 0 0 !important; font-size: 16px !important; font-weight: 800 !important; line-height: 1.5 !important; color: var(--d27-ink) !important; }
 html[data-brand] body #archiveModalBody .theme-preview-page .theme-reading[data-theme] > section.d-fade > p { margin: 6px 0 0 !important; font-size: 15.5px !important; line-height: 1.8 !important; color: var(--d27-body) !important; }
+
+/* ---- 3. 날짜 고르기(택일) ---- */
+html body #view-theme .d27-theme-wide { grid-column: 1 / -1; height: 132px; }
+html body #archiveModalBody .dp-page .d27-theme-hero { position: relative; overflow: hidden; margin: 0 -22px; padding: 28px 22px 20px; }
+html body #archiveModalBody .dp-toc { list-style: none; margin: 8px 0 24px; padding: 0; border-top: 1px solid var(--d27-line); }
+html body #archiveModalBody .dp-toc li { padding: 14px 0; border-bottom: 1px solid var(--d27-line-soft); }
+html body #archiveModalBody .dp-toc strong { display: block; font-size: 15px; font-weight: 800; color: var(--d27-ink); }
+html body #archiveModalBody .dp-toc span { display: block; margin-top: 2px; font-size: 13px; color: var(--d27-sub); }
+html body #archiveModalBody .dp-page .dp-sample { text-align: center; }
+.dp-form .dp-chips-3 { display: grid; grid-template-columns: repeat(3, 1fr); }
+.dp-form [hidden] { display: none !important; }
+:root[data-brand] body .dp-form .dp-status { margin: 28px 0 0 !important; min-height: 44px; font-size: 14px !important; line-height: 1.6 !important; color: var(--d27-sub) !important; word-break: keep-all; }
+:root[data-brand] body .dp-form .dp-status.is-strong { color: var(--d27-ink) !important; font-weight: 700; }
+.dp-form #pickSubmit { margin-top: 8px; }
+.dp-form #pickSubmit:disabled { opacity: .35; cursor: default; }
+
+html body #archiveModalBody .date-pick { color: var(--d27-body); word-break: keep-all; }
+html body #archiveModalBody .date-pick p { margin: 0 0 8px !important; font-size: 15.5px !important; line-height: 1.8 !important; color: var(--d27-body) !important; }
+html body #archiveModalBody .date-pick .dp-span { font-size: 13px !important; color: var(--d27-sub) !important; }
+html body #archiveModalBody .date-pick section { margin: 32px 0 0; padding: 22px 0 0; border: 0; border-top: 1px solid var(--d27-line); background: none; }
+html body #archiveModalBody .date-pick h2 { margin: 0 0 12px !important; padding: 0 !important; border: 0 !important; font-family: var(--d27-serif) !important; font-size: 21px !important; font-weight: 700 !important; line-height: 1.4 !important; letter-spacing: -.03em; color: var(--d27-ink) !important; }
+html body #archiveModalBody .date-pick h4 { margin: 18px 0 4px !important; font-size: 16px !important; font-weight: 800 !important; line-height: 1.5; color: var(--d27-ink) !important; }
+html body #archiveModalBody .date-pick h4:first-child { margin-top: 0 !important; }
+html body #archiveModalBody .date-pick b { color: var(--d27-ink); font-weight: 800; }
+.dp-flow { display: flex; justify-content: space-between; align-items: flex-start; margin: 18px 4px 16px; text-align: center; }
+.dp-flow + .dp-flow { margin-top: 4px; }
+.dp-node { min-width: 52px; }
+html body #archiveModalBody .date-pick .dp-node b { display: block; font-family: var(--d27-serif); font-size: 30px; line-height: 1.25; font-weight: 700; }
+.dp-node b[data-el="wood"] { color: var(--d27-wood) !important; } .dp-node b[data-el="fire"] { color: var(--d27-fire) !important; }
+.dp-node b[data-el="earth"] { color: var(--d27-earth) !important; } .dp-node b[data-el="metal"] { color: var(--d27-metal-ink) !important; }
+.dp-node b[data-el="water"] { color: var(--d27-water) !important; }
+.dp-node small { display: block; margin-top: 2px; font-size: 13px; font-weight: 700; color: var(--d27-body); }
+.dp-flow i { padding-top: 9px; font-style: normal; font-size: 17px; line-height: 1.2; color: #B9B1A2; }
+html body #archiveModalBody .date-pick .dp-days { margin: 0 0 2px !important; font-size: 16px !important; font-weight: 800; color: var(--d27-navy) !important; }
+.dp-alt + .dp-alt { margin-top: 12px; padding-top: 14px; border-top: 1px solid var(--d27-line-soft); }
+html body #archiveModalBody .date-pick .dp-list { list-style: none; margin: 0; padding: 0; }
+html body #archiveModalBody .date-pick .dp-list li { margin: 0; padding: 11px 0; border-top: 1px solid var(--d27-line-soft); font-size: 15px; line-height: 1.65; }
+html body #archiveModalBody .date-pick .dp-list li:first-child { border-top: 0; }
+.date-pick .dp-list b, .date-pick .dp-list span { display: block; }
+.dp-folds { margin-top: 32px; border-bottom: 1px solid var(--d27-line); }
+html body #archiveModalBody .date-pick .dp-fold { margin: 0; padding: 0; border: 0; background: none; }
+.dp-folds > .dp-fold { border-top: 1px solid var(--d27-line) !important; }
+html body #archiveModalBody .date-pick .dp-fold > summary { display: flex; justify-content: space-between; align-items: center; min-height: 56px; margin: 0; padding: 0; list-style: none; cursor: pointer; font-family: var(--d27-serif); font-size: 18px; font-weight: 700; color: var(--d27-ink); }
+html body #archiveModalBody .date-pick section .dp-fold > summary { min-height: 44px; margin-top: 6px; font-family: inherit; font-size: 14px; font-weight: 800; }
+.date-pick .dp-fold > summary::-webkit-details-marker { display: none; }
+.date-pick .dp-fold > div { padding: 2px 0 20px; }
+html body #archiveModalBody .date-pick .dp-note { margin: 18px 0 0 !important; font-size: 13px !important; line-height: 1.7 !important; color: var(--d27-sub) !important; }
+#datePickModal { z-index: 2100; }
+html body #archiveModalBody .date-pick .dp-list span { color: var(--d27-body); }
+html body #archiveModalBody .dp-alt + .dp-fold { margin-top: 10px !important; }

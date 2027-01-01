@@ -444,3 +444,6 @@ html:not(#z)[data-brand] body #archiveModalBody :is(.annual-domain,.annual-extra
 html:not(#z)[data-brand] body #archiveModalBody .annual-three strong { color:var(--d27-ink)!important; }
 html:not(#z)[data-brand] body #archiveModalBody p[data-annual-tip],
 html:not(#z)[data-brand] body #archiveModalBody p[data-annual-three] { background:none!important; border:0!important; border-radius:0!important; padding:0!important; }
+
+/* 사기 전 화면(테마운 미리보기·궁합·날짜 고르기 소개)에는 'PDF로 저장·닫기' 줄을 숨긴다 — 2027 새 버튼 줄 규칙이 덮어써 다시 보이던 것 */
+html:not(#z)[data-brand] body #archiveDetailModal[data-theme-intro="true"] .reading-modal-actions { display:none!important; }

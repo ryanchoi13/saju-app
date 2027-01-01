@@ -19,6 +19,7 @@ PREVIEW_REPORTS = TIERED_REPORTS | FREE_REPORTS | {"daewoon"}
 REPORT_PRICES = {
     "daewoon": 990, "sinnian": 590, "gunghap": 490,
     "wealth": 390, "business": 390, "venture": 390, "love": 390, "health": 390, "study": 390, "family": 390,
+    "datepick": 390,   # 2027-01-01 정오님: 날짜 고르기, 한 가지 일에 390
 }
 
 
