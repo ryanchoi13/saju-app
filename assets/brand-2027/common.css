@@ -46,8 +46,10 @@
 :root[data-brand] body #bottomNavBar .tab-btn > svg,
 :root[data-brand] body #bottomNavBar .tab-btn > .brand-icon { display: none !important; }   /* 시안: 아이콘 없음 */
 :root[data-brand] body #bottomNavBar .tab-btn span { font-size: 14px !important; font-weight: 700 !important; }
-:root[data-brand] body #bottomNavBar .tab-btn.active { color: var(--d27-ink) !important; }
-:root[data-brand] body #bottomNavBar .tab-btn.active span { font-weight: 800 !important; }
+/* 1/1 정오님: 고른 탭과 나머지가 비슷해 구분이 안 된다 → 고른 탭은 인주색 + 글자 밑 밑줄, 나머지는 더 옅은 회색 */
+:root[data-brand] body #bottomNavBar .tab-btn { color: #8A8E96 !important; }
+:root[data-brand] body #bottomNavBar .tab-btn.active { color: var(--d27-red) !important; }
+:root[data-brand] body #bottomNavBar .tab-btn.active span { font-weight: 800 !important; text-decoration: underline !important; text-decoration-thickness: 2px !important; text-underline-offset: 6px !important; }
 :root[data-brand] body #bottomNavBar .tab-btn.active::after { display: none !important; }
 :root[data-brand] body #bottomNavBar .tab-btn:focus-visible { outline: 2px solid var(--d27-red); outline-offset: -4px; }
 @media (min-width: 768px) {
