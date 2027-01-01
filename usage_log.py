@@ -1,4 +1,4 @@
-"""이용 기록 (2027-01-01 정오님): 방문·다시 온 날·어떤 풀이를 열었는지를 PostHog(EU)에 남긴다.
+"""이용 기록 (2027-01-01 정오님): 방문·다시 온 날·어떤 풀이를 열었는지를 PostHog(미국 서버)에 남긴다.
 
 - 브라우저가 아니라 우리 서버가 보낸다 → 이용자의 IP 주소가 PostHog 로 가지 않는다.
 - 아래 표에 있는 이름과 값만 보낸다. 이름·생년월일·사주·풀이 내용·회원번호는 보낼 길이 없다.
@@ -14,7 +14,7 @@ import uuid
 from report_access import REPORT_PRICES
 
 PROJECT_KEY = os.getenv('DALHA_POSTHOG_KEY') or 'phc_q5sKYaPXZ8SARDwnSp56NShASjbUSw6GbtAMFmdWRtVu'   # 공개용 쓰기 전용 키(1/1 정오님 계정)
-ENDPOINT = 'https://eu.i.posthog.com/i/v0/e/'
+ENDPOINT = 'https://us.i.posthog.com/i/v0/e/'
 COOKIE = 'dalha_visitor'
 COOKIE_TTL = 365 * 24 * 60 * 60
 MAX_BODY = 1000
