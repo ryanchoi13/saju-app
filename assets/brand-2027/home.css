@@ -78,7 +78,8 @@ html body #view-today > .user-profile-bar { display:none; }
 #view-today .d27-day-row[data-now="true"] .d27-meal-name { font-size:17px; }
 #view-today .d27-meal-alt { margin:2px 0 0; font-size:13px; line-height:1.4; color:var(--d27-sub); word-break:keep-all; }
 #view-today .d27-day-body > .d27-meal-alt { margin-top:10px; }
-#view-today .d27-day-tip { margin:10px 0 0; font-size:14px; font-weight:500; line-height:1.6; color:var(--d27-body); word-break:keep-all; }
+#view-today .d27-day-tip-k { display:block; margin-top:14px; font-size:12px; font-weight:700; line-height:1.4; color:var(--d27-sub); }
+#view-today .d27-day-tip { margin:2px 0 0; font-size:14px; font-weight:500; line-height:1.6; color:var(--d27-body); word-break:keep-all; }
 #view-today .d27-day-row[data-now="true"] .d27-day-tip { font-weight:700; color:var(--d27-ink); }
 #view-today .d27-foot-note { margin:22px 0 0 48px; font-size:12px; line-height:1.5; color:var(--d27-sub); }
 #view-today .d27-foot-note:empty { display:none; }
@@ -105,7 +106,7 @@ html body #view-today > .user-profile-bar { display:none; }
 /* ---------- 바이오리듬 ---------- */
 #view-today .d27-bio-head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
 #view-today .d27-bio-days { font-size:12px !important; font-weight:700 !important; color:var(--d27-sub) !important; background:none !important; padding:0 !important; }
-#view-today .d27-bio-wave { display:block; width:100%; height:92px; margin-top:12px; overflow:visible; }
+#view-today .d27-bio-wave { display:block; width:100%; height:126px; margin-top:14px; overflow:visible; }
 #view-today .d27-bio-axis { display:flex; justify-content:space-between; margin-top:2px; font-size:11px; font-weight:700; color:var(--d27-sub); }
 #view-today .d27-bio-axis .is-today { color:var(--d27-ink); }
 #view-today .d27-bio-cols { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:12px; font-size:13px; line-height:1.5; }
@@ -163,7 +164,7 @@ html body #view-today > .user-profile-bar { display:none; }
 #dc3Sheet .d27-shinsal b { font-weight:800; }
 #dc3Sheet .d27-dot { color:var(--d27-sub); }
 #dc3Sheet .dalha-ad:not([hidden]) { margin-top:24px; }
-#dc3Sheet .dc3-foot { position:static; margin:0; padding:64px 0 calc(34px + env(safe-area-inset-bottom)) !important; border:0 !important; background:transparent !important; text-align:center; }
+#dc3Sheet .dc3-foot { position:static; display:flex; margin:0; padding:48px 0 calc(28px + env(safe-area-inset-bottom)) !important; border:0 !important; background:transparent !important; }
 
 /* 글자 링크(닫기 · 이미지로 저장): 먹 굵은 글자 + 밑줄 / 옅은 글자 */
 .d27-textlink-strong, .d27-textlink-quiet { all:unset; display:inline-block; padding-bottom:3px; font-size:15px; font-weight:800; line-height:1.4; cursor:pointer; -webkit-tap-highlight-color:transparent; }
@@ -183,7 +184,7 @@ html body #view-today > .user-profile-bar { display:none; }
 #talismanModal #talismanRealBox svg { display:block; width:100%; height:auto; }
 #talismanModal .d27-tp-meaning[hidden] { display:none; }
 #talismanModal .d27-tp-desc { margin:22px 34px 0; font-size:15px; line-height:1.6; color:var(--d27-body); }
-#talismanModal .d27-tp-actions { margin-top:auto; padding-top:40px; display:flex; justify-content:center; gap:36px; }
+#talismanModal .d27-tp-actions { margin-top:auto; padding-top:40px; display:flex; gap:10px; width:100%; box-sizing:border-box; padding-left:22px; padding-right:22px; }
 /* 옛 인라인 규칙(#talismanTitle · #talismanRealBox + div, !important)을 덮는다 */
 #talismanModal #talismanTitle.d27-tp-name { font-size:28px !important; color:var(--d27-ink) !important; }
 #talismanModal #talismanMeaning.d27-tp-meaning { background:transparent !important; border:0 !important; border-radius:0 !important; padding:0 !important; }

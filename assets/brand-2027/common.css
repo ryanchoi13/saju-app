@@ -260,3 +260,11 @@ html:not(#z1):not(#z2):not(#z3)[data-brand] body :is(button, a[href], [role="but
 :root[data-brand] body :is(button, a[href], [role="button"], [onclick]):not(:disabled):active svg { opacity: .78; }
 /* 글자 링크는 둥글게, 살짝 여백을 둬서 글자에 딱 붙지 않게 */
 :root[data-brand] body :is(.d27-text-link, .d27-textlink, .d27-textlink-strong, .d27-textlink-quiet, .d27-text-btn):active { border-radius: 4px; }
+
+/* ───────── 아래 행동 줄 버튼(1/1 정오님: 글자보다 버튼이 직관적) ─────────
+   d27-act-fill = 남색 꽉 찬 버튼(하려는 일), d27-act-line = 테두리 버튼(보조). 둘이 나란히면 같은 폭 */
+:root[data-brand] body .d27-act { all:unset; box-sizing:border-box; display:flex; align-items:center; justify-content:center; flex:1 1 0; min-height:48px; padding:0 14px;
+  border-radius:12px; font-size:15px; font-weight:800; line-height:1.2; text-align:center; cursor:pointer; }
+:root[data-brand] body .d27-act-fill { background:var(--d27-navy); color:#FDFCF9; }
+:root[data-brand] body .d27-act-line { background:transparent; color:var(--d27-ink); border:1px solid #B9B1A2; }
+:root[data-brand] body .d27-act:focus-visible { outline:2px solid var(--d27-red); outline-offset:2px; }

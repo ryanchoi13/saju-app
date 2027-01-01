@@ -356,16 +356,17 @@ html:not(#z)[data-brand] body #archiveModalBody table.lifetime-cycles tr.is-now 
 html:not(#z)[data-brand] body #archiveModalBody .lifetime-now-tag { color:var(--d27-red)!important; background:none!important; padding:0!important; font-weight:800; }
 /* 샘플 안내 한 줄 */
 html:not(#z)[data-brand] body #archiveModalBody .sample-note { margin:16px 0 0!important; padding:0!important; background:none!important; border:0!important; font-size:12px!important; color:var(--d27-sub)!important; }
-/* 아래 줄: 'PDF로 저장 · 닫기' 글자 버튼 두 개 */
+/* 아래 줄: 'PDF로 저장'(테두리) · '닫기'(남색) 버튼 — 1/1 정오님: 글자 링크보다 버튼이 직관적 */
 html:not(#z)[data-brand] body #archiveDetailModal .reading-modal-actions {
-  flex:none; display:flex!important; justify-content:center!important; align-items:center!important; gap:40px!important;
-  height:74px!important; min-height:0!important; margin:0!important; padding:0 22px!important; box-sizing:border-box;
+  flex:none; display:flex!important; justify-content:center!important; align-items:center!important; gap:10px!important;
+  height:auto!important; min-height:0!important; margin:0!important; padding:12px 22px calc(12px + env(safe-area-inset-bottom))!important; box-sizing:border-box;
   border:0!important; border-top:1px solid var(--d27-line)!important; background:var(--d27-bg)!important; box-shadow:none!important; }
 html:not(#z)[data-brand] body #archiveDetailModal .reading-modal-actions button {
-  flex:0 0 auto!important; width:auto!important; min-width:0!important; min-height:0!important; height:auto!important;
-  padding:0 0 3px!important; margin:0!important; background:none!important; border:0!important; border-radius:0!important; box-shadow:none!important;
-  font-size:15px!important; font-weight:800!important; color:var(--d27-sub)!important; }
-html:not(#z)[data-brand] body #archiveDetailModal .reading-modal-actions .reading-pdf-button { color:var(--d27-ink)!important; border-bottom:2px solid var(--d27-ink)!important; }
+  flex:1 1 0!important; width:auto!important; min-width:0!important; min-height:48px!important; height:auto!important;
+  padding:0 14px!important; margin:0!important; border-radius:12px!important; box-shadow:none!important;
+  font-size:15px!important; font-weight:800!important; }
+html:not(#z)[data-brand] body #archiveDetailModal .reading-modal-actions .reading-pdf-button { background:transparent!important; color:var(--d27-ink)!important; border:1px solid #B9B1A2!important; }
+html:not(#z)[data-brand] body #archiveDetailModal .reading-modal-actions .reading-back-button { background:var(--d27-navy)!important; color:#FDFCF9!important; border:0!important; }
 html:not(#z)[data-brand] body #archiveDetailModal .reading-modal-actions .reading-pdf-button.hidden { display:none!important; }
 
 /* ───────── 6. 올해운세 읽기 (annual-reader.js: '올해 총운 | 월별 풀이') ───────── */
