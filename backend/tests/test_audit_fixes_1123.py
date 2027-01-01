@@ -249,6 +249,16 @@ class SampleReadingTests(TestCase):
             self.assertTrue(data['sample_label'].endswith(('여성', '남성')), key)
         self.assertIs(main.sample_reading(main.SampleRequest(report_key='love')), main._SAMPLE_CACHE[('love', main._kst_today().isoformat())])
 
+    def test_annual_sample_is_the_year_on_sale(self):
+        # 2027-01-01 정오님: 올해운세에도 샘플 보기 — 지금 파는 해(12월이면 다음 해)의 12개월 풀이 전체
+        main._SAMPLE_CACHE.clear()
+        data = main.sample_reading(main.SampleRequest(report_key='sinnian'))
+        self.assertEqual(data['status'], 'sample')
+        self.assertEqual(data['report_year'], main._annual_sale_year())
+        self.assertIn(f'data-report-year="{main._annual_sale_year()}"', data['report_content'])
+        self.assertEqual(data['report_content'].count('data-report-month='), 12)
+        self.assertIn(main.SAMPLE_PROFILES['sinnian']['name'], data['report_title'] + data['report_content'])
+
     def test_unknown_key(self):
         with self.assertRaises(HTTPException) as caught:
             main.sample_reading(main.SampleRequest(report_key='gunghap'))
