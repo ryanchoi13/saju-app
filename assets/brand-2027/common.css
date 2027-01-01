@@ -249,3 +249,14 @@
 :root[data-brand] body .modal-bg .d27-page-head h3 {
   font-family: inherit !important; font-size: 16px !important; font-weight: 800 !important; line-height: 1.4 !important; color: var(--d27-ink) !important;
 }
+
+/* ───────── 누를 때 살짝 회색(1/1 정오님: 제대로 눌렀는지 알 수 있게) ─────────
+   안쪽 그림자로 덮어서, 바탕이 없는 글자 버튼은 옅은 회색, 남색 버튼은 조금 어둡게 보인다. 누르는 동안만. */
+html:not(#z1):not(#z2):not(#z3)[data-brand] body :is(button, a[href], [role="button"], [role="tab"], [onclick], summary, label[for]):not(:disabled):active {
+  box-shadow: inset 0 0 0 100vmax rgba(29, 33, 41, .08) !important;
+  transition: none !important;
+}
+:root[data-brand] body :is(button, a[href], [role="button"], [onclick]):not(:disabled):active img,
+:root[data-brand] body :is(button, a[href], [role="button"], [onclick]):not(:disabled):active svg { opacity: .78; }
+/* 글자 링크는 둥글게, 살짝 여백을 둬서 글자에 딱 붙지 않게 */
+:root[data-brand] body :is(.d27-text-link, .d27-textlink, .d27-textlink-strong, .d27-textlink-quiet, .d27-text-btn):active { border-radius: 4px; }

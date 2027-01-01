@@ -579,7 +579,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
     <link rel="stylesheet" href="/assets/brand-2026/splash.css?v=20261231-s6">
     <link rel="stylesheet" href="/assets/dalha-ui.css?v=20261216-pv">
     <link rel="stylesheet" href="/assets/brand-2027/tokens.css?v=20270101-m1">
-    <link rel="stylesheet" href="/assets/brand-2027/common.css?v=20270101-h2">
+    <link rel="stylesheet" href="/assets/brand-2027/common.css?v=20270101-h3">
     <link rel="stylesheet" href="/assets/brand-2027/home.css?v=20270101-h2">
     <link rel="stylesheet" href="/assets/brand-2027/saju.css?v=20270101-h2">
     <link rel="stylesheet" href="/assets/brand-2027/theme.css?v=20270101-m1">
@@ -3925,6 +3925,8 @@ function renderScoreBasis(fortune) {
             window.scrollTo(0, 0);
         }
         // 1/1 정오님: 아래 탭을 누를 때 — 보던 탭이면 맨 위로 부드럽게, 아니면 그 탭으로(맨 위부터)
+        // 1/1: 아이폰 사파리는 터치 리스너가 있어야 :active(누를 때 회색)가 보인다
+        document.addEventListener('touchstart', () => {}, {passive: true});
         function tapTab(tabId) {
             const here = document.getElementById(`tab-${tabId}`)?.classList.contains('active')
                 && !document.getElementById(`view-${tabId}`)?.classList.contains('hidden');
