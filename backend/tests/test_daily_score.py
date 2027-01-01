@@ -157,6 +157,28 @@ class ScoreMappingTests(unittest.TestCase):
 class TestChartTests(unittest.TestCase):
     """정오 원국(戊午 乙卯 甲戌 己巳, 신강) — 설계안 검증 조건."""
 
+    def test_repeated_branch_counts_at_the_heaviest_pillar(self):
+        # 1984-10-21 16:30: 해와 일지가 모두 子. 午날의 충은 년지가 아니라 일지 충이어야 한다(2027-01-01).
+        core = _core(date(1984, 10, 21), time(16, 30), target=date(2027, 1, 1))
+        pillars = core.natal_facts.pillars
+        self.assertEqual((pillars["year"].branch, pillars["day"].branch), ("子", "子"))
+        names = [n for n, _ in ds.score_items(core, "壬午", date(2027, 1, 3))]
+        self.assertEqual([n for n in names if n.endswith("지 충")], ["day지 충"])
+        # 월지와 년지만 겹치면 월지, 겹치지 않으면 그대로다.
+        weight = {"day": 3, "month": 2, "year": 1, "hour": 1}
+        for birth in (date(1975, 12, 11), date(1990, 6, 8), date(1982, 3, 30), date(1963, 5, 2)):
+            core = _core(birth, time(11, 30), target=date(2027, 1, 1))
+            own = {p: f.branch for p, f in core.natal_facts.pillars.items() if f}
+            for i in range(12):
+                day = date(2027, 1, 1) + timedelta(days=i)
+                ganji = ds.day_ganji(day)
+                opposite = "子丑寅卯辰巳午未申酉戌亥"[("子丑寅卯辰巳午未申酉戌亥".index(ganji[1]) + 6) % 12]
+                hit = [p for p, b in own.items() if b == opposite]
+                got = [n for n, _ in ds.score_items(core, ganji, day) if n.endswith("지 충")]
+                self.assertEqual(len(got), 1 if hit else 0)
+                if hit:
+                    self.assertEqual(weight[got[0].split("지")[0]], max(weight[p] for p in hit))
+
     def test_known_days(self):
         core = _jungoh()
         self.assertEqual({k: v.ganji for k, v in core.natal_facts.pillars.items()},
