@@ -582,7 +582,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
     <link rel="stylesheet" href="/assets/dalha-ui.css?v=20261216-pv">
     <link rel="stylesheet" href="/assets/brand-2027/tokens.css?v=20270101-m1">
     <link rel="stylesheet" href="/assets/brand-2027/common.css?v=20270101-h4">
-    <link rel="stylesheet" href="/assets/brand-2027/home.css?v=20270101-h3">
+    <link rel="stylesheet" href="/assets/brand-2027/home.css?v=20270102-h4">
     <link rel="stylesheet" href="/assets/brand-2027/saju.css?v=20270101-t1">
     <link rel="stylesheet" href="/assets/brand-2027/theme.css?v=20270101-t4">
     <link rel="stylesheet" href="/assets/brand-2027/my.css?v=20270101-m1">
@@ -836,7 +836,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                 </section>
 
                 <!-- 오늘 하루 잘 보내기(2027-01-01): 아침·낮·저녁 세 줄. 끼니마다 음식 그림(menu_curation) + '또는' 메뉴 + 시간 한마디(time_tips).
-                     지금 시간 줄만 남색 동그라미·'지금'·진한 글자·큰 그림. 옛 '오늘 뭐 먹지?' 카드와 탭은 이 시간표로 합쳤다. -->
+                     지금 시간 줄만 남색 동그라미·진한 글자·큰 그림. 옛 '오늘 뭐 먹지?' 카드와 탭은 이 시간표로 합쳤다. -->
                 <section id="dayTimeline" class="d27-sec d27-day" hidden aria-labelledby="dayTimelineTitle">
                     <h2 id="dayTimelineTitle" class="d27-h">오늘 하루 잘 보내기</h2>
                     <ol id="dayTimelineList" class="d27-day-list"></ol>
@@ -2170,6 +2170,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                 const li = document.createElement('li');
                 li.className = 'd27-day-row';
                 li.dataset.now = String(r.isNow);
+                if (r.isNow) li.setAttribute('aria-current', 'time');   // 화면에는 칠한 동그라미로만 보인다(1/2 정오님)
                 const node = document.createElement('span');
                 node.className = 'd27-day-node';
                 node.textContent = r.node;
@@ -2179,12 +2180,6 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                 const head = document.createElement('p');
                 head.className = 'd27-day-title';
                 head.textContent = r.title;
-                if (r.isNow) {
-                    const mark = document.createElement('span');
-                    mark.className = 'd27-now';
-                    mark.textContent = ' · 지금';
-                    head.append(mark);
-                }
                 body.append(head);
                 if (r.menus.length) {
                     const meal = document.createElement('div');
