@@ -45,7 +45,7 @@ const hidden=id=>$(id).classList.contains('hidden');
     w.openThemeIntro('wealth');
     assert.ok(hidden('themeIntroModal'));
     assert.ok(!hidden('archiveDetailModal'));
-    assert.equal($('archiveModalTitle').textContent,'평생 재물운');
+    assert.equal($('archiveModalTitle').textContent,'재물운');
     assert.equal($('archiveModalBody').querySelector('button.reading-primary'), null);   // 중간 '풀이 보기' 버튼 없음
     assert.ok(previewed.includes('wealth'));                                              // 바로 미리보기 요청
     assert.ok(doc.querySelector('#concern-wealth').classList.contains('hidden'));     // 12/16: 목록 아래 소개 칸은 펼치지 않음(전체 화면만)
