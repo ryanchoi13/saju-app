@@ -1,8 +1,8 @@
 /** 오늘의 코디 화면(2026-12-20). daily_fortune.codi_looks 를 받아 카드 안을 그린다.
  * 평일: 캐주얼·오피스 캐주얼·정장 중 선택(처음 오피스 캐주얼, 마지막 선택 기억). 주말·공휴일: 캐주얼 하나.
  * 값이 없으면 화면은 예전처럼 행운 색 두 개만 보여 준다(index.html renderOutfitTrack). */
-import {painterFor,coloursFor} from './renderer.js?v=20261231-31';
-const VERSION='20261231-31';
+import {painterFor,coloursFor} from './renderer.js?v=20270102-32';
+const VERSION='20270102-32';
 const DEFAULT_BASE=new URL('./',import.meta.url).href;
 const pictures=new Map();let registry=null;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -27,8 +27,21 @@ function pixels(src){
 // 그래서 메모리에서 그린 뒤 보통 이미지(img)로 넣는다. 가속을 끈 canvas(willReadFrequently)라 그리는 동안에도 비지 않는다.
 const sheet=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';return [c,x];};
 export const isBlank=data=>{for(let i=3;i<data.length;i+=4)if(data[i])return false;return true;};
+/** 2027-01-02 정오님: 운동화가 회색인 날에는 무광 스웨이드 러닝화 그림(scripts/build_grey_sneakers.py)을 같은 자리에 덮는다.
+ * 비·눈 오는 날에는 스웨이드를 신지 않으니 원래 운동화 그대로 둔다. */
+export const greySneaker=(look,entry)=>Boolean(entry?.grey_shoes&&!look.wet&&(look.items||[]).some(i=>i.slot==='shoes'&&i.label==='운동화'&&i.color==='그레이'));
+export function cover(under,over,[x,y]){   // 받아 둔 그림은 다시 쓰니 복사본에 덮는다
+ const data=new Uint8ClampedArray(under.data);
+ for(let r=0;r<over.height;r++)data.set(over.data.subarray(r*over.width*4,(r+1)*over.width*4),((y+r)*under.width+x)*4);
+ return {data,width:under.width,height:under.height};
+}
 export async function draw(img,look,base=DEFAULT_BASE){
- const [list,art,mask]=await Promise.all([getRegistry(base),pixels(base+look.drawing+'.webp?v='+VERSION),pixels(base+look.drawing+'-layers.png?v='+VERSION)]);
+ let [list,art,mask]=await Promise.all([getRegistry(base),pixels(base+look.drawing+'.webp?v='+VERSION),pixels(base+look.drawing+'-layers.png?v='+VERSION)]);
+ const entry=list.find(e=>e.id===look.drawing);
+ if(greySneaker(look,entry)){
+  const shoes=await Promise.all(['.webp','-layers.png'].map(end=>pixels(base+look.drawing+'-grey-shoes'+end+'?v='+VERSION))).catch(()=>null);   // 못 받으면 원래 운동화로
+  if(shoes){art=cover(art,shoes[0],entry.grey_shoes);mask=cover(mask,shoes[1],entry.grey_shoes);}
+ }
  const out=painterFor(look,list)(art.data,mask.data,coloursFor(look,list));
  // 12/22 정오님(PC에서 선이 우둘투둘): 768 그림을 화면 크기로 브라우저가 대충 줄이면 가는 선이 계단처럼 보인다.
  // 화면에 보일 크기(기기 화소 비율 포함)로 직접 반씩 줄여 그린다.
