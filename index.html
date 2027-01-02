@@ -568,7 +568,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
     <link rel="stylesheet" href="/assets/reading-tabs-v2.css?v=20261108-p1">
     <link rel="stylesheet" href="/assets/landing.css?v=20270102-stamps">
     <script src="/assets/design-controls.js?v=20261214-f2" defer></script>
-    <script src="/assets/design-sample.js?v=20270101-m1" defer></script>
+    <script src="/assets/design-sample.js?v=20270102-tal" defer></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&display=swap" rel="stylesheet">
@@ -5559,7 +5559,7 @@ function renderScoreBasis(fortune) {
                 art?.setAttribute('aria-label', `${spec.name} 부적 크게 보기`);
             }
             const desc = document.getElementById('talismanHomeDesc');
-            if (desc && spec.desc) desc.textContent = spec.desc;
+            if (desc && (spec.short || spec.desc)) desc.textContent = spec.short || spec.desc;   // 홈은 한 줄, 전체 글은 크게 보기에서
         }
         function openTalismanModal() {
             document.getElementById('talismanRealBox').innerHTML = renderDailyTalisman(300, 'svgTalismanMain');
