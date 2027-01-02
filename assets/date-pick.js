@@ -130,7 +130,7 @@
         const page = el('section', 'theme-intro-inline gunghap-page dp-page');
         const hero = el('div', 'd27-theme-hero');
         const hanja = el('span', 'd27-theme-hero-hanja', '擇'); hanja.setAttribute('aria-hidden', 'true');
-        hero.append(hanja, el('p', 'd27-theme-hero-kind', '날짜 고르기'), el('h2', 'd27-theme-hero-title', '언제 하면 좋을까요?'),
+        hero.append(hanja, el('p', 'd27-theme-hero-kind', '택일'), el('h2', 'd27-theme-hero-title', '언제 하면 좋을까요?'),
             el('p', 'd27-theme-hero-lead', '계약, 이사, 개업, 면접, 상견례. 날을 정해야 하는 일이 있다면 내 사주에 맞는 날을 골라 드려요.'));
         const toc = el('ol', 'dp-toc');
         [['가장 좋은 날과 시각', '왜 그날인지까지'], ['대신할 날과 피할 날', '일정이 어긋날 때를 위해'], ['그날 챙길 것', '술술 풀릴 일, 조심할 일, 빠뜨리기 쉬운 것']]
@@ -161,7 +161,7 @@
     };
     window.openDatePickPage = (andPick = false) => {
         window.dalhaUsage?.('preview_open', {product: KEY}, {once: true});
-        openManyReadingPage('날짜 고르기', renderDatePickPage);
+        openManyReadingPage('택일', renderDatePickPage);
         if (andPick) openDatePickModal();
     };
 })();
