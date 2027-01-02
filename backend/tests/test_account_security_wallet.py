@@ -98,6 +98,27 @@ class AccountSecurityTests(TestCase):
         replay=self.new_client();replay.cookies.set(session_store.COOKIE,token)
         self.assertEqual(replay.get('/api/auth/session').status_code,401)
 
+    def test_opening_the_app_extends_login_but_never_revives_it(self):
+        self.login();self.register()
+        token=self.client.cookies.get(session_store.COOKIE);start=time.time();day=86400
+        def open_app(after, client=None):
+            with patch('session_store.time.time',return_value=start+after*day):
+                return (client or self.client).get('/api/auth/session')
+        r=open_app(20);self.assertEqual(r.status_code,200)
+        header=r.headers['set-cookie'].lower()
+        for flag in ['httponly','secure','samesite=lax','max-age=2592000','path=/']:
+            self.assertIn(flag,header)
+        self.assertEqual(self.client.cookies.get(session_store.COOKIE),token)
+        again=self.new_client();again.cookies.set(session_store.COOKIE,token)
+        self.assertEqual(open_app(45,again).status_code,200)   # 처음 로그인한 지 45일, 마지막으로 연 지 25일
+        late=self.new_client();late.cookies.set(session_store.COOKIE,token)
+        self.assertEqual(open_app(76,late).status_code,401)    # 31일 동안 열지 않음
+        self.assertFalse(session_store.extend('a'*43))
+        self.login();fresh=self.client.cookies.get(session_store.COOKIE)
+        with patch('session_store.extend',side_effect=account_store.StorageUnavailable):
+            self.assertEqual(self.client.get('/api/auth/session').status_code,200)
+        session_store.revoke(fresh);self.assertFalse(session_store.extend(fresh))
+
     def test_expiration_rotation_and_missing_or_forged_cookie(self):
         self.login();old=self.client.cookies.get(session_store.COOKIE)
         self.login();new=self.client.cookies.get(session_store.COOKIE)
