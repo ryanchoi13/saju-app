@@ -25,9 +25,11 @@ html body #view-theme .d27-theme-hanja {
 }
 html body #view-theme .d27-theme-name { position: relative; display: block; margin: 0; font-size: 12px; font-weight: 700; line-height: 1.4; color: var(--d27-sub); }
 html body #view-theme .d27-theme-q { position: relative; display: block; margin: 6px 0 0; font-family: var(--d27-serif); font-weight: 700; font-size: 17px; line-height: 1.45; letter-spacing: -0.02em; color: var(--d27-ink); }
-html body #view-theme .d27-theme-price { position: absolute; left: 16px; bottom: 16px; font-size: 12px; font-weight: 700; line-height: 1.4; color: var(--d27-sub); }
+html body #view-theme .d27-theme-price { position: absolute; left: 16px; bottom: 16px; font-size: 12px; font-weight: 700; line-height: 1.4; color: var(--d27-ink); }
 /* 산 풀이: 누를 수 있어 보이는 '다시 읽기 ›' 와 그 아래 작은 구매일 */
-html body #view-theme .d27-theme-again { display: block; font-size: 14px; font-weight: 800; line-height: 1.4; color: var(--d27-ink); }
+html body #view-theme .d27-theme-again { display: block; font-size: 14px; font-weight: 800; line-height: 1.4; color: var(--d27-sub); }
+/* 2027-01-02 정오님: 산 칸은 회색, 안 산 칸의 가격은 먹색. 날짜 고르기의 다가오는 날은 일정이라 먹색 그대로 */
+html body #view-theme #datePickFoot .d27-theme-again { color: var(--d27-ink); }
 html body #view-theme .d27-theme-note { display: block; margin-top: 2px; font-size: 11px; font-weight: 500; line-height: 1.4; color: var(--d27-sub); }
 html body #view-theme .dalha-ad { margin-top: 24px; }
 
