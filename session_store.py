@@ -34,6 +34,15 @@ def resolve(token):
                        (digest(token), int(time.time()))).fetchone()
         return row[0] if row else None
 
+def extend(token):
+    """앱을 열 때마다 로그인 기간을 오늘부터 다시 TTL 로 늘린다(2027-01-02 정오님). 이미 끝났거나 로그아웃한 로그인은 되살리지 않는다."""
+    if not token:
+        return False
+    now = int(time.time())
+    with _connection() as (conn, pg):
+        return _execute(conn, pg, 'UPDATE account_sessions SET expires_at=%s WHERE token_hash=%s AND expires_at>%s',
+                        (now + TTL, digest(token), now)).rowcount == 1
+
 def revoke(token):
     if not token:
         return

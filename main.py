@@ -1114,10 +1114,7 @@ def auth_kakao(req: KakaoAuthRequest, response: Response = None, request: Reques
             token = session_store.issue(user_id)
             if request is not None:
                 session_store.revoke(request.cookies.get(session_store.COOKIE))
-            secure = bool(os.getenv('RENDER') or os.getenv('RENDER_SERVICE_ID') or
-                          (request is not None and request.url.scheme == 'https'))
-            response.set_cookie(session_store.COOKIE, token, max_age=session_store.TTL,
-                                httponly=True, secure=secure, samesite='lax', path='/')
+            _set_session_cookie(request, response, token)
     except account_store.StorageUnavailable:
         raise HTTPException(status_code=503, detail='회원 정보를 저장하지 못했어요. 다시 시도해 주세요.')
 
@@ -1154,8 +1151,22 @@ def auth_kakao(req: KakaoAuthRequest, response: Response = None, request: Reques
     }
 
 @app.get('/api/auth/session')
-def resume_account(request: Request):
-    return auth_kakao(KakaoAuthRequest(kakao_id=request.state.account_id[5:]))
+def resume_account(request: Request, response: Response):
+    result = auth_kakao(KakaoAuthRequest(kakao_id=request.state.account_id[5:]))
+    token = request.cookies.get(session_store.COOKIE)
+    try:
+        if session_store.extend(token):   # 30일 안에 한 번이라도 열면 로그인이 풀리지 않는다
+            _set_session_cookie(request, response, token)
+    except account_store.StorageUnavailable:
+        pass   # 늘리지 못해도 남은 기간 동안은 그대로 쓴다
+    return result
+
+
+def _set_session_cookie(request, response, token):
+    secure = bool(os.getenv('RENDER') or os.getenv('RENDER_SERVICE_ID') or
+                  (request is not None and request.url.scheme == 'https'))
+    response.set_cookie(session_store.COOKIE, token, max_age=session_store.TTL,
+                        httponly=True, secure=secure, samesite='lax', path='/')
 
 
 @app.post('/api/auth/logout')
