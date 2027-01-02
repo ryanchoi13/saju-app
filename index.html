@@ -582,7 +582,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
     <link rel="stylesheet" href="/assets/dalha-ui.css?v=20261216-pv">
     <link rel="stylesheet" href="/assets/brand-2027/tokens.css?v=20270101-m1">
     <link rel="stylesheet" href="/assets/brand-2027/common.css?v=20270101-h4">
-    <link rel="stylesheet" href="/assets/brand-2027/home.css?v=20270102-h4">
+    <link rel="stylesheet" href="/assets/brand-2027/home.css?v=20270102-h5">
     <link rel="stylesheet" href="/assets/brand-2027/saju.css?v=20270101-t1">
     <link rel="stylesheet" href="/assets/brand-2027/theme.css?v=20270101-t4">
     <link rel="stylesheet" href="/assets/brand-2027/my.css?v=20270101-m1">
@@ -877,7 +877,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                     </div>
                 </section>
 
-                <!-- 오늘의 부적: 그림 크게 + 이름(한자) · 뜻 · '눌러서 크게 보기'. 그림이나 글자를 누르면 크게 보기 화면 -->
+                <!-- 오늘의 부적: 그림 + 이름(한자) · 뜻 · '눌러서 크게 보기'. 그림이나 글자를 누르면 크게 보기 화면 -->
                 <section id="todayTalisman" class="d27-sec d27-talisman" aria-labelledby="todayTalismanTitle">
                     <h2 id="todayTalismanTitle" class="d27-h">오늘의 부적</h2>
                     <div class="d27-tal-grid">
@@ -5544,10 +5544,10 @@ function renderScoreBasis(fortune) {
                 el.append(' ', h);
             }
         }
-        // 홈 '오늘의 부적' 칸: 그림 크게(150×250) + 이름(한자) · 뜻
+        // 홈 '오늘의 부적' 칸: 그림(105×175, 흰 여백 테두리) + 이름(한자) · 뜻
         function renderHomeTalisman() {
             const art = document.getElementById('talismanBannerPreview');
-            if (art) art.innerHTML = renderDailyTalisman(150, 'svgTalismanPreview');
+            if (art) art.innerHTML = renderDailyTalisman(105, 'svgTalismanPreview');
             const spec = (currentTalisman && currentTalisman.spec) || {};
             const nameBox = document.getElementById('talismanHomeName');
             if (nameBox && spec.name) {
