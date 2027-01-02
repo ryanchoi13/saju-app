@@ -16,9 +16,9 @@ sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve
 import build_winter1_looks as base
 from fashion_v2.look_catalog import OUTFITS
 
-ONE = .62       # 한 짝의 길이 = 지금 그림에서 두 짝 너비의 몫(지금 운동화 한 짝과 같다)
+ONE = .62 * 1.15   # 한 짝의 길이 = 지금 그림에서 두 짝 너비의 몫. .62 가 지금 운동화 한 짝, 거기서 15% 키웠다(1/2 정오님)
 # 놓는 모양: 뒤에 놓이는 짝부터 (기울기, 좌우 뒤집기, 가운데 x, 가운데 y). x·y 는 지금 운동화 자리의 왼쪽 아래에서 잰 값(두 짝 너비 = 1)
-POSE = ((-10, True, .66, .47), (12, False, .36, .21))   # 한 짝은 오른쪽, 한 짝은 왼쪽을 보고 살짝 기대어 놓는다(1/2 정오님: 나란히 놓으면 재미없다)
+POSE = ((-30, True, .69, .575), (6, False, .483, .22))   # 뒤 짝은 오른쪽 아래로 기울고 앞 짝은 왼쪽을 본다(1/2 정오님이 시안 4번을 고름)
 
 
 def turned(a, angle, flip, length):
@@ -33,7 +33,7 @@ def turned(a, angle, flip, length):
 
 def swap(a, m, n, one, pose=None):
     """코디 원본(그림, 칸 지도)에서 n번 칸 운동화를 새 신발로 바꾼다"""
-    a, m = a.copy(), m.copy(); k = m[..., 2] == n; grp = int(np.median(m[..., 1][k])); ys, xs = np.where(k); x0, y1, w = xs.min(), ys.max() + 1, xs.max() + 1 - xs.min()
+    a, m = a.copy(), m.copy(); k = m[..., 2] == n; grp = int(np.median(m[..., 1][k])); ys, xs = np.where(k); x0, y1, w = xs.min(), max(1504, ys.max() + 1), min(315, xs.max() + 1 - xs.min())   # 315: f-coat-cotton 만 신발이 크게 그려져 있어 다른 그림과 같은 크기로
     a[k] = np.median(a[:20, :20].reshape(-1, 3), 0); m[k] = 0
     put = [(turned(one, angle, flip, w * ONE), cx, cy) for angle, flip, cx, cy in pose or POSE]
     left = min(round(cx * w - s.shape[1] / 2) for s, cx, _ in put)      # 왼쪽 끝은 지금 운동화와 같게: 그래야 옷 전체가 밀리지 않는다
@@ -62,11 +62,11 @@ def main():
         # build 는 그림 전체를 가운데로 맞추므로 신발 끝이 1~2픽셀만 달라도 옷이 밀린다: 옷이 똑같이 겹치는 만큼 되돌린다
         dx = min(range(-12, 13), key=lambda d: (np.roll(after[1], d, 1)[:1000] != before[1][:1000]).sum()); after = [np.roll(z, dx, 1) for z in after]
         # 신발 자리 밖은 원래 그림 그대로 쓴다. 다르면 안 되고, 그림 끝에 닿는 그림자만 아주 조금(투명도 12 이하) 다를 수 있다
-        out = np.ones(after[1].shape[:2], bool); out[1200:, :600] = False; inner = out.copy(); inner[:, :12] = inner[:, -12:] = False
+        out = np.ones(after[1].shape[:2], bool); out[1120:, :600] = False; inner = out.copy(); inner[:, :12] = inner[:, -12:] = False
         assert (after[1][inner] == before[1][inner]).all() and np.abs(after[0][..., 3].astype(int) - before[0][..., 3])[inner].max() <= 12, e['id']
         for z, o in zip(after, before): z[out] = o[out]
         diff = (before[0] != after[0]).any(-1) | (before[1] != after[1]).any(-1); ys, xs = np.where(diff); x0, y0, x1, y1 = (int(v) for v in (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1))
-        assert x1 - x0 < 420 and y1 - y0 < 340, (e['id'], x0, y0, x1, y1)      # 신발 밖은 그대로여야 한다
+        assert x1 - x0 < 420 and y1 - y0 < 400, (e['id'], x0, y0, x1, y1)      # 신발 밖은 그대로여야 한다
         cut = np.s_[y0:y1, x0:x1]
         Image.fromarray(after[0][cut], 'RGBA').save(base.OUT / f"{e['id']}-grey-shoes.webp", quality=92, method=6)
         Image.fromarray(after[1][cut]).save(base.OUT / f"{e['id']}-grey-shoes-layers.png", optimize=True)
