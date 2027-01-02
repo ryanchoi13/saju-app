@@ -95,18 +95,22 @@ class DailyTalismanTests(TestCase):
             for kind in ("좋음", "주의"):
                 s = dt.pick(domain_note={"domain": dom, "kind": kind}, shinsal_name="지살", grade="보통",
                             luck_element="木", account_key="a", d=d)
-                texts.add((s["name"], s["desc"]))
+                texts.add((s["name"], s["short"], s["desc"]))
         for name in dt.SHINSAL_PARTS:
             for grade in ("좋음", "보통", "주의"):
                 s = dt.pick(domain_note=None, shinsal_name=name, grade=grade, luck_element="木", account_key="a", d=d)
-                texts.add((s["name"], s["desc"]))
-        self.assertEqual(len(texts), 6 + 36)          # 42가지 모두 서로 다른 이름+설명
-        for name, desc in texts:
+                texts.add((s["name"], s["short"], s["desc"]))
+        self.assertEqual(len(texts), 18)               # 부적마다 글 하나. 등급으로 나누지 않는다
+        for name, short, desc in texts:
             self.assertTrue(name.endswith("부") and 2 <= len(name) <= 5, name)
-            self.assertLessEqual(len(desc), 60, desc)
-            self.assertEqual(find_banned(name + desc), [], desc)
-            for bad in ("기운", "효과", "반드시", "액운", "재앙", "복이", "행운이 온"):
-                self.assertNotIn(bad, name + desc)
+            self.assertLessEqual(len(short), 45, short)
+            self.assertLessEqual(len(desc), 165, desc)
+            self.assertTrue(desc.startswith("오늘은 ") and f" {name}는 " in desc, desc)
+            for line in (short, desc):
+                self.assertTrue(line.endswith("도록 돕는 부적이에요."), line)      # 효용은 여기까지만, 장담하지 않는다
+                self.assertEqual(find_banned(line), [], line)
+                for bad in ("보세요", "담았어요", "썼어요", "옮겼어요", "효과", "반드시", "액운", "재앙", "복이", "행운이 온", "막아 "):
+                    self.assertNotIn(bad, line)                                  # 조언·만든 방법·효험 주장 없음
         self.assertEqual({k for k in dt.SHINSAL_TEXT}, set(dt.SHINSAL_PARTS))
 
     def test_names_and_hanja_2027(self):
@@ -129,10 +133,12 @@ class DailyTalismanTests(TestCase):
             self.assertEqual(s["version"], dt.SPEC_VERSION)
             self.assertEqual(len(s["hanja"]), 3)
             self.assertTrue(s["hanja"].endswith("符"))
-        self.assertEqual(dt.SPEC_VERSION, 2)
+        self.assertEqual(dt.SPEC_VERSION, 3)
         self.assertEqual(len(set(dt.NAME_HANJA.values())), 18)
 
-    def test_desc_unchanged_2027(self):
-        # 이번에는 이름만 바꿨다. 설명 문장은 보류(바꾸지 않음).
-        self.assertEqual(dt.DOMAIN_TEXT[("money", "good")][1], "금전 흐름이 가벼운 날의 뜻을 담았어요. 쓸 곳과 모을 곳을 먼저 나눠 보세요.")
-        self.assertEqual(dt.SHINSAL_TEXT["년살"][1], "시선이 모이는 날")
+    def test_shinsal_is_named_only_when_it_chose_the_talisman(self):
+        for name, (_, short, desc) in dt.SHINSAL_TEXT.items():
+            label = {"년살": "도화살"}.get(name, name if name.endswith("살") else name + "살")
+            self.assertIn(f"{label}이 들어오는 날", short); self.assertIn(f"{label}이 들어오는 날", desc)
+        for _, short, desc in dt.DOMAIN_TEXT.values():
+            self.assertNotIn("살이 들어오는", short + desc)
