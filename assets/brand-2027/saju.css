@@ -193,6 +193,8 @@ html:not(#z)[data-brand] body #view-saju .report-facts {
   border:0!important; border-top:1px solid var(--d27-line)!important; background:none!important;
   font-size:13px!important; color:var(--d27-sub)!important; }
 html:not(#z)[data-brand] body #view-saju .report-facts strong { color:var(--d27-ink)!important; font-weight:800; }
+/* 산 풀이: '다시 읽기' 버튼 바로 아래 작은 구매일 */
+html:not(#z)[data-brand] body #view-saju .d27-bought-note { margin:8px 0 0!important; font-size:12px!important; font-weight:500; line-height:1.4!important; text-align:center; color:var(--d27-sub)!important; }
 /* 안 산 사람: 가격은 버튼 오른쪽에만 */
 html:not(#z)[data-brand] body #view-saju #saju-basic .reading-lead:has(#daewoonBox.daewoon-free:not(.hidden)) .report-facts,
 html:not(#z)[data-brand] body #view-saju #saju-year .reading-lead:has(#sinnianTeaserBox:not(.hidden)) .report-facts { display:none!important; }

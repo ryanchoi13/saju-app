@@ -39,8 +39,9 @@ const current={report_key:'sinnian',report_title:generated.title,report_content:
     assert.equal(typeof w.refreshOwnedReading,'undefined');
     evaluate(`currentUserId='user_qa';currentCoin=700;serverUnlockedReports=${JSON.stringify([current])};`);
     w.restoreUnlockedUIFromReports();
-    assert.equal(doc.querySelector('#sinnianBox .reading-primary').textContent,'풀이 보기');
-    assert.equal(doc.querySelector('[data-report-price="sinnian"]').textContent,'2월 1일 구매');
+    assert.equal(doc.querySelector('#sinnianBox .reading-primary').textContent,'다시 읽기');
+    assert.match(doc.querySelector('#sinnianBox .reading-primary + .d27-bought-note').textContent,/^\d\d\.02\.01 구매 완료$/);
+    assert(doc.querySelector('[data-report-price="sinnian"]').classList.contains('hidden'));
     w.openReadingReport(0);
     assert.equal(doc.querySelectorAll('#archiveModalBody [data-report-domain]').length,5);
     assert.equal(doc.getElementById('annualYearPanel').hidden,false);

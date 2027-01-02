@@ -185,7 +185,7 @@ const FIXTURES = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], '
     // 평생운세를 산 사람: '풀이 보기' 버튼이 그 자리에 보여야 한다(12/10 버튼이 사라지던 문제)
     w.eval(`currentUserId='u1'; serverUnlockedReports=[{report_key:'daewoon',report_title:'평생운세',report_content:'<p>본문</p>',created_at:'2026.12.10'}]; refreshReportEntrypoints();`);
     assert.ok(!box.classList.contains('hidden'), '산 사람: 평생운세 칸 보임');
-    assert.equal([...box.querySelectorAll('button')].map(b => b.textContent)[0], '풀이 보기');
+    assert.equal([...box.querySelectorAll('button')].map(b => b.textContent)[0], '다시 읽기');
     assert.equal(box.querySelector('[data-preview-gate]'), null);
     console.log(`PASS: preview gate — ${Object.keys(FIXTURES).join(', ')}, lifetime, lifetime owner`);
     w.close();
