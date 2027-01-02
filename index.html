@@ -28,6 +28,7 @@
     <script src="/assets/design-init.js?v=20270101-m1"></script>
     <script src="/assets/session-client.js?v=1"></script>
     <script src="/assets/usage.js?v=20270101-1" defer></script>
+    <script src="/assets/back-nav.js?v=20270102-1" defer></script>
     <script src="/assets/date-pick.js?v=20270102-w1" defer></script>
     <script src="/assets/talisman.js?v=20261117-1"></script>
     <link rel="stylesheet" href="/assets/annual-reading.css?v=20261124-r1">
@@ -2810,13 +2811,12 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
             document.getElementById('onboardingInputView').classList.add('hidden');
             document.getElementById('sajuEditBack').classList.add('hidden');
             resetSajuFormMode();
-            if (sajuEditPushed) { sajuEditPushed = false; try { history.back(); } catch (e) {} }
             switchTab('today');
             document.getElementById('bottomNavBar').classList.remove('hidden');
         }
 
         // 11/15: 정보 수정 화면은 뒤로 가기 화살표·폰 뒤로 가기로 열기 전 탭으로 돌아간다(처음 입력할 때는 뒤로 갈 곳이 없어 화살표를 숨긴다).
-        let sajuEditReturnTab = 'saju', sajuEditPushed = false;
+        let sajuEditReturnTab = 'saju';
         function resetSajuFormMode() {
             document.getElementById('onboardingInputView').classList.remove('is-edit');
             document.getElementById('sajuFormTitle').textContent = '사주 명식 입력';
@@ -2833,21 +2833,17 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
             ['today', 'saju', 'theme', 'mypage'].forEach(t => document.getElementById(`view-${t}`).classList.add('hidden'));
             document.getElementById('bottomNavBar').classList.add('hidden');
             window.scrollTo(0, 0);
-            try { history.pushState({dalhaSajuEdit: true}, '', location.href); sajuEditPushed = true; } catch (e) { sajuEditPushed = false; }
         }
-        function closeSajuEditForm(fromPop) {
+        function closeSajuEditForm() {
             const form = document.getElementById('onboardingInputView');
             if (form.classList.contains('hidden')) return;
             form.classList.add('hidden');
             document.getElementById('sajuEditBack').classList.add('hidden');
             resetSajuFormMode();
-            if (sajuEditPushed && fromPop !== true) { sajuEditPushed = false; try { history.back(); } catch (e) {} }
-            else sajuEditPushed = false;
             switchTab(sajuEditReturnTab);
             document.getElementById('bottomNavBar').classList.remove('hidden');
             window.scrollTo(0, 0);
         }
-        window.addEventListener('popstate', () => { if (sajuEditPushed && !history.state?.dalhaSajuEdit) closeSajuEditForm(true); });
 
         // ---- v2 Tab 1: 서버 story 가 한 줄(제목)·총운·분야·마무리를 준다. 레거시 title/advice/time_flow 는 없을 때만 ----
         const DC3_STEM_LABEL = {day:'일', month:'월', year:'년', hour:'시'};
@@ -2996,7 +2992,6 @@ function renderScoreBasis(fortune) {
 
         // ---- "자세히 보기" 창: 열기/닫기 · 포커스 이동·복귀·가둠 · ESC · 뒤로가기 · 스크롤 잠금 ----
         let dc3Opener = null;
-        let dc3HistoryPushed = false;
         function dc3IsOpen() { return document.getElementById('dc3Sheet').classList.contains('is-open'); }
         function dc3Focusables() {
             return [...document.getElementById('dc3Sheet').querySelectorAll('button, [href], [tabindex]:not([tabindex="-1"])')].filter(el => !el.hidden && el.offsetParent !== null);
@@ -3021,21 +3016,17 @@ function renderScoreBasis(fortune) {
             document.body.classList.add('dc3-locked');
             sheet.querySelector('.dc3-scroll').scrollTop = 0;
             document.addEventListener('keydown', dc3OnKey);
-            try { history.pushState({dalhaSheet: true}, '', location.href); dc3HistoryPushed = true; } catch (e) { dc3HistoryPushed = false; }
             sheet.focus({preventScroll: true});
         }
-        function closeDailySheet(fromPop) {
+        function closeDailySheet() {
             if (!dc3IsOpen()) return;
             document.getElementById('dc3Backdrop').classList.remove('is-open');
             document.getElementById('dc3Sheet').classList.remove('is-open');
             document.body.classList.remove('dc3-locked');
             document.removeEventListener('keydown', dc3OnKey);
-            if (dc3HistoryPushed && fromPop !== true) { dc3HistoryPushed = false; try { history.back(); } catch (e) {} }
-            else dc3HistoryPushed = false;
             if (dc3Opener && document.contains(dc3Opener)) dc3Opener.focus({preventScroll: true});
             dc3Opener = null;
         }
-        window.addEventListener('popstate', () => { if (dc3IsOpen()) closeDailySheet(true); });
 
         const OUTFIT_HEX = {
             '카키':'#4B4E3C', '올리브 그린':'#4B4E3C', '청록':'#2A9D8F', '소프트 코랄':'#F4978E', '레드':'#D64545', '베이지':'#D9C3A5',
@@ -3815,8 +3806,7 @@ function renderScoreBasis(fortune) {
         }
         function openServerArchiveDetail(idx) { openReadingReport(idx); }
         function closeArchiveDetailModal() {
-            if (history.state?.dalhaReader === true) history.back();
-            else dismissReadingReport();
+            dismissReadingReport();
         }
 
         function showChargeDone(amount, target, testOnly) {
@@ -4025,6 +4015,7 @@ function renderScoreBasis(fortune) {
 
         function switchTab(tabId) {
             // 1/1 정오님: 다른 탭으로 가면 늘 맨 위부터(아래 window.scrollTo). 보던 탭을 다시 누를 때는 tapTab
+            window.dalhaNav?.leaveTab();
             if (tabId === 'today') refreshDailyAnalysisIfNeeded();
             if (tabId !== 'mypage') closeArchiveListModal();
             ['today', 'saju', 'theme', 'mypage'].forEach(t => {
@@ -4038,6 +4029,7 @@ function renderScoreBasis(fortune) {
             if (tabId === 'mypage') renderServerArchive();
             if (tabId === 'saju' || tabId === 'theme') refreshReportEntrypoints();
             window.scrollTo(0, 0);
+            window.dalhaNav?.tab(tabId);
         }
         // 1/1 정오님: 아래 탭을 누를 때 — 보던 탭이면 맨 위로 부드럽게, 아니면 그 탭으로(맨 위부터)
         // 1/1: 아이폰 사파리는 터치 리스너가 있어야 :active(누를 때 회색)가 보인다
@@ -4124,7 +4116,6 @@ function renderScoreBasis(fortune) {
             window.dalhaUsage?.('preview_open', {product: key}, {once: true});
             if (modal.classList.contains('hidden')) {
                 readingReturnState = {scrollY:window.scrollY, focus:document.activeElement, overflow:document.body.style.overflow, url:location.href};
-                history.pushState({dalhaReader:true}, '', '#report');
             }
             readingReportIndex = -1;
             modal.dataset.annualReader = 'false'; modal.dataset.annualPartitioned = 'false';
@@ -4178,7 +4169,6 @@ function renderScoreBasis(fortune) {
             const modal = document.getElementById('archiveDetailModal');
             if (modal.classList.contains('hidden')) {
                 readingReturnState = {scrollY:window.scrollY, focus:document.activeElement, overflow:document.body.style.overflow, url:location.href};
-                history.pushState({dalhaReader:true}, '', '#report');
             }
             readingReportIndex = -1;
             modal.dataset.annualReader = 'false'; modal.dataset.annualPartitioned = 'false';
@@ -4962,7 +4952,6 @@ function renderScoreBasis(fortune) {
             delete modal.dataset.sample;
             if (modal.classList.contains('hidden')) {
                 readingReturnState = {scrollY:window.scrollY, focus:document.activeElement, overflow:document.body.style.overflow, url:location.href};
-                history.pushState({dalhaReader:true}, '', '#report');
             }
             readingReportIndex = freeItem ? -1 : index;
             // 견본·무료로 보는 풀이는 내 보관함 풀이가 아니라 PDF 저장 버튼을 숨긴다
@@ -5171,10 +5160,6 @@ function renderScoreBasis(fortune) {
                 const index = event.key === 'Home' ? 0 : event.key === 'End' ? keys.length - 1 : (current + (event.key === 'ArrowRight' ? 1 : -1) + keys.length) % keys.length;
                 selectSajuSection(keys[index]);
                 document.getElementById(`saju-tab-${keys[index]}`).focus();
-            });
-            window.addEventListener('popstate', () => {
-                if (!history.state?.dalhaReader) dismissReadingReport();
-                else { history.replaceState(null, '', location.pathname + location.search); dismissReadingReport(); }
             });
             document.getElementById('archiveDetailModal').addEventListener('keydown', event => {
                 if (event.key === 'Escape') { event.preventDefault(); closeArchiveDetailModal(); return; }

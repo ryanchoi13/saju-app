@@ -13,6 +13,8 @@ on:
       - 'scripts/test_usage.cjs'
       - 'scripts/test_resume_login.cjs'
       - 'scripts/test_theme_owned_foot.cjs'
+      - 'scripts/test_back_nav.cjs'
+      - 'assets/back-nav.js'
       - 'backend/tests/test_usage_log.py'
       - 'account_security.py'
       - 'tarot_service.py'
@@ -52,7 +54,7 @@ jobs:
       - run: pip install -r requirements.txt pytest httpx
       - run: npm install --ignore-scripts --package-lock=false
       - run: node scripts/test_landing.cjs && node scripts/test_kakao_profile.cjs && node scripts/test_withdraw_dialog.cjs && node scripts/test_pptx_comments.cjs
-      - run: node scripts/test_session_client.cjs && node scripts/test_usage.cjs && node scripts/test_resume_login.cjs && node scripts/test_theme_owned_foot.cjs
+      - run: node scripts/test_session_client.cjs && node scripts/test_usage.cjs && node scripts/test_resume_login.cjs && node scripts/test_theme_owned_foot.cjs && node scripts/test_back_nav.cjs
       - run: node scripts/test_daily_refresh.cjs
       - run: node scripts/test_launch_scope.cjs
       - run: node scripts/test_preview_gate.cjs
