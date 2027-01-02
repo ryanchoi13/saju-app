@@ -11,7 +11,8 @@ function setup(account, profile, status = 'new_user') {
     let sdkAccount = account;
     const ctx = {
         console, currentUserId: null, currentCoin: 0, serverUnlockedReports: [],
-        document: {getElementById(id) {
+        AbortController, setTimeout, clearTimeout,
+        document: {documentElement: {classList: {contains: () => false, remove() {}}}, getElementById(id) {
             if (!nodes.has(id)) {
                 const classes = new Set();
                 nodes.set(id, {hidden: false, textContent: '', classList: {

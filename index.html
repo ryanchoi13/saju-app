@@ -566,7 +566,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
     <link rel="stylesheet" href="/assets/design-system.css?v=20261208-line1">
     <link rel="stylesheet" href="/assets/tarot-v2.css?v=1">
     <link rel="stylesheet" href="/assets/reading-tabs-v2.css?v=20261108-p1">
-    <link rel="stylesheet" href="/assets/landing.css?v=20261216-saju">
+    <link rel="stylesheet" href="/assets/landing.css?v=20270102-resume">
     <script src="/assets/design-controls.js?v=20261214-f2" defer></script>
     <script src="/assets/design-sample.js?v=20270101-m1" defer></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -590,6 +590,8 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
     <script src="/assets/brand-2026/brand-ui.js?v=20261208-ad1" defer></script>
 </head>
 <body>
+    <script>/* 2027-01-02 정오님: 로그인해 둔 사람에게는 로그인 화면을 보이지 않는다. 이 기기에서 로그인한 표시가 있으면 확인하는 동안 가려 둔다(checkAutoLoginSession 이 푼다). */
+        try { if (!window.DALHA_DESIGN_SAMPLE && localStorage.getItem('dalha_kakao_id')) document.documentElement.classList.add('dalha-resuming'); } catch (_) {}</script>
     <div id="dalhaSplash" aria-hidden="true">
         <img class="sp-art" alt="">
         <div class="sp-title">달하</div>
@@ -618,6 +620,12 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
         </header>
 
         <main>
+            <!-- 로그인해 둔 사람이 다시 열었을 때: 로그인 화면 대신 잠깐 보인다 -->
+            <div id="resumeView" class="resume-view" role="status">
+                <p id="resumeMessage">오늘의 운세를 불러오고 있어요</p>
+                <button type="button" id="resumeRetry" class="resume-retry" onclick="checkAutoLoginSession()" hidden>다시 시도</button>
+            </div>
+
             <!-- 로그인 게이트 -->
             <div id="view-login-gate" class="dalha-landing">
                 <section class="landing-hero" aria-labelledby="landing-title">
@@ -2436,12 +2444,26 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
             }
         }
 
+        function endResume() { document.documentElement.classList.remove('dalha-resuming'); }
+        function showResume(failed) {
+            document.getElementById('resumeMessage').textContent = failed ? '연결이 원활하지 않아요.' : '오늘의 운세를 불러오고 있어요';
+            document.getElementById('resumeRetry').hidden = !failed;
+        }
         async function checkAutoLoginSession() {
             if (window.DALHA_DESIGN_SAMPLE) return;
+            const waiting = document.documentElement.classList.contains('dalha-resuming');
+            const controller = new AbortController();
+            const timeout = waiting ? setTimeout(() => controller.abort(), 25000) : null;
+            if (waiting) showResume(false);
 
             try {
-                const sRes = await fetch('/api/auth/session', {cache:'no-store'});
-                if (!sRes.ok) return;
+                const sRes = await fetch('/api/auth/session', {cache:'no-store', signal:controller.signal});
+                if (sRes.status === 401) {   // 로그인이 풀림: 그때만 로그인 화면으로
+                    localStorage.removeItem('dalha_kakao_id');
+                    endResume();
+                    return;
+                }
+                if (!sRes.ok) { if (waiting) showResume(true); return; }
                 const sData = await sRes.json();
                 const savedKakaoId = sData.user_id.slice(5);
                 localStorage.setItem('dalha_kakao_id', savedKakaoId);
@@ -2484,7 +2506,14 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                     document.getElementById('view-login-gate').classList.add('hidden');
                     document.getElementById('onboardingInputView').classList.remove('hidden');
                 }
-            } catch(e) {}
+                endResume();
+            } catch(e) {
+                // 홈이나 정보 입력 화면까지 이미 넘어갔으면 가리지 않는다.
+                if (document.getElementById('view-login-gate').classList.contains('hidden')) endResume();
+                else if (waiting) showResume(true);
+            } finally {
+                clearTimeout(timeout);
+            }
         }
 
         async function refreshDailyAnalysisIfNeeded() {
