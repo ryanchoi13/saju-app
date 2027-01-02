@@ -20,6 +20,8 @@ const FREE = {status:'free', report_key:'sinnian', report_year:2026, report_titl
     const buy = doc.getElementById('btnSinnian'), free = doc.getElementById('btnSinnianFreeYear');
     assert.equal(buy.querySelector('.d-cta-label').textContent + ' · ' + buy.querySelector('.d-cta-price').textContent, '2027년 운세 보기 · 590 복채');
     assert.equal(doc.getElementById('annualBigPictureYear').textContent, '2027년의');
+    assert.equal(doc.getElementById('annualFacts').textContent, '2027년 운세 + 월별 풀이');
+    assert.equal(doc.getElementById('annualTocYear').textContent, '2027년 총운');
     assert.ok(!free.classList.contains('hidden'));
     assert.equal(free.textContent, '2026년 운세 보기 (무료)');
     await w.openFreeYearReading();

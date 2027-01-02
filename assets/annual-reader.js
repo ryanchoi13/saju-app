@@ -156,8 +156,8 @@ window.setupAnnualReader = function(body, navigation) {
     const panels = [yearPanel, monthPanel];
     const scrollPositions = [0, 0];
     let active = 0;
-    // 2027-01-01 정오님(Read-Annual-Month): 안쪽 탭 이름 '올해 총운 | 월별 풀이'
-    ['올해 총운', '월별 풀이'].forEach((label, i) => {
+    // 2027-01-01 정오님(Read-Annual-Month): 안쪽 탭 이름. 2027-01-02: 지난 해 풀이도 여기서 열리므로 '올해' 대신 연도
+    [reportYear ? `${reportYear}년 총운` : '올해 총운', '월별 풀이'].forEach((label, i) => {
         const button = document.createElement('button');
         button.type = 'button'; button.textContent = label;
         button.id = `annualReaderTab${i}`;

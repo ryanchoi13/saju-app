@@ -32,7 +32,7 @@
     <script src="/assets/talisman.js?v=20261117-1"></script>
     <link rel="stylesheet" href="/assets/annual-reading.css?v=20261124-r1">
     <script src="/assets/ad-slots.js?v=20261229-1" defer></script>
-    <script src="/assets/annual-reader.js?v=20270101-c1" defer></script>
+    <script src="/assets/annual-reader.js?v=20270102-y1" defer></script>
     <script src="https://developers.kakao.com/sdk/js/kakao.min.js"></script>
     <script src="/assets/food-thumbnails-v1/catalog.js?v=8" defer></script>
     <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
@@ -1099,10 +1099,10 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                     <div class="card reading-lead">
                         <span id="annualYearLabel" class="reading-eyebrow">올해·월별</span>
                         <h3><span id="annualBigPictureYear">올해의</span> 큰 그림,<br>한 달씩 나의 속도로</h3>
-                        <div class="report-facts"><span>올해 총운 + 5개 분야 + 12개월</span><strong data-report-price="sinnian">590 복채</strong></div>
+                        <div class="report-facts"><span id="annualFacts">한 해 운세 + 월별 풀이</span><strong data-report-price="sinnian">590 복채</strong></div>
                         <div id="sinnianTeaserBox" class="report-preview">
                             <span class="preview-label">한 해를 이렇게 읽어요</span>
-                            <ol class="s27-year-toc"><li><span class="toc-num">01</span><strong>올해 총운</strong><span>한 해의 중심 흐름과 살펴볼 점</span></li><li><span class="toc-num">02</span><strong>분야별 이야기</strong><span>재물·애정·일·건강·학업</span></li><li><span class="toc-num">03</span><strong>12개월 풀이</strong><span>달마다 눈여겨볼 점과 생활 속 실천</span></li></ol>
+                            <ol class="s27-year-toc"><li><span class="toc-num">01</span><strong id="annualTocYear">한 해 총운</strong><span>한 해의 중심 흐름과 살펴볼 점</span></li><li><span class="toc-num">02</span><strong>분야별 이야기</strong><span>재물·애정·일·건강·학업</span></li><li><span class="toc-num">03</span><strong>12개월 풀이</strong><span>달마다 눈여겨볼 점과 생활 속 실천</span></li></ol>
                             <!-- 2027-01-01 정오님: 읽고 나면 달마다 고르는 모양을 미리 보여 주는 장식(누르지 않음) -->
                             <p class="s27-months-caption">읽고 나면 달마다 이렇게 골라 봐요</p>
                             <div class="s27-months-demo" aria-hidden="true"><span>1월</span><span>2월</span><span>3월</span><span>4월</span><span>5월</span><span>6월</span><span>7월</span><span>8월</span><span>9월</span><span>10월</span><span>11월</span><span>12월</span></div>
@@ -4381,7 +4381,13 @@ function renderScoreBasis(fortune) {
             // 2027-01-01 정오님(Saju-Year): 작은 제목은 '올해운세'(연도는 큰 제목에). 12월에 다음 해를 팔 때만 'N년 운세'.
             document.getElementById('annualYearLabel').textContent = nextYearOnSale ? `${saleYear}년 운세` : '올해운세';
             // 12/20 정오님(문구 수정 1): '올해의 큰 그림'도 연도를 적는다. 산 풀이를 보면 그 해로 아래에서 다시 맞춘다.
-            document.getElementById('annualBigPictureYear').textContent = `${saleYear}년의`;
+            // 2027-01-02 정오님: '올해'는 연말·연초에 어느 해인지 헷갈린다 → 구매 줄과 차례도 연도로 적는다.
+            const showAnnualYear = year => {
+                document.getElementById('annualBigPictureYear').textContent = `${year}년의`;
+                document.getElementById('annualFacts').textContent = `${year}년 운세 + 월별 풀이`;
+                document.getElementById('annualTocYear').textContent = `${year}년 총운`;
+            };
+            showAnnualYear(saleYear);
             Object.entries(configs).forEach(([key, [slotId, buttonId, teaserId]]) => {
                 const index = latestOwnedReportIndex(key);
                 if (key === 'daewoon') {
@@ -4443,7 +4449,7 @@ function renderScoreBasis(fortune) {
                     const doc = reportDocument(item);
                     const year = item.report_year || doc.querySelector('[data-report-year]')?.dataset.reportYear || item.report_title?.match(/\b(\d{4})년?/)?.[1];
                     document.getElementById('annualYearLabel').textContent = !year || Number(year) === koreaYearMonth().year ? '올해운세' : `${year}년 운세`;
-                    if (year) document.getElementById('annualBigPictureYear').textContent = `${year}년의`;
+                    if (year) showAnnualYear(year);
                     document.getElementById('annualMonthChoices').replaceChildren();
                     document.getElementById('annualMonthReading').replaceChildren();
                     if (doc.querySelector('.annual-reading [data-report-month]')) {
