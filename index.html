@@ -28,11 +28,11 @@
     <script src="/assets/design-init.js?v=20270101-m1"></script>
     <script src="/assets/session-client.js?v=1"></script>
     <script src="/assets/usage.js?v=20270101-1" defer></script>
-    <script src="/assets/date-pick.js?v=20270101-3" defer></script>
+    <script src="/assets/date-pick.js?v=20270102-w1" defer></script>
     <script src="/assets/talisman.js?v=20261117-1"></script>
     <link rel="stylesheet" href="/assets/annual-reading.css?v=20261124-r1">
     <script src="/assets/ad-slots.js?v=20261229-1" defer></script>
-    <script src="/assets/annual-reader.js?v=20270101-c1" defer></script>
+    <script src="/assets/annual-reader.js?v=20270102-y1" defer></script>
     <script src="https://developers.kakao.com/sdk/js/kakao.min.js"></script>
     <script src="/assets/food-thumbnails-v1/catalog.js?v=8" defer></script>
     <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
@@ -584,7 +584,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
     <link rel="stylesheet" href="/assets/brand-2027/common.css?v=20270101-h4">
     <link rel="stylesheet" href="/assets/brand-2027/home.css?v=20270102-h5">
     <link rel="stylesheet" href="/assets/brand-2027/saju.css?v=20270101-t1">
-    <link rel="stylesheet" href="/assets/brand-2027/theme.css?v=20270101-t4">
+    <link rel="stylesheet" href="/assets/brand-2027/theme.css?v=20270102-t5">
     <link rel="stylesheet" href="/assets/brand-2027/my.css?v=20270101-m1">
     <script src="/assets/reading-polish.js?v=20261231-noseason" defer></script>
     <script src="/assets/brand-2026/brand-ui.js?v=20261208-ad1" defer></script>
@@ -1099,10 +1099,10 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                     <div class="card reading-lead">
                         <span id="annualYearLabel" class="reading-eyebrow">올해·월별</span>
                         <h3><span id="annualBigPictureYear">올해의</span> 큰 그림,<br>한 달씩 나의 속도로</h3>
-                        <div class="report-facts"><span>올해 총운 + 5개 분야 + 12개월</span><strong data-report-price="sinnian">590 복채</strong></div>
+                        <div class="report-facts"><span id="annualFacts">한 해 운세 + 월별 풀이</span><strong data-report-price="sinnian">590 복채</strong></div>
                         <div id="sinnianTeaserBox" class="report-preview">
                             <span class="preview-label">한 해를 이렇게 읽어요</span>
-                            <ol class="s27-year-toc"><li><span class="toc-num">01</span><strong>올해 총운</strong><span>한 해의 중심 흐름과 살펴볼 점</span></li><li><span class="toc-num">02</span><strong>분야별 이야기</strong><span>재물·애정·일·건강·학업</span></li><li><span class="toc-num">03</span><strong>12개월 풀이</strong><span>달마다 눈여겨볼 점과 생활 속 실천</span></li></ol>
+                            <ol class="s27-year-toc"><li><span class="toc-num">01</span><strong id="annualTocYear">한 해 총운</strong><span>한 해의 중심 흐름과 살펴볼 점</span></li><li><span class="toc-num">02</span><strong>분야별 이야기</strong><span>재물·애정·일·건강·학업</span></li><li><span class="toc-num">03</span><strong>12개월 풀이</strong><span>달마다 눈여겨볼 점과 생활 속 실천</span></li></ol>
                             <!-- 2027-01-01 정오님: 읽고 나면 달마다 고르는 모양을 미리 보여 주는 장식(누르지 않음) -->
                             <p class="s27-months-caption">읽고 나면 달마다 이렇게 골라 봐요</p>
                             <div class="s27-months-demo" aria-hidden="true"><span>1월</span><span>2월</span><span>3월</span><span>4월</span><span>5월</span><span>6월</span><span>7월</span><span>8월</span><span>9월</span><span>10월</span><span>11월</span><span>12월</span></div>
@@ -1124,7 +1124,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
             <!-- 탭 3: 테마운 — 질문에서 기존 리포트로 -->
             <div id="view-theme" class="tab-view hidden reading-view d27-theme">
                 <!-- 2027-01-01 정오님 확정(docs/design/2027-ui Theme-D-List): 빨간 '테마운' + 명조 큰 물음, 아래는 선으로만 나눈 2열 칸.
-                     칸마다 위 작은 이름 · 명조 물음 · 아래 가격(산 풀이는 '산 풀이 · 다시 읽기'), 오른쪽 아래에 그 주제 한자를 아주 옅게. -->
+                     칸마다 위 작은 이름 · 명조 물음 · 아래 가격(산 풀이는 '다시 읽기 ›' + 작게 '26.12.30 구매 완료'), 오른쪽 아래에 그 주제 한자를 아주 옅게. -->
                 <div class="d27-theme-head">
                     <p class="d27-theme-eyebrow">테마운</p>
                     <h2 class="d27-theme-title">어디서부터<br>풀어볼까요?</h2>
@@ -1139,7 +1139,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
                     <button type="button" class="d27-theme-cell" data-kind="saju" data-concern-choice="health" aria-pressed="false" aria-controls="concern-health" onclick="openThemeIntro('health')"><span class="d27-theme-hanja" aria-hidden="true">體</span><span class="d27-theme-name">타고난 체질과 건강</span><strong class="d27-theme-q">타고난 체질과 조심할 때가 궁금해요</strong><span class="d27-theme-price" data-theme-price="health">390 복채</span></button>
                     <button type="button" class="d27-theme-cell" data-kind="saju" data-concern-choice="gunghap" aria-pressed="false" aria-controls="concern-gunghap" onclick="openThemeIntro('gunghap')"><span class="d27-theme-hanja" aria-hidden="true">合</span><span class="d27-theme-name">두 사람의 궁합</span><strong class="d27-theme-q">두 사람은 어떻게 잘 지낼 수 있을까요?</strong><span class="d27-theme-price" data-theme-price="gunghap">490 복채</span></button>
                     <!-- 2027-01-01 정오님 "추천대로": 날짜 고르기(택일). 화면은 assets/date-pick.js -->
-                    <button type="button" class="d27-theme-cell d27-theme-wide" data-kind="saju" onclick="openDatePickPage()"><span class="d27-theme-hanja" aria-hidden="true">擇</span><span class="d27-theme-name">날짜 고르기</span><strong class="d27-theme-q">언제 하면 좋을까요?</strong><span class="d27-theme-price">390 복채</span></button>
+                    <button type="button" class="d27-theme-cell d27-theme-wide" data-kind="saju" onclick="openDatePickPage()"><span class="d27-theme-hanja" aria-hidden="true">擇</span><span class="d27-theme-name">날짜 고르기</span><strong class="d27-theme-q">언제 하면 좋을까요?</strong><span id="datePickFoot" class="d27-theme-price">390 복채</span></button>
                 </div>
                 <!-- 12/16 정오님: 테마운 목록은 질문 줄만. 아래 칸들은 화면에 보이지 않고, 전체 화면 페이지가 제목·소개·목차를 읽어 가는 자료로만 쓴다. -->
                 <section id="concern-business" class="card report-entry hidden" data-concern="business" aria-labelledby="concern-heading-business">
@@ -3781,7 +3781,7 @@ function renderScoreBasis(fortune) {
                 .map((report, index) => ({ report, index, day: purchaseDay(report) }))
                 .sort((a, b) => (a.day === b.day ? b.index - a.index : a.day < b.day ? 1 : -1))
                 .forEach(({ report, index }) => {
-                // 2027 시안 Small-Archive: 줄 하나가 통째로 버튼 — 명조 제목 + '종류 · M월 D일에 산 풀이' + ›
+                // 2027 시안 Small-Archive: 줄 하나가 통째로 버튼 — 명조 제목 + '종류 · M월 D일 구매' + ›
                 const row = document.createElement('button');
                 row.type = 'button'; row.className = 'd27-archive-row';
                 row.setAttribute('aria-label', `${report.report_title} 풀이 보기`);
@@ -3793,7 +3793,7 @@ function renderScoreBasis(fortune) {
                 const boughtOn = purchaseDay(report);
                 const meta = document.createElement('span'); meta.className = 'd27-archive-meta';
                 const parts = [archiveKindName(report.report_key)];
-                if (boughtOn) { const [, mm, dd] = boughtOn.split('-').map(Number); parts.push(`${mm}월 ${dd}일에 산 풀이`); }
+                if (boughtOn) { const [, mm, dd] = boughtOn.split('-').map(Number); parts.push(`${mm}월 ${dd}일 구매`); }
                 meta.textContent = parts.join(' · '); copy.append(meta);
                 // 지금 내 정보와 다른 사주로 산 풀이는 누구 풀이인지 밝힌다.
                 if (report.for_current_saju === false && report.basis_label) {
@@ -4381,7 +4381,13 @@ function renderScoreBasis(fortune) {
             // 2027-01-01 정오님(Saju-Year): 작은 제목은 '올해운세'(연도는 큰 제목에). 12월에 다음 해를 팔 때만 'N년 운세'.
             document.getElementById('annualYearLabel').textContent = nextYearOnSale ? `${saleYear}년 운세` : '올해운세';
             // 12/20 정오님(문구 수정 1): '올해의 큰 그림'도 연도를 적는다. 산 풀이를 보면 그 해로 아래에서 다시 맞춘다.
-            document.getElementById('annualBigPictureYear').textContent = `${saleYear}년의`;
+            // 2027-01-02 정오님: '올해'는 연말·연초에 어느 해인지 헷갈린다 → 구매 줄과 차례도 연도로 적는다.
+            const showAnnualYear = year => {
+                document.getElementById('annualBigPictureYear').textContent = `${year}년의`;
+                document.getElementById('annualFacts').textContent = `${year}년 운세 + 월별 풀이`;
+                document.getElementById('annualTocYear').textContent = `${year}년 총운`;
+            };
+            showAnnualYear(saleYear);
             Object.entries(configs).forEach(([key, [slotId, buttonId, teaserId]]) => {
                 const index = latestOwnedReportIndex(key);
                 if (key === 'daewoon') {
@@ -4443,7 +4449,7 @@ function renderScoreBasis(fortune) {
                     const doc = reportDocument(item);
                     const year = item.report_year || doc.querySelector('[data-report-year]')?.dataset.reportYear || item.report_title?.match(/\b(\d{4})년?/)?.[1];
                     document.getElementById('annualYearLabel').textContent = !year || Number(year) === koreaYearMonth().year ? '올해운세' : `${year}년 운세`;
-                    if (year) document.getElementById('annualBigPictureYear').textContent = `${year}년의`;
+                    if (year) showAnnualYear(year);
                     document.getElementById('annualMonthChoices').replaceChildren();
                     document.getElementById('annualMonthReading').replaceChildren();
                     if (doc.querySelector('.annual-reading [data-report-month]')) {
@@ -4482,7 +4488,7 @@ function renderScoreBasis(fortune) {
 
         // 2027-01-01 정오님 확정: 테마운 목록·사기 전 화면에 같은 한자를 아주 옅게 깐다.
         const THEME_HANJA = {business:'業', venture:'商', love:'緣', family:'家', wealth:'財', study:'學', health:'體', gunghap:'合'};
-        // 목록 칸 아래 줄: 안 산 테마는 가격, 산 테마는 '산 풀이 · 다시 읽기'(회색 그대로, 빨강 없음).
+        // 목록 칸 아래 줄: 안 산 테마는 가격, 산 테마는 '다시 읽기 ›' + 작게 '26.12.30 구매 완료'(2027-01-02 정오님: '산 풀이'는 어색하다).
         // 산 풀이를 누르면 지금처럼 openThemeIntro → latestOwnedReportIndex 로 바로 본문이 열린다.
         // 궁합은 상대마다 새로 사는 풀이라 늘 가격을 보여 준다(누르면 '이전에 본 궁합'이 있는 궁합 페이지).
         function paintThemeChoices() {
@@ -4492,9 +4498,33 @@ function renderScoreBasis(fortune) {
                 const cached = themePreviewCache[key]?.price_coins;
                 const price = Number.isFinite(Number(cached)) && cached ? `${cached} ${COIN_UNIT}` : el.dataset.price;
                 const owned = key !== 'gunghap' && latestOwnedReportIndex(key) >= 0;
-                el.textContent = owned ? '산 풀이 · 다시 읽기' : price;
+                if (owned) paintThemeFoot(el, '다시 읽기 ›', shortPurchaseLabel(serverUnlockedReports[latestOwnedReportIndex(key)]));
+                else el.textContent = price;
                 el.closest('[data-concern-choice]')?.toggleAttribute('data-owned', owned);
             });
+            paintDatePickFoot();
+        }
+        function paintThemeFoot(el, action, note) {
+            const strong = document.createElement('span'), small = document.createElement('span');
+            strong.className = 'd27-theme-again'; strong.textContent = action;
+            small.className = 'd27-theme-note'; small.textContent = note;
+            el.replaceChildren(strong, small);
+        }
+        function shortPurchaseLabel(report) {
+            const day = reportPurchaseDay(report);
+            return day ? `${day.slice(2).replace(/-/g, '.')} 구매 완료` : '구매 완료';
+        }
+        // 날짜 고르기는 일마다 새로 산다. 고른 날이 아직 안 지났으면 가장 가까운 날을 보여 주고, 지나면 다시 가격만 보인다.
+        function paintDatePickFoot() {
+            const el = document.getElementById('datePickFoot');
+            if (!el) return;
+            if (!el.dataset.price) el.dataset.price = el.textContent;
+            const today = new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Seoul'}).format(new Date());
+            const coming = serverUnlockedReports.filter(r => r.report_key === 'datepick' && r.for_current_saju !== false
+                && /^\d{4}-\d{2}-\d{2}$/.test(r.pick_best || '') && r.pick_best >= today).sort((a, b) => a.pick_best < b.pick_best ? -1 : 1);
+            if (!coming.length) { el.textContent = el.dataset.price; return; }
+            const more = coming.length > 1 ? ` 외 ${coming.length - 1}건` : '';
+            paintThemeFoot(el, `${coming[0].report_title}${more} ›`, `새로 고르기 ${el.dataset.price}`);
         }
         // 사기 전 화면 머리: 한자(크게·옅게) + 작은 빨간 갈래 이름 + 명조 물음 + 소개 한 줄.
         function buildThemeHero(key) {

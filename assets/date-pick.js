@@ -77,7 +77,7 @@
                 }
                 ready = {body, owned: data.owned};
                 const own = Number.isInteger(data.owned);
-                say(own ? '이미 산 풀이예요. 다시 열어 드릴게요.' : data.picks > 1
+                say(own ? '이미 구매한 풀이예요. 다시 열어 드릴게요.' : data.picks > 1
                     ? `좋은 날이 ${data.count}일 있어요. 그중 가장 나은 ${data.picks === 3 ? '사흘' : '이틀'}을 골라 드려요.` : '좋은 날이 하루 있어요. 그날을 알려 드려요.', true);
                 $('pickSubmit').lastElementChild.hidden = own;
                 $('pickSubmit').disabled = false;

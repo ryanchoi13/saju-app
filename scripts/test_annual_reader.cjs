@@ -46,9 +46,10 @@ const current={report_key:'sinnian',report_title:generated.title,report_content:
     assert.equal(doc.getElementById('annualYearPanel').hidden,false);
     assert.equal(doc.getElementById('annualMonthPanel').hidden,true);
     assert.match(doc.getElementById('annualYearPanel').textContent,/올해 총운/);
-    // 2027-01-01 시안(Read-Annual-Month): 머리는 'N년 운세' 한 줄, 안쪽 탭은 '올해 총운 | 월별 풀이'
+    // 2027-01-01 시안(Read-Annual-Month): 머리는 'N년 운세' 한 줄, 안쪽 탭은 'N년 총운 | 월별 풀이'(2027-01-02 정오님: 올해 → 연도)
     assert.equal(doc.getElementById('archiveModalTitle').textContent,'2026년 운세');
-    assert.deepEqual([...doc.querySelectorAll('#readingReportContents button')].map(b=>b.textContent),['올해 총운','월별 풀이']);
+    assert.deepEqual([...doc.querySelectorAll('#readingReportContents button')].map(b=>b.textContent),['2026년 총운','월별 풀이']);
+    assert.equal(doc.getElementById('annualFacts').textContent,'2026년 운세 + 월별 풀이');
     assert.equal(doc.getElementById('readingReportMeta').textContent,'');
     const quickMonth=doc.querySelector('#sinnianBox .reading-secondary');
     assert.ok(quickMonth);
