@@ -583,7 +583,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
     <link rel="stylesheet" href="/assets/brand-2027/tokens.css?v=20270101-m1">
     <link rel="stylesheet" href="/assets/brand-2027/common.css?v=20270101-h4">
     <link rel="stylesheet" href="/assets/brand-2027/home.css?v=20270102-h5">
-    <link rel="stylesheet" href="/assets/brand-2027/saju.css?v=20270101-t1">
+    <link rel="stylesheet" href="/assets/brand-2027/saju.css?v=20270102-t2">
     <link rel="stylesheet" href="/assets/brand-2027/theme.css?v=20270102-t5">
     <link rel="stylesheet" href="/assets/brand-2027/my.css?v=20270101-m1">
     <script src="/assets/reading-polish.js?v=20261231-noseason" defer></script>
@@ -4399,8 +4399,8 @@ function renderScoreBasis(fortune) {
                 const price = document.querySelector(`[data-report-price="${key}"]`);
                 if (price) {
                     if (!price.dataset.price) price.dataset.price = price.textContent;
-                    price.textContent = index >= 0 ? reportPurchaseLabel(serverUnlockedReports[index]) : price.dataset.price;
-                    price.classList.toggle('report-owned', index >= 0);
+                    price.textContent = price.dataset.price;
+                    price.classList.toggle('hidden', index >= 0);   // 산 풀이는 가격 대신 버튼 아래에 구매일
                 }
                 if (key === 'gunghap') document.getElementById('gunghapPurchaseNote').classList.toggle('hidden', index >= 0);
                 const slot = document.getElementById(slotId);
@@ -4441,10 +4441,12 @@ function renderScoreBasis(fortune) {
                 // 11/15: '구매한 결과 · 제목' 안내는 지금 보는 칸과 같은 말이라 뺀다.
                 const open = document.createElement('button');
                 open.className = 'reading-primary';
-                // 11/15: 산 풀이는 어느 칸이든 같은 '풀이 보기'. 구매 사실은 위 칸에 구매일로 작게 보인다.
-                open.textContent = '풀이 보기';
+                // 2027-01-02 정오님: 테마운 칸처럼 '다시 읽기', 구매일은 버튼 바로 아래에 작게.
+                open.textContent = '다시 읽기';
                 open.onclick = () => openReadingReport(index);
-                slot.append(open);
+                const bought = document.createElement('p');
+                bought.className = 'd27-bought-note'; bought.textContent = shortPurchaseLabel(item);
+                slot.append(open, bought);
                 if (key === 'sinnian') {
                     const doc = reportDocument(item);
                     const year = item.report_year || doc.querySelector('[data-report-year]')?.dataset.reportYear || item.report_title?.match(/\b(\d{4})년?/)?.[1];
@@ -4546,7 +4548,7 @@ function renderScoreBasis(fortune) {
         function applyDaewoonFreeChrome() {
             // 12/10 정오님: 평생운세 유료(12/14 가격 990). 안 산 사람은 원국표 + 1번 칸 미리보기 → 봉한 한 장 + 버튼.
             const price = document.querySelector('[data-report-price="daewoon"]');
-            if (price) { price.textContent = `990 ${COIN_UNIT}`; price.classList.remove('report-owned'); }
+            if (price) { price.textContent = `990 ${COIN_UNIT}`; price.classList.remove('hidden'); }
             const facts = price?.previousElementSibling;
             if (facts) facts.textContent = '성향 + 지금 대운 + 인생 흐름 · 한 번 구매';
             ['btnDaewoon','daewoonTeaserBox','lifetimePurchaseCaption','daewoonFlowOpen'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
