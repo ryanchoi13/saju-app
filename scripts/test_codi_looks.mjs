@@ -30,7 +30,7 @@ assert.throws(()=>coloursFor({drawing:'none',colors:{}},registry),/Unknown drawi
 const store={};globalThis.localStorage={getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=v;}};
 const url='data:text/javascript;base64,'+Buffer.from(code).toString('base64');
 const screenCode=fs.readFileSync(new URL('screen.js',dir),'utf8').replace(/from '\.\/renderer\.js[^']*'/,`from '${url}'`).replace("new URL('./',import.meta.url).href","'/'");
-const {savedChoice,storageKey,usedIn,describe,whereNote,codiTip,worn,isBlank}=await import('data:text/javascript;base64,'+Buffer.from(screenCode).toString('base64'));
+const {savedChoice,storageKey,usedIn,describe,whereNote,codiTip,worn,isBlank,greySneaker,cover}=await import('data:text/javascript;base64,'+Buffer.from(screenCode).toString('base64'));
 const payload={options:['casual','business_casual','business_formal'],default:'business_casual'};
 assert.equal(savedChoice(payload,'me'),'business_casual');store[storageKey('me')]='business_formal';
 assert.equal(savedChoice(payload,'me'),'business_formal');assert.equal(savedChoice(payload,'other'),'business_casual');
@@ -53,3 +53,8 @@ assert.equal(usedIn(look,'B'),'정장');assert.equal(usedIn(look,'A'),'');assert
 assert.equal(isBlank(new Uint8ClampedArray(8)),true);assert.equal(isBlank(new Uint8ClampedArray([0,0,0,0,9,9,9,255])),false);
 assert.match(screenCode,/<img class="codi-picture"/);assert.doesNotMatch(screenCode,/<canvas/);
 console.log('codi looks renderer ok',registry.length);
+// 2027-01-02 회색 운동화: 회색이고 맑은 날에만, 원본은 그대로 두고 덮는다
+{const e=registry.find(e=>e.id==='m-puffer-cardigan-denim'),lk=(color,label='운동화',more={})=>({drawing:e.id,items:[{slot:'shoes',label,color}],...more});
+ assert.ok(greySneaker(lk('그레이'),e));assert.ok(!greySneaker(lk('화이트'),e));assert.ok(!greySneaker(lk('그레이','로퍼'),e));assert.ok(!greySneaker(lk('그레이','운동화',{wet:true}),e));assert.ok(!greySneaker(lk('그레이'),{id:'x'}));
+ const under={data:new Uint8ClampedArray(3*2*4),width:3,height:2},made=cover(under,{data:new Uint8ClampedArray(4).fill(9),width:1,height:1},[2,1]);assert.equal(made.data[20],9);assert.equal(made.data[16],0);assert.equal(under.data[20],0);
+ const grey=registry.filter(e=>e.grey_shoes);assert.equal(grey.length,22);for(const e of grey)for(const end of ['.webp','-layers.png'])assert.ok(fs.existsSync(new URL(e.id+'-grey-shoes'+end,dir)),e.id+end);}

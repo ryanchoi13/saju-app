@@ -635,6 +635,8 @@ def build_codi_looks(gender, age, tone_a, tone_b, day, user_seed, weather=None):
     for t in tpos:   # 캐주얼을 먼저 고르고 오피스 캐주얼은 그것과 다르게
         looks[t] = build_look(gender, age, t, tone_a["id"], tone_b["id"], day, user_seed, apparent, wet,
                               beside=looks.get("casual") if t == "business_casual" else None)
+        if wet:   # 비·눈 오는 날: 화면이 회색 운동화를 스웨이드 그림으로 바꾸지 않는다(2027-01-02)
+            looks[t]["wet"] = True
     return dict(version=VERSION, day_kind="day_off" if off else "weekday", options=list(tpos),
                 default="casual" if off else DEFAULT_WEEKDAY_TPO, age_band=age_band(age),
                 apparent_high=apparent,

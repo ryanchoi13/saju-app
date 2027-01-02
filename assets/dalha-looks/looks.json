@@ -8,7 +8,11 @@
    "bottom",
    "shoes"
   ],
-  "tone": "ratio"
+  "tone": "ratio",
+  "grey_shoes": [
+   63,
+   1213
+  ]
  },
  {
   "id": "f-shortpuffer-denim",
@@ -19,7 +23,11 @@
    "bottom",
    "shoes"
   ],
-  "tone": "ratio"
+  "tone": "ratio",
+  "grey_shoes": [
+   65,
+   1213
+  ]
  },
  {
   "id": "f-shortpuffer-cotton",
@@ -30,7 +38,11 @@
    "bottom",
    "shoes"
   ],
-  "tone": "ratio"
+  "tone": "ratio",
+  "grey_shoes": [
+   65,
+   1213
+  ]
  },
  {
   "id": "f-midpuffer-cotton",
@@ -41,7 +53,11 @@
    "bottom",
    "shoes"
   ],
-  "tone": "ratio"
+  "tone": "ratio",
+  "grey_shoes": [
+   64,
+   1213
+  ]
  },
  {
   "id": "f-longpuffer-cotton",
@@ -52,7 +68,11 @@
    "bottom",
    "shoes"
   ],
-  "tone": "ratio"
+  "tone": "ratio",
+  "grey_shoes": [
+   73,
+   1213
+  ]
  },
  {
   "id": "f-coat-cotton",
@@ -63,7 +83,11 @@
    "bottom",
    "shoes"
   ],
-  "tone": "ratio"
+  "tone": "ratio",
+  "grey_shoes": [
+   80,
+   1206
+  ]
  },
  {
   "id": "f-coat-slacks",
@@ -169,7 +193,11 @@
    "bottom",
    "shoes"
   ],
-  "tone": "ratio"
+  "tone": "ratio",
+  "grey_shoes": [
+   72,
+   1209
+  ]
  },
  {
   "id": "m-longpuffer-hood",
@@ -180,7 +208,11 @@
    "bottom",
    "shoes"
   ],
-  "tone": "ratio"
+  "tone": "ratio",
+  "grey_shoes": [
+   62,
+   1209
+  ]
  },
  {
   "id": "m-puffer-cardigan-denim",
@@ -192,7 +224,11 @@
    "shoes",
    "over"
   ],
-  "tone": "ratio"
+  "tone": "ratio",
+  "grey_shoes": [
+   60,
+   1209
+  ]
  },
  {
   "id": "m-puffer-cardigan-cotton",
@@ -204,7 +240,11 @@
    "shoes",
    "over"
   ],
-  "tone": "ratio"
+  "tone": "ratio",
+  "grey_shoes": [
+   70,
+   1209
+  ]
  },
  {
   "id": "m-puffer-cardigan-slacks",
@@ -249,7 +289,11 @@
    "bottom",
    "shoes"
   ],
-  "tone": "ratio"
+  "tone": "ratio",
+  "grey_shoes": [
+   65,
+   1209
+  ]
  },
  {
   "id": "m-quilted-cotton",
@@ -260,7 +304,11 @@
    "bottom",
    "shoes"
   ],
-  "tone": "ratio"
+  "tone": "ratio",
+  "grey_shoes": [
+   66,
+   1209
+  ]
  },
  {
   "id": "m-coat-denim",
@@ -271,7 +319,11 @@
    "bottom",
    "shoes"
   ],
-  "tone": "ratio"
+  "tone": "ratio",
+  "grey_shoes": [
+   73,
+   1209
+  ]
  },
  {
   "id": "m-coat-turtleneck",
@@ -282,7 +334,11 @@
    "bottom",
    "shoes"
   ],
-  "tone": "ratio"
+  "tone": "ratio",
+  "grey_shoes": [
+   75,
+   1209
+  ]
  },
  {
   "id": "m-coat-halfzip",
@@ -366,7 +422,11 @@
    "bottom",
    "shoes"
   ],
-  "tone": "ratio"
+  "tone": "ratio",
+  "grey_shoes": [
+   72,
+   1209
+  ]
  },
  {
   "id": "m-blouson-hood",
@@ -377,7 +437,11 @@
    "bottom",
    "shoes"
   ],
-  "tone": "ratio"
+  "tone": "ratio",
+  "grey_shoes": [
+   65,
+   1209
+  ]
  },
  {
   "id": "m-blazer-slacks",
@@ -410,7 +474,11 @@
    "bottom",
    "shoes"
   ],
-  "tone": "ratio"
+  "tone": "ratio",
+  "grey_shoes": [
+   89,
+   1213
+  ]
  },
  {
   "id": "f-blouson-denim",
@@ -421,7 +489,11 @@
    "bottom",
    "shoes"
   ],
-  "tone": "ratio"
+  "tone": "ratio",
+  "grey_shoes": [
+   89,
+   1213
+  ]
  },
  {
   "id": "f-blazer-slacks",
@@ -454,7 +526,11 @@
    "bottom",
    "shoes"
   ],
-  "tone": "ratio"
+  "tone": "ratio",
+  "grey_shoes": [
+   60,
+   1209
+  ]
  },
  {
   "id": "m-coat-wideslacks",
@@ -513,7 +589,11 @@
    "bottom",
    "shoes"
   ],
-  "tone": "ratio"
+  "tone": "ratio",
+  "grey_shoes": [
+   0,
+   1209
+  ]
  },
  {
   "id": "m-suit-coat-derby",
@@ -579,7 +659,11 @@
    "belt",
    "pocket"
   ],
-  "tone": "ratio"
+  "tone": "ratio",
+  "grey_shoes": [
+   67,
+   1209
+  ]
  },
  {
   "id": "f-fleece-denim",
@@ -591,7 +675,11 @@
    "shoes",
    "pocket"
   ],
-  "tone": "ratio"
+  "tone": "ratio",
+  "grey_shoes": [
+   69,
+   1213
+  ]
  },
  {
   "id": "f-blazer-scarf",
