@@ -566,7 +566,7 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
     <link rel="stylesheet" href="/assets/design-system.css?v=20261208-line1">
     <link rel="stylesheet" href="/assets/tarot-v2.css?v=1">
     <link rel="stylesheet" href="/assets/reading-tabs-v2.css?v=20261108-p1">
-    <link rel="stylesheet" href="/assets/landing.css?v=20270102-resume">
+    <link rel="stylesheet" href="/assets/landing.css?v=20270102-stamps">
     <script src="/assets/design-controls.js?v=20261214-f2" defer></script>
     <script src="/assets/design-sample.js?v=20270101-m1" defer></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -622,7 +622,9 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
         <main>
             <!-- 로그인해 둔 사람이 다시 열었을 때: 로그인 화면 대신 잠깐 보인다 -->
             <div id="resumeView" class="resume-view" role="status">
-                <p id="resumeMessage">오늘의 운세를 불러오고 있어요</p>
+                <!-- 오행 도장(2027-01-02 정오님 시안 3번): 목·화·토·금·수가 차례로 찍힌다. 글꼴을 기다리지 않게 글자는 그림(Noto Serif CJK KR, OFL). 준비되면 중간이라도 바로 넘어간다 -->
+                <div class="resume-stamps" aria-hidden="true"><svg class="rs-ring" viewBox="0 0 220 220" fill="none"><circle cx="110" cy="110" r="76" transform="rotate(-90 110 110)"/></svg><span class="rs-wood"><svg viewBox="0 0 1000 1000"><path d="M834 178 763 267H555V75C582 71 589 61 592 47L434 31V267H42L51 296H374C316 498 192 717 28 857L38 867C212 772 345 640 434 484V969H457C503 969 555 939 555 926V309C612 560 711 740 861 852C880 794 921 756 968 748L972 736C811 661 652 501 570 296H934C949 296 960 291 963 280C915 238 834 178 834 178Z"/></svg></span><span class="rs-fire"><svg viewBox="0 0 1000 1000"><path d="M224 202C229 312 176 404 124 438C92 462 76 498 95 534C119 574 177 578 217 540C274 488 312 374 235 200ZM787 204C749 282 669 408 596 498C555 390 536 258 528 94V78C553 74 563 66 565 50L397 34C397 444 423 732 23 950L33 966C429 828 504 612 521 330C548 644 626 852 866 966C880 902 918 862 976 852L977 840C779 774 666 672 602 516C714 456 823 372 894 308C918 312 928 306 933 296Z"/></svg></span><span class="rs-earth"><svg viewBox="0 0 1000 1000"><path d="M92 419 100 447H432V914H30L38 943H942C956 943 968 938 970 927C920 884 838 822 838 822L766 914H558V447H886C900 447 912 442 914 431C866 389 786 329 786 329L716 419H558V102C584 98 592 88 594 72L432 57V419Z"/></svg></span><span class="rs-metal"><svg viewBox="0 0 1000 1000"><path d="M204 649 194 654C220 712 244 788 242 858C338 957 466 757 204 649ZM674 643C650 728 620 825 598 884L612 892C670 848 736 783 790 719C812 720 824 712 830 700ZM536 129C598 290 734 407 882 485C892 438 928 383 980 369L982 353C830 310 644 239 552 116C586 113 600 108 602 94L420 46C376 190 188 402 18 512L24 523C222 444 436 283 536 129ZM46 925 54 954H926C940 954 952 949 954 938C906 896 828 835 828 835L758 925H548V611H880C894 611 904 606 908 595C864 556 790 500 790 500L726 583H548V434H708C722 434 732 429 734 418C692 382 626 331 626 331L566 406H250L258 434H426V583H96L104 611H426V925Z"/></svg></span><span class="rs-water"><svg viewBox="0 0 1000 1000"><path d="M817 201C783 267 716 371 653 451C612 376 580 286 561 177V75C587 71 594 62 596 48L441 32V816C441 830 435 836 417 836C392 836 269 828 269 828V842C326 851 351 864 370 883C388 902 395 929 399 968C542 956 561 909 561 825V249C610 576 712 740 870 870C887 815 924 774 973 765L977 754C864 698 750 615 667 475C760 422 854 353 915 301C939 304 949 299 955 289ZM46 325 55 354H279C247 543 169 738 23 863L32 874C252 760 353 567 400 370C423 368 432 365 439 355L333 263L273 325Z"/></svg></span></div>
+                <p id="resumeMessage">오늘의 기운을 살피고 있어요</p>
                 <button type="button" id="resumeRetry" class="resume-retry" onclick="checkAutoLoginSession()" hidden>다시 시도</button>
             </div>
 
@@ -2446,7 +2448,8 @@ var DalhaHangul=(()=>{var g=Object.defineProperty;var d=Object.getOwnPropertyDes
 
         function endResume() { document.documentElement.classList.remove('dalha-resuming'); }
         function showResume(failed) {
-            document.getElementById('resumeMessage').textContent = failed ? '연결이 원활하지 않아요.' : '오늘의 운세를 불러오고 있어요';
+            document.getElementById('resumeMessage').textContent = failed ? '연결이 원활하지 않아요.' : '오늘의 기운을 살피고 있어요';
+            document.getElementById('resumeView').classList.toggle('is-failed', failed);
             document.getElementById('resumeRetry').hidden = !failed;
         }
         async function checkAutoLoginSession() {

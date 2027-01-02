@@ -99,10 +99,28 @@ body:has(#view-login-gate:not(.hidden)) { background:var(--c-desk,#E9E6DE); }
 /* ---- 로그인해 둔 사람이 다시 열 때(2027-01-02): 확인하는 동안 로그인 화면 대신 보인다. 금방 넘어가면 깜빡이지 않게 조금 늦게 나타난다 ---- */
 .resume-view { display:none; }
 .dalha-resuming #view-login-gate { display:none !important; }
-.dalha-resuming .resume-view { min-height:60vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:24px;
-  color:var(--c-ink,#1D2129); text-align:center; word-break:keep-all; animation:resumeIn .4s ease .4s both; }
+.dalha-resuming .resume-view { min-height:60vh; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:24px; padding:24px;
+  color:var(--c-ink,#1D2129); text-align:center; word-break:keep-all; animation:resumeIn .3s ease .25s both; }
 .resume-view p { margin:0; font-size:1rem; line-height:1.7; }
 .resume-retry { min-height:44px; padding:0 4px; background:none; border:0; border-bottom:2px solid currentColor; color:inherit; font:inherit; font-weight:700; cursor:pointer; }
 .resume-retry[hidden] { display:none; }
+/* 오행 도장: 목·화·토·금·수가 차례로 찍히고, 오래 걸리면 다시 찍힌다. 색은 오방색(brand-2027/tokens.css) */
+.resume-stamps { position:relative; width:220px; height:220px; flex:none; }
+.resume-stamps .rs-ring { position:absolute; inset:0; }
+.resume-stamps span svg { width:32px; height:32px; fill:currentColor; }
+.resume-stamps circle { stroke:var(--d27-line,#D8D1C3); stroke-width:1.5; stroke-dasharray:478; animation:resumeRing 4s linear .3s infinite both; }
+.resume-stamps span { position:absolute; width:58px; height:58px; display:grid; place-items:center; border-radius:3px; color:#FFFDF8;
+  transform:rotate(var(--tilt)); animation:resumeStamp 4s infinite both; }
+.resume-stamps span::after { content:""; position:absolute; inset:4px; border:1.5px solid currentColor; border-radius:2px; opacity:.6; }
+.resume-stamps span:nth-of-type(1) { left:81px; top:5px; --tilt:-5deg; animation-delay:0.30s; }
+.resume-stamps span:nth-of-type(2) { left:153px; top:58px; --tilt:4deg; animation-delay:0.62s; }
+.resume-stamps span:nth-of-type(3) { left:126px; top:142px; --tilt:-4deg; animation-delay:0.94s; }
+.resume-stamps span:nth-of-type(4) { left:36px; top:142px; --tilt:5deg; animation-delay:1.26s; }
+.resume-stamps span:nth-of-type(5) { left:9px; top:58px; --tilt:-3deg; animation-delay:1.58s; }
+.rs-wood { background:var(--d27-wood,#2F5F8A); } .rs-fire { background:var(--d27-fire,#B8372B); } .rs-earth { background:var(--d27-earth,#C9962A); } .rs-water { background:var(--d27-water,#23262B); }
+.resume-stamps .rs-metal { background:var(--d27-metal,#fff); color:#4B5058; box-shadow:inset 0 0 0 1px #BFC2C7; }
+.resume-view.is-failed .resume-stamps { display:none; }
+@keyframes resumeStamp { 0% { opacity:0; transform:rotate(var(--tilt)) scale(2); } 5% { opacity:1; transform:rotate(var(--tilt)) scale(.94); } 8%,78% { opacity:1; transform:rotate(var(--tilt)) scale(1); } 88%,100% { opacity:0; transform:rotate(var(--tilt)) scale(1); } }
+@keyframes resumeRing { 0% { stroke-dashoffset:478; } 42%,80% { stroke-dashoffset:0; opacity:1; } 90%,100% { stroke-dashoffset:0; opacity:0; } }
 @keyframes resumeIn { from { opacity:0; } to { opacity:1; } }
-@media (prefers-reduced-motion:reduce) { .dalha-resuming .resume-view { animation:none; } }
+@media (prefers-reduced-motion:reduce) { .dalha-resuming .resume-view, .resume-stamps circle, .resume-stamps span { animation:none !important; } }
