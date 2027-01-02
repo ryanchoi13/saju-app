@@ -3775,15 +3775,16 @@ function renderScoreBasis(fortune) {
                 // 2027 시안 Small-Archive: 줄 하나가 통째로 버튼 — 명조 제목 + '종류 · M월 D일 구매' + ›
                 const row = document.createElement('button');
                 row.type = 'button'; row.className = 'd27-archive-row';
-                row.setAttribute('aria-label', `${report.report_title} 풀이 보기`);
+                const name = reportDisplayName(report);
+                row.setAttribute('aria-label', `${name} 다시 읽기`);
                 row.onclick = () => openServerArchiveDetail(index);
                 const copy = document.createElement('span'); copy.className = 'd27-archive-copy';
                 const title = document.createElement('span'); title.className = 'd27-archive-title';
-                title.textContent = report.report_title; copy.append(title);
+                title.textContent = name; copy.append(title);
                 // 구매일: 구매할 때 저장한 created_at(자동 최신화돼도 그대로 유지). 없는 옛 기록은 종류만.
                 const boughtOn = purchaseDay(report);
                 const meta = document.createElement('span'); meta.className = 'd27-archive-meta';
-                const parts = [archiveKindName(report.report_key)];
+                const kind = archiveKindName(report.report_key), parts = name.includes(kind) || report.report_key === 'sinnian' ? [] : [kind];   // 제목과 같은 말은 되풀이하지 않는다
                 if (boughtOn) { const [, mm, dd] = boughtOn.split('-').map(Number); parts.push(`${mm}월 ${dd}일 구매`); }
                 meta.textContent = parts.join(' · '); copy.append(meta);
                 // 지금 내 정보와 다른 사주로 산 풀이는 누구 풀이인지 밝힌다.
@@ -3794,6 +3795,16 @@ function renderScoreBasis(fortune) {
                 const chev = document.createElement('i'); chev.className = 'd27-chev'; chev.setAttribute('aria-hidden', 'true'); chev.textContent = '›';
                 row.append(copy, chev); container.append(row);
             });
+        }
+
+        // 2027-01-02 정오님: 산 풀이도 테마운 칸과 같은 짧은 이름으로. 저장된 원래 제목(report_title)은 그대로 둔다.
+        function reportDisplayName(report) {
+            const key = report.report_key, raw = String(report.report_title || '');
+            if (THEME_REPORT_KEYS.includes(key)) return GATE_PITCH[key].name;
+            if (key === 'daewoon') return '평생운세';
+            const year = key === 'sinnian' && (report.report_year || raw.match(/(\d{4})년?/)?.[1]);
+            if (year) return `${year}년 운세`;
+            return raw.replace(/^\S+님\s*정통\s*명리\s*/, '').replace('정통 사주 궁합', '궁합').trim() || archiveKindName(key);
         }
 
         // 보관함 줄의 종류 이름: 평생운세 · 올해운세 · 궁합 · 그 밖(테마)은 테마운
@@ -4957,7 +4968,8 @@ function renderScoreBasis(fortune) {
             // 견본·무료로 보는 풀이는 내 보관함 풀이가 아니라 PDF 저장 버튼을 숨긴다
             document.querySelector('#archiveDetailModal .reading-pdf-button')?.classList.toggle('hidden', Boolean(freeItem));
             // 11/15: 화면 제목에서 '○○님 정통 명리' 머리말은 뺀다(예: '평생운세 · 성향과 흐름'). 저장된 원래 제목은 그대로 둔다.
-            const shortTitle = String(item.report_title || '').replace(/^\S+님\s*정통\s*명리\s*/, '').trim() || item.report_title;
+            const shortTitle = THEME_REPORT_KEYS.includes(owned.report_key) ? reportDisplayName(owned)
+                : String(item.report_title || '').replace(/^\S+님\s*정통\s*명리\s*/, '').trim() || item.report_title;
             document.getElementById('archiveModalTitle').textContent = shortTitle;
             const whose = document.getElementById('readingReportMeta');
             whose.textContent = (owned.for_current_saju === false && owned.basis_label) ? `${owned.basis_label} 기준 풀이` : '';
